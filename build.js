@@ -24,6 +24,8 @@ const NOW = new Date();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const abs = (p) => SITE_URL + p;
+// Partenaires d'affiliation affichés dans l'encart « À faire sur place ».
+const PARTNERS = [['tiqets', 'Tiqets'], ['klook', 'Klook']];
 const catBySlug = Object.fromEntries(config.categories.map((c) => [c.slug, c]));
 
 // ---------- Préparation des données ----------
@@ -427,19 +429,21 @@ ${content.categories[c.slug] ? `<section class="prose">
   }
 }
 
-// Bloc « À faire sur place » : lien Tiqets (spécifique à la ville si renseigné dans site.config.json).
+// Bloc « À faire sur place » : liens partenaires (spécifiques à la ville si renseignés dans site.config.json).
 function tiqetsBlock(citySlug, cityName) {
-  const t = (config.affiliates || {}).tiqets;
-  if (!t || !t.default) return '';
-  const url = t.cities[citySlug] || t.default;
+  const aff = config.affiliates || {};
+  const links = PARTNERS.filter(([key]) => aff[key] && aff[key].default)
+    .map(([key, label]) => ({ label, url: aff[key].cities[citySlug] || aff[key].default, local: !!aff[key].cities[citySlug] }));
+  if (!links.length) return '';
+  const inCity = links.some((l) => l.local) ? ` à ${esc(cityName)}` : '';
   return `<aside class="partner">
   <div>
     <p class="partner-kicker">À faire sur place</p>
-    <h2>Musées, visites et attractions${t.cities[citySlug] ? ` à ${esc(cityName)}` : ''}</h2>
-    <p>Profitez de votre venue${t.cities[citySlug] ? ` à ${esc(cityName)}` : ''} pour réserver un musée, une visite guidée ou une attraction, avec billets coupe-file et annulation souvent gratuite.</p>
+    <h2>Musées, visites et attractions${inCity}</h2>
+    <p>Profitez de votre venue${inCity} pour réserver un musée, une visite guidée ou une attraction, avec billets coupe-file et annulation souvent gratuite.</p>
   </div>
-  <a class="btn" href="${esc(url)}" target="_blank" rel="sponsored nofollow noopener">Voir les activités sur Tiqets</a>
-  <p class="partner-note">Lien partenaire : il peut nous valoir une commission, sans surcoût pour vous.</p>
+  <div class="partner-links">${links.map((l, n) => `<a class="btn${n ? ' btn-ghost' : ''}" href="${esc(l.url)}" target="_blank" rel="sponsored nofollow noopener">Voir sur ${l.label}</a>`).join('')}</div>
+  <p class="partner-note">Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.</p>
 </aside>`;
 }
 
@@ -709,7 +713,7 @@ write('/confidentialite/', layout({
 <p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
-<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (hôtels, transports, activités). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
+<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
 <h2>Si vous nous écrivez</h2>

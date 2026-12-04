@@ -215,3 +215,5 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 .partner-kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--brand-d,#e11d48)}
 .partner-note{grid-column:1/-1;font-size:.78rem;color:var(--mute)}
 @media (max-width:640px){.partner{grid-template-columns:1fr}.partner .btn{justify-self:start}}
+.partner-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+@media (max-width:640px){.partner-links{justify-content:flex-start}}

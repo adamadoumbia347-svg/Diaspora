@@ -6,6 +6,10 @@
     "tiqets": {
       "default": "https://tiqets.tpm.lv/cvXAHg79",
       "cities": {}
+    },
+    "klook": {
+      "default": "https://klook.tpm.lv/k2zJx0PA",
+      "cities": {}
     }
   },
   "travelpayoutsScript": "https://emrld.ltd/NjExNjky.js?t=611692",
