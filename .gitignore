@@ -1,2 +1,3 @@
 dist/
 node_modules/
+data/events.api.json

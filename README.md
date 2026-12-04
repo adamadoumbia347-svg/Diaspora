@@ -19,3 +19,7 @@ Les propositions envoyées par les organisateurs arrivent via le formulaire `/pu
 ## Réglages
 
 `site.config.json` : nom du site, adresse, slogan et catégories.
+
+## Import automatique (Ticketmaster)
+
+`node fetch-events.js` importe les événements à venir des villes listées dans `site.config.json` (`api.cities`) via l'API Ticketmaster Discovery. Il faut une clé gratuite (https://developer.ticketmaster.com) dans la variable d'environnement `TICKETMASTER_API_KEY` — sur Netlify : Site configuration → Environment variables. Sans clé, l'import est ignoré et seul `data/events.json` est utilisé. Ne mettez jamais la clé dans le dépôt.

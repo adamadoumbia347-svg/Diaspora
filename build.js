@@ -7,7 +7,10 @@ const path = require('path');
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
-const rawEvents = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'), 'utf8'));
+const manualEvents = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'), 'utf8'));
+// Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
+const apiFile = path.join(ROOT, 'data/events.api.json');
+const apiEvents = fs.existsSync(apiFile) ? JSON.parse(fs.readFileSync(apiFile, 'utf8')) : [];
 
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
@@ -20,12 +23,17 @@ const catBySlug = Object.fromEntries(config.categories.map((c) => [c.slug, c]));
 
 // ---------- Préparation des données ----------
 const seen = new Set();
-const events = rawEvents.map((e) => {
+const dayKeys = new Set(); // titre + ville + jour, pour écarter les doublons venus de l'API
+const dayKey = (e) => slugify(`${e.title} ${e.city} ${e.start.slice(0, 10)}`);
+const events = [...manualEvents, ...apiEvents].map((e) => {
+  if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
+  dayKeys.add(dayKey(e));
   if (!catBySlug[e.category]) throw new Error(`Catégorie inconnue « ${e.category} » pour « ${e.title} »`);
   const start = new Date(e.start);
   if (isNaN(start)) throw new Error(`Date de début invalide pour « ${e.title} »`);
   const end = e.end ? new Date(e.end) : null;
-  let slug = e.slug || slugify(`${e.title} ${e.city} ${e.start.slice(0, 10)}`);
+  let slug = e.slug || dayKey(e);
+  if (e.source && seen.has(slug)) slug += `-${slugify(e.sourceId || e.venue)}`;
   if (seen.has(slug)) throw new Error(`Deux événements ont la même adresse : ${slug}`);
   seen.add(slug);
   return {
@@ -35,7 +43,7 @@ const events = rawEvents.map((e) => {
     past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
     url: `/evenement/${slug}/`,
   };
-}).sort((a, b) => a.startDate - b.startDate);
+}).filter(Boolean).sort((a, b) => a.startDate - b.startDate);
 
 const upcoming = events.filter((e) => !e.past);
 const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, name: e.city, country: e.country }])).values()]
@@ -144,7 +152,7 @@ function card(e) {
   const c = catBySlug[e.category];
   return `<article class="card" data-cat="${e.category}" data-city="${e.citySlug}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
-    <div class="card-top cat-${e.category}"><span class="emoji" aria-hidden="true">${c.emoji}</span>${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
+    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
@@ -309,7 +317,7 @@ for (const e of events) {
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
     body: `<article class="event">
-  <div class="event-banner cat-${e.category}"><span class="emoji" aria-hidden="true">${c.emoji}</span></div>
+  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
   ${e.past ? '<p class="notice">Cet événement est terminé.</p>' : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
