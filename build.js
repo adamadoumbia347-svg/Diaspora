@@ -443,6 +443,10 @@ function tiqetsBlock(citySlug, cityName) {
     <p>Profitez de votre venue${inCity} pour réserver un musée, une visite guidée ou une attraction, avec billets coupe-file et annulation souvent gratuite.</p>
   </div>
   <div class="partner-links">${links.map((l, n) => `<a class="btn${n ? ' btn-ghost' : ''}" href="${esc(l.url)}" target="_blank" rel="sponsored nofollow noopener">Voir sur ${l.label}</a>`).join('')}</div>
+  ${aff.kiwitaxi && aff.kiwitaxi.default ? `<div class="partner-transfer">
+    <p><strong>Arriver ${inCity ? inCity.replace(' à ', 'à ') : 'sur place'} sans stress&nbsp;:</strong> transfert avec chauffeur depuis l'aéroport ou la gare, à prix fixe réservé à l'avance.</p>
+    <a class="btn btn-ghost" href="${esc(aff.kiwitaxi.cities[citySlug] || aff.kiwitaxi.default)}" target="_blank" rel="sponsored nofollow noopener">Réserver un transfert</a>
+  </div>` : ''}
   <p class="partner-note">Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.</p>
 </aside>`;
 }
@@ -713,7 +717,7 @@ write('/confidentialite/', layout({
 <p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
-<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
+<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
 <h2>Si vous nous écrivez</h2>

@@ -10,6 +10,10 @@
     "klook": {
       "default": "https://klook.tpm.lv/k2zJx0PA",
       "cities": {}
+    },
+    "kiwitaxi": {
+      "default": "https://kiwitaxi.tpm.lv/G3XLmqMk",
+      "cities": {}
     }
   },
   "travelpayoutsScript": "https://emrld.ltd/NjExNjky.js?t=611692",
