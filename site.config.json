@@ -1,0 +1,17 @@
+{
+  "name": "Sortir Ici",
+  "url": "https://sortir-ici.netlify.app",
+  "tagline": "Tous les événements près de chez vous",
+  "description": "Concerts, matchs, cinéma, spectacles, festivals, soirées : trouvez quoi faire ce soir, ce week-end ou pendant vos vacances, partout dans le monde.",
+  "categories": [
+    { "slug": "concerts", "name": "Concerts", "emoji": "🎤", "schema": "MusicEvent", "intro": "Concerts, showcases et tournées : toutes les dates de musique live." },
+    { "slug": "sport", "name": "Sport", "emoji": "⚽", "schema": "SportsEvent", "intro": "Matchs, tournois, courses et galas : l'agenda sportif." },
+    { "slug": "cinema", "name": "Cinéma", "emoji": "🎬", "schema": "ScreeningEvent", "intro": "Avant-premières, projections en plein air et festivals de films." },
+    { "slug": "spectacles", "name": "Spectacles", "emoji": "🎭", "schema": "TheaterEvent", "intro": "Théâtre, humour, danse et comédies musicales." },
+    { "slug": "festivals", "name": "Festivals", "emoji": "🎪", "schema": "Festival", "intro": "Festivals de musique, de culture et d'arts de rue." },
+    { "slug": "expositions", "name": "Expositions", "emoji": "🖼️", "schema": "ExhibitionEvent", "intro": "Expositions, vernissages et salons." },
+    { "slug": "soirees", "name": "Soirées", "emoji": "🪩", "schema": "SocialEvent", "intro": "Soirées, clubs et afterworks." },
+    { "slug": "gastronomie", "name": "Gastronomie", "emoji": "🍽️", "schema": "FoodEvent", "intro": "Festivals culinaires, dégustations et marchés gourmands." },
+    { "slug": "conferences", "name": "Conférences", "emoji": "💼", "schema": "BusinessEvent", "intro": "Conférences, salons professionnels et rencontres." }
+  ]
+}
