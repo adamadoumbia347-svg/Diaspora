@@ -25,6 +25,18 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
+  // Compte à rebours sur les fiches événement.
+  var cd = document.querySelector('[data-countdown]');
+  if (cd) {
+    var iso = cd.dataset.countdown;
+    var start = iso.length === 10 ? new Date(iso + 'T00:00:00') : new Date(iso);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var day = new Date(start); day.setHours(0, 0, 0, 0);
+    var days = Math.round((day - today) / 864e5);
+    var label = days > 1 ? 'Dans ' + days + ' jours' : days === 1 ? 'Demain' : days === 0 ? "Aujourd'hui" : (iso.length === 10 || start > new Date() ? 'En ce moment' : '');
+    if (label) { cd.textContent = label; cd.hidden = false; }
+  }
+
   // Mot qui change dans le titre d'accueil.
   var rot = document.querySelector('.rotator');
   if (rot && !reduce) {

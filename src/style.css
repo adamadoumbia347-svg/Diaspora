@@ -198,3 +198,11 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 .btn-ghost{background:#fff;color:var(--ink,#12131f);box-shadow:0 0 0 1px var(--line)}
 .btn-ghost:hover{box-shadow:0 0 0 1px var(--brand)}
 .share{color:var(--mute);font-size:.92rem;margin-top:1.6em}
+
+/* Fiche détaillée */
+.sheet{width:100%;max-width:760px;border-collapse:collapse;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.sheet th,.sheet td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.sheet tr:last-child th,.sheet tr:last-child td{border-bottom:0}
+.sheet th{width:34%;color:var(--mute);font-weight:650;font-size:.92rem}
+.countdown{display:inline-block;margin:0 0 6px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,var(--brand),var(--violet))}
+.facts a.plain{font-weight:650;color:inherit;font-size:1rem}

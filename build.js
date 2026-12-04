@@ -9,6 +9,8 @@ const DIST = path.join(ROOT, 'dist');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const manualEvents = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'), 'utf8'));
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/content.json'), 'utf8'));
+// Présentations détaillées des événements et fiches des lieux.
+const details = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/details.json'), 'utf8'));
 // Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
 const apiFile = path.join(ROOT, 'data/events.api.json');
 const apiEvents = fs.existsSync(apiFile) ? JSON.parse(fs.readFileSync(apiFile, 'utf8')) : [];
@@ -49,6 +51,10 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
 const upcoming = events.filter((e) => !e.past);
 const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, name: e.city, country: e.country }])).values()]
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+
+// Lieux disposant d'une fiche (data/details.json) et d'au moins un événement.
+const venueOf = (e) => (details.venues[e.venue] ? { name: e.venue, slug: slugify(`${e.venue} ${e.city}`), info: details.venues[e.venue] } : null);
+const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
 
 // ---------- Formatage ----------
 const fmtDate = (e, opts, d = e.startDate, iso = e.start) =>
@@ -187,6 +193,8 @@ const faqLd = (items) => ({
 const tipsHtml = (items) => `<ul class="tips">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const lower = (str) => str.charAt(0).toLowerCase() + str.slice(1);
+// Titre de page : on retire la marque quand le titre dépasserait ~65 caractères.
+const pageTitle = (text) => (text.length + config.name.length + 3 <= 65 ? `${text} | ${config.name}` : text);
 const uniq = (list) => [...new Set(list)];
 const joinFr = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0] || '');
 // Phrase de date : « a lieu le samedi 3 juillet 2027 à 20:00 » ou « se déroule du 9 au 20 décembre 2026 ».
@@ -216,6 +224,9 @@ function eventLd(e) {
     },
     ...(e.image && { image: [e.image.startsWith('/') ? abs(e.image) : e.image] }),
     ...(e.organizer && { organizer: { '@type': 'Organization', name: e.organizer } }),
+    ...((details.events[e.title] || {}).performers && {
+      performer: details.events[e.title].performers.map((name) => ({ '@type': 'PerformingGroup', name })),
+    }),
   };
   if (e.price != null) {
     o.offers = {
@@ -361,7 +372,10 @@ ${cg ? `<section class="prose">
 </section>` : ''}
 ${venues.length ? `<section class="prose">
   <h2>Où ont lieu les prochains événements&nbsp;?</h2>
-  <p>Les événements actuellement à l'affiche à ${esc(ci.name)} se tiennent ${venues.length > 1 ? 'dans les lieux suivants' : 'au lieu suivant'}&nbsp;: ${esc(joinFr(venues))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
+  <p>Les événements actuellement à l'affiche à ${esc(ci.name)} se tiennent ${venues.length > 1 ? 'dans les lieux suivants' : 'au lieu suivant'}&nbsp;: ${joinFr(venues.map((name) => {
+    const ev = list.find((e) => e.venue === name);
+    return venueUrl(ev) ? `<a href="${venueUrl(ev)}">${esc(name)}</a>` : esc(name);
+  }))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
 </section>` : ''}
 ${sameCountry.length ? `<section>
   <h2>Autres villes&nbsp;: ${esc(ci.country)}</h2>
@@ -373,7 +387,7 @@ ${sameCountry.length ? `<section>
     const sub = list.filter((e) => e.category === c.slug);
     write(`/ville/${ci.slug}/${c.slug}/`, layout({
       title: `${c.name} à ${ci.name} : prochaines dates | ${config.name}`,
-      description: `${c.name} à ${ci.name} : ${sub.length} événement${sub.length > 1 ? 's' : ''} à venir. Dates, lieux, prix et billets.`,
+      description: `${c.name} à ${ci.name} : ${sub.length} événement${sub.length > 1 ? 's' : ''} à venir (${sub.slice(0, 3).map((e) => e.title).join(', ')}). Dates, lieux, accès et billetterie officielle.`,
       pathname: `/ville/${ci.slug}/${c.slug}/`,
       noindex: !hasReal(sub),
       breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }],
@@ -394,6 +408,49 @@ ${content.categories[c.slug] ? `<section class="prose">
   }
 }
 
+// Pages lieu : présentation, accès et programme.
+const venuePages = new Map();
+for (const e of events) {
+  const v = venueOf(e);
+  if (!v) continue;
+  if (!venuePages.has(v.slug)) venuePages.set(v.slug, { ...v, city: e.city, citySlug: e.citySlug, country: e.country, countryCode: e.countryCode, address: e.address, list: [] });
+  if (!e.past) venuePages.get(v.slug).list.push(e);
+}
+for (const v of venuePages.values()) {
+  const url = `/lieu/${v.slug}/`;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}`;
+  const cg = content.cities[v.citySlug];
+  write(url, layout({
+    title: pageTitle(`${v.name}${v.name.includes(v.city) ? '' : ` (${v.city})`} : programme et accès`),
+    description: `${v.name} à ${v.city} : ${v.list.length ? `${plural(v.list.length, 'événement')} à venir, ` : ''}adresse, accès en transports${v.info.capacity ? ', capacité' : ''} et présentation du lieu.`,
+    pathname: url,
+    noindex: !v.list.length,
+    image: (v.list.find((e) => e.image) || {}).image,
+    breadcrumbs: [{ name: v.city, url: `/ville/${v.citySlug}/` }, { name: v.name, url }],
+    jsonLd: [{
+      '@context': 'https://schema.org', '@type': 'EventVenue', name: v.name, url: abs(url), description: v.info.about,
+      address: { '@type': 'PostalAddress', streetAddress: v.address, addressLocality: v.city, addressCountry: v.countryCode },
+    }, ...(v.list.length ? [itemList(v.list)] : [])],
+    body: `<h1>${esc(v.name)}</h1>
+<p class="lead">${esc(v.info.about)}</p>
+<dl class="facts">
+  <div><dt>Adresse</dt><dd>${esc(v.address)}<br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
+  <div><dt>Accès</dt><dd>${esc(v.info.transit)}</dd></div>
+  ${v.info.capacity ? `<div><dt>Capacité</dt><dd>${esc(v.info.capacity)}</dd></div>` : ''}
+  ${v.info.opened ? `<div><dt>Ouverture</dt><dd>${esc(v.info.opened)}</dd></div>` : ''}
+</dl>
+<section>
+  <h2>Programme&nbsp;: prochains événements</h2>
+  ${grid(v.list, `Aucun événement à venir pour le moment à ${esc(v.name)}.`)}
+</section>
+${cg ? `<section class="prose">
+  <h2>Venir à ${esc(v.city)}</h2>
+  <p>${esc(cg.transport)}</p>
+  <p><a href="/ville/${v.citySlug}/">Tous les événements à ${esc(v.city)} →</a></p>
+</section>` : ''}`,
+  }), { index: v.list.length > 0 });
+}
+
 // Pages événement
 for (const e of events) {
   const c = catBySlug[e.category];
@@ -402,6 +459,20 @@ for (const e of events) {
   const ec = content.categories[e.category];
   const eg = content.cities[e.citySlug];
   const price = priceOf(e);
+  const d = details.events[e.title] || {};
+  const v = venueOf(e);
+  const sheet = [
+    ['Catégorie', `<a href="/${c.slug}/">${esc(c.name)}</a>`],
+    ['Date', esc(when(e, true))],
+    ...(e.allDay ? [] : [['Horaire', `${esc(timeOf(e))} (heure de ${esc(e.city)})`]]),
+    ['Lieu', v ? `<a href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)],
+    ['Adresse', esc(e.address)],
+    ['Ville', `<a href="/ville/${e.citySlug}/">${esc(e.city)}</a>, ${esc(e.country)}`],
+    ['Tarif', esc(price) || 'Communiqué par la billetterie officielle'],
+    ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
+    ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
+    ...(e.ticketUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
+  ];
   // Fichier d'agenda (.ics) à télécharger.
   const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const icsDay = (iso, plus = 0) => new Date(Date.parse(iso.slice(0, 10)) + plus * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
@@ -418,7 +489,7 @@ for (const e of events) {
   const shareText = encodeURIComponent(`${e.title} — ${abs(e.url)}`);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
-    title: `${e.title} — ${e.city}, ${fmtDate(e, DAY)} | ${config.name}`,
+    title: pageTitle(`${e.title} — ${e.title.includes(e.city) ? '' : `${e.city}, `}${fmtDate(e, DAY)}`),
     description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true)}. ${e.description}`.slice(0, 300),
     pathname: e.url,
     noindex: !!e.demo,
@@ -432,17 +503,25 @@ for (const e of events) {
   ${e.past ? '<p class="notice">Cet événement est terminé.</p>' : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
+  ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
-    <div><dt>Lieu</dt><dd>${esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
+    <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
     <div><dt>Prix</dt><dd>${esc(priceOf(e)) || 'Non communiqué'}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
   <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
+  ${d.about ? paras(d.about) : ''}
   <h2>En bref</h2>
-  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` L'événement est organisé par ${esc(e.organizer)}.` : ''}</p>
+  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
+  <h2>Fiche détaillée</h2>
+  <table class="sheet"><tbody>${sheet.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('')}</tbody></table>
+  ${v ? `<h2>Le lieu&nbsp;: ${esc(e.venue)}</h2>
+  <p>${esc(v.info.about)}</p>
+  ${tipsHtml([...(v.info.capacity ? [`Capacité : ${lower(v.info.capacity)}`] : []), ...(v.info.opened ? [`Ouverture : ${v.info.opened}`] : []), `Accès : ${lower(v.info.transit)}`])}
+  <p><a href="${venueUrl(e)}">Fiche et programme du lieu →</a> · <a href="${mapUrl}" target="_blank" rel="noopener nofollow">Itinéraire</a></p>` : ''}
   ${ec ? `<h2>Infos pratiques</h2>
   ${tipsHtml(ec.tips)}
   ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}

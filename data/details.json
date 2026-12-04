@@ -1,0 +1,222 @@
+{
+  "events": {
+    "Orelsan en concert à l'Accor Arena": {
+      "performers": ["Orelsan"],
+      "about": ["Né en 1982 à Alençon et révélé à Caen, Orelsan est l'un des rappeurs français les plus populaires. Depuis « Perdu d'avance » (2009), il a enchaîné les albums à succès, dont « Le Chant des sirènes », « La fête est finie » et « Civilisation », et remporté plusieurs Victoires de la musique.", "Son parcours a été raconté dans la série documentaire « Montre jamais ça à personne ». Sur scène, il est connu pour des concerts très écrits, mêlant humour, vidéo et grands refrains repris par le public."],
+      "facts": [["Genre", "Rap français"], ["Format", "Série de dix concerts"], ["Titres connus", "« La terre est ronde », « Basique », « L'odeur de l'essence »"]]
+    },
+    "Anyma présente ÆDEN": {
+      "performers": ["Anyma"],
+      "about": ["Anyma est le projet solo du producteur italo-américain Matteo Milleri, moitié du duo Tale Of Us et cofondateur du label Afterlife. Ses concerts associent techno mélodique et images de synthèse géantes, devenues sa signature.", "Fin 2024, il a été le premier artiste de musique électronique à tenir une résidence à la Sphere de Las Vegas."],
+      "facts": [["Genre", "Techno mélodique"], ["Label", "Afterlife"], ["Particularité", "Spectacle visuel sur écrans géants"]]
+    },
+    "Danakil à l'Olympia": {
+      "performers": ["Danakil"],
+      "about": ["Formé en 2000 en région parisienne, Danakil est l'un des groupes phares du reggae français. Porté par la voix de son chanteur Balik, il s'est fait connaître avec les albums « Dialogues de sourds », « Échos du temps » et « Entre les lignes », et par des tournées dans toute la francophonie."],
+      "facts": [["Genre", "Reggae"], ["Formation", "2000, Île-de-France"], ["Label", "Baco Records"]]
+    },
+    "All Star Game LNB 2027": {
+      "about": ["Le All Star Game est le match de gala annuel de la Ligue Nationale de Basket. Il réunit les meilleurs joueurs du championnat de France dans une ambiance de spectacle, loin de la pression de la saison régulière.", "Autour du match, les concours de dunks et de tirs à trois points sont les moments les plus attendus du public."],
+      "facts": [["Discipline", "Basket-ball"], ["Format", "Match de gala et concours"], ["Fréquence", "Annuelle"]]
+    },
+    "Florent Pagny — 65 Tour": {
+      "performers": ["Florent Pagny"],
+      "about": ["Né en 1961 à Chalon-sur-Saône, Florent Pagny est l'une des grandes voix de la chanson française. Révélé en 1987 avec « N'importe quoi », il a signé des succès comme « Savoir aimer » et « Ma liberté de penser », et s'est fait connaître d'un nouveau public comme coach de l'émission The Voice.", "Avec le « 65 Tour », il revient sur plus de trente-cinq ans de carrière."],
+      "facts": [["Genre", "Chanson française"], ["Dates", "6 et 7 janvier 2027"], ["Titres connus", "« Savoir aimer », « Ma liberté de penser », « Caruso »"]]
+    },
+    "Igloofest Montréal 2027": {
+      "about": ["Créé en 2007, Igloofest se présente comme le festival de musique électronique le plus froid du monde. Chaque hiver, des dizaines de milliers de festivaliers dansent en plein air au Vieux-Port de Montréal, par des températures largement négatives.", "La tenue fait partie de la fête : les combinaisons de ski rétro, les plus voyantes possible, sont devenues une tradition."],
+      "facts": [["Genre", "Musiques électroniques"], ["Création", "2007"], ["Format", "Plusieurs week-ends, en plein air"], ["À prévoir", "Vêtements de grand froid"]]
+    },
+    "Marathon de Paris 2027": {
+      "about": ["Couru pour la première fois en 1976, le Marathon de Paris est l'un des plus grands marathons du monde par le nombre de participants. Le départ est donné sur l'avenue des Champs-Élysées et l'arrivée est jugée avenue Foch, près de l'Arc de triomphe.", "Le parcours traverse la capitale d'ouest en est, passe par la place de la Concorde, la rue de Rivoli et la Bastille, fait une boucle dans le bois de Vincennes, puis revient par les quais de Seine et le bois de Boulogne."],
+      "facts": [["Distance", "42,195 km"], ["Première édition", "1976"], ["Départ", "Avenue des Champs-Élysées"], ["Arrivée", "Avenue Foch"], ["Spectateurs", "Accès libre le long du parcours"]]
+    },
+    "Roland-Garros 2027": {
+      "about": ["Roland-Garros est le seul tournoi du Grand Chelem disputé sur terre battue. Il se tient chaque printemps dans le stade du même nom, inauguré en 1928 à la porte d'Auteuil et baptisé en hommage à l'aviateur Roland Garros.", "Les matchs se jouent sur trois courts principaux : Philippe-Chatrier, doté d'un toit rétractable, Suzanne-Lenglen et Simonne-Mathieu, installé au milieu des serres d'Auteuil. Les billets sont vendus par la Fédération Française de Tennis, en plusieurs phases."],
+      "facts": [["Discipline", "Tennis"], ["Surface", "Terre battue"], ["Niveau", "Tournoi du Grand Chelem"], ["Court central", "Philippe-Chatrier"]]
+    },
+    "Hellfest 2027": {
+      "about": ["Né en 2006, le Hellfest s'est imposé comme l'un des plus grands festivals de metal d'Europe. Il rassemble chaque année des dizaines de milliers de festivaliers par jour à Clisson, dans le vignoble nantais.", "Six scènes couvrent tous les styles : les deux Mainstages pour les têtes d'affiche, et les scènes Altar, Temple, Valley et Warzone pour le death, le black, le stoner ou le punk. Les pass s'écoulent en général en quelques heures."],
+      "facts": [["Genre", "Metal, hard rock, punk"], ["Création", "2006"], ["Scènes", "6"], ["Durée", "4 jours"]]
+    },
+    "Charli xcx à The O2": {
+      "performers": ["Charli xcx"],
+      "about": ["Née en 1992 à Cambridge, Charli xcx s'est d'abord fait connaître avec « I Love It » et « Boom Clap », avant de devenir une figure de la pop d'avant-garde. Son album « Brat », sorti en 2024, a été un phénomène culturel mondial et lui a valu plusieurs Brit Awards."],
+      "facts": [["Genre", "Pop, électro-pop"], ["Dates", "19 et 20 février 2027"], ["Titres connus", "« 360 », « Von dutch », « Boom Clap »"]]
+    },
+    "ENHYPEN à The O2": {
+      "performers": ["ENHYPEN"],
+      "about": ["ENHYPEN est un groupe sud-coréen de sept membres — Jungwon, Heeseung, Jay, Jake, Sunghoon, Sunoo et Ni-ki — formé en 2020 à l'issue de l'émission « I-Land ». Il compte parmi les groupes de K-pop les plus suivis de sa génération, avec une communauté de fans surnommée ENGENE."],
+      "facts": [["Genre", "K-pop"], ["Formation", "2020"], ["Dates", "8 et 9 mars 2027"]]
+    },
+    "Semaine verte internationale (Grüne Woche)": {
+      "about": ["Organisée à Berlin depuis 1926, la Semaine verte internationale (Internationale Grüne Woche) est l'un des plus anciens et des plus grands salons ouverts au public consacrés à l'alimentation, à l'agriculture et à l'horticulture.", "Les halls réunissent des producteurs de toutes les régions d'Allemagne et de nombreux pays : on y vient surtout pour goûter et acheter des spécialités, mais aussi pour les animaux de la ferme et les jardins éphémères."],
+      "facts": [["Type", "Salon ouvert au public"], ["Création", "1926"], ["Thèmes", "Alimentation, agriculture, horticulture"]]
+    },
+    "André Rieu à l'Uber Arena": {
+      "performers": ["André Rieu", "Johann Strauss Orchestra"],
+      "about": ["Né en 1949 à Maastricht, le violoniste André Rieu a fondé en 1987 le Johann Strauss Orchestra, avec lequel il parcourt le monde. Surnommé le « roi de la valse », il propose des concerts festifs où se mêlent valses viennoises, airs d'opéra et musiques de film."],
+      "facts": [["Genre", "Musique classique populaire, valses"], ["Orchestre", "Johann Strauss Orchestra"], ["Horaire", "19 h 30"]]
+    },
+    "Marathon de Berlin 2027": {
+      "about": ["Couru depuis 1974, le Marathon de Berlin fait partie des World Marathon Majors. Son parcours très plat en fait le plus rapide du monde : de nombreux records du monde y ont été battus, dont celui d'Eliud Kipchoge en 2 h 01 min 09 s en 2022.", "Les coureurs partent de la Straße des 17. Juni, traversent les principaux quartiers de la ville et franchissent la porte de Brandebourg juste avant la ligne d'arrivée. Les dossards sont attribués en grande partie par tirage au sort."],
+      "facts": [["Distance", "42,195 km"], ["Première édition", "1974"], ["Circuit", "World Marathon Majors"], ["Spectateurs", "Accès libre le long du parcours"]]
+    },
+    "Muse au Movistar Arena": {
+      "performers": ["Muse"],
+      "about": ["Formé en 1994 à Teignmouth, dans le Devon, Muse réunit Matthew Bellamy, Chris Wolstenholme et Dominic Howard. Le trio s'est imposé comme l'un des plus grands groupes de rock de scène, réputé pour ses concerts spectaculaires."],
+      "facts": [["Genre", "Rock"], ["Dates", "19 et 20 janvier 2027"], ["Titres connus", "« Uprising », « Starlight », « Supermassive Black Hole »"]]
+    },
+    "Finale de la Ligue des champions 2027": {
+      "about": ["La finale de la Ligue des champions de l'UEFA désigne chaque année le meilleur club d'Europe. L'édition 2027 se joue au stade Metropolitano de Madrid, qui avait déjà accueilli la finale en 2019.", "Les billets sont vendus par l'UEFA, principalement par tirage au sort, et une part importante est réservée aux supporters des deux clubs finalistes."],
+      "facts": [["Discipline", "Football"], ["Compétition", "Ligue des champions de l'UEFA"], ["Billets", "Vente par l'UEFA, sur tirage au sort"]]
+    },
+    "Mad Cool Festival 2027": {
+      "about": ["Créé en 2016, Mad Cool est devenu en quelques années l'un des grands festivals d'été européens, avec une programmation rock, pop et électro réunissant têtes d'affiche internationales et découvertes.", "Il se tient à l'Iberdrola Music, un espace en plein air du quartier de Villaverde, au sud de Madrid. Les concerts commencent en fin d'après-midi et se prolongent tard dans la nuit, pour éviter la chaleur de juillet."],
+      "facts": [["Genre", "Rock, pop, électro"], ["Création", "2016"], ["Format", "Soirée d'ouverture puis 3 jours"]]
+    },
+    "Primavera Sound Barcelona 2027": {
+      "about": ["Né en 2001, Primavera Sound est l'un des festivals les plus influents d'Europe, reconnu pour une programmation exigeante qui mêle rock indépendant, pop, hip-hop et musiques électroniques.", "Il occupe le Parc del Fòrum, vaste esplanade au bord de la Méditerranée. Les concerts débutent en fin d'après-midi et les dernières scènes ferment à l'aube."],
+      "facts": [["Genre", "Rock indépendant, pop, électro"], ["Création", "2001"], ["Cadre", "En plein air, au bord de la mer"]]
+    },
+    "Sónar Barcelona 2027": {
+      "about": ["Fondé en 1994, Sónar est le festival de référence des musiques électroniques et de la création numérique. Il associe concerts et DJ sets à des installations, des conférences et des démonstrations technologiques."],
+      "facts": [["Genre", "Musiques électroniques, arts numériques"], ["Création", "1994"], ["Durée", "3 jours"]]
+    },
+    "Max Pezzali au Palazzo dello Sport": {
+      "performers": ["Max Pezzali"],
+      "about": ["Né en 1967 à Pavie, Max Pezzali a marqué la pop italienne des années 1990 comme chanteur du groupe 883, avec des tubes générationnels comme « Hanno ucciso l'Uomo Ragno », « Come mai » et « Gli anni », avant de poursuivre en solo. Ses concerts sont de grands karaokés collectifs."],
+      "facts": [["Genre", "Pop italienne"], ["Format", "Série de dix concerts"], ["Titres connus", "« Come mai », « Gli anni », « Hanno ucciso l'Uomo Ragno »"]]
+    },
+    "Sfera Ebbasta au Palazzo dello Sport": {
+      "performers": ["Sfera Ebbasta"],
+      "about": ["De son vrai nom Gionata Boschetti, né en 1992 près de Milan, Sfera Ebbasta est la figure de proue de la trap italienne. Ses albums « Rockstar », « Famoso » et « X2VR » ont battu des records d'écoute en Italie."],
+      "facts": [["Genre", "Rap, trap"], ["Dates", "2 et 3 février 2027"]]
+    },
+    "Sfera Ebbasta à l'Unipol Dome": {
+      "performers": ["Sfera Ebbasta"],
+      "about": ["De son vrai nom Gionata Boschetti, Sfera Ebbasta a grandi à Cinisello Balsamo, dans la banlieue de Milan, et s'est imposé comme la figure de proue de la trap italienne avec les albums « Rockstar », « Famoso » et « X2VR ». Ces trois soirées sont pour lui des concerts à domicile."],
+      "facts": [["Genre", "Rap, trap"], ["Dates", "5, 6 et 7 février 2027"]]
+    },
+    "Max Pezzali à l'Unipol Forum": {
+      "performers": ["Max Pezzali"],
+      "about": ["Ancien chanteur du groupe 883, Max Pezzali est l'une des voix les plus populaires de la pop italienne. Né à Pavie, à une trentaine de kilomètres de Milan, il reprend sur scène les tubes qui ont marqué les années 1990, de « Come mai » à « Gli anni »."],
+      "facts": [["Genre", "Pop italienne"], ["Dates", "17, 18, 23, 24 et 25 mars 2027"]]
+    },
+    "Nothing But Thieves au Ziggo Dome": {
+      "performers": ["Nothing But Thieves"],
+      "about": ["Formé en 2012 à Southend-on-Sea, dans l'Essex, Nothing But Thieves est un groupe de rock alternatif britannique porté par la voix de Conor Mason. Il est particulièrement populaire aux Pays-Bas, où l'un de ses titres les plus connus s'intitule justement « Amsterdam »."],
+      "facts": [["Genre", "Rock alternatif"], ["Dates", "15 et 16 janvier 2027"], ["Titres connus", "« Amsterdam », « Sorry », « Impossible »"]]
+    },
+    "Fête du Roi (Koningsdag)": {
+      "about": ["Le Koningsdag célèbre chaque 27 avril l'anniversaire du roi Willem-Alexander. C'est la plus grande fête populaire des Pays-Bas : tout le pays s'habille en orange, couleur de la maison royale.", "À Amsterdam, les rues se transforment en immense marché aux puces, le vrijmarkt, où chacun peut vendre librement, tandis que les canaux se remplissent de bateaux. La fête commence dès la veille au soir avec la Koningsnacht."],
+      "facts": [["Type", "Fête nationale populaire"], ["Date", "Chaque 27 avril"], ["Entrée", "Libre, dans toute la ville"], ["Code couleur", "Orange"]]
+    },
+    "Amsterdam Dance Event 2027": {
+      "about": ["Créé en 1996, l'Amsterdam Dance Event (ADE) est à la fois un festival et le principal rendez-vous professionnel des musiques électroniques. Pendant cinq jours, des centaines de soirées et de concerts ont lieu dans les clubs, salles et lieux insolites de la ville.", "Chaque événement a sa propre billetterie : il n'existe pas de pass unique donnant accès à toutes les soirées."],
+      "facts": [["Genre", "Musiques électroniques"], ["Création", "1996"], ["Format", "Soirées dans toute la ville, conférences le jour"]]
+    },
+    "Foire du Livre de Bruxelles 2027": {
+      "about": ["La Foire du Livre de Bruxelles est le grand rendez-vous annuel du livre en Belgique francophone. Pendant quatre jours, elle réunit éditeurs, auteurs et lecteurs autour de rencontres, de débats et de séances de dédicaces, sur le site de Tour & Taxis."],
+      "facts": [["Type", "Salon du livre"], ["Durée", "4 jours"], ["Entrée", "Gratuite, sur inscription"]]
+    },
+    "Muse à la MEO Arena": {
+      "performers": ["Muse"],
+      "about": ["Formé en 1994 dans le Devon, le trio britannique Muse — Matthew Bellamy, Chris Wolstenholme et Dominic Howard — est réputé pour ses concerts spectaculaires et ses hymnes rock repris par des salles entières."],
+      "facts": [["Genre", "Rock"], ["Titres connus", "« Uprising », « Starlight », « Knights of Cydonia »"]]
+    },
+    "NOS Alive 2027": {
+      "about": ["Lancé en 2007, NOS Alive est le festival d'été le plus connu du Portugal. Il se tient à Algés, au bord du Tage, à quelques kilomètres du centre de Lisbonne, avec une programmation dominée par le rock, la pop et l'électro."],
+      "facts": [["Genre", "Rock, pop, électro"], ["Création", "2007"], ["Durée", "3 jours"]]
+    },
+    "Concert du Nouvel An de l'Orchestre philharmonique de Vienne": {
+      "performers": ["Orchestre philharmonique de Vienne"],
+      "about": ["Donné chaque 1er janvier dans la salle dorée du Musikverein, le Concert du Nouvel An est consacré à la musique de la famille Strauss et de ses contemporains. Il se termine traditionnellement par « Le Beau Danube bleu » et la « Marche de Radetzky », que le public accompagne en tapant des mains.", "Les places sont si demandées qu'elles sont attribuées par tirage au sort, sur inscription auprès de l'orchestre près d'un an à l'avance."],
+      "facts": [["Genre", "Musique classique"], ["Date", "Chaque 1er janvier"], ["Billets", "Attribués par tirage au sort"], ["Diffusion", "Retransmis à la télévision dans le monde entier"]]
+    },
+    "Bal de l'Opéra de Vienne 2027": {
+      "about": ["Le Bal de l'Opéra est le plus prestigieux des bals viennois. Il a lieu chaque année le jeudi précédant le mercredi des Cendres : pour une nuit, le parterre de l'Opéra d'État est transformé en piste de danse.", "La soirée s'ouvre avec l'entrée des jeunes débutants et débutantes, avant que la piste ne soit ouverte à tous. La tenue est strictement codifiée : robe longue pour les femmes, frac pour les hommes."],
+      "facts": [["Type", "Bal"], ["Tenue exigée", "Frac et robe longue"], ["Tradition", "Ouverture par les débutants"]]
+    },
+    "Marathon de Vienne 2027": {
+      "about": ["Organisé depuis 1984, le Vienna City Marathon est le plus grand événement sportif d'Autriche. Le départ est donné sur le pont Reichsbrücke, au-dessus du Danube ; le parcours passe par le Prater, longe le château de Schönbrunn et s'achève sur le Ring, au cœur du centre historique."],
+      "facts": [["Distance", "42,195 km"], ["Première édition", "1984"], ["Spectateurs", "Accès libre le long du parcours"]]
+    },
+    "Donauinselfest 2027": {
+      "about": ["Organisé depuis 1984 sur l'île du Danube, le Donauinselfest est l'un des plus grands festivals en plein air d'Europe et son entrée est entièrement gratuite. Pendant trois jours, de nombreuses scènes accueillent pop, rock, électro, schlager et artistes autrichiens."],
+      "facts": [["Genre", "Pop, rock, électro"], ["Création", "1984"], ["Entrée", "Gratuite"], ["Durée", "3 jours"]]
+    },
+    "Jean-Michel Jarre aux Nuits de Fourvière": {
+      "performers": ["Jean-Michel Jarre"],
+      "about": ["Né à Lyon en 1948, Jean-Michel Jarre est l'un des pionniers de la musique électronique. Son album « Oxygène » (1976) s'est vendu à des millions d'exemplaires, et ses concerts géants en plein air, de la place de la Concorde à Houston ou Moscou, ont réuni des foules record. Il joue ici dans sa ville natale.", "Les Nuits de Fourvière, créées en 1946, investissent chaque été les théâtres romains de la colline de Fourvière. Tradition du festival : à la fin du spectacle, le public lance ses coussins vers la scène."],
+      "facts": [["Genre", "Musique électronique"], ["Dates", "15 et 16 juillet 2027"], ["Cadre", "Théâtre antique en plein air"]]
+    },
+    "Festival de Cannes 2027": {
+      "about": ["Créé en 1946, le Festival de Cannes est le plus célèbre festival de cinéma du monde. Sa plus haute récompense, la Palme d'or, distingue le meilleur film de la compétition officielle, projetée dans le Grand Théâtre Lumière du Palais des Festivals.", "Les projections officielles sont réservées aux professionnels accrédités et aux invités, mais le public peut assister à la montée des marches depuis la Croisette et aux séances gratuites du Cinéma de la Plage. Des accréditations spécifiques existent pour les jeunes cinéphiles."],
+      "facts": [["Type", "Festival international du film"], ["Création", "1946"], ["Récompense", "Palme d'or"], ["Accès", "Sur accréditation ; séances gratuites en plein air"]]
+    },
+    "Super Bowl LXI": {
+      "about": ["Le Super Bowl est la finale du championnat de football américain (NFL) et, chaque année, l'émission la plus regardée de la télévision américaine. Le match oppose les champions des conférences AFC et NFC ; son spectacle de la mi-temps est un événement en soi.", "Le SoFi Stadium accueille la finale pour la deuxième fois, après le Super Bowl LVI en 2022. Les billets, très rares, sont vendus par la NFL et ses partenaires officiels."],
+      "facts": [["Discipline", "Football américain"], ["Coup d'envoi", "15 h 30, heure du Pacifique"], ["Billets", "Vente par la NFL et ses partenaires"]]
+    },
+    "BIGBANG au SoFi Stadium": {
+      "performers": ["BIGBANG"],
+      "about": ["Lancé en 2006 par le label YG Entertainment, BIGBANG est l'un des groupes qui ont fait connaître la K-pop dans le monde entier, avec des titres comme « Fantastic Baby », « Bang Bang Bang » et « Haru Haru ». Le groupe est mené par G-Dragon, aux côtés de Taeyang et Daesung."],
+      "facts": [["Genre", "K-pop"], ["Débuts", "2006"], ["Titres connus", "« Fantastic Baby », « Bang Bang Bang »"]]
+    },
+    "Coachella 2027": {
+      "about": ["Créé en 1999, le Coachella Valley Music and Arts Festival est le festival de musique le plus médiatisé au monde. Il se déroule sur les pelouses de l'Empire Polo Club, à Indio, sur deux week-ends à la programmation identique.", "Outre les têtes d'affiche pop, rock, hip-hop et électro, le festival est connu pour ses installations artistiques monumentales. Les concerts des scènes principales sont retransmis en direct en ligne."],
+      "facts": [["Genre", "Pop, rock, hip-hop, électro"], ["Création", "1999"], ["Format", "Deux week-ends de 3 jours"], ["Climat", "Désertique : journées très chaudes, nuits fraîches"]]
+    },
+    "NBA All-Star Game 2027": {
+      "about": ["Le All-Star Game réunit chaque année en février les meilleurs joueurs de la NBA. Le match clôt un week-end entier de festivités, avec notamment le match des jeunes talents, le concours de tirs à trois points et le concours de dunks.", "Phoenix accueille l'événement pour la quatrième fois, après 1975, 1995 et 2009."],
+      "facts": [["Discipline", "Basket-ball"], ["Week-end", "Du 19 au 21 février 2027"], ["Au programme", "Match des étoiles, concours de dunks et de tirs à trois points"]]
+    },
+    "Dancing with the Stars: Live! au Madison Square Garden": {
+      "about": ["« Dancing with the Stars » est la version américaine de l'émission qui associe célébrités et danseurs professionnels. Sa tournée « Live! » reprend sur scène les chorégraphies les plus marquantes de la saison, interprétées par les danseurs de l'émission."],
+      "facts": [["Genre", "Spectacle de danse"], ["Horaire", "19 h 30"]]
+    },
+    "Semi-marathon de New York 2027": {
+      "about": ["Organisé par les New York Road Runners, le semi-marathon de New York relie Brooklyn à Manhattan. Il offre aux coureurs un privilège rare : traverser Times Square, fermé à la circulation pour l'occasion, avant de finir dans Central Park."],
+      "facts": [["Distance", "21,1 km"], ["Arrivée", "Central Park"], ["Spectateurs", "Accès libre le long du parcours"]]
+    },
+    "Marathon de New York 2027": {
+      "about": ["Couru pour la première fois en 1970, le marathon de New York est le plus grand du monde, avec plus de 50 000 arrivants. Il a lieu chaque année le premier dimanche de novembre et fait partie des World Marathon Majors.", "Le départ est donné sur le pont Verrazzano-Narrows, à Staten Island. Le parcours traverse ensuite Brooklyn, le Queens, le Bronx et Manhattan, avant l'arrivée dans Central Park. Les dossards s'obtiennent par tirage au sort, par qualification ou en courant pour une association."],
+      "facts": [["Distance", "42,195 km"], ["Première édition", "1970"], ["Circuit", "World Marathon Majors"], ["Spectateurs", "Accès libre le long du parcours"]]
+    },
+    "Match des étoiles de la MLB 2027": {
+      "about": ["Le All-Star Game oppose chaque été les meilleurs joueurs de la Ligue américaine et de la Ligue nationale de baseball. La veille, le Home Run Derby, concours de coups de circuit, est l'un des moments les plus populaires de la saison.", "Wrigley Field, antre des Chicago Cubs, n'avait plus accueilli le match des étoiles depuis 1990."],
+      "facts": [["Discipline", "Baseball"], ["La veille", "Home Run Derby"], ["Stade", "L'un des plus anciens des ligues majeures"]]
+    }
+  },
+  "venues": {
+    "Accor Arena": { "about": "Inaugurée en 1984 sous le nom de Palais omnisports de Paris-Bercy, l'Accor Arena est la plus grande salle couverte de Paris intra-muros. Reconnaissable à ses façades de pelouse inclinées, elle accueille concerts, basket, tennis et grands spectacles.", "capacity": "Jusqu'à 20 000 places environ", "opened": "1984", "transit": "Métro lignes 6 et 14, station Bercy" },
+    "Paris La Défense Arena": { "about": "Ouverte en 2017 à Nanterre, au pied du quartier d'affaires de La Défense, c'est la plus grande salle de spectacle d'Europe. Elle est aussi le stade du club de rugby du Racing 92.", "capacity": "Jusqu'à 40 000 places en concert", "opened": "2017", "transit": "Métro ligne 1 et RER A, station La Défense" },
+    "L'Olympia": { "about": "Fondé en 1893 boulevard des Capucines, l'Olympia est le plus ancien music-hall de Paris encore en activité. Sa façade aux lettres rouges a vu passer Édith Piaf, les Beatles, Jacques Brel et la plupart des grands noms de la chanson.", "capacity": "Environ 2 000 places", "opened": "1893", "transit": "Métro stations Opéra ou Madeleine" },
+    "Stade Roland-Garros": { "about": "Construit en 1928 à la porte d'Auteuil, le stade Roland-Garros est le temple du tennis sur terre battue. Son court central, le Philippe-Chatrier, dispose d'un toit rétractable.", "capacity": "Environ 15 000 places sur le court Philippe-Chatrier", "opened": "1928", "transit": "Métro ligne 10, station Porte d'Auteuil ; ligne 9, station Michel-Ange – Molitor" },
+    "The O2": { "about": "Installée sous l'ancien Dôme du Millénaire, sur la péninsule de Greenwich, The O2 a ouvert en 2007 et figure parmi les salles les plus fréquentées au monde.", "capacity": "Environ 20 000 places", "opened": "2007", "transit": "Métro Jubilee line, station North Greenwich" },
+    "Messe Berlin": { "about": "Le parc des expositions de Berlin s'étend au pied de la Funkturm, la tour radio de la ville, dans le quartier de Charlottenburg.", "transit": "S-Bahn stations Messe Süd et Messe Nord/ICC ; métro U2, station Kaiserdamm" },
+    "Uber Arena": { "about": "Ouverte en 2008 au bord de la Spree, face à l'East Side Gallery, cette salle polyvalente accueille les grandes tournées ainsi que les matchs de hockey sur glace et de basket des clubs berlinois.", "capacity": "Environ 17 000 places", "opened": "2008", "transit": "S-Bahn et métro, station Warschauer Straße ; S-Bahn Ostbahnhof" },
+    "Movistar Arena": { "about": "Située dans le quartier de Salamanca, cette salle — longtemps appelée Palacio de Deportes puis WiZink Center — est la principale arène couverte de Madrid pour les concerts et le basket.", "capacity": "Environ 17 000 places", "transit": "Métro stations Goya et O'Donnell" },
+    "Estadio Metropolitano": { "about": "Stade de l'Atlético de Madrid depuis 2017, le Metropolitano se trouve à l'est de la ville. Il a accueilli la finale de la Ligue des champions en 2019.", "capacity": "Environ 70 000 places", "opened": "2017", "transit": "Métro ligne 7, station Estadio Metropolitano" },
+    "Iberdrola Music": { "about": "Vaste espace de concerts en plein air aménagé dans le quartier de Villaverde, au sud de Madrid.", "transit": "Métro ligne 3, station Villaverde Alto" },
+    "Parc del Fòrum": { "about": "Grande esplanade en bord de mer aménagée pour le Forum universel des cultures de 2004, à l'extrémité nord du littoral barcelonais.", "transit": "Métro ligne 4, station El Maresme | Fòrum ; tramway T4" },
+    "Palazzo dello Sport": { "about": "Conçu par Pier Luigi Nervi et Marcello Piacentini pour les Jeux olympiques de 1960, le Palazzo dello Sport est la grande salle couverte de Rome, dans le quartier de l'EUR. Sa coupole de béton est un classique de l'architecture du XXe siècle.", "capacity": "Environ 11 000 places", "opened": "1960", "transit": "Métro ligne B, station EUR Palasport" },
+    "Unipol Forum": { "about": "Située à Assago, aux portes de Milan, cette salle est depuis les années 1990 la principale arène de concerts de la région et le terrain du club de basket de l'Olimpia Milano.", "capacity": "Environ 12 000 places", "opened": "1990", "transit": "Métro ligne M2, station Assago Milanofiori Forum" },
+    "Ziggo Dome": { "about": "Ouvert en 2012 à côté de la Johan Cruijff ArenA, le Ziggo Dome a été conçu spécialement pour la musique amplifiée et est réputé pour son acoustique.", "capacity": "Environ 17 000 places", "opened": "2012", "transit": "Métro et train, station Amsterdam Bijlmer ArenA" },
+    "Tour & Taxis": { "about": "Ancien site douanier et ferroviaire du début du XXe siècle, Tour & Taxis a été reconverti en lieu d'événements, de bureaux et de commerces, le long du canal de Bruxelles.", "transit": "À une quinzaine de minutes à pied de la gare du Nord ; bus et tramway" },
+    "MEO Arena": { "about": "Construite pour l'Exposition universelle de 1998 dans le quartier du Parque das Nações, la MEO Arena est la plus grande salle couverte du Portugal.", "capacity": "Environ 20 000 places", "opened": "1998", "transit": "Métro ligne rouge et trains, station Oriente" },
+    "Passeio Marítimo de Algés": { "about": "Promenade au bord du Tage, à l'ouest de Lisbonne, transformée chaque été en site de festival.", "transit": "Train de la ligne de Cascais depuis Cais do Sodré, gare d'Algés" },
+    "Musikverein": { "about": "Inauguré en 1870, le Musikverein abrite la Grande Salle dorée, considérée comme l'une des meilleures salles de concert du monde pour son acoustique. C'est la résidence de l'Orchestre philharmonique de Vienne.", "capacity": "Environ 1 700 places assises dans la Grande Salle", "opened": "1870", "transit": "Métro U1, U2 et U4, station Karlsplatz" },
+    "Opéra d'État de Vienne (Wiener Staatsoper)": { "about": "Inauguré en 1869 sur le Ring, l'Opéra d'État de Vienne est l'une des plus grandes maisons d'opéra au monde, avec des représentations presque chaque soir de la saison.", "opened": "1869", "transit": "Métro U1, U2 et U4, station Karlsplatz" },
+    "Donauinsel": { "about": "Longue île artificielle d'une vingtaine de kilomètres entre le Danube et le Nouveau Danube, la Donauinsel est le grand espace de loisirs des Viennois.", "transit": "Métro U1, station Donauinsel ; U6, station Neue Donau" },
+    "Grand Théâtre de Fourvière": { "about": "Construit à l'époque romaine sur la colline de Fourvière, c'est l'un des plus anciens théâtres antiques de France. Il fait partie du site historique de Lyon inscrit au patrimoine mondial de l'UNESCO.", "capacity": "Environ 4 500 places", "transit": "Funiculaire depuis Vieux Lyon, stations Minimes ou Fourvière" },
+    "Palais des Festivals et des Congrès": { "about": "Inauguré en 1982 sur la Croisette, le Palais des Festivals abrite le Grand Théâtre Lumière et ses célèbres marches recouvertes d'un tapis rouge.", "capacity": "Environ 2 300 places dans le Grand Théâtre Lumière", "opened": "1982", "transit": "À quelques minutes à pied de la gare de Cannes" },
+    "SoFi Stadium": { "about": "Ouvert en 2020 à Inglewood, près de l'aéroport de Los Angeles, le SoFi Stadium est le stade des Rams et des Chargers. Son toit translucide et son écran circulaire géant en font l'une des enceintes les plus modernes du monde.", "capacity": "Environ 70 000 places", "opened": "2020", "transit": "Navettes depuis le métro les jours d'événement ; stationnement sur réservation" },
+    "Empire Polo Club": { "about": "Club de polo de la vallée de Coachella dont les vastes pelouses accueillent chaque printemps les festivals Coachella et Stagecoach.", "transit": "En voiture ou par les navettes du festival" },
+    "Madison Square Garden": { "about": "Surnommé « l'arène la plus célèbre du monde », le Madison Square Garden occupe depuis 1968 son emplacement actuel, au-dessus de la gare de Penn Station, en plein Manhattan. C'est la salle des Knicks et des Rangers.", "capacity": "Environ 20 000 places", "opened": "1968", "transit": "Métro et trains, station 34th Street – Penn Station" },
+    "Wrigley Field": { "about": "Inauguré en 1914, Wrigley Field est l'un des plus anciens stades de baseball des ligues majeures, célèbre pour le lierre qui recouvre les murs du champ extérieur.", "capacity": "Environ 41 000 places", "opened": "1914", "transit": "Métro ligne rouge, station Addison" },
+    "Quai Jacques-Cartier, Vieux-Port de Montréal": { "about": "Quai du Vieux-Port de Montréal, au bord du fleuve Saint-Laurent, au pied du Vieux-Montréal.", "transit": "Métro ligne orange, station Champ-de-Mars" }
+  }
+}
