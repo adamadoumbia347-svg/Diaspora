@@ -31,7 +31,8 @@ const events = rawEvents.map((e) => {
   return {
     ...e, slug, startDate: start, endDate: end,
     citySlug: slugify(e.city),
-    past: (end || start) < NOW,
+    allDay: e.start.length === 10, // date sans heure : "2027-01-14"
+    past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
     url: `/evenement/${slug}/`,
   };
 }).sort((a, b) => a.startDate - b.startDate);
@@ -41,10 +42,23 @@ const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, na
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
 // ---------- Formatage ----------
-const fmtDate = (e, opts) => new Intl.DateTimeFormat('fr-FR', { timeZone: e.timezone || 'UTC', ...opts }).format(e.startDate);
-const dateLong = (e) => fmtDate(e, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const dateShort = (e) => fmtDate(e, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const timeOf = (e) => fmtDate(e, { hour: '2-digit', minute: '2-digit' });
+const fmtDate = (e, opts, d = e.startDate, iso = e.start) =>
+  new Intl.DateTimeFormat('fr-FR', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
+const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
+const timeOf = (e) => (e.allDay ? '' : fmtDate(e, { hour: '2-digit', minute: '2-digit' }));
+// Événement sur plusieurs jours (plus de 24 h) : « du 14 janvier au 6 février 2027 ».
+const multiDay = (e) => e.endDate && e.endDate - e.startDate >= 864e5;
+function when(e, long) {
+  if (multiDay(e)) {
+    const sameYear = fmtDate(e, { year: 'numeric' }) === fmtDate(e, { year: 'numeric' }, e.endDate, e.end);
+    const o = long ? DAY : { day: 'numeric', month: 'short', year: 'numeric' };
+    const from = fmtDate(e, sameYear ? { day: o.day, month: o.month } : o);
+    return `Du ${from} au ${fmtDate(e, o, e.endDate, e.end)}`;
+  }
+  const d = fmtDate(e, long ? { weekday: 'long', ...DAY } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const t = timeOf(e);
+  return t ? `${d}${long ? ' à ' : ' · '}${t}` : d;
+}
 const priceOf = (e) => {
   if (e.price === 0) return 'Gratuit';
   if (e.price == null) return '';
@@ -134,7 +148,7 @@ function card(e) {
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
-      <p class="card-date"><time datetime="${esc(e.start)}">${esc(dateShort(e))} · ${esc(timeOf(e))}</time></p>
+      <p class="card-date"><time datetime="${esc(e.start)}">${esc(when(e))}</time></p>
       <p class="card-foot"><span>${esc(e.venue)}</span><strong>${esc(priceOf(e))}</strong></p>
     </div>
   </a>
@@ -288,8 +302,8 @@ for (const e of events) {
   const others = upcoming.filter((o) => o.slug !== e.slug && (o.citySlug === e.citySlug || o.category === e.category)).slice(0, 3);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
-    title: `${e.title} — ${e.city}, ${fmtDate(e, { day: 'numeric', month: 'long', year: 'numeric' })} | ${config.name}`,
-    description: `${e.title} à ${e.city} (${e.venue}), ${dateLong(e)} à ${timeOf(e)}. ${e.description}`.slice(0, 300),
+    title: `${e.title} — ${e.city}, ${fmtDate(e, DAY)} | ${config.name}`,
+    description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true)}. ${e.description}`.slice(0, 300),
     pathname: e.url,
     noindex: !!e.demo,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
@@ -301,12 +315,12 @@ for (const e of events) {
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
   <dl class="facts">
-    <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(dateLong(e))} à ${esc(timeOf(e))}</time></dd></div>
+    <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
     <div><dt>Prix</dt><dd>${esc(priceOf(e)) || 'Non communiqué'}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  ${e.ticketUrl && !e.past ? `<p><a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Réserver ma place</a></p>` : ''}
+  ${e.ticketUrl && !e.past ? `<p><a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a></p>` : ''}
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
 </article>
