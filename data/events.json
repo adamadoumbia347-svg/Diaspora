@@ -106,7 +106,10 @@
   "venue": "Avenue des Champs-Élysées (départ)",
   "address": "Avenue des Champs-Élysées, 75008 Paris",
   "start": "2027-04-04",
-  "description": "La 50e édition du Marathon de Paris : 42,195 km à travers la capitale, des Champs-Élysées aux bois de Vincennes et de Boulogne, avec des dizaines de milliers de coureurs."
+  "description": "La 50e édition du Marathon de Paris : 42,195 km à travers la capitale, des Champs-Élysées aux bois de Vincennes et de Boulogne, avec des dizaines de milliers de coureurs.",
+  "image": "/assets/img/avenue-des-champs-elysees.jpg",
+  "imageCredit": "Photo : SoWhat — CC BY-SA 2.0, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:Avenue_des_Champs-%C3%89lys%C3%A9es%2C_Paris_3_October_2010.jpg"
  },
  {
   "title": "Roland-Garros 2027",
@@ -121,7 +124,10 @@
   "end": "2027-06-06",
   "ticketUrl": "https://www.rolandgarros.com/",
   "organizer": "Fédération Française de Tennis",
-  "description": "Le tournoi du Grand Chelem sur terre battue : deux semaines de tennis avec les meilleurs joueurs et joueuses du monde, porte d'Auteuil."
+  "description": "Le tournoi du Grand Chelem sur terre battue : deux semaines de tennis avec les meilleurs joueurs et joueuses du monde, porte d'Auteuil.",
+  "image": "/assets/img/stade-roland-garros.jpg",
+  "imageCredit": "Photo : sk4t — CC BY-SA 2.0, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:ND_DN_2006FO.jpg"
  },
  {
   "title": "Hellfest 2027",
@@ -217,7 +223,10 @@
   "address": "Straße des 17. Juni, 10557 Berlin",
   "start": "2027-09-26",
   "ticketUrl": "https://www.bmw-berlin-marathon.com/",
-  "description": "L'un des six marathons majeurs du monde et le parcours le plus rapide du circuit, avec une arrivée après la porte de Brandebourg."
+  "description": "L'un des six marathons majeurs du monde et le parcours le plus rapide du circuit, avec une arrivée après la porte de Brandebourg.",
+  "image": "/assets/img/porte-de-brandebourg.jpg",
+  "imageCredit": "Photo : Pierre-Selim Huard — CC BY 4.0, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:Berlin_-_0266_-_16052015_-_Brandenburger_Tor.jpg"
  },
  {
   "title": "Muse au Movistar Arena",
@@ -435,7 +444,10 @@
   "currency": "EUR",
   "ticketUrl": "https://flb.be/",
   "organizer": "Foire du Livre de Bruxelles",
-  "description": "Quatre jours de rencontres avec des auteurs, de dédicaces et de débats. L'entrée est annoncée gratuite, sur inscription obligatoire."
+  "description": "Quatre jours de rencontres avec des auteurs, de dédicaces et de débats. L'entrée est annoncée gratuite, sur inscription obligatoire.",
+  "image": "/assets/img/tour-et-taxis.jpg",
+  "imageCredit": "Photo : Torsade de Pointes — CC0, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:Bruxelles_Tour_et_Taxis1.psd.jpg"
  },
  {
   "title": "Muse à la MEO Arena",
@@ -495,7 +507,10 @@
   "address": "Opernring 2, 1010 Vienne",
   "start": "2027-02-04",
   "ticketUrl": "https://www.wiener-staatsoper.at/",
-  "description": "Le point d'orgue de la saison des bals viennois : l'Opéra se transforme en salle de bal le temps d'une nuit."
+  "description": "Le point d'orgue de la saison des bals viennois : l'Opéra se transforme en salle de bal le temps d'une nuit.",
+  "image": "/assets/img/opera-d-etat-de-vienne.jpg",
+  "imageCredit": "Photo : Diego Delso — CC BY-SA 4.0, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:%C3%93pera%2C_Viena%2C_Austria%2C_2020-01-31%2C_DD_76.jpg"
  },
  {
   "title": "Marathon de Vienne 2027",
@@ -563,7 +578,10 @@
   "end": "2027-05-22",
   "ticketUrl": "https://www.festival-cannes.com/",
   "organizer": "Festival de Cannes",
-  "description": "La 80e édition du plus célèbre festival de cinéma du monde, sur la Croisette. La sélection officielle est attendue mi-avril ; la Palme d'or sera remise le samedi 22 mai."
+  "description": "La 80e édition du plus célèbre festival de cinéma du monde, sur la Croisette. La sélection officielle est attendue mi-avril ; la Palme d'or sera remise le samedi 22 mai.",
+  "image": "/assets/img/palais-des-festivals-et-des-congres-de-cannes.jpg",
+  "imageCredit": "Photo : Timantha102938 — Public domain, via Wikimedia Commons",
+  "imageSource": "https://commons.wikimedia.org/wiki/File:Cannes_Palais_des_Festivals_et_des_Congr%C3%A8s.jpg"
  },
  {
   "title": "Super Bowl LXI",
