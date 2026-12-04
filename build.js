@@ -191,7 +191,7 @@ function eventLd(e) {
       '@type': 'Place', name: e.venue,
       address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: e.city, addressCountry: e.countryCode },
     },
-    ...(e.image && { image: [e.image] }),
+    ...(e.image && { image: [e.image.startsWith('/') ? abs(e.image) : e.image] }),
     ...(e.organizer && { organizer: { '@type': 'Organization', name: e.organizer } }),
   };
   if (e.price != null) {
@@ -216,7 +216,7 @@ const hasReal = (list) => list.some((e) => !e.demo);
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
-for (const f of fs.readdirSync(path.join(ROOT, 'src'))) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(DIST, 'assets', f));
+fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true });
 
 // Accueil
 write('/', layout({
@@ -325,6 +325,7 @@ for (const e of events) {
     jsonLd: e.demo ? [] : [eventLd(e)],
     body: `<article class="event">
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
   ${e.past ? '<p class="notice">Cet événement est terminé.</p>' : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
