@@ -125,6 +125,15 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
+${config.travelpayoutsScript ? `<script data-noptimize="1" data-cfasync="false" data-cmp-ab="2">
+(function () {
+  var script = document.createElement("script");
+  script.async = 1;
+  script.setAttribute("data-cmp-ab", "2");
+  script.src = ${JSON.stringify(config.travelpayoutsScript)};
+  document.head.appendChild(script);
+})();
+</script>` : ''}
 </head>
 <body>
 <header class="top">
@@ -145,6 +154,7 @@ ${body}
     <div>
       <strong class="foot-logo"><img src="/assets/logo.svg" alt="" width="28" height="28" loading="lazy">${esc(config.name)}</strong>
       <p>${esc(config.tagline)}.</p>
+      ${config.travelpayoutsScript ? '<p class="foot-note">Certains liens du site sont des liens d\'affiliation&nbsp;: ils peuvent nous valoir une commission, sans aucun surcoût pour vous.</p>' : ''}
     </div>
     <div>
       <strong>Catégories</strong>
@@ -678,8 +688,10 @@ write('/confidentialite/', layout({
   body: `<div class="prose"><h1>Confidentialité</h1>
 <p class="lead">${esc(config.name)} se consulte librement, sans compte ni inscription.</p>
 <h2>Données collectées</h2>
-<p>Le site ne vous demande aucune information personnelle et ne dépose pas de cookie publicitaire. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
+<p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
+<h2>Liens d'affiliation</h2>
+<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (hôtels, transports, activités). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
 <h2>Si vous nous écrivez</h2>

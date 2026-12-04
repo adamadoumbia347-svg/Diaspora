@@ -206,3 +206,4 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 .sheet th{width:34%;color:var(--mute);font-weight:650;font-size:.92rem}
 .countdown{display:inline-block;margin:0 0 6px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,var(--brand),var(--violet))}
 .facts a.plain{font-weight:650;color:inherit;font-size:1rem}
+.foot-note{font-size:.8rem;opacity:.7}
