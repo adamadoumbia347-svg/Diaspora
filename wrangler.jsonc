@@ -1,0 +1,13 @@
+// Configuration Cloudflare : le Worker "diaspora" sert le site statique généré dans dist/.
+{
+  "name": "diaspora",
+  "compatibility_date": "2025-01-01",
+  "build": {
+    "command": "node fetch-events.js && node build.js"
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
