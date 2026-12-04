@@ -5,7 +5,29 @@
   "affiliates": {
     "tiqets": {
       "default": "https://tiqets.tpm.lv/cvXAHg79",
-      "cities": {}
+      "cities": {
+        "paris": "https://www.tiqets.com/fr/activites-attractions-paris-c66746/",
+        "londres": "https://www.tiqets.com/fr/activites-attractions-londres-c67458/",
+        "rome": "https://www.tiqets.com/fr/activites-attractions-rome-c71631/",
+        "barcelone": "https://www.tiqets.com/fr/activites-attractions-barcelone-c66342/",
+        "amsterdam": "https://www.tiqets.com/fr/activites-attractions-amsterdam-c75061/",
+        "madrid": "https://www.tiqets.com/fr/activites-attractions-madrid-c66254/",
+        "vienne": "https://www.tiqets.com/fr/activites-attractions-vienne-c60335/",
+        "milan": "https://www.tiqets.com/fr/activites-attractions-milan-c71749/",
+        "lisbonne": "https://www.tiqets.com/fr/activites-attractions-lisbonne-c76528/",
+        "dublin": "https://www.tiqets.com/fr/activites-attractions-dublin-c68616/",
+        "bruxelles": "https://www.tiqets.com/fr/activites-attractions-bruxelles-c60843/",
+        "berlin": "https://www.tiqets.com/fr/les-choses-a-faire-a-berlin-c65144/",
+        "new-york": "https://www.tiqets.com/fr/activites-attractions-new-york-c260932/",
+        "los-angeles": "https://www.tiqets.com/fr/activites-attractions-los-angeles-c81810/",
+        "chicago": "https://www.tiqets.com/fr/activites-attractions-chicago-c80816/",
+        "miami": "https://www.tiqets.com/fr/activites-attractions-miami-c79868/",
+        "las-vegas": "https://www.tiqets.com/fr/activites-attractions-las-vegas-c82073/",
+        "montreal": "https://www.tiqets.com/fr/les-choses-a-faire-a-montreal-c25/",
+        "toronto": "https://www.tiqets.com/fr/les-choses-a-faire-a-toronto-c62492/",
+        "phoenix": "https://www.tiqets.com/fr/activites-attractions-phoenix-c81637/"
+      },
+      "deeplink": "https://tp.media/r?campaign_id=89&marker=789659&p=2074&sub_id=Allonsy&trs=611692&u="
     },
     "klook": {
       "default": "https://klook.tpm.lv/k2zJx0PA",

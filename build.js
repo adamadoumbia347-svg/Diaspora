@@ -433,7 +433,12 @@ ${content.categories[c.slug] ? `<section class="prose">
 function tiqetsBlock(citySlug, cityName) {
   const aff = config.affiliates || {};
   const links = PARTNERS.filter(([key]) => aff[key] && aff[key].default)
-    .map(([key, label]) => ({ label, url: aff[key].cities[citySlug] || aff[key].default, local: !!aff[key].cities[citySlug] }));
+    .map(([key, label]) => {
+      const page = aff[key].cities[citySlug];
+      // Une page de ville passe par le lien de suivi du partenaire (deeplink) quand il est configuré.
+      const url = page ? (aff[key].deeplink && !page.includes('tpm.lv') ? aff[key].deeplink + encodeURIComponent(page) : page) : aff[key].default;
+      return { label, url, local: !!page };
+    });
   if (!links.length) return '';
   const inCity = links.some((l) => l.local) ? ` à ${esc(cityName)}` : '';
   return `<aside class="partner">
