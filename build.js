@@ -645,9 +645,10 @@ write('/mentions-legales/', layout({
 <h2>Éditeur du site</h2>
 <table class="sheet"><tbody>
 ${[
-    ['Société', L.company],
+    [L.form ? 'Société' : 'Éditeur', L.company],
+    ['Statut', L.status],
     ['Forme juridique', L.form],
-    ['Pays d\'établissement', L.country],
+    ['Pays', L.country],
     ['Siège social', L.address],
     ['Numéro de TVA (Partita IVA)', L.vat],
     ['Immatriculation (registre des entreprises / REA)', L.registration],
