@@ -369,7 +369,7 @@ write('/publier/', layout({
   </div>
   <div class="row">
     ${field('Prix', '<input name="prix" placeholder="0 si gratuit">')}
-    ${field('Devise', '<input name="devise" placeholder="EUR, XOF, CAD…">')}
+    ${field('Devise', '<input name="devise" placeholder="EUR, USD, CAD…">')}
   </div>
   ${field('Lien de billetterie', '<input name="billetterie" type="url" placeholder="https://">', '(facultatif)')}
   ${field('Description', '<textarea name="description" rows="5" required></textarea>')}

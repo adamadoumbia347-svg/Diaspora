@@ -40,19 +40,6 @@
   "description": "Le groupe de reggae français Danakil se produit sur la scène mythique de l'Olympia."
  },
  {
-  "title": "Fally Ipupa au stade Félix-Houphouët-Boigny",
-  "category": "concerts",
-  "city": "Abidjan",
-  "country": "Côte d'Ivoire",
-  "countryCode": "CI",
-  "timezone": "Africa/Abidjan",
-  "venue": "Stade Félix-Houphouët-Boigny",
-  "address": "Le Plateau, Abidjan",
-  "start": "2026-12-24",
-  "end": "2026-12-25",
-  "description": "La star congolaise Fally Ipupa donne deux concerts au stade Félix-Houphouët-Boigny d'Abidjan, les 24 et 25 décembre 2026, pour les fêtes de fin d'année."
- },
- {
   "title": "All Star Game LNB 2027",
   "category": "sport",
   "city": "Paris",
@@ -65,18 +52,6 @@
   "ticketUrl": "https://www.accorarena.com/",
   "organizer": "Ligue Nationale de Basket",
   "description": "Le rendez-vous annuel du basket français : les meilleurs joueurs du championnat s'affrontent dans un match de gala, avec concours de dunks et de tirs à trois points."
- },
- {
-  "title": "Grand Bal de Youssou Ndour et le Super Étoile",
-  "category": "concerts",
-  "city": "Dakar",
-  "country": "Sénégal",
-  "countryCode": "SN",
-  "timezone": "Africa/Dakar",
-  "venue": "Dakar Arena",
-  "address": "Diamniadio, Dakar",
-  "start": "2027-01-02",
-  "description": "Youssou Ndour et le Super Étoile donnent leur traditionnel Grand Bal de début d'année à la Dakar Arena, l'un des grands rendez-vous de la musique sénégalaise."
  },
  {
   "title": "Florent Pagny — 65 Tour",
