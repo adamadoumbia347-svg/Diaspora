@@ -207,3 +207,11 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 .countdown{display:inline-block;margin:0 0 6px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem;color:#fff;background:linear-gradient(135deg,var(--brand),var(--violet))}
 .facts a.plain{font-weight:650;color:inherit;font-size:1rem}
 .foot-note{font-size:.8rem;opacity:.7}
+
+/* Encart partenaire */
+.partner{margin:2.4em 0;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center;padding:22px 24px;border-radius:var(--r);background:linear-gradient(135deg,rgba(255,61,110,.08),rgba(124,58,237,.10));box-shadow:0 0 0 1px var(--line)}
+.partner h2{margin:.1em 0 .3em;font-size:1.25rem}
+.partner p{margin:0;line-height:1.55}
+.partner-kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:var(--brand-d,#e11d48)}
+.partner-note{grid-column:1/-1;font-size:.78rem;color:var(--mute)}
+@media (max-width:640px){.partner{grid-template-columns:1fr}.partner .btn{justify-self:start}}

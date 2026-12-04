@@ -395,6 +395,7 @@ ${venues.length ? `<section class="prose">
     return venueUrl(ev) ? `<a href="${venueUrl(ev)}">${esc(name)}</a>` : esc(name);
   }))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
 </section>` : ''}
+${tiqetsBlock(ci.slug, ci.name)}
 ${sameCountry.length ? `<section>
   <h2>Autres villes&nbsp;: ${esc(ci.country)}</h2>
   ${chips(sameCountry.map((o) => ({ url: `/ville/${o.slug}/`, label: esc(o.name) })))}
@@ -424,6 +425,22 @@ ${content.categories[c.slug] ? `<section class="prose">
 </section>`,
     }), { index: hasReal(sub) });
   }
+}
+
+// Bloc « À faire sur place » : lien Tiqets (spécifique à la ville si renseigné dans site.config.json).
+function tiqetsBlock(citySlug, cityName) {
+  const t = (config.affiliates || {}).tiqets;
+  if (!t || !t.default) return '';
+  const url = t.cities[citySlug] || t.default;
+  return `<aside class="partner">
+  <div>
+    <p class="partner-kicker">À faire sur place</p>
+    <h2>Musées, visites et attractions${t.cities[citySlug] ? ` à ${esc(cityName)}` : ''}</h2>
+    <p>Profitez de votre venue${t.cities[citySlug] ? ` à ${esc(cityName)}` : ''} pour réserver un musée, une visite guidée ou une attraction, avec billets coupe-file et annulation souvent gratuite.</p>
+  </div>
+  <a class="btn" href="${esc(url)}" target="_blank" rel="sponsored nofollow noopener">Voir les activités sur Tiqets</a>
+  <p class="partner-note">Lien partenaire : il peut nous valoir une commission, sans surcoût pour vous.</p>
+</aside>`;
 }
 
 // Pages lieu : présentation, accès et programme.
@@ -556,6 +573,7 @@ for (const e of events) {
   ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}
   <p class="muted">Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel avant d'acheter vos billets ou de vous déplacer.</p>` : ''}
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
+  ${tiqetsBlock(e.citySlug, e.city)}
   <p class="share">Partager&nbsp;: <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener nofollow">WhatsApp</a> · <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(abs(e.url))}" target="_blank" rel="noopener nofollow">Facebook</a> · <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener nofollow">X</a></p>
 </article>
 ${inCity.length ? `<section><h2>Autres événements à ${esc(e.city)}</h2>${grid(inCity, '')}<p><a href="/ville/${e.citySlug}/">Tout l'agenda de ${esc(e.city)} →</a></p></section>` : ''}

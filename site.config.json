@@ -2,6 +2,12 @@
   "name": "Allonsy",
   "url": "https://allonsy.live",
   "publish": false,
+  "affiliates": {
+    "tiqets": {
+      "default": "https://tiqets.tpm.lv/cvXAHg79",
+      "cities": {}
+    }
+  },
   "travelpayoutsScript": "https://emrld.ltd/NjExNjky.js?t=611692",
   "legal": {
     "company": "Allonsy",
