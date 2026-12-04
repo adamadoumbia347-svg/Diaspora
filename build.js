@@ -106,13 +106,14 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0f1020">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
 </head>
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="/">${esc(config.name)}<span aria-hidden="true">.</span></a>
+    <a class="logo" href="/" aria-label="${esc(config.name)} — accueil"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="Catégories">
       ${config.categories.slice(0, 5).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
     </nav>
@@ -126,7 +127,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-in">
     <div>
-      <strong>${esc(config.name)}</strong>
+      <strong class="foot-logo"><img src="/assets/logo.svg" alt="" width="28" height="28" loading="lazy">${esc(config.name)}</strong>
       <p>${esc(config.tagline)}.</p>
     </div>
     <div>
@@ -225,7 +226,7 @@ write('/', layout({
   pathname: '/',
   jsonLd: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/'), inLanguage: 'fr' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/') },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png') },
   ],
   body: `<section class="hero">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>

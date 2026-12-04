@@ -23,7 +23,11 @@ a{color:inherit}
 .top{background:rgba(255,255,255,.78);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;position:sticky;top:0;z-index:10;transition:border-color .3s,box-shadow .3s}
 .top.scrolled{border-color:var(--line);box-shadow:0 6px 24px rgba(18,19,31,.06)}
 .top-in{display:flex;align-items:center;gap:24px;height:64px}
-.logo{font-weight:900;font-size:1.45rem;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+.logo{font-weight:900;font-size:1.45rem;letter-spacing:-.03em;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center}
+.logo img{margin-right:9px;border-radius:9px;transition:transform .4s var(--ease)}
+.logo:hover img{transform:rotate(-8deg) scale(1.08)}
+.foot-logo{display:flex;align-items:center;gap:8px}
+.foot-logo img{border-radius:7px}
 .logo span{color:var(--brand);display:inline-block;animation:bounce 2.4s var(--ease) infinite}
 @keyframes bounce{0%,70%,100%{transform:none}80%{transform:translateY(-6px)}90%{transform:translateY(1px)}}
 .menu{display:flex;gap:22px;flex:1;overflow-x:auto;scrollbar-width:none}
