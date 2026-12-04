@@ -1,11 +1,7 @@
-// Configuration Cloudflare : le Worker "diaspora" sert le site statique généré dans dist/
-// et traite le formulaire « Publier un événement » (worker/index.js).
+// Configuration Cloudflare : le Worker "diaspora" sert le site statique généré dans dist/.
 {
   "name": "diaspora",
   "compatibility_date": "2025-01-01",
-  "main": "worker/index.js",
-  // Envoi des propositions d'événements par e-mail (Cloudflare Email Routing).
-  "send_email": [{ "name": "EMAIL" }],
   // Adresses du site : Cloudflare les relie au projet à chaque déploiement.
   "routes": [
     { "pattern": "allonsy.live", "custom_domain": true },
@@ -16,9 +12,6 @@
   },
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
-    // Seul le formulaire passe par le Worker ; les pages restent servies directement.
-    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

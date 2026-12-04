@@ -14,7 +14,7 @@ Le site statique est produit dans `dist/` (aucune dépendance à installer).
 
 Ajoutez une entrée dans `data/events.json` (titre, catégorie, ville, pays, lieu, adresse, dates avec fuseau, prix, description), puis relancez la génération. Retirez `"demo": true` pour un vrai événement : les exemples ne sont pas indexés par Google.
 
-Les propositions envoyées par les organisateurs arrivent par e-mail : le formulaire `/publier/` est traité par `worker/index.js` (Cloudflare Worker) et envoyé via Email Routing à l'adresse du secret `CONTACT_TO` (Cloudflare → Worker → Settings → Variables and secrets). Cette adresse doit être une adresse de destination vérifiée dans Email Routing.
+Le formulaire « Publier un événement » est désactivé pour l'instant (`"publish": false` dans `site.config.json`). Pour le réactiver : passer `publish` à `true`, puis remettre dans `wrangler.jsonc` les lignes `"main": "worker/index.js"`, `"send_email": [{ "name": "EMAIL" }]` et, dans `assets`, `"binding": "ASSETS"` et `"run_worker_first": ["/api/*"]`. Les propositions sont alors envoyées par e-mail à l'adresse du secret `CONTACT_TO` (Cloudflare → Worker → Settings → Variables and secrets), qui doit être une adresse de destination vérifiée dans Email Routing.
 
 ## Réglages
 

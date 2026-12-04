@@ -116,7 +116,7 @@ ${ld}
     <nav class="menu" aria-label="Catégories">
       ${config.categories.slice(0, 5).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
     </nav>
-    <a class="btn btn-small" href="/publier/">Publier un événement</a>
+    ${config.publish ? '<a class="btn btn-small" href="/publier/">Publier un événement</a>' : ''}
   </div>
 </header>
 <main class="wrap">
@@ -137,10 +137,10 @@ ${body}
       <strong>Villes</strong>
       <ul>${cities.map((c) => `<li><a href="/ville/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>
     </div>
-    <div>
+    ${config.publish ? `<div>
       <strong>Organisateurs</strong>
       <ul><li><a href="/publier/">Publier un événement gratuitement</a></li></ul>
-    </div>
+    </div>` : ''}
   </div>
 </footer>
 <script src="/assets/app.js" defer></script>
@@ -165,7 +165,7 @@ function card(e) {
 
 const grid = (list, empty) => list.length
   ? `<div class="grid">${list.map(card).join('\n')}</div>`
-  : `<p class="empty">${empty} <a href="/publier/">Publiez le premier&nbsp;!</a></p>`;
+  : `<p class="empty">${empty}${config.publish ? ' <a href="/publier/">Publiez le premier&nbsp;!</a>' : ''}</p>`;
 
 const chips = (items) => `<ul class="chips">${items.map((i) => `<li><a href="${i.url}">${i.label}</a></li>`).join('')}</ul>`;
 
@@ -344,7 +344,9 @@ ${others.length ? `<section><h2>Vous aimerez aussi</h2>${grid(others, '')}</sect
   }), { index: !e.demo });
 }
 
-// Publier un événement (formulaire traité par worker/index.js, envoyé par e-mail)
+// Publier un événement (formulaire traité par worker/index.js, envoyé par e-mail).
+// Désactivé tant que "publish" vaut false dans site.config.json.
+if (config.publish) {
 const field = (label, input, hint = '') => `<label>${label}${hint ? ` <small>${hint}</small>` : ''}${input}</label>`;
 write('/publier/', layout({
   title: `Publier un événement gratuitement | ${config.name}`,
@@ -383,6 +385,7 @@ write('/publier/merci/', layout({
   title: `Merci ! | ${config.name}`, description: 'Votre événement a bien été envoyé.', pathname: '/publier/merci/', noindex: true,
   body: `<h1>Merci&nbsp;!</h1><p class="lead">Votre événement a bien été reçu. Il sera mis en ligne après vérification.</p><p><a class="btn" href="/">Retour à l'accueil</a></p>`,
 }), { index: false });
+}
 
 fs.writeFileSync(path.join(DIST, '404.html'), layout({
   title: `Page introuvable | ${config.name}`, description: 'Cette page n\'existe pas.', pathname: '/404.html', noindex: true,

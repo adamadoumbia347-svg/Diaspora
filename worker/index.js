@@ -34,7 +34,7 @@ const clean = (value, max) => String(value ?? '').replace(/\r/g, '').trim().slic
 const oneLine = (value) => value.replace(/\s+/g, ' ');
 
 function page(status, title, text) {
-  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} | Allonsy</title><link rel="stylesheet" href="/assets/style.css"><main class="container" style="padding:4rem 1rem"><h1>${title}</h1><p class="lead">${text}</p><p><a class="btn" href="/publier/">Retour au formulaire</a></p></main></html>`;
+  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} | Allonsy</title><link rel="stylesheet" href="/assets/style.css"><main class="wrap"><h1>${title}</h1><p class="lead">${text}</p><p><a class="btn" href="/publier/">Retour au formulaire</a></p></main></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 

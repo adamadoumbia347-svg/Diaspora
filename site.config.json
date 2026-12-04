@@ -1,6 +1,7 @@
 {
   "name": "Allonsy",
   "url": "https://allonsy.live",
+  "publish": false,
   "tagline": "Tous les événements près de chez vous",
   "description": "Concerts, matchs, cinéma, spectacles, festivals, soirées : trouvez quoi faire ce soir, ce week-end ou pendant vos vacances, partout dans le monde.",
   "categories": [
