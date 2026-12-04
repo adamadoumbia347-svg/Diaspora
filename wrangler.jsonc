@@ -2,6 +2,11 @@
 {
   "name": "diaspora",
   "compatibility_date": "2025-01-01",
+  // Adresses du site : Cloudflare les relie au projet à chaque déploiement.
+  "routes": [
+    { "pattern": "allonsy.live", "custom_domain": true },
+    { "pattern": "www.allonsy.live", "custom_domain": true }
+  ],
   "build": {
     "command": "node fetch-events.js && node build.js"
   },
