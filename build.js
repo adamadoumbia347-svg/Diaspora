@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Générateur du site Sortir Ici : lit data/events.json et produit un site statique dans dist/.
+// Générateur du site Allonsy : lit data/events.json et produit un site statique dans dist/.
 // Aucune dépendance : `node build.js`.
 const fs = require('fs');
 const path = require('path');
@@ -104,7 +104,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta property="og:url" content="${abs(pathname)}">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#e11d48">
+<meta name="theme-color" content="#0f1020">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
@@ -112,7 +112,7 @@ ${ld}
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="/">${esc(config.name)}</a>
+    <a class="logo" href="/">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="Catégories">
       ${config.categories.slice(0, 5).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
     </nav>
@@ -152,7 +152,7 @@ function card(e) {
   const c = catBySlug[e.category];
   return `<article class="card" data-cat="${e.category}" data-city="${e.citySlug}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
-    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
+    <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
@@ -228,7 +228,9 @@ write('/', layout({
     { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/') },
   ],
   body: `<section class="hero">
-  <h1>${esc(config.tagline)}</h1>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="kicker">Allons-y&nbsp;!</p>
+  <h1>${esc(config.tagline).replace('événements', '<span class="rotator" data-words="concerts,matchs,festivals,spectacles,films,événements">événements</span>')}</h1>
   <p>${esc(config.description)}</p>
   <form class="search" role="search" onsubmit="return false">
     <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
@@ -239,6 +241,11 @@ write('/', layout({
     <select id="f-cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
   </form>
 </section>
+<div class="marquee" aria-label="Villes">
+  <div class="marquee-track">
+    ${[0, 1].map((n) => cities.map((c) => `<a href="/ville/${c.slug}/"${n ? ' aria-hidden="true" tabindex="-1"' : ''}>${esc(c.name)}</a>`).join('')).join('')}
+  </div>
+</div>
 <section>
   <h2>Parcourir par catégorie</h2>
   ${chips(config.categories.map((c) => ({ url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
@@ -317,7 +324,7 @@ for (const e of events) {
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
     body: `<article class="event">
-  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
   ${e.past ? '<p class="notice">Cet événement est terminé.</p>' : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>

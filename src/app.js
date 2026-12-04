@@ -1,10 +1,50 @@
-// Filtre instantané des événements sur la page d'accueil.
 (function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  // En-tête : ombre dès que la page défile.
+  var top = document.querySelector('.top');
+  function onScroll() { top.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Apparition des éléments au défilement, en cascade.
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('js');
+    var items = $('main h2, .card, .chips li, .facts div, .form, .event > p, .lead');
+    items.forEach(function (el) { el.classList.add('reveal'); });
+    var io = new IntersectionObserver(function (entries) {
+      var n = 0;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.style.setProperty('--d', Math.min(n++, 8) * 0.06 + 's');
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  // Mot qui change dans le titre d'accueil.
+  var rot = document.querySelector('.rotator');
+  if (rot && !reduce) {
+    var words = rot.dataset.words.split(',');
+    var i = words.length - 1;
+    setInterval(function () {
+      i = (i + 1) % words.length;
+      rot.textContent = words[i];
+      rot.classList.remove('swap');
+      void rot.offsetWidth;
+      rot.classList.add('swap');
+    }, 2200);
+  }
+
+  // Filtre instantané des événements sur la page d'accueil.
   var q = document.getElementById('q');
   if (!q) return;
   var city = document.getElementById('f-city');
   var cat = document.getElementById('f-cat');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var cards = $('.card');
   var none = document.getElementById('no-result');
   function norm(s) {
     return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -17,7 +57,7 @@
         (!cat.value || c.dataset.cat === cat.value) &&
         words.every(function (w) { return c.dataset.text.indexOf(w) !== -1; });
       c.hidden = !ok;
-      if (ok) shown++;
+      if (ok) { c.classList.add('in'); shown++; }
     });
     if (none) none.hidden = shown > 0 || cards.length === 0;
   }

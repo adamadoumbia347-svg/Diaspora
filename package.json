@@ -1,8 +1,8 @@
 {
-  "name": "sortir-ici",
+  "name": "allonsy",
   "version": "1.0.0",
   "private": true,
-  "description": "Sortir Ici — l'agenda des événements : concerts, sport, cinéma, spectacles et plus",
+  "description": "Allonsy — l'agenda des événements : concerts, sport, cinéma, spectacles et plus",
   "scripts": {
     "build": "node fetch-events.js && node build.js",
     "start": "node build.js && npx --yes serve dist"
