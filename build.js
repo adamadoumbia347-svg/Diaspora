@@ -647,8 +647,10 @@ write('/mentions-legales/', layout({
 ${[
     ['Société', L.company],
     ['Forme juridique', L.form],
+    ['Pays d\'établissement', L.country],
     ['Siège social', L.address],
-    ['Immatriculation', L.registration],
+    ['Numéro de TVA (Partita IVA)', L.vat],
+    ['Immatriculation (registre des entreprises / REA)', L.registration],
     ['Directeur de la publication', L.director],
     ['Contact', L.email ? `<a href="mailto:${esc(L.email)}">${esc(L.email)}</a>` : ''],
     ['Site', `<a href="/">${esc(SITE_URL.replace(/^https?:\/\//, ''))}</a>`],
