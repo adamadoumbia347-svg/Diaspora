@@ -23,3 +23,11 @@ Le formulaire « Publier un événement » est désactivé pour l'instant (`"pub
 ## Import automatique (Ticketmaster)
 
 `node fetch-events.js` importe les événements à venir des villes listées dans `site.config.json` (`api.cities`) via l'API Ticketmaster Discovery. Il faut une clé gratuite (https://developer.ticketmaster.com) dans la variable d'environnement `TICKETMASTER_API_KEY` — sur Cloudflare : Worker → Settings → Build → Variables and secrets. Sans clé, l'import est ignoré et seul `data/events.json` est utilisé. Ne mettez jamais la clé dans le dépôt.
+
+## Événements de Paris (données ouvertes)
+
+`node fetch-paris.js` importe une sélection d'événements du jeu de données « Que faire à Paris ? » de la Ville de Paris (licence ODbL, sans clé) dans `data/events.paris.json`. Seules les fiches complètes (lieu, adresse, photo, description) sont retenues, dans la limite fixée par catégorie en tête du script. Si l'import échoue pendant la construction, le fichier présent dans le dépôt est utilisé. Les vignettes des photos sont dans `src/img/paris/` ; une fiche sans vignette affiche l'image d'origine.
+
+## Mentions légales
+
+Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique `legal` ; les champs vides ne sont pas affichés.

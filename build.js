@@ -13,7 +13,9 @@ const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/content.json'),
 const details = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/details.json'), 'utf8'));
 // Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
 const apiFile = path.join(ROOT, 'data/events.api.json');
-const apiEvents = fs.existsSync(apiFile) ? JSON.parse(fs.readFileSync(apiFile, 'utf8')) : [];
+// Les deux fichiers d'import sont facultatifs : Ticketmaster (clé d'API) et données ouvertes de Paris.
+const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
+const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json'))];
 
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
@@ -39,8 +41,11 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
   if (e.source && seen.has(slug)) slug += `-${slugify(e.sourceId || e.venue)}`;
   if (seen.has(slug)) throw new Error(`Deux événements ont la même adresse : ${slug}`);
   seen.add(slug);
+  // Photos des fiches parisiennes : vignette légère du dépôt si elle existe, sinon l'image d'origine.
+  const thumb = e.source === 'paris' && fs.existsSync(path.join(ROOT, 'src/img/paris', `${e.sourceId}.jpg`));
   return {
     ...e, slug, startDate: start, endDate: end,
+    ...(thumb && { image: `/assets/img/paris/${e.sourceId}.jpg` }),
     citySlug: slugify(e.city),
     allDay: e.start.length === 10, // date sans heure : "2027-01-14"
     past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
@@ -76,8 +81,10 @@ function when(e, long) {
 }
 const priceOf = (e) => {
   if (e.price === 0) return 'Gratuit';
+  if (e.price == null && e.priceText) return e.priceText.length <= 28 ? e.priceText.replace(/\.$/, '') : '';
   if (e.price == null) return '';
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: e.currency || 'EUR', maximumFractionDigits: 0 }).format(e.price);
+  const amount = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
+  return e.priceText ? `Dès ${amount}` : amount;
 };
 
 // ---------- Gabarit commun ----------
@@ -149,7 +156,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/confidentialite/">Confidentialité</a></li></ul>
+      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li></ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -162,9 +169,9 @@ ${body}
 </html>`;
 }
 
-function card(e) {
+function card(e, extra = false) {
   const c = catBySlug[e.category];
-  return `<article class="card" data-cat="${e.category}" data-city="${e.citySlug}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
+  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-cat="${e.category}" data-city="${e.citySlug}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
     <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
@@ -178,7 +185,7 @@ function card(e) {
 }
 
 const grid = (list, empty) => list.length
-  ? `<div class="grid">${list.map(card).join('\n')}</div>`
+  ? `<div class="grid">${list.map((e) => card(e)).join('\n')}</div>`
   : `<p class="empty">${empty}${config.publish ? ' <a href="/publier/">Publiez le premier&nbsp;!</a>' : ''}</p>`;
 
 const chips = (items) => `<ul class="chips">${items.map((i) => `<li><a href="${i.url}">${i.label}</a></li>`).join('')}</ul>`;
@@ -231,7 +238,7 @@ function eventLd(e) {
   if (e.price != null) {
     o.offers = {
       '@type': 'Offer', price: e.price, priceCurrency: e.currency || 'EUR',
-      availability: 'https://schema.org/InStock', url: e.ticketUrl || abs(e.url),
+      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: e.ticketUrl || abs(e.url),
     };
   }
   return o;
@@ -287,8 +294,9 @@ write('/', layout({
 </section>
 <section>
   <h2>Événements à venir</h2>
-  ${grid(upcoming, 'Aucun événement à venir pour le moment.')}
+  <div class="grid">${upcoming.map((e) => card(e, !!e.source)).join('\n')}</div>
   <p class="empty" id="no-result" hidden>Aucun événement ne correspond à votre recherche.</p>
+  ${upcoming.some((e) => e.source) ? `<p class="muted">Sélection des grands rendez-vous. La recherche ci-dessus porte sur les ${upcoming.length} événements de l'agenda&nbsp;; retrouvez aussi <a href="/ville/paris/">tout l'agenda de Paris</a>.</p>` : ''}
 </section>
 <section>
   <h2>Parcourir par ville</h2>
@@ -468,7 +476,12 @@ for (const e of events) {
     ['Lieu', v ? `<a href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)],
     ['Adresse', esc(e.address)],
     ['Ville', `<a href="/ville/${e.citySlug}/">${esc(e.city)}</a>, ${esc(e.country)}`],
-    ['Tarif', esc(price) || 'Communiqué par la billetterie officielle'],
+    ['Tarif', esc(e.price === 0 ? 'Gratuit' : e.priceText || price) || 'Communiqué par la billetterie officielle'],
+    ...(e.soldOut ? [['Disponibilité', 'Complet aux dernières nouvelles — revente uniquement via la bourse d\'échange officielle']] : []),
+    ...(e.priceSource ? [['Prix relevé le', `${esc(new Intl.DateTimeFormat('fr-FR', { ...DAY, timeZone: 'UTC' }).format(new Date(e.priceDate)))} (<a href="${esc(e.priceSource)}" target="_blank" rel="noopener nofollow">source</a>) — à confirmer sur la billetterie officielle`]] : []),
+    ...(e.booking ? [['Réservation', esc(e.booking.replace(/^Réservation /, '').replace(/^./, (ch) => ch.toUpperCase()))]] : []),
+    ...(e.audience ? [['Public', esc(e.audience)]] : []),
+    ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
     ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
     ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
     ...(e.ticketUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
@@ -507,25 +520,32 @@ for (const e of events) {
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
-    <div><dt>Prix</dt><dd>${esc(priceOf(e)) || 'Non communiqué'}</dd></div>
+    <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
   <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
+  ${e.body ? paras(e.body) : ''}
   <h2>En bref</h2>
-  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
+  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : e.priceText ? `Tarif : ${esc(e.priceText.replace(/\.$/, ''))}.` : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
+  ${e.schedule ? `<h2>Dates et horaires</h2>
+  ${tipsHtml(e.schedule)}` : ''}
   <h2>Fiche détaillée</h2>
   <table class="sheet"><tbody>${sheet.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('')}</tbody></table>
   ${v ? `<h2>Le lieu&nbsp;: ${esc(e.venue)}</h2>
   <p>${esc(v.info.about)}</p>
   ${tipsHtml([...(v.info.capacity ? [`Capacité : ${lower(v.info.capacity)}`] : []), ...(v.info.opened ? [`Ouverture : ${v.info.opened}`] : []), `Accès : ${lower(v.info.transit)}`])}
   <p><a href="${venueUrl(e)}">Fiche et programme du lieu →</a> · <a href="${mapUrl}" target="_blank" rel="noopener nofollow">Itinéraire</a></p>` : ''}
+  ${e.transport ? `<h2>Accès</h2>
+  ${tipsHtml(e.transport)}
+  <p><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Itinéraire vers ${esc(e.venue)}</a></p>` : ''}
   ${ec ? `<h2>Infos pratiques</h2>
   ${tipsHtml(ec.tips)}
   ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}
   <p class="muted">Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel avant d'acheter vos billets ou de vous déplacer.</p>` : ''}
+  ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
   <p class="share">Partager&nbsp;: <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener nofollow">WhatsApp</a> · <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(abs(e.url))}" target="_blank" rel="noopener nofollow">Facebook</a> · <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener nofollow">X</a></p>
 </article>
 ${inCity.length ? `<section><h2>Autres événements à ${esc(e.city)}</h2>${grid(inCity, '')}<p><a href="/ville/${e.citySlug}/">Tout l'agenda de ${esc(e.city)} →</a></p></section>` : ''}
@@ -587,6 +607,7 @@ ${paras(content.home.about)}
 <h2>D'où viennent les informations&nbsp;?</h2>
 <p>Chaque fiche est rédigée à partir des informations rendues publiques par les organisateurs, les salles et les billetteries officielles&nbsp;: date, lieu, adresse et, lorsqu'il est connu, prix d'entrée. Un lien renvoie vers le site officiel, qui reste la référence.</p>
 <p>Un événement peut être reporté, déplacé ou annulé. Avant d'acheter un billet ou de voyager, vérifiez toujours les informations auprès de l'organisateur.</p>
+<p>À Paris, une partie de l'agenda provient des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Ces fiches sont mises à jour automatiquement et indiquent leur source.</p>
 <h2>Les photos</h2>
 <p>Les photos proviennent de Wikimedia Commons et sont publiées sous licence libre. Elles illustrent l'artiste, le lieu ou une édition précédente de l'événement. L'auteur et la licence sont indiqués sous chaque image.</p>
 <h2>Ce que vous trouverez sur ${esc(config.name)}</h2>
@@ -611,6 +632,39 @@ ${tipsHtml([
     'Photo : si vous êtes l\'auteur d\'une image et souhaitez une modification du crédit ou son retrait, indiquez la page concernée.',
   ])}
 <p>${esc(config.name)} ne vend pas de billets&nbsp;: pour une réservation, un remboursement ou un échange, adressez-vous à la billetterie où vous avez acheté vos places.</p></div>`,
+}));
+
+// Mentions légales : seules les informations renseignées dans site.config.json ("legal") sont affichées.
+const L = config.legal || {};
+write('/mentions-legales/', layout({
+  title: `Mentions légales | ${config.name}`,
+  description: `Mentions légales du site ${config.name} : éditeur, contact, hébergeur, propriété intellectuelle et responsabilité.`,
+  pathname: '/mentions-legales/',
+  breadcrumbs: [{ name: 'Mentions légales', url: '/mentions-legales/' }],
+  body: `<div class="prose"><h1>Mentions légales</h1>
+<h2>Éditeur du site</h2>
+<table class="sheet"><tbody>
+${[
+    ['Société', L.company],
+    ['Forme juridique', L.form],
+    ['Siège social', L.address],
+    ['Immatriculation', L.registration],
+    ['Directeur de la publication', L.director],
+    ['Contact', L.email ? `<a href="mailto:${esc(L.email)}">${esc(L.email)}</a>` : ''],
+    ['Site', `<a href="/">${esc(SITE_URL.replace(/^https?:\/\//, ''))}</a>`],
+  ].filter(([, v]) => v).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${/^<a /.test(v) ? v : esc(v)}</td></tr>`).join('')}
+</tbody></table>
+<h2>Hébergeur</h2>
+<p>Le site est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis — <a href="https://www.cloudflare.com/" target="_blank" rel="noopener nofollow">cloudflare.com</a>.</p>
+<h2>Propriété intellectuelle</h2>
+<p>La présentation du site, son logo et ses textes éditoriaux sont la propriété de ${esc(L.company || config.name)}. Les noms, marques et logos des événements, artistes, salles et organisateurs cités appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre d'information.</p>
+<p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL.</p>
+<h2>Responsabilité</h2>
+<p>${esc(config.name)} est un agenda d'information et ne vend pas de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
+<p>Le site contient des liens vers des sites tiers, dont le contenu et les conditions de vente relèvent de la seule responsabilité de leurs éditeurs.</p>
+<h2>Signaler un contenu</h2>
+<p>Pour signaler une erreur, demander la modification d'une fiche ou le retrait d'une image, écrivez à <a href="mailto:${esc(L.email || 'contact@allonsy.live')}">${esc(L.email || 'contact@allonsy.live')}</a>.</p>
+<p>Voir aussi la page <a href="/confidentialite/">Confidentialité</a>.</p></div>`,
 }));
 
 write('/confidentialite/', layout({

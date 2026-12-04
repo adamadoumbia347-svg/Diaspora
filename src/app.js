@@ -64,12 +64,14 @@
   function apply() {
     var words = norm(q.value).split('-').filter(Boolean);
     var shown = 0;
+    var active = words.length > 0 || !!city.value || !!cat.value;
     cards.forEach(function (c) {
       var ok = (!city.value || c.dataset.city === city.value) &&
         (!cat.value || c.dataset.cat === cat.value) &&
         words.every(function (w) { return c.dataset.text.indexOf(w) !== -1; });
-      c.hidden = !ok;
-      if (ok) { c.classList.add('in'); shown++; }
+      // Sans recherche en cours, seule la sélection est affichée.
+      c.hidden = !ok || (!active && c.hasAttribute('data-extra'));
+      if (!c.hidden) { c.classList.add('in'); shown++; }
     });
     if (none) none.hidden = shown > 0 || cards.length === 0;
   }

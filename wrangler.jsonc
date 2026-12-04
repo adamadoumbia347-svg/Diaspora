@@ -8,7 +8,7 @@
     { "pattern": "www.allonsy.live", "custom_domain": true }
   ],
   "build": {
-    "command": "node fetch-events.js && node build.js"
+    "command": "node fetch-events.js && node fetch-paris.js && node build.js"
   },
   "assets": {
     "directory": "./dist",
