@@ -344,7 +344,7 @@ ${others.length ? `<section><h2>Vous aimerez aussi</h2>${grid(others, '')}</sect
   }), { index: !e.demo });
 }
 
-// Publier un événement (formulaire Netlify Forms)
+// Publier un événement (formulaire traité par worker/index.js, envoyé par e-mail)
 const field = (label, input, hint = '') => `<label>${label}${hint ? ` <small>${hint}</small>` : ''}${input}</label>`;
 write('/publier/', layout({
   title: `Publier un événement gratuitement | ${config.name}`,
@@ -353,9 +353,8 @@ write('/publier/', layout({
   breadcrumbs: [{ name: 'Publier un événement', url: '/publier/' }],
   body: `<h1>Publier un événement</h1>
 <p class="lead">C'est gratuit. Remplissez ce formulaire : après vérification, votre événement apparaît sur le site.</p>
-<form class="form" name="evenement" method="POST" action="/publier/merci/" data-netlify="true" netlify-honeypot="site-web">
-  <input type="hidden" name="form-name" value="evenement">
-  <p hidden><label>Ne pas remplir <input name="site-web"></label></p>
+<form class="form" name="evenement" method="POST" action="/api/publier">
+  <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
   ${field('Nom de l\'événement', '<input name="titre" required maxlength="120">')}
   ${field('Catégorie', `<select name="categorie" required>${config.categories.map((c) => `<option>${esc(c.name)}</option>`).join('')}</select>`)}
   <div class="row">
