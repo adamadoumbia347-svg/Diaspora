@@ -8,6 +8,7 @@ const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const manualEvents = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/events.json'), 'utf8'));
+const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/content.json'), 'utf8'));
 // Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
 const apiFile = path.join(ROOT, 'data/events.api.json');
 const apiEvents = fs.existsSync(apiFile) ? JSON.parse(fs.readFileSync(apiFile, 'utf8')) : [];
@@ -74,7 +75,8 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
-function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [] }) {
+function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image }) {
+  const ogImage = abs(image && image.startsWith('/') ? image : '/assets/logo-512.png');
   const crumbs = breadcrumbs.length
     ? [{
         '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -103,7 +105,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(pathname)}">
 <meta property="og:locale" content="fr_FR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${esc(image && !image.startsWith('/') ? image : ogImage)}">
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="theme-color" content="#0f1020">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -138,6 +141,10 @@ ${body}
       <strong>Villes</strong>
       <ul>${cities.map((c) => `<li><a href="/ville/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>
     </div>
+    <div>
+      <strong>${esc(config.name)}</strong>
+      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/confidentialite/">Confidentialité</a></li></ul>
+    </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
       <ul><li><a href="/publier/">Publier un événement gratuitement</a></li></ul>
@@ -169,6 +176,21 @@ const grid = (list, empty) => list.length
   : `<p class="empty">${empty}${config.publish ? ' <a href="/publier/">Publiez le premier&nbsp;!</a>' : ''}</p>`;
 
 const chips = (items) => `<ul class="chips">${items.map((i) => `<li><a href="${i.url}">${i.label}</a></li>`).join('')}</ul>`;
+
+// Blocs de texte : paragraphes, questions fréquentes, listes de conseils.
+const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('\n');
+const faqHtml = (items) => `<div class="faq">${items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
+const faqLd = (items) => ({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
+const tipsHtml = (items) => `<ul class="tips">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+const lower = (str) => str.charAt(0).toLowerCase() + str.slice(1);
+const uniq = (list) => [...new Set(list)];
+const joinFr = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0] || '');
+// Phrase de date : « a lieu le samedi 3 juillet 2027 à 20:00 » ou « se déroule du 9 au 20 décembre 2026 ».
+const whenSentence = (e) => (multiDay(e) ? `se déroule ${lower(when(e, true))}` : `a lieu le ${when(e, true)}`);
 
 function itemList(list) {
   return {
@@ -226,7 +248,8 @@ write('/', layout({
   pathname: '/',
   jsonLd: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/'), inLanguage: 'fr' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png') },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png'), email: 'contact@allonsy.live' },
+    faqLd(content.home.faq),
   ],
   body: `<section class="hero">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -259,6 +282,19 @@ write('/', layout({
 <section>
   <h2>Parcourir par ville</h2>
   ${chips(cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${esc(c.country)}</small>` })))}
+</section>
+<section>
+  <h2>Comment ça marche&nbsp;?</h2>
+  <ol class="steps">${content.home.steps.map(([t, d]) => `<li><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('')}</ol>
+</section>
+<section class="prose">
+  <h2>${esc(config.name)}, l'agenda de toutes vos sorties</h2>
+  ${paras(content.home.about)}
+  <p>En ce moment, ${esc(config.name)} référence ${plural(upcoming.length, 'événement')} à venir dans ${plural(cities.length, 'ville')}. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
+</section>
+<section>
+  <h2>Questions fréquentes</h2>
+  ${faqHtml(content.home.faq)}
 </section>`,
 }));
 
@@ -266,16 +302,31 @@ write('/', layout({
 for (const c of config.categories) {
   const list = upcoming.filter((e) => e.category === c.slug);
   const inCities = cities.filter((ci) => list.some((e) => e.citySlug === ci.slug));
+  const cc = content.categories[c.slug];
   write(`/${c.slug}/`, layout({
     title: `${c.name} : agenda et prochaines dates | ${config.name}`,
     description: `${c.intro} Dates, lieux et prix des prochains événements sur ${config.name}.`,
     pathname: `/${c.slug}/`,
     breadcrumbs: [{ name: c.name, url: `/${c.slug}/` }],
-    jsonLd: list.length ? [itemList(list)] : [],
+    jsonLd: [...(list.length ? [itemList(list)] : []), ...(cc ? [faqLd(cc.faq)] : [])],
     body: `<h1>${c.emoji} ${esc(c.name)}</h1>
-<p class="lead">${esc(c.intro)}</p>
+<p class="lead">${esc(c.intro)}${list.length ? ` ${plural(list.length, 'événement')} à venir dans ${plural(inCities.length, 'ville')}.` : ''}</p>
 ${inCities.length ? chips(inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))) : ''}
-${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}`,
+${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
+${cc ? `<section class="prose">
+  <h2>${esc(c.name)} : bien préparer sa sortie</h2>
+  ${paras(cc.guide)}
+  <h3>Nos conseils</h3>
+  ${tipsHtml(cc.tips)}
+</section>
+<section>
+  <h2>Questions fréquentes</h2>
+  ${faqHtml(cc.faq)}
+</section>` : ''}
+<section>
+  <h2>Autres catégories</h2>
+  ${chips(config.categories.filter((o) => o.slug !== c.slug).map((o) => ({ url: `/${o.slug}/`, label: `${o.emoji} ${esc(o.name)}` })))}
+</section>`,
   }));
 }
 
@@ -283,6 +334,10 @@ ${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
 for (const ci of cities) {
   const list = upcoming.filter((e) => e.citySlug === ci.slug);
   const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug));
+  const cg = content.cities[ci.slug];
+  const venues = uniq(list.map((e) => e.venue));
+  const next = list[0];
+  const sameCountry = cities.filter((o) => o.country === ci.country && o.slug !== ci.slug);
   write(`/ville/${ci.slug}/`, layout({
     title: `Que faire à ${ci.name} ? Agenda des événements et sorties | ${config.name}`,
     description: `Concerts, sport, cinéma, spectacles et soirées à ${ci.name} (${ci.country}) : toutes les sorties à venir, avec dates, lieux et prix.`,
@@ -291,9 +346,27 @@ for (const ci of cities) {
     breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }],
     jsonLd: list.length ? [itemList(list)] : [],
     body: `<h1>Que faire à ${esc(ci.name)}&nbsp;?</h1>
-<p class="lead">Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.</p>
+<p class="lead">${list.length
+    ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
+    : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
 ${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
-${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}`,
+${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}
+${cg ? `<section class="prose">
+  <h2>Sortir à ${esc(ci.name)}</h2>
+  <p>${esc(cg.guide)}</p>
+  <h3>Les grandes salles et lieux de ${esc(ci.name)}</h3>
+  ${tipsHtml(cg.venues)}
+  <h3>Se déplacer</h3>
+  <p>${esc(cg.transport)}</p>
+</section>` : ''}
+${venues.length ? `<section class="prose">
+  <h2>Où ont lieu les prochains événements&nbsp;?</h2>
+  <p>Les événements actuellement à l'affiche à ${esc(ci.name)} se tiennent ${venues.length > 1 ? 'dans les lieux suivants' : 'au lieu suivant'}&nbsp;: ${esc(joinFr(venues))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
+</section>` : ''}
+${sameCountry.length ? `<section>
+  <h2>Autres villes&nbsp;: ${esc(ci.country)}</h2>
+  ${chips(sameCountry.map((o) => ({ url: `/ville/${o.slug}/`, label: esc(o.name) })))}
+</section>` : ''}`,
   }), { index: hasReal(list) });
 
   for (const c of cats) {
@@ -306,8 +379,17 @@ ${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}`,
       breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }],
       jsonLd: [itemList(sub)],
       body: `<h1>${c.emoji} ${esc(c.name)} à ${esc(ci.name)}</h1>
-<p class="lead">${esc(c.intro)}</p>
-${grid(sub, '')}`,
+<p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${sub.length > 1 ? `du ${esc(fmtDate(sub[0], DAY))} au ${esc(fmtDate(sub[sub.length - 1], DAY))}` : `le ${esc(fmtDate(sub[0], DAY))}`}. Lieu${uniq(sub.map((e) => e.venue)).length > 1 ? 'x' : ''}&nbsp;: ${esc(joinFr(uniq(sub.map((e) => e.venue))))}.</p>
+${grid(sub, '')}
+${content.categories[c.slug] ? `<section class="prose">
+  <h2>${esc(c.name)} à ${esc(ci.name)}&nbsp;: nos conseils</h2>
+  ${tipsHtml(content.categories[c.slug].tips)}
+  ${cg ? `<p>${esc(cg.transport)}</p>` : ''}
+</section>` : ''}
+<section>
+  <h2>Voir aussi</h2>
+  ${chips([{ url: `/ville/${ci.slug}/`, label: `Tous les événements à ${esc(ci.name)}` }, { url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} dans toutes les villes` }])}
+</section>`,
     }), { index: hasReal(sub) });
   }
 }
@@ -315,7 +397,25 @@ ${grid(sub, '')}`,
 // Pages événement
 for (const e of events) {
   const c = catBySlug[e.category];
-  const others = upcoming.filter((o) => o.slug !== e.slug && (o.citySlug === e.citySlug || o.category === e.category)).slice(0, 3);
+  const inCity = upcoming.filter((o) => o.slug !== e.slug && o.citySlug === e.citySlug).slice(0, 3);
+  const sameCat = upcoming.filter((o) => o.slug !== e.slug && o.category === e.category && !inCity.includes(o)).slice(0, 3);
+  const ec = content.categories[e.category];
+  const eg = content.cities[e.citySlug];
+  const price = priceOf(e);
+  // Fichier d'agenda (.ics) à télécharger.
+  const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const icsDay = (iso, plus = 0) => new Date(Date.parse(iso.slice(0, 10)) + plus * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const icsText = (t) => String(t).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${config.name}//FR`, 'BEGIN:VEVENT',
+    `UID:${e.slug}@allonsy.live`, `DTSTAMP:${icsDate(NOW)}`,
+    e.allDay ? `DTSTART;VALUE=DATE:${icsDay(e.start)}` : `DTSTART:${icsDate(e.startDate)}`,
+    e.allDay ? `DTEND;VALUE=DATE:${icsDay(e.end || e.start, 1)}` : (e.endDate ? `DTEND:${icsDate(e.endDate)}` : null),
+    `SUMMARY:${icsText(e.title)}`, `LOCATION:${icsText(`${e.venue}, ${e.address}`)}`,
+    `DESCRIPTION:${icsText(`${e.description} ${abs(e.url)}`)}`, `URL:${abs(e.url)}`, 'END:VEVENT', 'END:VCALENDAR']
+    .filter(Boolean).join('\r\n');
+  fs.mkdirSync(path.join(DIST, e.url), { recursive: true });
+  fs.writeFileSync(path.join(DIST, e.url, 'agenda.ics'), ics + '\r\n');
+  const shareText = encodeURIComponent(`${e.title} — ${abs(e.url)}`);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
     title: `${e.title} — ${e.city}, ${fmtDate(e, DAY)} | ${config.name}`,
@@ -324,6 +424,7 @@ for (const e of events) {
     noindex: !!e.demo,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
+    image: e.image,
     body: `<article class="event">
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
@@ -337,11 +438,19 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(priceOf(e)) || 'Non communiqué'}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  ${e.ticketUrl && !e.past ? `<p><a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a></p>` : ''}
+  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
+  <h2>En bref</h2>
+  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` L'événement est organisé par ${esc(e.organizer)}.` : ''}</p>
+  ${ec ? `<h2>Infos pratiques</h2>
+  ${tipsHtml(ec.tips)}
+  ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}
+  <p class="muted">Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel avant d'acheter vos billets ou de vous déplacer.</p>` : ''}
+  <p class="share">Partager&nbsp;: <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener nofollow">WhatsApp</a> · <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(abs(e.url))}" target="_blank" rel="noopener nofollow">Facebook</a> · <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener nofollow">X</a></p>
 </article>
-${others.length ? `<section><h2>Vous aimerez aussi</h2>${grid(others, '')}</section>` : ''}`,
+${inCity.length ? `<section><h2>Autres événements à ${esc(e.city)}</h2>${grid(inCity, '')}<p><a href="/ville/${e.citySlug}/">Tout l'agenda de ${esc(e.city)} →</a></p></section>` : ''}
+${sameCat.length ? `<section><h2>${esc(c.name)}&nbsp;: à voir aussi</h2>${grid(sameCat, '')}<p><a href="/${c.slug}/">Toute la rubrique ${esc(c.name)} →</a></p></section>` : ''}`,
   }), { index: !e.demo });
 }
 
@@ -387,6 +496,61 @@ write('/publier/merci/', layout({
   body: `<h1>Merci&nbsp;!</h1><p class="lead">Votre événement a bien été reçu. Il sera mis en ligne après vérification.</p><p><a class="btn" href="/">Retour à l'accueil</a></p>`,
 }), { index: false });
 }
+
+// Pages d'information
+write('/a-propos/', layout({
+  title: `À propos de ${config.name}, l'agenda des sorties et événements`,
+  description: `${config.name} est un agenda en ligne des concerts, matchs, festivals, spectacles et expositions en Europe et en Amérique du Nord. Découvrez comment les événements sont sélectionnés.`,
+  pathname: '/a-propos/',
+  breadcrumbs: [{ name: 'À propos', url: '/a-propos/' }],
+  body: `<div class="prose"><h1>À propos de ${esc(config.name)}</h1>
+${paras(content.home.about)}
+<h2>D'où viennent les informations&nbsp;?</h2>
+<p>Chaque fiche est rédigée à partir des informations rendues publiques par les organisateurs, les salles et les billetteries officielles&nbsp;: date, lieu, adresse et, lorsqu'il est connu, prix d'entrée. Un lien renvoie vers le site officiel, qui reste la référence.</p>
+<p>Un événement peut être reporté, déplacé ou annulé. Avant d'acheter un billet ou de voyager, vérifiez toujours les informations auprès de l'organisateur.</p>
+<h2>Les photos</h2>
+<p>Les photos proviennent de Wikimedia Commons et sont publiées sous licence libre. Elles illustrent l'artiste, le lieu ou une édition précédente de l'événement. L'auteur et la licence sont indiqués sous chaque image.</p>
+<h2>Ce que vous trouverez sur ${esc(config.name)}</h2>
+${tipsHtml(config.categories.map((c) => `${c.name} : ${c.intro}`))}
+<p>${esc(config.name)} couvre actuellement ${plural(cities.length, 'ville')}&nbsp;: ${esc(joinFr(cities.map((c) => c.name)))}.</p>
+<h2>Une erreur, une suggestion&nbsp;?</h2>
+<p>Écrivez-nous à <a href="mailto:contact@allonsy.live">contact@allonsy.live</a>. Si vous signalez une erreur, indiquez l'adresse de la page concernée.</p></div>`,
+}));
+
+write('/contact/', layout({
+  title: `Contact | ${config.name}`,
+  description: `Contacter ${config.name} : signaler une erreur sur une fiche, suggérer un événement ou une ville, demander le retrait d'une photo.`,
+  pathname: '/contact/',
+  breadcrumbs: [{ name: 'Contact', url: '/contact/' }],
+  body: `<div class="prose"><h1>Contact</h1>
+<p class="lead">Une question, une erreur à signaler, un événement à suggérer&nbsp;? Écrivez-nous.</p>
+<p><a class="btn" href="mailto:contact@allonsy.live">contact@allonsy.live</a></p>
+<h2>Pour nous aider à vous répondre vite</h2>
+${tipsHtml([
+    'Erreur sur une fiche : indiquez l\'adresse de la page et l\'information à corriger.',
+    'Suggestion d\'événement : précisez le nom, la date, le lieu et le lien vers le site officiel.',
+    'Photo : si vous êtes l\'auteur d\'une image et souhaitez une modification du crédit ou son retrait, indiquez la page concernée.',
+  ])}
+<p>${esc(config.name)} ne vend pas de billets&nbsp;: pour une réservation, un remboursement ou un échange, adressez-vous à la billetterie où vous avez acheté vos places.</p></div>`,
+}));
+
+write('/confidentialite/', layout({
+  title: `Confidentialité | ${config.name}`,
+  description: `Quelles données sont traitées lorsque vous consultez ${config.name}, et comment exercer vos droits.`,
+  pathname: '/confidentialite/',
+  breadcrumbs: [{ name: 'Confidentialité', url: '/confidentialite/' }],
+  body: `<div class="prose"><h1>Confidentialité</h1>
+<p class="lead">${esc(config.name)} se consulte librement, sans compte ni inscription.</p>
+<h2>Données collectées</h2>
+<p>Le site ne vous demande aucune information personnelle et ne dépose pas de cookie publicitaire. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
+<p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
+<h2>Liens vers d'autres sites</h2>
+<p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
+<h2>Si vous nous écrivez</h2>
+<p>Lorsque vous nous envoyez un e-mail, votre adresse et votre message servent uniquement à vous répondre.</p>
+<h2>Vos droits</h2>
+<p>Pour toute question ou pour demander l'accès, la rectification ou la suppression de données vous concernant, écrivez à <a href="mailto:contact@allonsy.live">contact@allonsy.live</a>.</p></div>`,
+}));
 
 fs.writeFileSync(path.join(DIST, '404.html'), layout({
   title: `Page introuvable | ${config.name}`, description: 'Cette page n\'existe pas.', pathname: '/404.html', noindex: true,

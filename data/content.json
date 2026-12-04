@@ -1,0 +1,293 @@
+{
+  "categories": {
+    "concerts": {
+      "guide": [
+        "Des petites salles aux stades, Allonsy rassemble les concerts et les tournées à ne pas manquer dans les grandes villes d'Europe et d'Amérique du Nord : pop, rap, rock, électro, jazz ou musique classique. Chaque fiche indique la date, la salle, l'adresse et le lien vers la billetterie officielle.",
+        "Les grandes tournées se remplissent souvent dès l'ouverture des ventes. Repérez la date de mise en vente, créez votre compte sur la billetterie à l'avance et méfiez-vous des sites de revente non officiels, où les prix et les risques de faux billets sont plus élevés."
+      ],
+      "tips": [
+        "Achetez vos places sur la billetterie officielle de la salle ou de l'artiste.",
+        "Vérifiez l'heure d'ouverture des portes : elle précède souvent le concert d'une à deux heures.",
+        "Renseignez-vous sur les sacs autorisés, de nombreuses salles limitent leur taille."
+      ],
+      "faq": [
+        ["Où acheter des billets de concert en toute sécurité ?", "Sur le site officiel de la salle, de l'artiste ou du festival, ou chez un revendeur agréé. Chaque fiche Allonsy renvoie vers le site officiel de l'événement."],
+        ["Que faire si un concert est complet ?", "Beaucoup de billetteries officielles proposent une bourse d'échange où les spectateurs revendent leur place au prix d'achat. C'est la solution la plus sûre pour trouver un billet de dernière minute."],
+        ["À quelle heure faut-il arriver ?", "Pour une place assise, trente à quarante-cinq minutes avant le début suffisent en général. En fosse, les premiers rangs se jouent dès l'ouverture des portes."]
+      ]
+    },
+    "sport": {
+      "guide": [
+        "Football, tennis, basket, rugby, athlétisme, sports mécaniques ou marathons : l'agenda sport d'Allonsy recense les grands rendez-vous à vivre en tribune ou au bord du parcours, avec le lieu, la date et le lien vers l'organisateur.",
+        "Pour les grandes affiches, les billets sont vendus par phases, parfois par tirage au sort, et souvent réservés en priorité aux abonnés ou aux licenciés. Les courses sur route, elles, se regardent gratuitement le long du parcours : seule l'inscription des coureurs est payante."
+      ],
+      "tips": [
+        "Passez par la billetterie du club, de la fédération ou de l'organisateur.",
+        "Les billets sont souvent nominatifs : gardez une pièce d'identité sur vous.",
+        "Prévoyez large pour l'arrivée au stade, les contrôles d'accès prennent du temps."
+      ],
+      "faq": [
+        ["Comment obtenir des places pour un grand match ?", "Inscrivez-vous à la lettre d'information du club ou de l'organisateur pour connaître les dates de mise en vente. Les finales et grands tournois passent souvent par un tirage au sort plusieurs mois à l'avance."],
+        ["Peut-on assister gratuitement à un marathon ?", "Oui. Le parcours est en accès libre pour les spectateurs. Seuls les coureurs doivent s'inscrire, souvent longtemps à l'avance et parfois par tirage au sort."],
+        ["Les horaires peuvent-ils changer ?", "Oui, notamment pour les matchs télévisés, dont l'heure est parfois fixée quelques semaines seulement avant la rencontre. Vérifiez toujours sur le site officiel avant de vous déplacer."]
+      ]
+    },
+    "cinema": {
+      "guide": [
+        "Festivals de films, avant-premières, rétrospectives et projections en plein air : la rubrique cinéma d'Allonsy met en avant les rendez-vous qui sortent de la séance ordinaire.",
+        "Les grands festivals mêlent projections réservées aux professionnels et séances ouvertes au public. Les conditions d'accès varient beaucoup d'un événement à l'autre : consultez le site officiel pour savoir quelles séances sont accessibles et comment réserver."
+      ],
+      "tips": [
+        "Regardez quelles séances sont ouvertes au public avant de vous déplacer.",
+        "Les projections en plein air dépendent de la météo : vérifiez le jour même.",
+        "Pour les avant-premières, la réservation en ligne ouvre souvent quelques jours avant."
+      ],
+      "faq": [
+        ["Peut-on assister à un festival de cinéma sans accréditation ?", "Cela dépend du festival. Beaucoup vendent des billets à l'unité ou des pass au grand public ; d'autres, comme la sélection officielle du Festival de Cannes, sont surtout réservés aux professionnels mais proposent des séances et des projections gratuites ouvertes à tous."],
+        ["Les films sont-ils projetés en version originale ?", "Dans les festivals, les films sont en général présentés en version originale sous-titrée. La langue des sous-titres est précisée dans le programme."],
+        ["Comment réserver une avant-première ?", "Directement auprès du cinéma qui organise la séance, sur son site ou à sa caisse."]
+      ]
+    },
+    "spectacles": {
+      "guide": [
+        "Théâtre, humour, danse, opéra, cirque et comédies musicales : retrouvez les spectacles à l'affiche dans les grandes villes, des scènes historiques aux productions en tournée.",
+        "Les spectacles se jouent souvent sur plusieurs semaines : la fiche indique la période, et la billetterie officielle détaille chaque représentation. Les places les moins chères partent vite, mais des billets de dernière minute sont fréquemment remis en vente le jour même."
+      ],
+      "tips": [
+        "Comparez les catégories de places : la visibilité varie beaucoup selon les salles.",
+        "Arrivez en avance, les retardataires ne sont pas toujours admis avant l'entracte.",
+        "Regardez la durée du spectacle et la présence éventuelle d'un entracte."
+      ],
+      "faq": [
+        ["Comment trouver des places de théâtre moins chères ?", "Regardez les tarifs réduits (jeunes, seniors, demandeurs d'emploi), les représentations en semaine et les places de dernière minute proposées par les théâtres le jour même."],
+        ["Y a-t-il un code vestimentaire ?", "Dans la plupart des salles, non. Seuls quelques événements, comme les bals et certains galas d'opéra, imposent une tenue de soirée, alors précisée par l'organisateur."],
+        ["Les spectacles sont-ils surtitrés ?", "De nombreux opéras et certains théâtres proposent des surtitres, parfois en plusieurs langues. L'information figure sur la page de chaque représentation."]
+      ]
+    },
+    "festivals": {
+      "guide": [
+        "Festivals de musique, de culture ou d'arts de rue : Allonsy liste les grands rendez-vous de la saison, des week-ends en plein air aux festivals urbains qui investissent toute une ville.",
+        "Les pass plusieurs jours des plus gros festivals s'écoulent parfois en quelques heures, bien avant l'annonce de la programmation complète. Pensez aussi au logement et au transport : autour des sites les plus courus, hôtels, campings et trains se réservent plusieurs mois à l'avance."
+      ],
+      "tips": [
+        "Réservez tôt pass, hébergement et transport : tout part en même temps.",
+        "Lisez la liste des objets interdits et les règles d'accès au site.",
+        "Prévoyez de quoi faire face au soleil comme à la pluie, et de bonnes chaussures."
+      ],
+      "faq": [
+        ["Quand les billets de festival sont-ils mis en vente ?", "Souvent dès l'automne ou l'hiver qui précède, parfois juste après la fin de l'édition en cours. Les dates de vente sont annoncées sur le site et les réseaux sociaux du festival."],
+        ["Pass un jour ou pass complet ?", "Le pass complet revient moins cher par jour mais se vend le plus vite. Les billets à la journée sont en général mis en vente après l'annonce de la programmation jour par jour."],
+        ["Existe-t-il des festivals gratuits ?", "Oui. Certains grands événements sont en accès libre, comme le Donauinselfest à Vienne. La fiche de chaque festival indique « Gratuit » quand c'est le cas."]
+      ]
+    },
+    "expositions": {
+      "guide": [
+        "Grandes expositions, salons, foires et vernissages : la rubrique expositions réunit les rendez-vous culturels et professionnels ouverts au public.",
+        "Les expositions les plus attendues fonctionnent avec des créneaux horaires : la réservation en ligne est alors vivement conseillée, voire obligatoire. Pour les salons, les billets achetés à l'avance sont souvent moins chers qu'à l'entrée."
+      ],
+      "tips": [
+        "Réservez un créneau horaire en ligne pour éviter la file d'attente.",
+        "Les débuts de matinée et les nocturnes sont souvent les moments les plus calmes.",
+        "Vérifiez les jours de fermeture et les éventuelles journées réservées aux professionnels."
+      ],
+      "faq": [
+        ["Faut-il réserver pour visiter une exposition ?", "Pour les grandes expositions temporaires, oui : beaucoup de musées imposent un billet horodaté. Pour les collections permanentes, la réservation reste conseillée en haute saison."],
+        ["Les salons sont-ils ouverts au grand public ?", "Certains le sont entièrement, d'autres réservent une partie de leurs journées aux professionnels. Les jours d'ouverture au public sont précisés par l'organisateur."],
+        ["Existe-t-il des entrées gratuites ?", "De nombreux musées proposent la gratuité certains jours ou pour certains publics, notamment les jeunes. Les conditions figurent sur le site de chaque établissement."]
+      ]
+    },
+    "soirees": {
+      "guide": [
+        "Clubs, bals, soirées à thème et grands rendez-vous de la nuit : Allonsy sélectionne les soirées qui valent le déplacement.",
+        "Les conditions d'entrée varient beaucoup : prévente recommandée ou obligatoire, âge minimum, tenue exigée pour certains bals. Tout est précisé par l'organisateur, vers lequel renvoie chaque fiche."
+      ],
+      "tips": [
+        "Privilégiez la prévente : elle est moins chère et garantit l'entrée.",
+        "Ayez une pièce d'identité sur vous, l'âge minimum est contrôlé.",
+        "Repérez à l'avance votre moyen de retour : transports de nuit, taxi ou VTC."
+      ],
+      "faq": [
+        ["Faut-il acheter son billet à l'avance ?", "C'est préférable. Les soirées les plus courues affichent complet avant le jour J, et le tarif sur place est presque toujours plus élevé."],
+        ["Y a-t-il une tenue exigée ?", "Pour les bals traditionnels, oui : tenue de soirée, parfois robe longue et frac. Pour les clubs, les règles varient d'une adresse à l'autre."],
+        ["Quel est l'âge minimum ?", "Le plus souvent 18 ans en Europe et 21 ans aux États-Unis pour les lieux qui servent de l'alcool. L'organisateur le précise sur sa page."]
+      ]
+    },
+    "gastronomie": {
+      "guide": [
+        "Salons gourmands, marchés, festivals culinaires et dégustations : la rubrique gastronomie recense les événements où l'on vient d'abord pour manger et découvrir des produits.",
+        "L'entrée donne généralement accès aux stands ; les dégustations et les repas se règlent ensuite sur place. Certains ateliers et dîners se réservent séparément et affichent vite complet."
+      ],
+      "tips": [
+        "Venez en semaine ou à l'ouverture pour éviter l'affluence.",
+        "Prévoyez un budget pour les dégustations en plus du billet d'entrée.",
+        "Réservez à l'avance les ateliers et dîners à places limitées."
+      ],
+      "faq": [
+        ["Le billet d'entrée comprend-il les dégustations ?", "Rarement en totalité. Le billet ouvre l'accès au salon ; la plupart des plats et dégustations se paient aux stands."],
+        ["Peut-on acheter des produits sur place ?", "Oui, c'est le principe de la plupart des salons et marchés gourmands : les producteurs vendent directement aux visiteurs."],
+        ["Les enfants sont-ils admis ?", "En général oui, souvent avec un tarif réduit ou la gratuité pour les plus jeunes. Vérifiez les conditions de chaque événement."]
+      ]
+    },
+    "conferences": {
+      "guide": [
+        "Conférences, salons professionnels, rencontres et masterclass : cette rubrique rassemble les événements pour apprendre, s'informer et développer son réseau.",
+        "Les tarifs évoluent le plus souvent par paliers : plus l'inscription est précoce, moins elle coûte. Beaucoup d'événements proposent aussi des tarifs étudiants ou des retransmissions en ligne."
+      ],
+      "tips": [
+        "Inscrivez-vous tôt pour profiter des premiers tarifs.",
+        "Consultez le programme pour repérer les sessions à places limitées.",
+        "Vérifiez si une retransmission ou un replay est proposé."
+      ],
+      "faq": [
+        ["Les conférences sont-elles ouvertes à tous ?", "Cela dépend : certaines sont publiques, d'autres réservées aux professionnels d'un secteur. Les conditions d'inscription sont indiquées par l'organisateur."],
+        ["Peut-on suivre une conférence à distance ?", "De plus en plus d'événements proposent un billet en ligne ou la mise à disposition des enregistrements après coup."],
+        ["Dans quelle langue se déroulent les interventions ?", "Les grands rendez-vous internationaux se tiennent le plus souvent en anglais, parfois avec une traduction simultanée."]
+      ]
+    }
+  },
+  "cities": {
+    "paris": {
+      "guide": "Paris compte parmi les capitales mondiales du spectacle : chaque soir, des centaines de concerts, pièces et expositions s'y jouent, des clubs de jazz aux plus grandes arènes. Les tournées internationales s'arrêtent à l'Accor Arena ou à Paris La Défense Arena, les grandes affiches sportives se disputent au Stade de France, au Parc des Princes et à Roland-Garros.",
+      "venues": ["Accor Arena", "Paris La Défense Arena", "Stade de France", "Olympia", "Zénith de Paris – La Villette", "Philharmonie de Paris"],
+      "transport": "Le métro et le RER desservent toutes les grandes salles ; après un événement, ils restent le moyen le plus rapide de repartir."
+    },
+    "lyon": {
+      "guide": "Entre Rhône et Saône, Lyon vit au rythme d'une scène culturelle dense. La Fête des Lumières illumine la ville chaque année autour du 8 décembre, les Nuits de Fourvière investissent les théâtres antiques en été, et les grandes tournées passent par la Halle Tony Garnier ou la LDLC Arena.",
+      "venues": ["Halle Tony Garnier", "LDLC Arena", "Groupama Stadium", "Théâtres antiques de Fourvière", "Auditorium de Lyon"],
+      "transport": "Métro, tramway et funiculaire couvrent la ville ; le Groupama Stadium et la LDLC Arena, à Décines, sont reliés par tramway les soirs d'événement."
+    },
+    "marseille": {
+      "guide": "Deuxième ville de France, Marseille mêle ferveur sportive et vie culturelle tournée vers la Méditerranée. Les soirs de match, l'Orange Vélodrome est l'un des stades les plus bouillants du pays ; le Dôme accueille les tournées, la Friche la Belle de Mai et le Mucem les expositions et festivals.",
+      "venues": ["Orange Vélodrome", "Le Dôme", "Mucem", "Friche la Belle de Mai", "Opéra de Marseille"],
+      "transport": "Deux lignes de métro et le tramway desservent le centre ; le Vélodrome est directement accessible en métro."
+    },
+    "londres": {
+      "guide": "Londres est l'une des villes les plus actives au monde pour la musique live, le théâtre et le sport. Les comédies musicales du West End se jouent toute l'année, les plus grandes tournées remplissent l'O2 Arena et le stade de Wembley, et le Royal Albert Hall accueille chaque été les concerts des BBC Proms.",
+      "venues": ["The O2 Arena", "Wembley Stadium", "Royal Albert Hall", "Alexandra Palace", "Théâtres du West End"],
+      "transport": "Le métro (Tube) dessert toutes les grandes salles et se paie simplement avec une carte bancaire sans contact."
+    },
+    "berlin": {
+      "guide": "Berlin est réputée pour ses clubs, sa scène électronique et son offre culturelle foisonnante. La Berlinale, grand festival international du film, s'y tient chaque année en février ; l'été, les concerts en plein air de la Waldbühne et les rendez-vous de l'Olympiastadion attirent les foules.",
+      "venues": ["Uber Arena", "Olympiastadion", "Waldbühne", "Philharmonie de Berlin", "Tempodrom"],
+      "transport": "Le réseau de U-Bahn et de S-Bahn est dense et circule toute la nuit le week-end."
+    },
+    "madrid": {
+      "guide": "Madrid vit tard et sort beaucoup. La capitale espagnole accueille les grandes tournées, les soirées européennes de football au Santiago Bernabéu et au Metropolitano, ainsi que de grands festivals d'été comme Mad Cool. Côté scène, le Teatro Real et les théâtres de la Gran Vía rythment la saison.",
+      "venues": ["Stade Santiago Bernabéu", "Movistar Arena", "Riyadh Air Metropolitano", "Teatro Real", "La Riviera"],
+      "transport": "Le métro, étendu et bon marché, dessert les stades et les grandes salles."
+    },
+    "barcelone": {
+      "guide": "Entre mer et collines, Barcelone est une étape majeure des tournées européennes et la ville de deux festivals de référence, Primavera Sound et Sónar, organisés à la fin du printemps. Les concerts se partagent entre le Palau Sant Jordi, sur la colline de Montjuïc, et des salles emblématiques comme Razzmatazz ou le Palau de la Música Catalana.",
+      "venues": ["Palau Sant Jordi", "Spotify Camp Nou", "Palau de la Música Catalana", "Razzmatazz", "Parc del Fòrum"],
+      "transport": "Métro, bus et tramway couvrent la ville ; Montjuïc se rejoint depuis la Plaça d'Espanya."
+    },
+    "milan": {
+      "guide": "Capitale italienne de la mode et du design, Milan est aussi une grande ville de musique et de football. La Scala reste l'un des opéras les plus prestigieux au monde, le stade San Siro accueille les matchs de l'AC Milan et de l'Inter comme les concerts géants de l'été, et le Salone del Mobile transforme la ville chaque printemps.",
+      "venues": ["Stade San Siro (Giuseppe Meazza)", "Teatro alla Scala", "Unipol Forum", "Fabrique", "Fiera Milano"],
+      "transport": "Le métro dessert San Siro et le centre ; l'Unipol Forum se trouve à Assago, au terminus de la ligne verte."
+    },
+    "rome": {
+      "guide": "À Rome, les événements se déroulent souvent dans des décors uniques : concerts géants au Circo Massimo, opéra d'été aux thermes de Caracalla, grandes affiches sportives au Stadio Olimpico. L'Auditorium Parco della Musica concentre une grande partie de la saison de concerts.",
+      "venues": ["Stadio Olimpico", "Circo Massimo", "Auditorium Parco della Musica", "Thermes de Caracalla", "Foro Italico"],
+      "transport": "Le métro ne couvre qu'une partie de la ville : pour le Stadio Olimpico et l'Auditorium, comptez sur le tramway et les bus."
+    },
+    "amsterdam": {
+      "guide": "Amsterdam réunit des salles de concert mythiques et une scène électronique de premier plan : chaque mois d'octobre, l'Amsterdam Dance Event investit des dizaines de lieux. Les grandes tournées s'arrêtent au Ziggo Dome et à la Johan Cruijff ArenA, les concerts plus intimistes au Paradiso et au Melkweg.",
+      "venues": ["Ziggo Dome", "Johan Cruijff ArenA", "AFAS Live", "Paradiso", "Melkweg", "Concertgebouw"],
+      "transport": "Le Ziggo Dome, l'AFAS Live et la Johan Cruijff ArenA sont voisins, à la station Bijlmer ArenA, à un quart d'heure du centre en métro ou en train."
+    },
+    "bruxelles": {
+      "guide": "Capitale de l'Europe, Bruxelles offre une vie culturelle dense à taille humaine. L'Ancienne Belgique est l'une des salles de concert les plus appréciées du continent, Forest National et l'ING Arena reçoivent les grandes tournées, et Bozar propose expositions et concerts classiques.",
+      "venues": ["Forest National", "ING Arena", "Ancienne Belgique", "Bozar", "Stade Roi Baudouin"],
+      "transport": "Métro, tramway et bus desservent les salles ; l'ING Arena et le stade Roi Baudouin se trouvent sur le plateau du Heysel, au nord de la ville."
+    },
+    "vienne": {
+      "guide": "Vienne est la capitale mondiale de la musique classique : Musikverein, Opéra d'État et Konzerthaus y programment des concerts presque chaque soir, et le Concert du Nouvel An y est donné chaque 1er janvier. L'hiver est la saison des bals, l'été celle du Donauinselfest, grand festival en plein air à l'entrée gratuite.",
+      "venues": ["Musikverein", "Opéra d'État de Vienne", "Wiener Stadthalle", "Konzerthaus", "Ernst-Happel-Stadion"],
+      "transport": "Le métro (U-Bahn) et les tramways rendent toutes les salles accessibles en quelques minutes depuis le centre."
+    },
+    "dublin": {
+      "guide": "À Dublin, la musique est partout, des pubs de Temple Bar aux grandes salles des docks. Les tournées internationales passent par la 3Arena, les concerts géants et les grands matchs se tiennent à Croke Park et à l'Aviva Stadium.",
+      "venues": ["3Arena", "Aviva Stadium", "Croke Park", "Olympia Theatre", "Vicar Street"],
+      "transport": "Le tramway (Luas) relie le centre à la 3Arena ; l'Aviva Stadium est desservi par le train de banlieue DART."
+    },
+    "lisbonne": {
+      "guide": "Lisbonne s'est imposée comme une destination de concerts et de festivals. La MEO Arena, au Parque das Nações, reçoit les grandes tournées, et le festival NOS Alive réunit chaque mois de juillet des têtes d'affiche internationales au bord du Tage, à Algés.",
+      "venues": ["MEO Arena", "Estádio da Luz", "Estádio José Alvalade", "Coliseu dos Recreios", "Passeio Marítimo de Algés"],
+      "transport": "Le métro dessert la MEO Arena (station Oriente) et les deux grands stades ; Algés se rejoint en train depuis la gare de Cais do Sodré."
+    },
+    "clisson": {
+      "guide": "Petite ville de Loire-Atlantique, à une trentaine de kilomètres de Nantes, Clisson devient chaque mois de juin la capitale européenne des musiques extrêmes avec le Hellfest, l'un des plus grands festivals de France.",
+      "venues": ["Site du Hellfest"],
+      "transport": "Clisson est reliée à Nantes en train régional ; pendant le festival, navettes et parkings dédiés sont mis en place."
+    },
+    "cannes": {
+      "guide": "Sur la Côte d'Azur, Cannes accueille chaque mois de mai le Festival de Cannes, l'un des rendez-vous de cinéma les plus suivis au monde. Le reste de l'année, le Palais des Festivals et des Congrès, sur la Croisette, enchaîne salons, congrès et spectacles.",
+      "venues": ["Palais des Festivals et des Congrès", "La Croisette"],
+      "transport": "La gare de Cannes est à quelques minutes à pied du Palais des Festivals ; l'aéroport de Nice se trouve à une trentaine de kilomètres."
+    },
+    "montreal": {
+      "guide": "Montréal est une ville de festivals : le Festival international de jazz et les Francos animent le Quartier des spectacles au début de l'été, Osheaga réunit les grandes têtes d'affiche au parc Jean-Drapeau. Le Centre Bell accueille les tournées et les matchs de hockey des Canadiens.",
+      "venues": ["Centre Bell", "Place des Arts", "MTELUS", "Parc Jean-Drapeau", "Stade olympique"],
+      "transport": "Le métro dessert le Centre Bell, la Place des Arts et le parc Jean-Drapeau."
+    },
+    "toronto": {
+      "guide": "Plus grande ville du Canada, Toronto est une étape incontournable des tournées nord-américaines et accueille chaque mois de septembre le Festival international du film de Toronto (TIFF). Les grands concerts et les matchs de basket et de hockey se tiennent à la Scotiabank Arena, le baseball au Rogers Centre.",
+      "venues": ["Scotiabank Arena", "Rogers Centre", "Massey Hall", "Budweiser Stage", "TIFF Lightbox"],
+      "transport": "La Scotiabank Arena et le Rogers Centre sont à quelques minutes à pied de la gare Union, desservie par le métro et les trains."
+    },
+    "new-york": {
+      "guide": "New York ne s'arrête jamais : comédies musicales de Broadway, concerts au Madison Square Garden, grandes affiches sportives et rendez-vous comme l'US Open de tennis ou le marathon de New York. L'offre est telle qu'il se passe quelque chose chaque soir dans chaque quartier.",
+      "venues": ["Madison Square Garden", "Barclays Center", "Radio City Music Hall", "Carnegie Hall", "Yankee Stadium", "Théâtres de Broadway"],
+      "transport": "Le métro fonctionne 24 heures sur 24 ; le MetLife Stadium, dans le New Jersey, se rejoint en train depuis Penn Station."
+    },
+    "los-angeles": {
+      "guide": "Capitale mondiale du divertissement, Los Angeles multiplie les salles et les stades de premier plan. Les concerts sous les étoiles du Hollywood Bowl sont une institution, les tournées géantes remplissent le SoFi Stadium et les soirées de basket se jouent à la Crypto.com Arena.",
+      "venues": ["Crypto.com Arena", "SoFi Stadium", "Hollywood Bowl", "Kia Forum", "Intuit Dome", "Dodger Stadium"],
+      "transport": "La ville est très étendue : prévoyez large pour les trajets en voiture, et réservez votre stationnement à l'avance pour les grands événements."
+    },
+    "chicago": {
+      "guide": "Berceau du blues électrique et de la house, Chicago est une grande ville de musique et de sport. Lollapalooza investit Grant Park chaque été, le United Center accueille concerts et matchs des Bulls, et Wrigley Field compte parmi les stades de baseball les plus anciens du pays.",
+      "venues": ["United Center", "Wrigley Field", "Soldier Field", "Chicago Theatre", "Grant Park"],
+      "transport": "Le métro aérien, le « L », dessert le centre, Wrigley Field et les abords des grandes salles."
+    },
+    "miami": {
+      "guide": "Miami vit au rythme de la musique latine et électronique. L'Ultra Music Festival lance la saison des festivals chaque mois de mars, Art Basel Miami Beach attire le monde de l'art en décembre, et les grands concerts se partagent entre le Kaseya Center et le Hard Rock Stadium.",
+      "venues": ["Kaseya Center", "Hard Rock Stadium", "Bayfront Park", "Miami Beach Convention Center"],
+      "transport": "La voiture reste le moyen le plus pratique ; le Hard Rock Stadium se trouve à Miami Gardens, au nord de la ville."
+    },
+    "las-vegas": {
+      "guide": "Las Vegas s'est imposée comme la capitale des résidences d'artistes : les plus grandes stars y donnent des séries de concerts dans les salles des hôtels-casinos et à la Sphere, salle immersive ouverte en 2023. La ville accueille aussi de grands combats de boxe, des matchs de football américain et un Grand Prix de Formule 1.",
+      "venues": ["Sphere", "T-Mobile Arena", "Allegiant Stadium", "MGM Grand Garden Arena", "Dolby Live"],
+      "transport": "La plupart des salles se trouvent sur le Strip ou à proximité : on s'y déplace à pied, en monorail ou en taxi."
+    },
+    "indio": {
+      "guide": "Dans le désert californien, à l'est de Palm Springs, Indio accueille chaque mois d'avril le festival Coachella sur les pelouses de l'Empire Polo Club, pendant deux week-ends consécutifs.",
+      "venues": ["Empire Polo Club"],
+      "transport": "Le site se rejoint en voiture ou avec les navettes du festival depuis les villes de la vallée ; les journées sont très chaudes et les nuits fraîches."
+    },
+    "phoenix": {
+      "guide": "Capitale de l'Arizona, Phoenix est une grande ville de sport, avec des équipes dans les principales ligues américaines et un climat désertique qui attire chaque hiver compétitions et grands événements. Concerts et matchs de basket se tiennent dans l'arène du centre-ville.",
+      "venues": ["Arène du centre-ville (Suns)", "Chase Field", "State Farm Stadium (Glendale)"],
+      "transport": "Un tramway relie l'aéroport au centre-ville et à ses salles ; le reste de l'agglomération se parcourt en voiture."
+    }
+  },
+  "home": {
+    "steps": [
+      ["Cherchez", "Tapez un artiste, une ville ou une salle, ou parcourez l'agenda par catégorie et par ville."],
+      ["Comparez", "Chaque fiche réunit l'essentiel : date, lieu, adresse, plan d'accès et prix quand il est connu."],
+      ["Allez-y", "Un lien vous conduit vers la billetterie ou le site officiel de l'événement pour réserver en confiance."]
+    ],
+    "about": [
+      "Allonsy est un agenda en ligne des sorties et des grands événements en Europe et en Amérique du Nord : concerts, matchs, festivals, spectacles, expositions et soirées. L'objectif est simple : vous aider à trouver quoi faire, où que vous soyez, sans passer d'un site à l'autre.",
+      "Nous ne vendons pas de billets. Chaque fiche renvoie vers l'organisateur ou la billetterie officielle, seuls à même de confirmer les horaires, les prix et les places disponibles."
+    ],
+    "faq": [
+      ["Qu'est-ce qu'Allonsy ?", "Un agenda en ligne qui rassemble les concerts, matchs, festivals, spectacles et expositions des grandes villes d'Europe et d'Amérique du Nord, avec pour chacun la date, le lieu et le lien vers le site officiel."],
+      ["Allonsy vend-il des billets ?", "Non. Allonsy vous oriente vers la billetterie ou le site officiel de chaque événement, où se fait la réservation."],
+      ["Les informations sont-elles à jour ?", "Les fiches sont établies à partir des informations publiées par les organisateurs. Une date ou un horaire peut toutefois changer : vérifiez toujours sur le site officiel avant d'acheter ou de vous déplacer."],
+      ["Dans quelles villes trouve-t-on des événements ?", "Dans les grandes villes d'Europe (Paris, Londres, Berlin, Madrid, Barcelone, Milan, Rome, Amsterdam, Bruxelles, Vienne, Lisbonne…) et d'Amérique du Nord (New York, Los Angeles, Chicago, Montréal…). De nouvelles villes sont ajoutées régulièrement."],
+      ["Comment signaler une erreur ?", "Écrivez-nous à contact@allonsy.live en indiquant la page concernée : nous corrigeons la fiche au plus vite."]
+    ]
+  }
+}

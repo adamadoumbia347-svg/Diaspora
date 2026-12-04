@@ -11,7 +11,7 @@
   // Apparition des éléments au défilement, en cascade.
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js');
-    var items = $('main h2, .card, .chips li, .facts div, .form, .event > p, .lead');
+    var items = $('main h2, .card, .chips li, .facts div, .form, .event > p, .lead, .faq details, .steps li, .prose > p, .tips');
     items.forEach(function (el) { el.classList.add('reveal'); });
     var io = new IntersectionObserver(function (entries) {
       var n = 0;

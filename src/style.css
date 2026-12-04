@@ -172,3 +172,29 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 .credit{font-size:.75rem;color:var(--mute);margin:-12px 0 14px}
 .credit a{text-decoration:none}
 .credit a:hover{text-decoration:underline}
+
+/* Textes éditoriaux */
+.prose{max-width:72ch}
+.prose p,.event>p{line-height:1.7}
+.prose h3,.event h3{font-size:1.1rem;margin:1.6em 0 .5em}
+.muted{color:var(--mute);font-size:.92rem}
+.tips{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:8px}
+.tips li{position:relative;padding-left:28px;line-height:1.55}
+.tips li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--violet))}
+.faq{display:grid;gap:10px;max-width:780px}
+.faq details{background:#fff;border-radius:var(--r);box-shadow:0 0 0 1px var(--line);padding:0 18px;transition:box-shadow .3s}
+.faq details[open]{box-shadow:0 10px 24px rgba(18,19,31,.08),0 0 0 1px transparent}
+.faq summary{cursor:pointer;font-weight:700;padding:15px 26px 15px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--brand);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq p{margin:0 0 16px;color:var(--mute);line-height:1.65}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:step}
+.steps li{counter-increment:step;background:#fff;border-radius:var(--r);box-shadow:0 0 0 1px var(--line);padding:20px;display:grid;gap:6px}
+.steps li::before{content:counter(step);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--brand),var(--violet))}
+.steps strong{font-size:1.1rem}
+.steps span{color:var(--mute);line-height:1.55}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn-ghost{background:#fff;color:var(--ink,#12131f);box-shadow:0 0 0 1px var(--line)}
+.btn-ghost:hover{box-shadow:0 0 0 1px var(--brand)}
+.share{color:var(--mute);font-size:.92rem;margin-top:1.6em}
