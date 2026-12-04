@@ -163,7 +163,7 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
   @view-transition{navigation:none}
 }
 
-.card-top:has(img){height:160px}
+.card-top{height:160px}
 .card-top img,.event-banner img{object-position:center 28%}
 .credit{font-size:.75rem;color:var(--mute);margin:-12px 0 14px}
 .credit a{text-decoration:none}
