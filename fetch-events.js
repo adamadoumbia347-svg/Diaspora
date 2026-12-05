@@ -52,6 +52,8 @@ function mapEvent(tm, city) {
   const image = bestImage(tm.images);
   if (image) e.image = image;
   if (tm.promoter?.name) e.organizer = tm.promoter.name;
+  const lat = Number(venue.location?.latitude), lon = Number(venue.location?.longitude);
+  if (lat && lon) { e.lat = Math.round(lat * 1e5) / 1e5; e.lon = Math.round(lon * 1e5) / 1e5; }
   return e;
 }
 

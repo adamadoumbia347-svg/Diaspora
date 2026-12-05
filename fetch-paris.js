@@ -123,6 +123,7 @@ function mapRecord(r, today) {
     ...(lines(r.transport).length && { transport: lines(r.transport).slice(0, 6).map((l) => l.replace(/\s*->\s*(\d{5,}\s*:\s*)?/, ' ').replace(/\s*\(Paris\)/, '')) }),
     image: r.cover_url,
     ...(r.cover_credit && { imageCredit: `Photo : ${cut(text(r.cover_credit), 120)}` }),
+    ...(r.lat_lon && r.lat_lon.lat && { lat: Math.round(r.lat_lon.lat * 1e5) / 1e5, lon: Math.round(r.lat_lon.lon * 1e5) / 1e5 }),
     sourceUrl: r.url,
   };
 }

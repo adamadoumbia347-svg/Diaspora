@@ -95,7 +95,7 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
-function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image }) {
+function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '' }) {
   const ogImage = abs(image && image.startsWith('/') ? image : '/assets/logo-512.png');
   const crumbs = breadcrumbs.length
     ? [{
@@ -153,6 +153,7 @@ ${config.travelpayoutsScript ? `<script>
 })();
 </script>` : ''}
 ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
+${head}
 </head>
 <body>
 ${announce ? `<div class="announce" data-announce="${esc(announce.key)}" hidden><div class="wrap announce-in"><a href="${announce.url}"><strong>Nouveau&nbsp;:</strong> ${announce.text} <span aria-hidden="true">→</span></a><button type="button" class="announce-x" aria-label="Fermer">×</button></div></div>` : ''}
@@ -197,7 +198,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -352,8 +353,9 @@ function datesNav(ci) {
   const items = ci
     ? [...(wkCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-week-end/`, label: `📅 Ce week-end à ${esc(ci.name)}` }] : []),
       ...(freeOf(upcoming.filter((e) => e.citySlug === ci.slug)).length >= 3 ? [{ url: `/ville/${ci.slug}/gratuit/`, label: `🎁 Gratuit à ${esc(ci.name)}` }] : []),
+      ...(upcoming.some((e) => e.citySlug === ci.slug && e.lat) ? [{ url: `/carte/?ville=${ci.slug}`, label: `🗺️ Carte de ${esc(ci.name)}` }] : []),
       ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
-    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
   return items.length ? chips(items) : '';
 }
 
@@ -1195,6 +1197,7 @@ write('/confidentialite/', layout({
 <h2>Cookies et choix</h2>
 <p>${esc(config.name)} ne dépose aucun cookie publicitaire sans votre accord. Votre choix est enregistré dans votre navigateur pendant 6 mois, puis la question vous est reposée. Vous pouvez le modifier à tout moment&nbsp;: <button type="button" class="linklike" data-consent-open>gérer les cookies</button>. Pour effacer les cookies déjà déposés, utilisez les réglages de votre navigateur.</p>
 <p>La mesure d'audience, lorsqu'elle est active, utilise Cloudflare Web Analytics&nbsp;: elle ne dépose aucun cookie, ne suit pas les visiteurs d'un site à l'autre et ne produit que des statistiques globales (pages vues, provenance, performances).</p>
+<p>La page «&nbsp;Carte des sorties&nbsp;» affiche des fonds de carte chargés depuis les serveurs d'OpenStreetMap (OpenStreetMap Foundation)&nbsp;: votre navigateur leur transmet votre adresse IP pour recevoir les images, comme pour tout site consulté. Aucun cookie n'est déposé par cette carte.</p>
 <p>Les liens «&nbsp;Voir les hôtels&nbsp;» mènent vers ${config.hotels ? `<a href="${esc(config.hotels.site)}/">${esc(config.hotels.name)}</a>, un comparateur d'hôtels et de vols partenaire, qui applique sa propre politique de confidentialité` : 'des sites partenaires'}. Aucune donnée personnelle ne lui est transmise par ${esc(config.name)}&nbsp;: seuls le lieu et les dates de l'événement figurent dans le lien.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
@@ -1208,6 +1211,40 @@ fs.writeFileSync(path.join(DIST, '404.html'), layout({
   title: `Page introuvable | ${config.name}`, description: 'Cette page n\'existe pas.', pathname: '/404.html', noindex: true,
   body: `<h1>Page introuvable</h1><p class="lead">Cette page n'existe pas ou plus.</p><p><a class="btn" href="/">Voir tous les événements</a></p>`,
 }));
+
+// Carte interactive des événements géolocalisés (Leaflet, fonds OpenStreetMap).
+const mapped = upcoming.filter((e) => e.lat && e.lon && !e.demo);
+const mapCities = [...new Map(mapped.map((e) => [e.citySlug, e.city])).entries()]
+  .map(([slug, name]) => ({ slug, name, n: mapped.filter((e) => e.citySlug === slug).length })).sort((a, b) => b.n - a.n);
+if (mapped.length) {
+  fs.writeFileSync(path.join(DIST, 'assets/map.json'), JSON.stringify(mapped.map((e) => ({
+    t: e.title, u: e.url, k: e.category, e: catBySlug[e.category].emoji, d: when(e), v: e.venue, c: e.citySlug,
+    a: Math.round(e.lat * 1e5) / 1e5, o: Math.round(e.lon * 1e5) / 1e5, f: e.price === 0 ? 1 : 0, n: e.until,
+  }))));
+  const mapCats = config.categories.filter((c) => mapped.some((e) => e.category === c.slug));
+  write('/carte/', layout({
+    title: pageTitle(`Carte des sorties et événements à ${mapCities.map((c) => c.name).join(' et ')}`),
+    description: `Carte interactive de ${mapped.length} sorties à venir à ${mapCities.map((c) => c.name).join(' et ')} : concerts, expositions, spectacles, festivals… Trouvez ce qui se passe près de chez vous.`,
+    pathname: '/carte/',
+    breadcrumbs: [{ name: 'Carte des sorties', url: '/carte/' }],
+    head: '<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">',
+    body: `<p class="eyebrow">Autour de vous</p>
+<h1>La carte des <em>sorties</em></h1>
+<p class="lead">${mapped.length} événements à venir placés sur la carte. Touchez un point pour voir la date, le lieu et ouvrir la fiche.</p>
+<div class="map-tools">
+  <div class="map-cities" role="group" aria-label="Ville">${mapCities.map((c, i) => `<button type="button" class="map-chip${i ? '' : ' on'}" data-city="${c.slug}" aria-pressed="${i ? 'false' : 'true'}">${esc(c.name)} <small>${c.n}</small></button>`).join('')}</div>
+  <div class="map-cats" role="group" aria-label="Catégories">${mapCats.map((c) => `<button type="button" class="map-chip on" data-cat="${c.slug}" aria-pressed="true">${c.emoji} ${esc(c.name)}</button>`).join('')}<button type="button" class="map-chip" data-free aria-pressed="false">Gratuit seulement</button></div>
+</div>
+<div id="map" class="map" data-cities='${esc(JSON.stringify(Object.fromEntries(mapCities.map((c) => [c.slug, 1]))))}'><noscript><p>La carte a besoin de JavaScript. <a href="/agenda/">Voir l'agenda</a>.</p></noscript></div>
+<p class="muted map-note">Fonds de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>. Positions fournies par les organisateurs et les portails de données ouvertes.</p>
+<section class="prose">
+  <h2>Les sorties par ville</h2>
+  ${mapCities.map((c) => `<p><a href="/ville/${c.slug}/">Tout l'agenda de ${esc(c.name)}</a> — ${c.n} événements à venir sur la carte.${freeCities.some((f) => f.slug === c.slug) ? ` <a href="/ville/${c.slug}/gratuit/">Sorties gratuites à ${esc(c.name)}</a>.` : ''}</p>`).join('\n  ')}
+</section>
+<script src="/assets/vendor/leaflet/leaflet.js" defer></script>
+<script src="/assets/map.js" defer></script>`,
+  }));
+}
 
 // Favoris : page affichée dans le navigateur à partir des favoris enregistrés.
 write('/favoris/', layout({

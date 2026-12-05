@@ -38,6 +38,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2024/02/12/huge-e2576f92d036768c8ea406d30583d3b7.jpg",
   "imageCredit": "Photo : AdobeStock",
+  "lat": 48.85658,
+  "lon": 2.35183,
   "sourceUrl": "https://www.paris.fr/evenements/avis-aux-gourmands-voici-tous-les-evenements-parisiens-a-ne-pas-manquer-cette-annee-99981"
  },
  {
@@ -85,6 +87,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/01/10/huge-16378165eae5f1e5335390b3fac5a74b.jpg",
   "imageCredit": "Photo : Stéphane Mouchmouche",
+  "lat": 48.85706,
+  "lon": 2.3617,
   "sourceUrl": "https://www.paris.fr/evenements/programmation-culturelle-de-la-bibliotheque-historique-de-la-ville-de-paris-52150"
  },
  {
@@ -121,6 +125,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/02/27/huge-e498a9fc46f102bcb23e617fe27e02ae.png",
   "imageCredit": "Photo : Photo Maher Ajram",
+  "lat": 48.8711,
+  "lon": 2.35696,
   "sourceUrl": "https://www.paris.fr/evenements/experience-vins-fromages-106958"
  },
  {
@@ -146,7 +152,7 @@
    "Pour parler dans la langue de Shakespeare de vos dernières lectures ou de vos livres préférés, rendez-vous à la bibliothèque Germaine Tillion, un mardi et un samedi par mois. En raison de l'affluence, nous vous prions de bien vouloir venir une seule fois dans le mois.",
    "Rendez-vous Book-Clubs",
    "les mardis de 14h à 16h : 15 décembre, 19 janvier, 23 février, 16 mars, 20 avril, 18 mai, 15 juin en compagnie de nos deux bénévoles Lisa et Geneviève - sans réservation",
-   "les samedis de 11h à 13h : 5 décembre en compagnie de nos bénévoles Ami et Adit",
+   "les samedis de 11h à 13h : 16 janvier en compagnie de nos bénévoles Ami et Adit",
    "Ces Book Clubs, ouverts à tous, sont gratuits.",
    "Que vous lisiez en anglais ou en français, partagez vos coups de cœur littéraires en anglais avec nous.",
    "sans réservation",
@@ -161,6 +167,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/01/17/huge-4cdfcd3cf86d6e246574e8701459ce48.jpg",
   "imageCredit": "Photo : c",
+  "lat": 48.86184,
+  "lon": 2.28427,
   "sourceUrl": "https://www.paris.fr/evenements/book-club-in-english-80644"
  },
  {
@@ -199,6 +207,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/24/huge-ddd47e44b9743cf1f4d3b93468ce20d3.jpg",
   "imageCredit": "Photo : Simon Gosselin",
+  "lat": 48.87071,
+  "lon": 2.35673,
   "sourceUrl": "https://www.paris.fr/evenements/le-proces-d-une-vie-au-splendid-116952"
  },
  {
@@ -259,6 +269,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/06/13/huge-25df6188b79ca618322237994b18c91b.jpg",
   "imageCredit": "Photo : Charles Lansiaux / DHAAP - Ville de Paris",
+  "lat": 48.87543,
+  "lon": 2.35367,
   "sourceUrl": "https://www.paris.fr/evenements/prisonnieres-les-dernieres-annees-de-la-prison-saint-lazare-1919-1932-113922"
  },
  {
@@ -298,6 +310,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/03/huge-79efb5c1687df0ef38610507b3bac7a9.jpg",
   "imageCredit": "Photo : © Vlada Krassilnikova",
+  "lat": 48.86452,
+  "lon": 2.36005,
   "sourceUrl": "https://www.paris.fr/evenements/cabaret-s-histoire-d-une-transmission-vivante-exposition-photo-sur-les-grilles-du-square-du-temple-elie-wiese-123111"
  },
  {
@@ -329,6 +343,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2024/12/20/huge-526c54bce4236a7e8b5c9039f40c9a7b.jpg",
   "imageCredit": "Photo : Sabrina Benrehab",
+  "lat": 48.88345,
+  "lon": 2.33446,
   "sourceUrl": "https://www.paris.fr/evenements/les-p-tits-baudets-la-prog-famille-des-trois-baudets-116611"
  },
  {
@@ -381,6 +397,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/25/huge-01e71cf98d39b22c32d13d66f2fa3514.jpeg",
   "imageCredit": "Photo : The Irving Penn Foundation",
+  "lat": 48.85508,
+  "lon": 2.35924,
   "sourceUrl": "https://www.paris.fr/evenements/penn-fashion-117999"
  },
  {
@@ -410,6 +428,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2023/09/04/huge-36b44020026810a8dcb777885f1af885.jpg",
   "imageCredit": "Photo : ©C.Abramowitz/RF",
+  "lat": 48.85215,
+  "lon": 2.27953,
   "sourceUrl": "https://www.paris.fr/evenements/les-concerts-en-famille-de-radio-france-42128"
  },
  {
@@ -448,6 +468,8 @@
   "audience": "Public tout-petits et enfants. Jusqu'à 7 ans.",
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2022/11/22/huge-a250388b2e30a63151795b72d1c9751a.jpeg",
+  "lat": 48.84416,
+  "lon": 2.31115,
   "sourceUrl": "https://www.paris.fr/evenements/melomanes-en-culottes-courtes-20167"
  },
  {
@@ -492,6 +514,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2024/02/02/huge-42810f06bed92e405095359736ee0cff.jpg",
   "imageCredit": "Photo : Sunset/sunside",
+  "lat": 48.85987,
+  "lon": 2.34773,
   "sourceUrl": "https://www.paris.fr/evenements/jazz-gouter-toute-la-programmtion-de-fevrier-53682"
  },
  {
@@ -527,6 +551,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-2265c9b415cf3898860ada15cb99ec89.png",
   "imageCredit": "Photo : DÉBORAH HOLTZ",
+  "lat": 48.88279,
+  "lon": 2.38191,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-dia-de-muertos-une-celebration-de-la-vie-125824"
  },
  {
@@ -566,6 +592,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/01/huge-fd228822bcabddbae26241e0ec07924e.jpg",
   "imageCredit": "Photo : ©Capucine Mazille",
+  "lat": 48.84791,
+  "lon": 2.32747,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-les-vetements-d-armand-et-de-la-princesse-coquette-117593"
  },
  {
@@ -616,6 +644,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/02/huge-8ae1eceab94c0a195259ac0fdb51b0a9.jpg",
   "imageCredit": "Photo : Bouglione",
+  "lat": 48.86312,
+  "lon": 2.36728,
   "sourceUrl": "https://www.paris.fr/evenements/volte-le-nouveau-spectacle-du-cirque-bouglione-126938"
  },
  {
@@ -647,6 +677,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/13/huge-76c563ce3e9fa825d94af6346acf6b42.jpg",
   "imageCredit": "Photo : Aladin Spectacle enfants",
+  "lat": 48.86845,
+  "lon": 2.35791,
   "sourceUrl": "https://www.paris.fr/evenements/aladin-127547"
  },
  {
@@ -687,6 +719,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/20/huge-95cedfd84bcc656d0c02503e2be1e0d7.png",
   "imageCredit": "Photo : La Place",
+  "lat": 48.86182,
+  "lon": 2.34764,
   "sourceUrl": "https://www.paris.fr/evenements/en-corps-2026-la-danse-hip-hop-sous-toutes-ses-formes-127879"
  },
  {
@@ -725,6 +759,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/26/huge-bb89877a842b8439baefa0a5a8ab3714.jpg",
   "imageCredit": "Photo : leslie-rosenzweig",
+  "lat": 48.88196,
+  "lon": 2.31069,
   "sourceUrl": "https://www.paris.fr/evenements/une-histoire-d-argent-de-l-or-aux-cryptos-128293"
  },
  {
@@ -753,6 +789,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2024/11/12/huge-b534eff1cae907f078ad7d4cf5219771.jpg",
   "imageCredit": "Photo : La véritable histoire du Père Noël au Grand Hotel des rêves",
+  "lat": 48.84704,
+  "lon": 2.35248,
   "sourceUrl": "https://www.paris.fr/evenements/la-veritable-du-pere-noel-au-grand-hotel-des-reves-75666"
  },
  {
@@ -786,6 +824,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/05/26/huge-927ec815dd6cb8b31ee5c16817259d89.png",
   "imageCredit": "Photo : Shani Diluka",
+  "lat": 48.85761,
+  "lon": 2.34676,
   "sourceUrl": "https://www.paris.fr/evenements/les-concerts-du-dimanche-matin-112232"
  },
  {
@@ -839,6 +879,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-ffadcd525393fa9bce5a3abe72d3dea7.jpg",
   "imageCredit": "Photo : Tortue théâtre",
+  "lat": 48.82803,
+  "lon": 2.29333,
   "sourceUrl": "https://www.paris.fr/evenements/on-a-vu-on-a-aime-le-barbier-de-seville-a-l-espace-paris-plaine-128579"
  },
  {
@@ -869,6 +911,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/26/huge-f9e678327fdb228c3fc76051066cbcf1.jpg",
   "imageCredit": "Photo : Julien Benhamou",
+  "lat": 48.85178,
+  "lon": 2.33028,
   "sourceUrl": "https://www.paris.fr/evenements/c-est-beau-128339"
  },
  {
@@ -916,6 +960,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/13/huge-c751433f968da1166e1e3759c6f90bad.jpg",
   "imageCredit": "Photo : François Joseph Hart, médaille pour l’inauguration du chemin de fer Bruxelles-Paris, 1846.",
+  "lat": 48.86625,
+  "lon": 2.31386,
   "sourceUrl": "https://www.paris.fr/evenements/conferences-paris-bruxelles-bruxelles-paris-des-affinites-historiques-125993"
  },
  {
@@ -948,6 +994,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/16/huge-e985acca61da976b30354ba1cb8fb0e6.png",
   "imageCredit": "Photo : DR",
+  "lat": 48.86493,
+  "lon": 2.34676,
   "sourceUrl": "https://www.paris.fr/evenements/bluey-et-bingo-debarquent-a-paris-pour-une-experience-speciale-autour-de-la-patisserie-et-de-la-famille-127614"
  },
  {
@@ -981,6 +1029,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-da21e98c28428e22cdb681b547adcc50.png",
   "imageCredit": "Photo : DR",
+  "lat": 48.85658,
+  "lon": 2.35183,
   "sourceUrl": "https://www.paris.fr/evenements/l-ima-fait-son-festival-3e-edition-128251"
  },
  {
@@ -1015,6 +1065,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2023/11/23/huge-1ba4c789fb3b7949bfe70529e6bdc7a5.jpg",
   "imageCredit": "Photo : ©DR",
+  "lat": 48.85976,
+  "lon": 2.35309,
   "sourceUrl": "https://www.paris.fr/evenements/n-est-pas-pere-noel-qui-veut-29845"
  },
  {
@@ -1050,6 +1102,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-1088467f261f14560e85eb4669eda0a1.jpg",
   "imageCredit": "Photo : Blood and Sand (Fred Niblo, 1922), droits réservés",
+  "lat": 48.85658,
+  "lon": 2.35183,
   "sourceUrl": "https://www.paris.fr/evenements/rudolph-valentino-l-enigmatique-127776"
  },
  {
@@ -1117,6 +1171,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-4140d65fec904da23b537435a3fad6fe.jpg",
   "imageCredit": "Photo : ©Les Armateurs, Vivi Film, Cartoon Saloon, France 2 Cinéma",
+  "lat": 48.86201,
+  "lon": 2.34671,
   "sourceUrl": "https://www.paris.fr/evenements/cinekids-les-seances-de-decembre-au-forum-des-images-128450"
  },
  {
@@ -1151,6 +1207,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/15/huge-51795cb70ac73876fd192e5ec26232b8.jpg",
   "imageCredit": "Photo : Le 13e Art",
+  "lat": 48.82924,
+  "lon": 2.35603,
   "sourceUrl": "https://www.paris.fr/evenements/les-fo-plafonds-116370"
  },
  {
@@ -1201,6 +1259,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-197755534f5fa0eabc4b3b3631a21e80.jpg",
   "imageCredit": "Photo : © Revoir",
+  "lat": 48.86201,
+  "lon": 2.34671,
   "sourceUrl": "https://www.paris.fr/evenements/le-cinema-documentaire-en-decembre-au-forum-des-images-128483"
  },
  {
@@ -1244,6 +1304,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/06/huge-b89b85a86f65ac6cbd985b07b8733346.png",
   "imageCredit": "Photo : Supersonic",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/la-buche-festival-au-supersonic-le-programme-127213"
  },
  {
@@ -1281,6 +1343,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/07/huge-08580ce6ef9cb3e2d59fbad5a0fe647c.jpg",
   "imageCredit": "Photo : Cirque Arlette Gruss",
+  "lat": 48.83003,
+  "lon": 2.40645,
   "sourceUrl": "https://www.paris.fr/evenements/le-cirque-arlette-gruss-presente-essentiel-125617"
  },
  {
@@ -1318,6 +1382,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/01/huge-9bde2188150145d47638e0e268fd7126.png",
   "imageCredit": "Photo : Charly&Moi",
+  "lat": 48.88806,
+  "lon": 2.31962,
   "sourceUrl": "https://www.paris.fr/evenements/pop-up-store-charly-moi-128658"
  },
  {
@@ -1360,6 +1426,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-fc33a30be63c5e53a7cc5e429ad7c1be.png",
   "imageCredit": "Photo : Photo : J. Geleyns - Art Photography",
+  "lat": 48.86625,
+  "lon": 2.31386,
   "sourceUrl": "https://www.paris.fr/evenements/on-a-vu-on-a-aime-l-expo-bruxelles-1900-au-petit-palais-127395"
  },
  {
@@ -1394,6 +1462,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/13/huge-e28456bf8aed8b581427422570a60169.png",
   "imageCredit": "Photo : Maya Hayuk",
+  "lat": 48.86993,
+  "lon": 2.39402,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-envergure-s-wingspan-s-de-maya-hayuk-125931"
  },
  {
@@ -1434,6 +1504,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/18/huge-0d6e2afcb827e6cc7ccca4e4b7fa2dc7.jpg",
   "imageCredit": "Photo : Kerry James Marshall Courtesy de l’artiste et Jack Shainman Gallery, New York Photo : M. Sean Pathasema",
+  "lat": 48.86464,
+  "lon": 2.29701,
   "sourceUrl": "https://www.paris.fr/evenements/kerry-james-marshall-the-histories-117747"
  },
  {
@@ -1469,6 +1541,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/29/huge-2dfdf437d728dc7b1458403839881fc5.jpg",
   "imageCredit": "Photo : Ecole Hourdé",
+  "lat": 48.88384,
+  "lon": 2.3265,
   "sourceUrl": "https://www.paris.fr/evenements/portes-ouvertes-de-l-ecole-hourde-125127"
  },
  {
@@ -1506,6 +1580,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/30/huge-7de74716657534b75054dd0218ca2e04.jpg",
   "imageCredit": "Photo : © Artiste Peintre Johanna Claerhout",
+  "lat": 48.87234,
+  "lon": 2.3656,
   "sourceUrl": "https://www.paris.fr/evenements/theatre-des-fleurs-exposition-de-portraits-de-fleurs-monumentaux-dans-le-marais-125202"
  },
  {
@@ -1554,6 +1630,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/01/huge-f85aa6c92c92405353a7fa3eeea3bf3a.jpg",
   "imageCredit": "Photo : Maryline Gandon et Camille Simon",
+  "lat": 48.86154,
+  "lon": 2.37472,
   "sourceUrl": "https://www.paris.fr/evenements/boucle-d-or-et-les-trois-ours-spectacle-pour-les-tout-petits-1-6-ans-125254"
  },
  {
@@ -1596,6 +1674,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/11/20/huge-79ed7e3710d7efeb07b0f4467d2f1d0d.jpg",
   "imageCredit": "Photo : Jean-Baptiste Gurliat / Ville de Paris",
+  "lat": 48.84374,
+  "lon": 2.3818,
   "sourceUrl": "https://www.paris.fr/evenements/marche-de-noel-japonais-a-ground-control-127594"
  },
  {
@@ -1636,6 +1716,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-7dda128211b471c04a70267913086ab5.png",
   "imageCredit": "Photo : Marini Enrico",
+  "lat": 48.88195,
+  "lon": 2.34163,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-marini-heros-heroines-127794"
  },
  {
@@ -1675,6 +1757,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/06/huge-dbef58beb4fa5754791e6ee52796c7c3.jpg",
   "imageCredit": "Photo : Galerie Robillard",
+  "lat": 48.86594,
+  "lon": 2.36769,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-mimi-cracra-c-est-moi-127240"
  },
  {
@@ -1730,6 +1814,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/01/huge-9f7387fb432aa95a628956de4ac5a7c7.jpeg",
   "imageCredit": "Photo : Michel ROUDNEV",
+  "lat": 48.86154,
+  "lon": 2.37472,
   "sourceUrl": "https://www.paris.fr/evenements/le-bouquiniste-mendel-de-stefan-zweig-125255"
  },
  {
@@ -1787,6 +1873,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/01/huge-d85626d52a3548db45b584e618367c28.jpg",
   "imageCredit": "Photo : Denis Rion",
+  "lat": 48.86154,
+  "lon": 2.37472,
   "sourceUrl": "https://www.paris.fr/evenements/billie-holiday-sunny-side-125256"
  },
  {
@@ -1821,6 +1909,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-6d3cb2e3c19f9b40c2c4ac2bc1256485.png",
   "imageCredit": "Photo : All rights reserved © Jeffrey Sturges Courtesy Thaddaeus Ropac gallery, London · Paris · Salzburg · Milan · Seoul",
+  "lat": 48.87791,
+  "lon": 2.33442,
   "sourceUrl": "https://www.paris.fr/evenements/talisman-carte-blanche-a-ali-banisadr-127410"
  },
  {
@@ -1924,6 +2014,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2025/09/10/huge-ca46794bcd60f69a830999c685ddad41.jpg",
   "imageCredit": "Photo : Nicolas du Pasquier",
+  "lat": 48.87852,
+  "lon": 2.3207,
   "sourceUrl": "https://www.paris.fr/evenements/auditions-25-26-92345"
  },
  {
@@ -1963,6 +2055,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/15/huge-03d9e0dd8908d139f43dbccf969135b5.png",
   "imageCredit": "Photo : Le 13e Art",
+  "lat": 48.82924,
+  "lon": 2.35603,
   "sourceUrl": "https://www.paris.fr/evenements/casse-noisette-116374"
  },
  {
@@ -1996,6 +2090,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-ba3216be70df6f744743b6fe5b776323.jpg",
   "imageCredit": "Photo : Lisa Derevycka",
+  "lat": 48.8709,
+  "lon": 2.37428,
   "sourceUrl": "https://www.paris.fr/evenements/le-rapt-de-louis-garrel-128290"
  },
  {
@@ -2038,6 +2134,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/14/huge-b1b8a543cc94d872b7c264d48e3674db.jpg",
   "imageCredit": "Photo : © Julien Mudry",
+  "lat": 48.85827,
+  "lon": 2.3597,
   "sourceUrl": "https://www.paris.fr/evenements/marc-oosterhoff-owen-winship-the-smallest-things-116273"
  },
  {
@@ -2083,6 +2181,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-93eb8aaa63dc6fe9f1a5a3af5e6f13b1.jpg",
   "imageCredit": "Photo : Le Musée Imaginaire d’Oli",
+  "lat": 48.86591,
+  "lon": 2.31382,
   "sourceUrl": "https://www.paris.fr/evenements/le-musee-imaginaire-d-oli-127402"
  },
  {
@@ -2134,6 +2234,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/11/huge-d337aacba988f7257243a46516b5a422.jpg",
   "imageCredit": "Photo : © Fleurs de Prestige",
+  "lat": 48.87584,
+  "lon": 2.33925,
   "sourceUrl": "https://www.paris.fr/evenements/noel-a-paris-un-spectacle-son-et-lumiere-gratuit-126219"
  },
  {
@@ -2181,6 +2283,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/27/huge-18deea283bbe0e7781c960f56db336bc.jpeg",
   "imageCredit": "Photo : Feuille Blanche, Café Noir",
+  "lat": 48.88824,
+  "lon": 2.31771,
   "sourceUrl": "https://www.paris.fr/evenements/marche-de-noel-creatif-original-126639"
  },
  {
@@ -2223,6 +2327,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-a2fdbcfa17616a441b574622c3b41764.jpg",
   "imageCredit": "Photo : Coll. S.L.B_Diffusion Gallimard, Simone de Beauvoir et Élisabeth Lacoin dite Zaza, en 1928",
+  "lat": 48.85735,
+  "lon": 2.34779,
   "sourceUrl": "https://www.paris.fr/evenements/simone-de-beauvoir-deux-trois-choses-qu-elle-nous-dit-d-elle-127768"
  },
  {
@@ -2258,6 +2364,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-5f490213fc9306d3908ae68ac3ec2973.jpg",
   "imageCredit": "Photo : Cité des sciences et de l'industrie",
+  "lat": 48.89568,
+  "lon": 2.38765,
   "sourceUrl": "https://www.paris.fr/evenements/machine-arriere-3-l-autochrome-128747"
  },
  {
@@ -2295,6 +2403,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-8076b1275b8076a06dea8e5b5ed7b04b.jpg",
   "imageCredit": "Photo : Willy Ronis, MPP, diffusion GrandPalais RMN Photo",
+  "lat": 48.85487,
+  "lon": 2.3553,
   "sourceUrl": "https://www.paris.fr/evenements/paris-humaniste-126865"
  },
  {
@@ -2330,6 +2440,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-869f2da7e98957f4b4d57b0faffb2413.jpg",
   "imageCredit": "Photo : Christophe Raynaud de Lage",
+  "lat": 48.86455,
+  "lon": 2.39766,
   "sourceUrl": "https://www.paris.fr/evenements/celle-qui-doute-127771"
  },
  {
@@ -2369,6 +2481,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/02/06/huge-96721eca153c7619400289f0a46b786c.jpeg",
   "imageCredit": "Photo : © Collection particulière",
+  "lat": 48.86101,
+  "lon": 2.35561,
   "sourceUrl": "https://www.paris.fr/evenements/chaim-kaliski-jim-d-etterbeek-105923"
  },
  {
@@ -2408,6 +2522,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/06/11/huge-669537a6e1f5a7153a62550fb8bada97.jpg",
   "imageCredit": "Photo : Maison de Victor Hugo",
+  "lat": 48.85482,
+  "lon": 2.36613,
   "sourceUrl": "https://www.paris.fr/evenements/hugo-et-l-architecture-de-la-pierre-a-la-plume-113749"
  },
  {
@@ -2444,6 +2560,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/27/huge-b0af20d38da316c9ec949f93c72486fa.png",
   "imageCredit": "Photo : Théâtre de la Boussole",
+  "lat": 48.88023,
+  "lon": 2.35313,
   "sourceUrl": "https://www.paris.fr/evenements/ils-divorcerent-pour-le-meilleur-et-pour-le-pire-118157"
  },
  {
@@ -2481,6 +2599,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/08/huge-a4ce2acf02ea6e023e531af6d79e5f6c.jpg",
   "imageCredit": "Photo : Bibliothèque Sainte-Geneviève",
+  "lat": 48.84697,
+  "lon": 2.34587,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-le-graveur-et-les-sortileges-plongez-vous-dans-l-oeuvre-de-lars-bo-123284"
  },
  {
@@ -2516,6 +2636,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/07/huge-fae36d8fde9661cf4bef3e96dd8ce641.jpg",
   "imageCredit": "Photo : Théâtre des Béliers Parisiens",
+  "lat": 48.89365,
+  "lon": 2.34426,
   "sourceUrl": "https://www.paris.fr/evenements/big-mother-125600"
  },
  {
@@ -2556,6 +2678,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/05/huge-86117130081391ca8ac093395c6314c6.jpg",
   "imageCredit": "Photo : Joseph-Charles Mardrus, portrait photographique de Lucie Delarue-Mardrus, à cheval, 1904 Fondation Catherine Gide,…",
+  "lat": 48.85391,
+  "lon": 2.3572,
   "sourceUrl": "https://www.paris.fr/evenements/p-39-de-nina-wakeford-a-la-cite-internationale-des-arts-126203"
  },
  {
@@ -2592,6 +2716,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/25/huge-066e932726e22e6618a39f8f97e43815.jpg",
   "imageCredit": "Photo : Archives Nationales, MAP/6JJ/94/C, pièce 62",
+  "lat": 48.85996,
+  "lon": 2.35727,
   "sourceUrl": "https://www.paris.fr/evenements/la-carte-de-france-de-cassini-une-encyclopedie-du-territoire-118002"
  },
  {
@@ -2627,6 +2753,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-bde28826e3f6fbbc42df8a7ebbc71433.jpeg",
   "imageCredit": "Photo : André Zucca / BHVP / Roger-Viollet",
+  "lat": 48.83339,
+  "lon": 2.35454,
   "sourceUrl": "https://www.paris.fr/evenements/ecrans-sous-contraintes-le-cinema-pendant-l-occupation-127411"
  },
  {
@@ -2668,6 +2796,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-f6db5efc4d7a006cc01d196d29e8d02d.jpg",
   "imageCredit": "Photo : Vanecha Roudbaraki",
+  "lat": 48.84525,
+  "lon": 2.28981,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-vanecha-roudbaraki-128314"
  },
  {
@@ -2717,6 +2847,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/24/huge-68ed40a302544b8ab25c6ddcb01f0df2.jpg",
   "imageCredit": "Photo : LE LIBRAIRE AUX PIEDS NUS",
+  "lat": 48.85884,
+  "lon": 2.37023,
   "sourceUrl": "https://www.paris.fr/evenements/le-libraire-aux-pieds-nus-124806"
  },
  {
@@ -2749,6 +2881,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-f33bc1590c42a075d484f8a2e7b952c3.jpg",
   "imageCredit": "Photo : Serge Najjar / Galerie Lahumière",
+  "lat": 48.85741,
+  "lon": 2.36743,
   "sourceUrl": "https://www.paris.fr/evenements/a-l-instant-t-serge-najjar-126876"
  },
  {
@@ -2783,6 +2917,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/02/25/huge-87d14b1e0a529862e07ef509b10a8780.jpg",
   "imageCredit": "Photo : Robert Capa/International Center of Photography/Magnum Photos",
+  "lat": 48.83401,
+  "lon": 2.33188,
   "sourceUrl": "https://www.paris.fr/evenements/robert-capa-photographe-de-guerre-106878"
  },
  {
@@ -2829,6 +2965,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/15/huge-9ee161171390f66bb2b746c82d213d45.png",
   "imageCredit": "Photo : Nicolas Friess",
+  "lat": 48.82924,
+  "lon": 2.35603,
   "sourceUrl": "https://www.paris.fr/evenements/black-legends-116368"
  },
  {
@@ -2872,6 +3010,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/25/huge-50ab8fa1f4411febe162e45063a04972.png",
   "imageCredit": "Photo : Fluctuart",
+  "lat": 48.86303,
+  "lon": 2.30993,
   "sourceUrl": "https://www.paris.fr/evenements/in-imaginable-introduction-au-lowbrow-et-au-pop-surrealisme-117993"
  },
  {
@@ -2916,6 +3056,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-df30b74a3915a35c4ab3effc226e9855.jpg",
   "imageCredit": "Photo : B. Buchmann",
+  "lat": 48.88094,
+  "lon": 2.32853,
   "sourceUrl": "https://www.paris.fr/evenements/hitchcock-et-mary-rose-la-face-cachee-du-maitre-du-suspense-125833"
  },
  {
@@ -2955,6 +3097,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-38088363ba637cb0a0451972993e2223.jpg",
   "imageCredit": "Photo : TheAnonymousProject_USA2",
+  "lat": 48.83483,
+  "lon": 2.37705,
   "sourceUrl": "https://www.paris.fr/evenements/teenage-dream-126878"
  },
  {
@@ -3004,6 +3148,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/26/huge-1f48e40207bc237efd4e84514181cae6.jpg",
   "imageCredit": "Photo : Ilona Thoumazet – Les Monuments Nationaux",
+  "lat": 48.85568,
+  "lon": 2.34592,
   "sourceUrl": "https://www.paris.fr/evenements/la-naissance-des-vagues-128386"
  },
  {
@@ -3042,6 +3188,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-79313429462d5651e449ebac0a231549.jpeg",
   "imageCredit": "Photo : Alejandro Guerrero",
+  "lat": 48.87815,
+  "lon": 2.33739,
   "sourceUrl": "https://www.paris.fr/evenements/the-loop-128299"
  },
  {
@@ -3084,6 +3232,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/21/huge-76225b53b4b145d8a98c8080a9e2dd5d.jpeg",
   "imageCredit": "Photo : Fonds de dotation Villeglé, ADAGP. Photo Fabienne Villeglé",
+  "lat": 48.85698,
+  "lon": 2.36279,
   "sourceUrl": "https://www.paris.fr/evenements/paris-a-l-arrache-jacques-villegle-et-l-art-urbain-116772"
  },
  {
@@ -3123,6 +3273,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/05/29/huge-25ef782e6e7b9cc959d848e5c65af58d.jpg",
   "imageCredit": "Photo : Thomas Rousset",
+  "lat": 48.87106,
+  "lon": 2.33257,
   "sourceUrl": "https://www.paris.fr/evenements/lancel-toujours-150-ans-d-histoire-a-porte-de-main-une-exposition-anniversaire-comme-un-voyage-dans-le-temps-112764"
  },
  {
@@ -3160,6 +3312,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/29/huge-5f443e86e12e3c549479dd2c8aef7a4b.jpg",
   "imageCredit": "Photo : PM GALLERY",
+  "lat": 48.85504,
+  "lon": 2.3367,
   "sourceUrl": "https://www.paris.fr/evenements/pm-gallery-les-monstres-tendres-du-6-11-au-24-12-126829"
  },
  {
@@ -3192,6 +3346,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-444b626c59a27c325c3797fe3fc6b0c7.jpg",
   "imageCredit": "Photo : Pierre et Gilles / Galerie Templon",
+  "lat": 48.86203,
+  "lon": 2.35408,
   "sourceUrl": "https://www.paris.fr/evenements/pierre-et-gilles-rose-pour-toi-rose-pour-moi-126879"
  },
  {
@@ -3229,6 +3385,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-0c4c36adddc70dcc6886f1017b7892da.jpg",
   "imageCredit": "Photo : Julien Piffaut",
+  "lat": 48.8703,
+  "lon": 2.35457,
   "sourceUrl": "https://www.paris.fr/evenements/olympes-127764"
  },
  {
@@ -3263,6 +3421,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-7bd70fc6f5b6a76ea25c5e90da28892c.png",
   "imageCredit": "Photo : Paris Musées / Musée Cernuschi",
+  "lat": 48.87964,
+  "lon": 2.31246,
   "sourceUrl": "https://www.paris.fr/evenements/coree-le-royaume-des-lettres-1600-1900-128731"
  },
  {
@@ -3298,6 +3458,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/04/14/huge-b833ce2e43a677be04784cd7438b5da2.png",
   "imageCredit": "Photo : Pika ©Daniel Arsham, 2019-2020",
+  "lat": 48.86009,
+  "lon": 2.34211,
   "sourceUrl": "https://www.paris.fr/evenements/admirez-les-tous-une-exposition-hommage-a-pokemon-109297"
  },
  {
@@ -3341,6 +3503,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/18/huge-6a19499d613f66a66149b66d3afad4ca.jpg",
   "imageCredit": "Photo : Pinault Collection. Courtesy of the artist.",
+  "lat": 48.86295,
+  "lon": 2.3424,
   "sourceUrl": "https://www.paris.fr/evenements/the-history-of-tears-117725"
  },
  {
@@ -3375,6 +3539,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/23/huge-73f4117359ca656100995a5880a0c527.jpg",
   "imageCredit": "Photo : Les Rochambelles",
+  "lat": 48.87329,
+  "lon": 2.32546,
   "sourceUrl": "https://www.paris.fr/evenements/les-rochambelles-debarquent-pour-la-premiere-fois-a-paris-au-theatre-michel-123095"
  },
  {
@@ -3418,6 +3584,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/24/huge-99bab5e59230111f3e7ccb5d802e8a22.png",
   "imageCredit": "Photo : Cinémathèque Française",
+  "lat": 48.8373,
+  "lon": 2.38261,
   "sourceUrl": "https://www.paris.fr/evenements/jean-paul-belmondo-le-magnifique-117947"
  },
  {
@@ -3453,6 +3621,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/24/huge-3ccd0c1cb8bd4fae2173621735599aa0.png",
   "imageCredit": "Photo : Palais de la Porte Dorée",
+  "lat": 48.83464,
+  "lon": 2.40959,
   "sourceUrl": "https://www.paris.fr/evenements/une-histoire-du-cinema-francais-heritages-maghrebins-117946"
  },
  {
@@ -3500,6 +3670,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/10/29/huge-689d29b935928d0f0a7331f300eaa736.png",
   "imageCredit": "Photo : violette leduc",
+  "lat": 48.8516,
+  "lon": 2.38396,
   "sourceUrl": "https://www.paris.fr/evenements/sam-dit-de-lire-le-club-de-lecture-pour-les-ados-113761"
  },
  {
@@ -3530,6 +3702,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-491e66cc8e7404ac0cd9758395915863.png",
   "imageCredit": "Photo : Kevin Atwater",
+  "lat": 48.84762,
+  "lon": 2.37578,
   "sourceUrl": "https://www.paris.fr/evenements/kevin-atwater-au-popup-128469"
  },
  {
@@ -3558,6 +3732,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-32f21390fa1d3c959eab209dad38a126.jpg",
   "imageCredit": "Photo : Alex D Cruze",
+  "lat": 48.88421,
+  "lon": 2.35402,
   "sourceUrl": "https://www.paris.fr/evenements/ledbyher-a-fgo-barbabara-128475"
  },
  {
@@ -3598,6 +3774,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/05/26/huge-c645bf7ef49d5498d6e1965507188593.jpg",
   "imageCredit": "Photo : LeKabuki",
+  "lat": 48.8629,
+  "lon": 2.28834,
   "sourceUrl": "https://www.paris.fr/evenements/coupe-du-monde-de-danse-electro-de-lrc-life-s-round-contest-112372"
  },
  {
@@ -3639,6 +3817,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/20/huge-b99c36ffe8fa1f021c2e027aa261c468.jpg",
   "imageCredit": "Photo : La culture dans le Sahara, association Telilt",
+  "lat": 48.86042,
+  "lon": 2.38537,
   "sourceUrl": "https://www.paris.fr/evenements/grande-fete-touaregue-126278"
  },
  {
@@ -3671,6 +3851,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/23/huge-c1789f45e4dffd9ff300512037af7fd0.jpg",
   "imageCredit": "Photo : AD/ARTS",
+  "lat": 48.85329,
+  "lon": 2.34566,
   "sourceUrl": "https://www.paris.fr/evenements/paris-1871-la-commune-soulevement-et-insurrection-128031"
  },
  {
@@ -3708,6 +3890,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-f5ae3de1ce776d3d701bacc1edc27444.png",
   "imageCredit": "Photo : © Tadzio",
+  "lat": 48.85508,
+  "lon": 2.35924,
   "sourceUrl": "https://www.paris.fr/evenements/copie-de-philo-en-famille-les-vetements-ont-ils-un-pouvoir-125904"
  },
  {
@@ -3743,6 +3927,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/23/huge-825229b88fa82babab7fdfdd37d1f26c.png",
   "imageCredit": "Photo : MEP",
+  "lat": 48.85182,
+  "lon": 2.32345,
   "sourceUrl": "https://www.paris.fr/evenements/conf-250-ans-de-la-mission-des-mep-a-pondichery-128008"
  },
  {
@@ -3783,6 +3969,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/15/huge-84205314de05692e151c59f7d49d444e.jpg",
   "imageCredit": "Photo : Miyu Distribution",
+  "lat": 48.82679,
+  "lon": 2.36644,
   "sourceUrl": "https://www.paris.fr/evenements/projection-merveilles-du-cinema-d-animation-123926"
  },
  {
@@ -3821,6 +4009,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/19/huge-8e06547e5b435c03e5ab60a08351be47.jpg",
   "imageCredit": "Photo : Wikipedia",
+  "lat": 48.86184,
+  "lon": 2.28427,
   "sourceUrl": "https://www.paris.fr/evenements/taxi-driver-6eme-seance-du-cine-club-de-la-bibliotheque-germaine-tillion-124378"
  },
  {
@@ -3855,6 +4045,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/13/huge-3aac983108b2f503982ea7e52528b221.png",
   "imageCredit": "Photo : Roberto Cifarelli",
+  "lat": 48.8842,
+  "lon": 2.30926,
   "sourceUrl": "https://www.paris.fr/evenements/masterclass-de-piano-jazz-avec-fred-hersch-125999"
  },
  {
@@ -3903,6 +4095,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-69c76cec16b6365f31505af19034fec9.jpg",
   "imageCredit": "Photo : Léa Moutte - MansA",
+  "lat": 48.87016,
+  "lon": 2.38522,
   "sourceUrl": "https://www.paris.fr/evenements/inauguration-de-l-espace-young-adult-126675"
  },
  {
@@ -3958,6 +4152,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2023/09/14/huge-ee03794b5c5cedf324ee21d82ad43aa3.jpg",
   "imageCredit": "Photo : Claje",
+  "lat": 48.85002,
+  "lon": 2.28643,
   "sourceUrl": "https://www.paris.fr/evenements/penser-la-philosophie-pourquoi-pardonner-117298"
  },
  {
@@ -4017,6 +4213,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/19/huge-ceb754aa8a7ecf0b33406d18f03a1451.jpg",
   "imageCredit": "Photo : La Caverne des BD / Yves Chauvel / Pamela Andrieu / Bibliothèques de la Ville de Paris",
+  "lat": 48.84553,
+  "lon": 2.38711,
   "sourceUrl": "https://www.paris.fr/evenements/table-ronde-parcours-de-libraires-123988"
  },
  {
@@ -4047,6 +4245,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/24/huge-fd1c279d17df27d4814d20817eb98279.jpeg",
+  "lat": 48.87491,
+  "lon": 2.36369,
   "sourceUrl": "https://www.paris.fr/evenements/wait-a-minute-128111"
  },
  {
@@ -4081,6 +4281,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/09/20/huge-a2341a6c62c33db8614e98d4e20e974d.jpg",
   "imageCredit": "Photo : Bibliothèque Glacière Marina Tsvetaïeva",
+  "lat": 48.82732,
+  "lon": 2.34199,
   "sourceUrl": "https://www.paris.fr/evenements/mukashi-mukashi-il-etait-une-fois-le-kamishibai-69277"
  },
  {
@@ -4130,6 +4332,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/06/huge-db6c563a92cb6e1e93a63c5d29964545.png",
   "imageCredit": "Photo : Supersonic",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/la-buche-festival-au-supersonic-jour-2-127216"
  },
  {
@@ -4171,6 +4375,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/24/huge-b0fe4c0f02b7e6e336c522f45459d13f.jpg",
   "imageCredit": "Photo : Marlene Bourderon©",
+  "lat": 48.83026,
+  "lon": 2.3923,
   "sourceUrl": "https://www.paris.fr/evenements/conferences-art-sciences-sur-les-chemins-du-vivant-histoires-naturelles-du-xxie-siecle-124753"
  },
  {
@@ -4208,6 +4414,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-6163b8ebe43dd8d85371ef20e1a2072d.jpg",
   "imageCredit": "Photo : Libre de droit",
+  "lat": 48.8628,
+  "lon": 2.34566,
   "sourceUrl": "https://www.paris.fr/evenements/atelier-de-pratique-musicale-workshop-slow-seisiun-animes-par-l-association-i2sp-inclusive-slow-session-paris-123619"
  },
  {
@@ -4247,6 +4455,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/16/huge-1dbdf20a968f2b8a1624647f0effee2c.jpg",
   "imageCredit": "Photo : Droits réservés",
+  "lat": 48.8637,
+  "lon": 2.35997,
   "sourceUrl": "https://www.paris.fr/evenements/les-samedis-du-documentaire-la-retraite-de-pierre-114696"
  },
  {
@@ -4290,6 +4500,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/19/huge-ae835f984c3584437b155cb1cf7d9b73.jpg",
   "imageCredit": "Photo : Antonin Crenn",
+  "lat": 48.87543,
+  "lon": 2.35367,
   "sourceUrl": "https://www.paris.fr/evenements/puzzle-fiction-paris-10e-ateliers-d-ecriture-animes-par-antonin-crenn-124382"
  },
  {
@@ -4323,6 +4535,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/22/huge-0a39c678b1ea7b8cd717ea05f0a5359e.jpg",
   "imageCredit": "Photo : Maximilien Struys",
+  "lat": 48.87336,
+  "lon": 2.31986,
   "sourceUrl": "https://www.paris.fr/evenements/nour-concert-de-noel-du-choeur-des-musicales-du-liban-126452"
  },
  {
@@ -4367,6 +4581,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-17a79c0af5e485ee2c5646e647e4f665.jpg",
   "imageCredit": "Photo : MVH",
+  "lat": 48.85482,
+  "lon": 2.36613,
   "sourceUrl": "https://www.paris.fr/evenements/ruy-blas-concert-et-master-classe-pianoforte-128452"
  },
  {
@@ -4413,6 +4629,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-77b494a75bc199fab48c7b34048f145f.png",
   "imageCredit": "Photo : © DR",
+  "lat": 48.85212,
+  "lon": 2.33652,
   "sourceUrl": "https://www.paris.fr/evenements/familles-de-coeur-125840"
  },
  {
@@ -4446,6 +4664,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/29/huge-aa9ce45d92946f53f44b02560b9d28f4.jpg",
   "imageCredit": "Photo : © Nicolas Celnik",
+  "lat": 48.88719,
+  "lon": 2.35371,
   "sourceUrl": "https://www.paris.fr/evenements/abajade-afrocuban-soul-jazz-126830"
  },
  {
@@ -4477,6 +4697,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-ec63cd14c9b91c651b84dbbed22c0697.jpg",
   "imageCredit": "Photo : Gianmarco Bresadola",
+  "lat": 48.88482,
+  "lon": 2.33739,
   "sourceUrl": "https://www.paris.fr/evenements/memoire-de-fille-127736"
  },
  {
@@ -4526,6 +4748,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/03/14/huge-2ca3306133af377537a284ffd4d88a0b.jpg",
   "imageCredit": "Photo : GettyImages / Rolfo",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/dancing-with-myself-supersonic-80-s-party-128169"
  },
  {
@@ -4572,6 +4796,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/01/huge-a83a91d9b3784c167dcced8475a9b0bd.jpg",
   "imageCredit": "Photo : New-york, Miriam et moi",
+  "lat": 48.8373,
+  "lon": 2.38261,
   "sourceUrl": "https://www.paris.fr/evenements/ma-petite-cinematheque-24931"
  },
  {
@@ -4607,6 +4833,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-2145d76581294cd4c09062a34beb432a.jpg",
   "imageCredit": "Photo : Théâtre de la Reine Blanche",
+  "lat": 48.88674,
+  "lon": 2.359,
   "sourceUrl": "https://www.paris.fr/evenements/memoire-de-fille-127738"
  },
  {
@@ -4643,6 +4871,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-02bf6e71811799c75bfa43b342f1ee44.jpg",
   "imageCredit": "Photo : Manufacture des Abbesses",
+  "lat": 48.88439,
+  "lon": 2.33671,
   "sourceUrl": "https://www.paris.fr/evenements/memoire-de-fille-127737"
  },
  {
@@ -4701,6 +4931,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/28/huge-d3f8480644fc1404a5aea60786801854.jpg",
   "imageCredit": "Photo : PS",
+  "lat": 48.87025,
+  "lon": 2.37865,
   "sourceUrl": "https://www.paris.fr/evenements/chantons-ensemble-karaoke-chorale-126668"
  },
  {
@@ -4734,6 +4966,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/07/huge-c7bf44cb347c399a8f6c65b3955a0849.jpg",
   "imageCredit": "Photo : Théâtre Michel",
+  "lat": 48.87329,
+  "lon": 2.32546,
   "sourceUrl": "https://www.paris.fr/evenements/conspirations-125610"
  },
  {
@@ -4768,6 +5002,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-8741550126d6efa7f17ea88455d1ca53.jpg",
   "imageCredit": "Photo : © Quentin Chevrier",
+  "lat": 48.85508,
+  "lon": 2.35924,
   "sourceUrl": "https://www.paris.fr/evenements/visite-dansee-en-famille-125899"
  },
  {
@@ -4806,6 +5042,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/13/huge-dfec7852a217731f94b78e0abc3cb3b0.png",
   "imageCredit": "Photo : esc distribution",
+  "lat": 48.87136,
+  "lon": 2.3449,
   "sourceUrl": "https://www.paris.fr/evenements/le-bon-la-brute-et-le-truand-127558"
  },
  {
@@ -4841,6 +5079,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/05/28/huge-b334761bd821c2aa916dc6a938767f69.png",
   "imageCredit": "Photo : Marge design",
+  "lat": 48.85761,
+  "lon": 2.34676,
   "sourceUrl": "https://www.paris.fr/evenements/concert-de-noel-112631"
  },
  {
@@ -4877,6 +5117,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/07/huge-8e92a1e77e0adc44dccfc98a734e7527.jpg",
   "imageCredit": "Photo : DR",
+  "lat": 48.85212,
+  "lon": 2.33652,
   "sourceUrl": "https://www.paris.fr/evenements/concert-nous-sommes-le-vent-par-l-harmonie-de-la-sirene-et-horme-115887"
  },
  {
@@ -4909,6 +5151,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/17/huge-ad443b36fcce553727a05147133c793a.jpeg",
   "imageCredit": "Photo : Pierre_Planchenault",
+  "lat": 48.88345,
+  "lon": 2.33446,
   "sourceUrl": "https://www.paris.fr/evenements/les-fabuleuses-histoires-du-doudou-1ere-seance-116609"
  },
  {
@@ -4962,6 +5206,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-70d58a8ec33b6e1004e6dc4ffb7c4ad1.jpg",
   "imageCredit": "Photo : © Joseph Banderet",
+  "lat": 48.85212,
+  "lon": 2.33652,
   "sourceUrl": "https://www.paris.fr/evenements/nous-sommes-le-vent-125842"
  },
  {
@@ -5006,6 +5252,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/06/huge-d9a400ccefe4499e98bb26e77083ee20.png",
   "imageCredit": "Photo : Supersonic",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/la-buche-festival-au-supersonic-jour-3-127223"
  },
  {
@@ -5038,6 +5286,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/17/huge-ad443b36fcce553727a05147133c793a.jpeg",
   "imageCredit": "Photo : Pierre_Planchenault",
+  "lat": 48.88345,
+  "lon": 2.33446,
   "sourceUrl": "https://www.paris.fr/evenements/copie-de-les-fabuleuses-histoires-du-doudou-2e-seance-116610"
  },
  {
@@ -5079,6 +5329,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/29/huge-4563825b433a59735e1d67ab9067e03c.png",
   "imageCredit": "Photo : Toni Groova",
+  "lat": 48.87919,
+  "lon": 2.36639,
   "sourceUrl": "https://www.paris.fr/evenements/domingos-de-samba-au-bizz-art-roda-de-samba-pagode-128688"
  },
  {
@@ -5122,6 +5374,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/03/31/huge-a857a49cc4e62de16c6ec61ef632350d.jpg",
   "imageCredit": "Photo : Elliot M. Selwood",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/sunday-tribute-system-of-a-down-116209"
  },
  {
@@ -5155,6 +5409,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2025/11/19/huge-95d0ef1dea6accc7058a7799d95baa85.jpg",
   "imageCredit": "Photo : Eric Serra Live - Accor Arena - Paris",
+  "lat": 48.83922,
+  "lon": 2.37777,
   "sourceUrl": "https://www.paris.fr/evenements/eric-serra-live-le-spectacle-immersif-a-l-accor-arena-101405"
  },
  {
@@ -5194,6 +5450,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/15/huge-bece6c0a27001497a555ad934b873d95.jpg",
   "imageCredit": "Photo : Le 13e Art",
+  "lat": 48.82924,
+  "lon": 2.35603,
   "sourceUrl": "https://www.paris.fr/evenements/bonjour-quand-meme-haroun-116371"
  },
  {
@@ -5233,6 +5491,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/18/huge-d5eef8583b9c4bb91a93a622306acc10.jpg",
   "imageCredit": "Photo : Patricia LECOMTE",
+  "lat": 48.87518,
+  "lon": 2.33337,
   "sourceUrl": "https://www.paris.fr/evenements/expo-photos-la-fievre-du-samedi-soir-a-la-mdph-de-paris-124102"
  },
  {
@@ -5296,6 +5556,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/13/huge-7d0d35a0362ff33ae0aedd898cf9ec22.jpg",
   "imageCredit": "Photo : Dahomey de Mati Diop, 2024",
+  "lat": 48.8484,
+  "lon": 2.34078,
   "sourceUrl": "https://www.paris.fr/evenements/cine-debat-patrimoines-spolies-restituer-reparer-raconter-125961"
  },
  {
@@ -5341,6 +5603,8 @@
    "Calculez votre itinéraire sur GéoVélo"
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/28/huge-6da8031fc2055d652350255da1e6542c.jpeg",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/high-hi-125015"
  },
  {
@@ -5387,6 +5651,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/10/29/huge-394605344ba5282bf65e9a58ce553866.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.87037,
+  "lon": 2.32427,
   "sourceUrl": "https://www.paris.fr/evenements/les-4-saisons-de-vivaldi-integrale-petite-musique-de-nuit-de-mozart-108024"
  },
  {
@@ -5438,6 +5704,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-fe8b79b43032343f0ae3fc37729edf5e.jpg",
   "imageCredit": "Photo : © Forum des images",
+  "lat": 48.86201,
+  "lon": 2.34671,
   "sourceUrl": "https://www.paris.fr/evenements/carrefour-du-cinema-d-animation-2026-128493"
  },
  {
@@ -5481,6 +5749,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-b42ac35c2bf636be28424f320d8ba57c.jpg",
   "imageCredit": "Photo : Isabelle Emmerique / Photo : Richard Alcock",
+  "lat": 48.85478,
+  "lon": 2.28934,
   "sourceUrl": "https://www.paris.fr/evenements/les-maitres-d-art-et-le-japon-la-transmission-des-savoir-faire-128730"
  },
  {
@@ -5519,6 +5789,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/22/huge-e070e159d577a3a401b814483cff895b.jpg",
   "imageCredit": "Photo : Saadia Sara Hamdine",
+  "lat": 48.87071,
+  "lon": 2.35673,
   "sourceUrl": "https://www.paris.fr/evenements/sofia-belabbes-dans-ketchup-mayo-nouvelle-edition-124617"
  },
  {
@@ -5562,6 +5834,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/27/huge-b49e9b087c089b472e8cbda8d0b68c92.jpg",
   "imageCredit": "Photo : © Raphael Rojas",
+  "lat": 48.88764,
+  "lon": 2.33727,
   "sourceUrl": "https://www.paris.fr/evenements/mon-cote-wertheimer-les-meres-poules-ne-font-pas-des-mouettes-126642"
  },
  {
@@ -5599,6 +5873,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/29/huge-58e179ed77366abf3ad98c4009a4a13e.jpg",
   "imageCredit": "Photo : Clément Dorval/Ville de Paris",
+  "lat": 48.87775,
+  "lon": 2.31749,
   "sourceUrl": "https://www.paris.fr/evenements/conference-les-camondo-une-famille-de-banquiers-mecenes-et-collectionneurs-124966"
  },
  {
@@ -5662,6 +5938,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/03/09/huge-6e4bb5142b2c47b0e07827b58b68d38d.jpg",
   "imageCredit": "Photo : © FMSH",
+  "lat": 48.85029,
+  "lon": 2.32697,
   "sourceUrl": "https://www.paris.fr/evenements/restitutions-les-archives-en-question-117281"
  },
  {
@@ -5708,6 +5986,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/29/huge-45d0bcb458e2011d3ebd1d9f1d438caa.png",
   "imageCredit": "Photo : Maki Manoukian",
+  "lat": 48.84257,
+  "lon": 2.36188,
   "sourceUrl": "https://www.paris.fr/evenements/table-ronde-elles-en-cuisine-126143"
  },
  {
@@ -5741,6 +6021,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/23/huge-5167d30c62d7b3f57bb27a05a431a9cf.png",
+  "lat": 48.87137,
+  "lon": 2.31218,
   "sourceUrl": "https://www.paris.fr/evenements/gashka-126474"
  },
  {
@@ -5791,6 +6073,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/01/huge-052f3dbde90123882a54d8f03b8d3eab.jpg",
   "imageCredit": "Photo : Pascal Gély",
+  "lat": 48.88674,
+  "lon": 2.359,
   "sourceUrl": "https://www.paris.fr/evenements/les-fabuleuses-l-affaire-rosalind-franklin-118456"
  },
  {
@@ -5838,6 +6122,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-dc922714f409a518aa24f342d55f2657.jpg",
   "imageCredit": "Photo : Jim Britt",
+  "lat": 48.86591,
+  "lon": 2.31382,
   "sourceUrl": "https://www.paris.fr/evenements/girls-adolescence-mode-rebellion-127405"
  },
  {
@@ -5896,6 +6182,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-9e1fadc309fb6cfc62fc7431f5a04a56.png",
   "imageCredit": "Photo : Jeanne Rimbert",
+  "lat": 48.86529,
+  "lon": 2.38317,
   "sourceUrl": "https://www.paris.fr/evenements/revolutions-128330"
  },
  {
@@ -5937,6 +6225,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/01/huge-248f0b94c873fed7bc091e026b054d75.jpg",
   "imageCredit": "Photo : copyright Compagnie Le Flamant",
+  "lat": 48.88724,
+  "lon": 2.33454,
   "sourceUrl": "https://www.paris.fr/evenements/theatre-forets-paisibles-une-piece-inedite-sur-la-parentalite-125266"
  },
  {
@@ -5968,6 +6258,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/26/huge-44857005eb9886275ca354e040b10e43.jpg",
   "imageCredit": "Photo : Semy Capraja",
+  "lat": 48.85524,
+  "lon": 2.3391,
   "sourceUrl": "https://www.paris.fr/evenements/peanuts-party-128333"
  },
  {
@@ -5997,6 +6289,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2025/11/25/huge-2aa35f9d8a260d7fc46888e44b62474a.jpg",
   "imageCredit": "Photo : libre de droit",
+  "lat": 48.89058,
+  "lon": 2.39174,
   "sourceUrl": "https://www.paris.fr/evenements/the-sheepdogs-au-trabendo-128562"
  },
  {
@@ -6094,6 +6388,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2025/09/10/huge-99b963b872c4075473fe4238e4616742.jpg",
   "imageCredit": "Photo : Sébastien Cambon",
+  "lat": 48.87852,
+  "lon": 2.3207,
   "sourceUrl": "https://www.paris.fr/evenements/master-classes-ateliers-rencontres-restitutions-et-conferences-92346"
  },
  {
@@ -6137,6 +6433,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/05/27/huge-0fa2e590099c41b7d49107ae992e2bb6.jpg",
   "imageCredit": "Photo : © Foteini Christofilopoulou",
+  "lat": 48.8629,
+  "lon": 2.28834,
   "sourceUrl": "https://www.paris.fr/evenements/tintiy-de-sung-im-her-her-project-112373"
  },
  {
@@ -6177,6 +6475,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/05/27/huge-5b477d8f8e7f60d2bc15914e5308f021.jpg",
   "imageCredit": "Photo : 2025 SPAF(Seoul Performing Arts Festival)",
+  "lat": 48.8629,
+  "lon": 2.28834,
   "sourceUrl": "https://www.paris.fr/evenements/1-degree-celsius-de-sung-im-her-her-project-112447"
  },
  {
@@ -6219,6 +6519,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/04/huge-0e5c7d07778c4845dd9db0b8a9da391b.png",
   "imageCredit": "Photo : Juanjo Guarnido",
+  "lat": 48.88195,
+  "lon": 2.34163,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-juanjo-guarnido-le-dernier-croque-mitaine-128817"
  },
  {
@@ -6259,6 +6561,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/04/huge-be1139df6f50580683d08095464c72a0.jpg",
   "imageCredit": "Photo : DR",
+  "lat": 48.85643,
+  "lon": 2.35648,
   "sourceUrl": "https://www.paris.fr/evenements/jam-session-jazz-au-38riv-les-jeudis-du-cnsmdp-117365"
  },
  {
@@ -6291,6 +6595,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-12845bae1bae931c0240fb3165c43af7.jpg",
   "imageCredit": "Photo : Tina Barney",
+  "lat": 48.85478,
+  "lon": 2.33623,
   "sourceUrl": "https://www.paris.fr/evenements/exposition-de-tina-barney-early-works-126885"
  },
  {
@@ -6330,6 +6636,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/27/huge-18deea283bbe0e7781c960f56db336bc.jpeg",
   "imageCredit": "Photo : Feuille Blanche, Café Noir",
+  "lat": 48.88824,
+  "lon": 2.31771,
   "sourceUrl": "https://www.paris.fr/evenements/soiree-marche-de-noel-127704"
  },
  {
@@ -6365,6 +6673,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/21/huge-7e40dab8e7ce33470f329cef676eb024.jpg",
   "imageCredit": "Photo : Famille Biron",
+  "lat": 48.84697,
+  "lon": 2.34587,
   "sourceUrl": "https://www.paris.fr/evenements/la-bibliotheque-sainte-genevieve-explore-la-francophonie-en-amerique-127964"
  },
  {
@@ -6397,6 +6707,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/28/huge-faca1c0c2b231b2e363de84272e38af8.jpeg",
+  "lat": 48.8515,
+  "lon": 2.35109,
   "sourceUrl": "https://www.paris.fr/evenements/thierry-peala-niu-blud-4tet-126679"
  },
  {
@@ -6449,6 +6761,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/21/huge-a50362e9ff55808815e5ba7d5db535e4.png",
   "imageCredit": "Photo : Spectacle Une seconde de noel",
+  "lat": 48.87409,
+  "lon": 2.3449,
   "sourceUrl": "https://www.paris.fr/evenements/une-seconde-avant-noel-112904"
  },
  {
@@ -6500,6 +6814,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/24/huge-834adb99699c3c5f9239096523cbea5a.jpg",
   "imageCredit": "Photo : © Laurent Philippe",
+  "lat": 48.8647,
+  "lon": 2.36148,
   "sourceUrl": "https://www.paris.fr/evenements/belle-s-de-scene-cabaret-de-la-sirene-a-barbe-x-olivier-dubois-116106"
  },
  {
@@ -6538,6 +6854,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/12/28/huge-7019294244636e29384b20748096e2dd.jpg",
   "imageCredit": "Photo : Frédéric Labrouche",
+  "lat": 48.86993,
+  "lon": 2.37562,
   "sourceUrl": "https://www.paris.fr/evenements/la-grace-de-la-tortue-ou-comment-je-n-ai-pas-reussi-a-rater-ma-vie-77756"
  },
  {
@@ -6575,6 +6893,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/03/02/huge-3e62b61f39d7a045eb2f461a5ac3853e.jpg",
   "imageCredit": "Photo : atelier-Oz_Yohann_Cordelle",
+  "lat": 48.88412,
+  "lon": 2.33218,
   "sourceUrl": "https://www.paris.fr/evenements/la-barbichette-cabaret-cloture-sa-saison-a-la-machine-du-moulin-rouge-117568"
  },
  {
@@ -6608,6 +6928,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/09/16/huge-c00c650162f01697c4690e8d68bf8ef7.jpg",
   "imageCredit": "Photo : Hôtel de la Marine / Centre des monuments nationaux",
+  "lat": 48.86673,
+  "lon": 2.32294,
   "sourceUrl": "https://www.paris.fr/evenements/jeu-d-enquete-a-l-hotel-de-la-marine-1792-l-affaire-des-joyaux-disparus-124089"
  },
  {
@@ -6647,6 +6969,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/07/22/huge-0b56d25537127d7c2688a231bb4598d7.jpg",
   "imageCredit": "Photo : D.R.",
+  "lat": 48.87852,
+  "lon": 2.3207,
   "sourceUrl": "https://www.paris.fr/evenements/un-mois-avec-bach-bach-marchand-116833"
  },
  {
@@ -6681,6 +7005,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-212371fcdb255c50ce3033be2f15c926.png",
   "imageCredit": "Photo : © Le MEETUP",
+  "lat": 48.90031,
+  "lon": 2.33714,
   "sourceUrl": "https://www.paris.fr/evenements/holiday-party-ce-que-nous-devenons-ensemble-128596"
  },
  {
@@ -6726,6 +7052,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/27/huge-46be6014d218f9bf141ca81538c6f8c3.jpg",
   "imageCredit": "Photo : Singing Earth Divine",
+  "lat": 48.86107,
+  "lon": 2.36083,
   "sourceUrl": "https://www.paris.fr/evenements/singing-earth-divine-concert-de-noel-126616"
  },
  {
@@ -6761,6 +7089,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/23/huge-36af4678265e97ba01cf36b96f5e5167.png",
+  "lat": 48.87137,
+  "lon": 2.31218,
   "sourceUrl": "https://www.paris.fr/evenements/laura-buenrostro-latin-jazz-126470"
  },
  {
@@ -6795,6 +7125,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/12/23/huge-21be4f9e999d01d7c502a381b276888b.jpg",
   "imageCredit": "Photo : Thomas O_Brien",
+  "lat": 48.88412,
+  "lon": 2.33218,
   "sourceUrl": "https://www.paris.fr/evenements/la-bug-de-l-an-2000-est-a-la-machine-127649"
  },
  {
@@ -6833,6 +7165,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-b0114dbaa48527bddb3df8acb016668c.png",
   "imageCredit": "Photo : CCØ Paris Musées / Palais Galliera",
+  "lat": 48.86596,
+  "lon": 2.29644,
   "sourceUrl": "https://www.paris.fr/evenements/en-volume-donner-corps-a-la-mode-128741"
  },
  {
@@ -6871,6 +7205,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/09/huge-27dde268ca4d28ca728d9a07d0c4fa09.png",
   "imageCredit": "Photo : @tendance19",
+  "lat": 48.88702,
+  "lon": 2.38084,
   "sourceUrl": "https://www.paris.fr/evenements/pop-up-de-noel-engage-chez-tendance-19-127276"
  },
  {
@@ -6932,6 +7268,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-9b8baac05689051af2da10ab33f54e38.jpg",
   "imageCredit": "Photo : Emilie Clarke",
+  "lat": 48.86774,
+  "lon": 2.37785,
   "sourceUrl": "https://www.paris.fr/evenements/fete-metallos-des-familles-roller-party-et-ateliers-decoration-128588"
  },
  {
@@ -6985,6 +7323,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-056258c0beabaef4be23d32bbdcc4048.jpg",
   "imageCredit": "Photo : Fondation du patrimoine",
+  "lat": 48.88501,
+  "lon": 2.34431,
   "sourceUrl": "https://www.paris.fr/evenements/andre-breton-et-les-surrealistes-dans-le-lot-une-histoire-occultee-128310"
  },
  {
@@ -7023,6 +7363,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/26/huge-7221d9873451f7f97461229ba3a7b0eb.jpg",
   "imageCredit": "Photo : D.R.",
+  "lat": 48.87852,
+  "lon": 2.3207,
   "sourceUrl": "https://www.paris.fr/evenements/concert-evaluation-des-classes-de-formation-musicale-116834"
  },
  {
@@ -7063,6 +7405,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/05/27/huge-0c2bb5661efffc0d917f3820f3569a05.jpeg",
   "imageCredit": "Photo : Ground Control",
+  "lat": 48.84374,
+  "lon": 2.3818,
   "sourceUrl": "https://www.paris.fr/evenements/le-noel-du-motel-a-ground-control-128567"
  },
  {
@@ -7095,6 +7439,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/09/04/huge-40569a0cc409dd66fc824f8a99bdeca3.jpg",
   "imageCredit": "Photo : photo Musée d'Orsay Laetitia Striffling-Marcu",
+  "lat": 48.86035,
+  "lon": 2.32675,
   "sourceUrl": "https://www.paris.fr/evenements/boum-1986-avec-thomas-jolly-123196"
  },
  {
@@ -7140,6 +7486,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/24/huge-58e5050cda9f0e5aee2fad375828e9f6.png",
   "imageCredit": "Photo : Cordes Savarez",
+  "lat": 48.8842,
+  "lon": 2.30926,
   "sourceUrl": "https://www.paris.fr/evenements/hommage-a-roland-dyens-guitariste-professeur-improvisateur-compositeur-126521"
  },
  {
@@ -7171,6 +7519,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-2191110d85fe10345578758159f862a2.png",
   "imageCredit": "Photo : artdéco",
+  "lat": 48.85407,
+  "lon": 2.3729,
   "sourceUrl": "https://www.paris.fr/evenements/artdeco-au-cafe-de-la-danse-128563"
  },
  {
@@ -7203,6 +7553,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/26/huge-6490526af31fd996a1a467a29c5fe426.jpeg",
+  "lat": 48.82596,
+  "lon": 2.35922,
   "sourceUrl": "https://www.paris.fr/evenements/jam-session-groove-jazz-par-le-collectif-la-gelule-126584"
  },
  {
@@ -7249,6 +7601,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-30a6152e1d9682ee5027a7feb230bedc.jpg",
   "imageCredit": "Photo : Aron Farkas",
+  "lat": 48.86144,
+  "lon": 2.36414,
   "sourceUrl": "https://www.paris.fr/evenements/season-roll-winter-edition-chez-the-cambridge-public-house-128729"
  },
  {
@@ -7283,6 +7637,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-521773c226ee71d0769535eba2089241.jpg",
   "imageCredit": "Photo : Gremlins",
+  "lat": 48.85399,
+  "lon": 2.36995,
   "sourceUrl": "https://www.paris.fr/evenements/cine-darons-98184"
  },
  {
@@ -7322,6 +7678,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/05/26/huge-927ec815dd6cb8b31ee5c16817259d89.png",
   "imageCredit": "Photo : Shani Diluka",
+  "lat": 48.85761,
+  "lon": 2.34676,
   "sourceUrl": "https://www.paris.fr/evenements/copie-de-je-cherche-les-notes-qui-s-aiment-wolfgang-amadeus-mozart-113767"
  },
  {
@@ -7368,6 +7726,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/08/06/huge-f144249db9c876677d537864c323aeed.jpg",
   "imageCredit": "Photo : De gauche à droite : Bella Ariel ©Boris Lipnitzki-Galerie Roger-Viollet / ©Juliette Lasserre / Coll. privée © DR",
+  "lat": 48.85485,
+  "lon": 2.35631,
   "sourceUrl": "https://www.paris.fr/evenements/temoigner-contre-l-oubli-117423"
  },
  {
@@ -7412,6 +7772,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/16/huge-e1a60aa649a7a136e02e1716bcffb8a3.jpg",
   "imageCredit": "Photo : Inconnu",
+  "lat": 48.85485,
+  "lon": 2.35631,
   "sourceUrl": "https://www.paris.fr/evenements/imre-kertesz-par-margaux-eskenazi-116505"
  },
  {
@@ -7446,6 +7808,8 @@
   "audience": "Public adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/06/huge-74ee4a508c51df6c287983e4fe6a3c88.jpg",
   "imageCredit": "Photo : De gauche à droite : Margaux Eskenazi © DR Nicolas Friess/ Malik Soarès © DR / Kenza Lalaa © DR",
+  "lat": 48.85735,
+  "lon": 2.34779,
   "sourceUrl": "https://www.paris.fr/evenements/lecture-musicale-vives-memoires-l-art-de-la-resistance-117427"
  },
  {
@@ -7487,6 +7851,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/04/01/huge-1a36116a70371f334ef1ec169ac72a13.png",
   "imageCredit": "Photo : Supersonic",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/sunday-tribute-tame-impala-116208"
  },
  {
@@ -7532,6 +7898,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/18/huge-fcf982b3127b8344ea945827e37c6ca2.png",
   "imageCredit": "Photo : India Lange",
+  "lat": 48.8505,
+  "lon": 2.39144,
   "sourceUrl": "https://www.paris.fr/evenements/de-mon-plein-gre-127767"
  },
  {
@@ -7576,6 +7944,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/12/01/huge-052f151ce0ca6783f0ff9cfda6f95040.png",
   "imageCredit": "Photo : @Université Paris Cité",
+  "lat": 48.82846,
+  "lon": 2.38188,
   "sourceUrl": "https://www.paris.fr/evenements/decouvrez-le-festival-cinescience-2026-128198"
  },
  {
@@ -7611,6 +7981,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/10/huge-7d9c079da186c78409c97ae0bf7339ff.jpg",
   "imageCredit": "Photo : musée Rodin",
+  "lat": 48.85587,
+  "lon": 2.31599,
   "sourceUrl": "https://www.paris.fr/evenements/rodin-selon-rilke-un-regard-sur-l-oeuvre-du-sculpteur-a-travers-les-mots-du-poete-127367"
  },
  {
@@ -7665,6 +8037,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/11/06/huge-650bce6a1c23cc12e16a08058a98dfef.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.86945,
+  "lon": 2.32454,
   "sourceUrl": "https://www.paris.fr/evenements/les-4-saisons-de-vivaldi-ave-maria-et-celebres-concertos-23327"
  },
  {
@@ -7703,6 +8077,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/20/huge-21fdb8866f067261669da9ada7a2da80.jpg",
   "imageCredit": "Photo : -",
+  "lat": 48.83373,
+  "lon": 2.30167,
   "sourceUrl": "https://www.paris.fr/evenements/conference-une-fete-a-redecouvrir-noel-127951"
  },
  {
@@ -7761,6 +8137,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/06/11/huge-4c84548c74842e61feab8200229d8248.jpg",
   "imageCredit": "Photo : © FMSH",
+  "lat": 48.85029,
+  "lon": 2.32697,
   "sourceUrl": "https://www.paris.fr/evenements/plastiques-des-revelateurs-de-la-crise-ethique-de-notre-relation-au-vivant-113742"
  },
  {
@@ -7796,6 +8174,8 @@
   "audience": "Public jeunes et adultes.",
   "image": "https://cdn.paris.fr/qfapv4/2026/12/02/huge-92c4b9cad2fe9a7e18e827e103691044.jpg",
   "imageCredit": "Photo : Bibliothèque Sainte-Geneviève",
+  "lat": 48.84725,
+  "lon": 2.34657,
   "sourceUrl": "https://www.paris.fr/evenements/la-bibliotheque-sainte-genevieve-explore-la-celebre-correspondance-du-comte-prozor-128695"
  },
  {
@@ -7833,6 +8213,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/05/27/huge-763d19323a3b85549357525129547e08.jpg",
   "imageCredit": "Photo : Vitali Akimov",
+  "lat": 48.8662,
+  "lon": 2.31059,
   "sourceUrl": "https://www.paris.fr/evenements/delay-the-sadness-de-s-e-d-sharon-eyal-112452"
  },
  {
@@ -7876,6 +8258,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/06/12/huge-2d26e800e76304b5586988f2efd6bfff.png",
   "imageCredit": "Photo : © Mireille Huguet",
+  "lat": 48.89556,
+  "lon": 2.33294,
   "sourceUrl": "https://www.paris.fr/evenements/nina-vallon-pizzicato-113867"
  },
  {
@@ -7913,6 +8297,8 @@
   "audience": "Tout public.",
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/17/huge-a32e0228aea32408cad1755c41a6e064.jpeg",
+  "lat": 48.8515,
+  "lon": 2.35109,
   "sourceUrl": "https://www.paris.fr/evenements/jerome-sabbagh-quartet-stand-up-117688"
  },
  {
@@ -7959,6 +8345,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/04/huge-036941b46ba8ba5c12c104f26f7aa4b9.png",
   "imageCredit": "Photo : mika ninagawa, Courtesy of Tomio Koyama Gallery",
+  "lat": 48.86591,
+  "lon": 2.31382,
   "sourceUrl": "https://www.paris.fr/evenements/alive-with-shadows-de-mika-ninagawa-au-grand-palais-127061"
  },
  {
@@ -7995,6 +8383,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/25/huge-c4094ce1989add65cc627db2fdbdcbea.jpg",
   "imageCredit": "Photo : Louis Quéant",
+  "lat": 48.87437,
+  "lon": 2.38513,
   "sourceUrl": "https://www.paris.fr/evenements/noel-de-chiens-128295"
  },
  {
@@ -8044,6 +8434,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/03/05/huge-9cfa8aa8587549dcbe6581f03c618be0.jpg",
   "imageCredit": "Photo : Margaux Loireleux",
+  "lat": 48.84207,
+  "lon": 2.35357,
   "sourceUrl": "https://www.paris.fr/evenements/bjam-jam-baroque-126538"
  },
  {
@@ -8110,6 +8502,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/12/huge-c476ebe4b3e12c874ace8885603bb826.jpeg",
   "imageCredit": "Photo : © Jérémy Torres",
+  "lat": 48.85212,
+  "lon": 2.33652,
   "sourceUrl": "https://www.paris.fr/evenements/le-grand-marcel-125857"
  },
  {
@@ -8165,6 +8559,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/07/31/huge-6f34c21d4a2c028bfe6c51068b6671c1.png",
   "imageCredit": "Photo : © ENS Lyon",
+  "lat": 48.85029,
+  "lon": 2.32697,
   "sourceUrl": "https://www.paris.fr/evenements/presentation-de-l-ouvrage-vivre-les-encheres-117285"
  },
  {
@@ -8197,6 +8593,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/23/huge-911a9c492cf2d03df9d4b075f6d53484.png",
+  "lat": 48.87137,
+  "lon": 2.31218,
   "sourceUrl": "https://www.paris.fr/evenements/philippe-chagne-4tet-to-duke-with-love-126476"
  },
  {
@@ -8234,6 +8632,8 @@
   "audience": "Tout public.",
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/21/huge-05952311148093f290604266c2d62fa6.jpeg",
+  "lat": 48.85984,
+  "lon": 2.34787,
   "sourceUrl": "https://www.paris.fr/evenements/carte-blanche-a-natascha-rogers-117842"
  },
  {
@@ -8280,6 +8680,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/02/huge-97cab26ce923d5f305b112d8dae71824.jpg",
   "imageCredit": "Photo : Je reviens te chanter",
+  "lat": 48.85884,
+  "lon": 2.37023,
   "sourceUrl": "https://www.paris.fr/evenements/je-reviens-te-chanter-125320"
  },
  {
@@ -8325,6 +8727,8 @@
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/27/huge-a1e68622d153227ab19a07953117ed50.jpg",
   "imageCredit": "Photo : Valeria Boltneva",
+  "lat": 48.84616,
+  "lon": 2.32363,
   "sourceUrl": "https://www.paris.fr/evenements/concertos-pour-la-nuit-de-noel-128496"
  },
  {
@@ -8369,6 +8773,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/04/08/huge-15e16368e21af6979573bc167a548d02.jpg",
   "imageCredit": "Photo : @infininegatif",
+  "lat": 48.88412,
+  "lon": 2.33218,
   "sourceUrl": "https://www.paris.fr/evenements/flash-cocotte-128687"
  },
  {
@@ -8419,6 +8825,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/01/huge-6bb59ca9922ea57cd034a50e36cd9395.png",
   "imageCredit": "Photo : #MARIE-ANTOINETTE",
+  "lat": 48.85884,
+  "lon": 2.37023,
   "sourceUrl": "https://www.paris.fr/evenements/marie-antoinette-125270"
  },
  {
@@ -8461,6 +8869,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/04/huge-015bae7637b3ebcc95ab7860279db4c3.jpeg",
   "imageCredit": "Photo : Presse",
+  "lat": 48.8929,
+  "lon": 2.39119,
   "sourceUrl": "https://www.paris.fr/evenements/alcov-la-nouvelle-experience-d-ecoute-musicale-spatialisee-127072"
  },
  {
@@ -8495,6 +8905,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/05/27/huge-fcced8600e5034c30e9cfc220c114e57.jpg",
   "imageCredit": "Photo : @AUCARREPROD",
+  "lat": 48.8629,
+  "lon": 2.28834,
   "sourceUrl": "https://www.paris.fr/evenements/chill-in-the-city-de-la-place-breakleague-112469"
  },
  {
@@ -8543,6 +8955,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/01/15/huge-f6492a418f4e0e1436ab3bcd53ce6f25.jpg",
   "imageCredit": "Photo : Zoé Ducournau",
+  "lat": 48.86743,
+  "lon": 2.31893,
   "sourceUrl": "https://www.paris.fr/evenements/agora-stoicienne-104325"
  },
  {
@@ -8574,6 +8988,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/26/huge-613d583c457e62c6e7c724016d3f2565.png",
+  "lat": 48.87137,
+  "lon": 2.31218,
   "sourceUrl": "https://www.paris.fr/evenements/sam-ghezzi-blues-band-126567"
  },
  {
@@ -8604,6 +9020,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/26/huge-6cbadc6c9360a668368b2771bbfd6bab.jpeg",
+  "lat": 48.82596,
+  "lon": 2.35922,
   "sourceUrl": "https://www.paris.fr/evenements/tana-jazz-night-jam-session-jazz-126576"
  },
  {
@@ -8642,6 +9060,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/06/08/huge-b6e71f01d7a21ededc4cf8dc417cbed8.jpeg",
   "imageCredit": "Photo : Vero Portraits",
+  "lat": 48.88412,
+  "lon": 2.33218,
   "sourceUrl": "https://www.paris.fr/evenements/zsongo-sapeurs-edition-128718"
  },
  {
@@ -8675,6 +9095,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/21/huge-18ddc0bbe56158208d18cea9f274d6c3.jpg",
   "imageCredit": "Photo : @bennnouu pour Bears Paname",
+  "lat": 48.8626,
+  "lon": 2.35204,
   "sourceUrl": "https://www.paris.fr/evenements/bears-paname-soiree-de-noel-retro-annees-80-127970"
  },
  {
@@ -8714,6 +9136,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/04/01/huge-1de0f0cce8245afe127fac79a14067c4.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.85125,
+  "lon": 2.33414,
   "sourceUrl": "https://www.paris.fr/evenements/grand-concert-de-chants-traditionnels-de-noel-23345"
  },
  {
@@ -8745,6 +9169,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/26/huge-e7f26a37d8d48a7b5e6223fbea6f0f72.jpeg",
+  "lat": 48.82596,
+  "lon": 2.35922,
   "sourceUrl": "https://www.paris.fr/evenements/cine-concert-pour-enfant-cartoon-est-pas-si-mal-126585"
  },
  {
@@ -8787,6 +9213,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/04/01/huge-1f63bb29327d4e2ad2202d5fb33cd36d.jpg",
   "imageCredit": "Photo : Sam Mauger",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/sunday-tribute-red-hot-chili-peppers-116207"
  },
  {
@@ -8824,6 +9252,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/04/01/huge-1de0f0cce8245afe127fac79a14067c4.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.86945,
+  "lon": 2.32454,
   "sourceUrl": "https://www.paris.fr/evenements/grand-concert-de-chants-traditionnels-de-noel-23349"
  },
  {
@@ -8870,6 +9300,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/30/huge-710f04690182513328c581a75bca73f1.jpeg",
   "imageCredit": "Photo : © Cheffe Myriam Ali – Un Instant Suspendu",
+  "lat": 48.89806,
+  "lon": 2.34056,
   "sourceUrl": "https://www.paris.fr/evenements/un-instant-suspendu-un-dinner-immerssif-de-noel-a-paris-128613"
  },
  {
@@ -8911,6 +9343,8 @@
    "Calculez votre itinéraire sur GéoVélo"
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/10/23/huge-3618df031857f51776d980cf188bd1c5.jpeg",
+  "lat": 48.85025,
+  "lon": 2.36971,
   "sourceUrl": "https://www.paris.fr/evenements/shoom-flurp-namakis-126479"
  },
  {
@@ -8943,6 +9377,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/30/huge-534ca8ee7339db1a2ffad1343ccda96c.jpg",
   "imageCredit": "Photo : Charlie Flint",
+  "lat": 48.87717,
+  "lon": 2.30136,
   "sourceUrl": "https://www.paris.fr/evenements/christmas-by-candlelight-le-grand-spectacle-des-chansons-de-noel-126868"
  },
  {
@@ -8974,6 +9410,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/26/huge-f29fd49a3d9ad7b131eafa221ef24a04.png",
+  "lat": 48.87137,
+  "lon": 2.31218,
   "sourceUrl": "https://www.paris.fr/evenements/victor-demange-trio-126568"
  },
  {
@@ -9014,6 +9452,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/11/13/huge-c2ad1eaccab54092d52d436cc3ae7006.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.87308,
+  "lon": 2.31038,
   "sourceUrl": "https://www.paris.fr/evenements/gospel-helios-profitez-d-un-concert-a-l-eglise-de-saint-philippe-du-roule-109846"
  },
  {
@@ -9049,6 +9489,8 @@
   ],
   "audience": "Tout public.",
   "image": "https://cdn.paris.fr/qfapv4/2026/10/29/huge-7e96554b8b3bb4003627a39a2b3624a1.jpeg",
+  "lat": 48.82596,
+  "lon": 2.35922,
   "sourceUrl": "https://www.paris.fr/evenements/frank-sinatra-tribute-gustave-reichert-quartet-126761"
  },
  {
@@ -9085,6 +9527,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/13/huge-daf8989539852b0859af767d531d0b7e.jpg",
   "imageCredit": "Photo : Théo Blanc Favand",
+  "lat": 48.83266,
+  "lon": 2.38931,
   "sourceUrl": "https://www.paris.fr/evenements/le-festival-du-merveilleux-des-pavillons-de-bercy-127521"
  },
  {
@@ -9121,6 +9565,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/23/huge-cc7c550eb399a9d261866fc469503dd3.jpg",
   "imageCredit": "Photo : IA",
+  "lat": 48.84477,
+  "lon": 2.25241,
   "sourceUrl": "https://www.paris.fr/evenements/le-31-decembre-molitor-embarque-400-passagers-pour-une-croisiere-ephemere-inedite-dans-son-bassin-interieur-128056"
  },
  {
@@ -9185,6 +9631,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/04/23/huge-5ed0773cdbc0b57d841dc574cf99f187.jpg",
   "imageCredit": "Photo : Fabrice Lobjois",
+  "lat": 48.87056,
+  "lon": 2.34767,
   "sourceUrl": "https://www.paris.fr/evenements/so-floyd-from-pompeii-to-pulse-110609"
  },
  {
@@ -9234,6 +9682,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/04/19/huge-fd98b1edc9f2779a6f086c5f05c30570.jpg",
   "imageCredit": "Photo : Adobe stock",
+  "lat": 48.86448,
+  "lon": 2.36207,
   "sourceUrl": "https://www.paris.fr/evenements/dry-festival-le-nouveau-salon-entierement-dedie-aux-boissons-sans-alcool-127302"
  },
  {
@@ -9268,6 +9718,8 @@
   "audience": "Tout public.",
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/08/14/huge-591b9f6bc692f0a84c4059066828ae22.jpeg",
+  "lat": 48.85984,
+  "lon": 2.34787,
   "sourceUrl": "https://www.paris.fr/evenements/jazzdedemain-lauriane-ludosky-jazz-explorations-117671"
  },
  {
@@ -9316,6 +9768,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/10/16/huge-30bec0437573c141bcf14cf4f39a55b5.jpg",
   "imageCredit": "Photo : infininegatif",
+  "lat": 48.88412,
+  "lon": 2.33218,
   "sourceUrl": "https://www.paris.fr/evenements/chevry-x-dox-art-anthea-giammarco-orsini-iambp-dc-salas-128685"
  },
  {
@@ -9353,6 +9807,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/01/huge-eb11e8875fa3d43eba8442b230b46a7a.jpg",
   "imageCredit": "Photo : © Joseph Banderet",
+  "lat": 48.8576,
+  "lon": 2.37363,
   "sourceUrl": "https://www.paris.fr/evenements/les-remontantes-sorties-d-hiver-2027-128622"
  },
  {
@@ -9403,6 +9859,8 @@
   "booking": "Réservation conseillée",
   "image": "https://cdn.paris.fr/qfapv4/2025/07/21/huge-194595f851033805e951a37cc35fe1a8.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.85396,
+  "lon": 2.33435,
   "sourceUrl": "https://www.paris.fr/evenements/copie-2-de-les-4-saisons-de-vivaldi-integrale-petite-musique-de-nuit-de-mozart-128103"
  },
  {
@@ -9447,6 +9905,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/12/03/huge-573da92eb5e27fd51b18a5630605b3c4.jpg",
   "imageCredit": "Photo : Nuits de la lecture",
+  "lat": 48.84254,
+  "lon": 2.39748,
   "sourceUrl": "https://www.paris.fr/evenements/nuits-de-la-lecture-2025-musiques-et-plaisirs-de-la-table-76279"
  },
  {
@@ -9489,6 +9949,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/19/huge-7f941a418668551f78069e19a11c33b1.jpg",
   "imageCredit": "Photo : cop Ministère de la culture",
+  "lat": 48.81738,
+  "lon": 2.35918,
   "sourceUrl": "https://www.paris.fr/evenements/une-nuit-dans-la-cabane-aux-histoires-de-la-mediatheque-virginia-woolf-127775"
  },
  {
@@ -9526,6 +9988,8 @@
   "booking": "Réservation obligatoire",
   "image": "https://cdn.paris.fr/qfapv4/2026/11/09/huge-65d35dab14268501430a71bd31de2206.png",
   "imageCredit": "Photo : Archival Research Center (Boston University)",
+  "lat": 48.86101,
+  "lon": 2.35561,
   "sourceUrl": "https://www.paris.fr/evenements/les-illegaux-une-odyssee-cinematographique-127327"
  },
  {
@@ -9571,6 +10035,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2025/11/25/huge-51a677f10db4f6d980a9a5ebfdf17648.png",
   "imageCredit": "Photo : Logo PP noir sur blanc",
+  "lat": 48.8624,
+  "lon": 2.34685,
   "sourceUrl": "https://www.paris.fr/evenements/rencontre-avec-amelie-petit-co-fondatrice-de-la-maison-d-edition-premier-parallele-101518"
  },
  {
@@ -9620,6 +10086,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/05/huge-50ddf905904601491a84ee60a6cf4b6d.png",
   "imageCredit": "Photo : Éditions du Faubourg",
+  "lat": 48.87721,
+  "lon": 2.3708,
   "sourceUrl": "https://www.paris.fr/evenements/une-histoire-africaine-de-l-afrique-dans-les-coulisses-d-un-succes-editorial-127137"
  },
  {
@@ -9661,6 +10129,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/20/huge-601140a1bba3de214c002aa6fa41b5ba.jpg",
   "imageCredit": "Photo : TF1 +",
+  "lat": 48.89942,
+  "lon": 2.33642,
   "sourceUrl": "https://www.paris.fr/evenements/conference-la-science-de-jurassic-park-127893"
  },
  {
@@ -9703,6 +10173,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/11/20/huge-2485ecedd4c314efb405a46508d6376c.jpg",
   "imageCredit": "Photo : mycéliades",
+  "lat": 48.83681,
+  "lon": 2.30348,
   "sourceUrl": "https://www.paris.fr/evenements/festival-les-myceliades-rencontre-autour-de-la-figure-du-vampire-127885"
  },
  {
@@ -9758,6 +10230,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2024/11/25/huge-e4a3842ab1437b8a691468bef9fe0c6e.jpg",
   "imageCredit": "Photo : Hélios",
+  "lat": 48.86945,
+  "lon": 2.32454,
   "sourceUrl": "https://www.paris.fr/evenements/requiem-de-mozart-bolero-de-ravel-23321"
  },
  {
@@ -9796,6 +10270,8 @@
   ],
   "image": "https://cdn.paris.fr/qfapv4/2026/04/13/huge-53296e337a6084a952e5cac2bdc4a1a0.jpg",
   "imageCredit": "Photo : Plastic Boum Boum © Brice Robert",
+  "lat": 48.88919,
+  "lon": 2.39356,
   "sourceUrl": "https://www.paris.fr/evenements/plastic-boum-boum-109820"
  }
 ]
