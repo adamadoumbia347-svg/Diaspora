@@ -14,6 +14,10 @@ const details = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/details.json'),
 // Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
 const apiFile = path.join(ROOT, 'data/events.api.json');
 // Les deux fichiers d'import sont facultatifs : Ticketmaster (clé d'API) et données ouvertes de Paris.
+// Photos libres trouvées par photos.py (data/photos.json) : par événement, par lieu et par ville.
+const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join(ROOT, 'data/photos.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/photos.json'), 'utf8')) : {}) };
+// Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
+const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
 const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json'))];
 
@@ -35,6 +39,8 @@ const dayKeys = new Set(); // titre + ville + jour, pour écarter les doublons v
 const dayKey = (e) => slugify(`${e.title} ${e.city} ${e.start.slice(0, 10)}`);
 const events = [...manualEvents, ...apiEvents].map((e) => {
   if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
+  // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
+  if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
   dayKeys.add(dayKey(e));
   if (!catBySlug[e.category]) throw new Error(`Catégorie inconnue « ${e.category} » pour « ${e.title} »`);
   const start = new Date(e.start);
@@ -44,11 +50,15 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
   if (e.source && seen.has(slug)) slug += `-${slugify(e.sourceId || e.venue)}`;
   if (seen.has(slug)) throw new Error(`Deux événements ont la même adresse : ${slug}`);
   seen.add(slug);
+  // Photos libres de droits (Wikimedia Commons) : artiste, lieu, ou à défaut photo d'illustration de la ville.
+  const pic = !e.image && (PHOTOS.events[e.title] || PHOTOS.venues[`${e.city}|${e.venue}`]
+    || pickOne(PHOTOS.cities[slugify(e.city)], e.sourceId || e.title));
   // Photos des fiches parisiennes : vignette légère du dépôt si elle existe, sinon l'image d'origine.
   const thumb = e.source === 'paris' && fs.existsSync(path.join(ROOT, 'src/img/paris', `${e.sourceId}.jpg`));
   return {
     ...e, slug, startDate: start, endDate: end,
     ...(thumb && { image: `/assets/img/paris/${e.sourceId}.jpg` }),
+    ...(pic && { image: `/assets/img/photos/${pic.file}`, imageCredit: `${pic.kind ? `${pic.kind} — ` : ''}Photo : ${pic.artist} — ${pic.license}, via Wikimedia Commons`, imageSource: pic.page }),
     citySlug: slugify(e.city),
     allDay: e.start.length === 10, // date sans heure : "2027-01-14"
     until: (end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0), // fin (ms)
@@ -268,7 +278,9 @@ const pageTitle = (text) => (text.length + config.name.length + 3 <= 65 ? `${tex
 const uniq = (list) => [...new Set(list)];
 const joinFr = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0] || '');
 // Phrase de date : « a lieu le samedi 3 juillet 2027 à 20:00 » ou « se déroule du 9 au 20 décembre 2026 ».
-const whenSentence = (e) => (multiDay(e) ? `se déroule ${lower(when(e, true))}` : `a lieu le ${when(e, true)}`);
+const whenSentence = (e) => (e.past
+  ? (multiDay(e) ? `s'est déroulé ${lower(when(e, true))}` : `a eu lieu le ${when(e, true)}`)
+  : (multiDay(e) ? `se déroule ${lower(when(e, true))}` : `a lieu le ${when(e, true)}`));
 
 function itemList(list) {
   return {
@@ -632,7 +644,8 @@ for (const ci of cities) {
   const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug));
   const cg = content.cities[ci.slug];
   const venues = uniq(list.map((e) => e.venue));
-  const next = list[0];
+  // « Prochain rendez-vous » : le premier qui commence à partir d'aujourd'hui (pas une exposition déjà ouverte).
+  const next = list.find((e) => e.startDate >= NOW) || list[0];
   const sameCountry = cities.filter((o) => o.country === ci.country && o.slug !== ci.slug);
   write(`/ville/${ci.slug}/`, layout({
     title: `Que faire à ${ci.name} ? Agenda des événements et sorties | ${config.name}`,
@@ -1049,8 +1062,21 @@ ${cg ? `<section class="prose">
   }), { index: v.list.length > 0 });
 }
 
+// Événements terminés : page gardée 120 jours (non indexée, avec lien vers la suite), puis supprimée.
+const KEEP_PAST_MS = 120 * 864e5;
+const stem = (t) => slugify(t).replace(/-?(19|20)\d\d-?/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+function nextEditionOf(e) {
+  const later = upcoming.filter((o) => o.slug !== e.slug && !o.demo);
+  const perf = performersOf(e);
+  return later.find((o) => stem(o.title) === stem(e.title))
+    || (perf.length && later.find((o) => performersOf(o).some((n) => perf.includes(n))))
+    || later.find((o) => o.venue === e.venue && o.city === e.city && o.category === e.category)
+    || null;
+}
 // Pages événement
 for (const e of events) {
+  if (e.past && NOW - e.until > KEEP_PAST_MS) continue;
+  const nextEd = e.past ? nextEditionOf(e) : null;
   const c = catBySlug[e.category];
   const inCity = upcoming.filter((o) => o.slug !== e.slug && o.citySlug === e.citySlug).slice(0, 3);
   const sameCat = upcoming.filter((o) => o.slug !== e.slug && o.category === e.category && !inCity.includes(o)).slice(0, 3);
@@ -1096,7 +1122,7 @@ for (const e of events) {
     title: pageTitle(`${e.title} — ${e.title.includes(e.city) ? '' : `${e.city}, `}${fmtDate(e, DAY)}`),
     description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true)}. ${e.description}`.slice(0, 300),
     pathname: e.url,
-    noindex: !!e.demo,
+    noindex: !!e.demo || e.past,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
     image: e.image,
@@ -1104,7 +1130,9 @@ for (const e of events) {
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
-  ${e.past ? '<p class="notice">Cet événement est terminé.</p>' : ''}
+  ${e.past ? `<div class="ended" role="status"><p class="ended-t"><span class="ended-badge">Terminé</span> Cet événement ${esc(whenSentence(e))}.</p>
+  ${nextEd ? `<p>Prochaine édition ou date à venir&nbsp;: <a class="btn" href="${nextEd.url}">${esc(nextEd.title)} — ${esc(lower(when(nextEd)))}</a></p>` : `<p>Voir les prochains événements&nbsp;: <a href="/ville/${e.citySlug}/${e.category}/">${esc(catBySlug[e.category].name)} à ${esc(e.city)}</a> · <a href="/ville/${e.citySlug}/">tout l'agenda de ${esc(e.city)}</a></p>`}
+  </div>` : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
   ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
@@ -1145,7 +1173,7 @@ for (const e of events) {
 </article>
 ${inCity.length ? `<section><h2>Autres événements à ${esc(e.city)}</h2>${grid(inCity, '')}<p><a href="/ville/${e.citySlug}/">Tout l'agenda de ${esc(e.city)} →</a></p></section>` : ''}
 ${sameCat.length ? `<section><h2>${esc(c.name)}&nbsp;: à voir aussi</h2>${grid(sameCat, '')}<p><a href="/${c.slug}/">Toute la rubrique ${esc(c.name)} →</a></p></section>` : ''}`,
-  }), { index: !e.demo });
+  }), { index: !e.demo && !e.past });
 }
 
 // Publier un événement (formulaire traité par worker/index.js, envoyé par e-mail).

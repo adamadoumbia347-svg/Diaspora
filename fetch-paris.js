@@ -89,6 +89,8 @@ function mapRecord(r, today) {
   if (body.join(' ').length < MIN_TEXT) return null;
   const when = dates(r, today);
   if (!when) return null;
+  // Les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
+  if (when.end && Date.parse(when.end.slice(0, 10)) - Date.parse(when.start.slice(0, 10)) > 200 * 864e5) return null;
 
   const lead = text(r.lead_text) || body[0];
   const price = text(r.price_detail);
