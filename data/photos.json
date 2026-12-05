@@ -1,0 +1,228 @@
+{
+ "events": {},
+ "venues": {
+  "Museo de Historia de Madrid": {
+   "file": "museo-de-historia-de-madrid.jpg",
+   "artist": "León Gil de Palacio",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Museo_de_Historia_de_Madrid-3334-Modelo_de_Madrid-Vista_general.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Matadero Madrid": {
+   "file": "matadero-madrid.jpg",
+   "artist": "Malopez 21",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Matadero_y_puente_de_Matadero,_Arganzuela,_vista_desde_Madrid_R%C3%ADo_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Galileo (Chamberí)": {
+   "file": "centro-cultural-galileo-chamberi.jpg",
+   "artist": "Luis García (Zaqarbal)",
+   "license": "CC BY-SA 3.0 es",
+   "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Galileo_(Madrid)_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Buenavista (Salamanca)": {
+   "file": "centro-cultural-buenavista-salamanca.jpg",
+   "artist": "Luis García (Zaqarbal)",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Buenavista_(Madrid)_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro de Educación Ambiental y Cultural Maris Stella (Usera)": {
+   "file": "centro-de-educacion-ambiental-y-cultural-maris-stella-usera.jpg",
+   "artist": "Mentxuwiki",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Centro_de_Educaci%C3%B3n_Ambiental_y_Cultural_Maris_Stella_4.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Fernando de los Ríos (Latina)": {
+   "file": "centro-cultural-fernando-de-los-rios-latina.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Latina,_Aluche,_Centro_Cultural_Fernando_de_los_R%C3%ADos_y_Biblioteca_P%C3%BAblica_Municipal_Aluche_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Sociocultural Bohemios (Villaverde)": {
+   "file": "centro-sociocultural-bohemios-villaverde.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Sociocultural_Bohemios_(barrio_de_Los_%C3%81ngeles,_Villaverde)_3.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Puerta de Toledo (Centro)": {
+   "file": "centro-cultural-puerta-de-toledo-centro.jpg",
+   "artist": "Javier Perez Montes",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Puerta_de_Toledo_-_Madrid_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Casa de Vacas (Retiro)": {
+   "file": "centro-cultural-casa-de-vacas-retiro.jpg",
+   "artist": "Carlos Delgado",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Casa_de_Vacas_-_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Quinta del Berro - Rafael Altamira (Salamanca)": {
+   "file": "centro-cultural-quinta-del-berro-rafael-altamira-salamanca.jpg",
+   "artist": "Américo Toledano",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Quinta_de_la_Fuente_del_Berro,_Madrid_-_Centro_Cultural_Rafael_Altamira_-_009.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Sara Montiel (Latina)": {
+   "file": "centro-cultural-sara-montiel-latina.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Latina,_Campamento,_Centro_Cultural_Sara_Montiel_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural La Vaguada (Fuencarral - El Pardo)": {
+   "file": "centro-cultural-la-vaguada-fuencarral-el-pardo.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_La_Vaguada_1.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Casa del Reloj (Arganzuela)": {
+   "file": "centro-cultural-casa-del-reloj-arganzuela.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_Casa_del_Reloj_(antiguo_matadero_de_Arganzuela).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Museo Nacional de Ciencias Naturales": {
+   "file": "museo-nacional-de-ciencias-naturales.jpg",
+   "artist": "José-Manuel Benito Álvarez (España) —> Locutus Borg",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Museo_Nacional_de_Ciencias_Naturales_(Madrid)-Sala_de_Historia_Natural.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Alfredo Kraus (Fuencarral - El Pardo)": {
+   "file": "centro-cultural-alfredo-kraus-fuencarral-el-pardo.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_Alfredo_Kraus_(Mirasierra)_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Sociocultural García Lorca (Carabanchel)": {
+   "file": "centro-sociocultural-garcia-lorca-carabanchel.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Carabanchel_-_Centro_Sociocultural_Garc%C3%ADa_Lorca.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural Fernando Lázaro Carreter (Carabanchel)": {
+   "file": "centro-cultural-fernando-lazaro-carreter-carabanchel.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Carabanchel_-_Centro_Cultural_Fernando_L%C3%A1zaro_Carreter.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Plaza de Daoíz y Velarde": {
+   "file": "plaza-de-daoiz-y-velarde.jpg",
+   "artist": "Javier Perez Montes",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fuente_de_chorros_-_Plaza_de_Daoiz_y_Velarde_-_Madrid_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Centro Cultural El Pozo del tío Raimundo (Puente de Vallecas)": {
+   "file": "centro-cultural-el-pozo-del-tio-raimundo-puente-de-vallecas.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Puente_de_Vallecas_-_Centro_Cultural_El_Pozo_del_Tio_Raimundo_1.jpg",
+   "kind": "Photo du lieu"
+  }
+ },
+ "cities": {
+  "bologne": [
+   {
+    "file": "bologne-5.jpg",
+    "artist": "Ввласенко",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Coats_of_arms_of_alumnus_on_the_walls_of_the_Archiginnasio_of_Bologna._Italy.jpg",
+    "kind": "Photo d'illustration (Bologne)"
+   },
+   {
+    "file": "bologne-4.jpg",
+    "artist": "Gerolamondo",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bologna_-_Fontana_del_Nettuno_-_Particolare.jpeg",
+    "kind": "Photo d'illustration (Bologne)"
+   },
+   {
+    "file": "bologne-3.jpg",
+    "artist": "Terragio67",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bologna_-_Basilica_di_San_Petronio_-_Crocifisso_dell%27Altare_Maggiore_-_HDR_-_GT_04_-_2025-09-27_12-42-25_001.jpg",
+    "kind": "Photo d'illustration (Bologne)"
+   },
+   {
+    "file": "bologne-2.jpg",
+    "artist": "Nivesfra67",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bologna_-_Portici_di_Bologna_-_202109090920.jpg",
+    "kind": "Photo d'illustration (Bologne)"
+   },
+   {
+    "file": "bologne-1.jpg",
+    "artist": "FrDr",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Due_Torri_Bologna_09.jpg",
+    "kind": "Photo d'illustration (Bologne)"
+   },
+   {
+    "file": "bologne-0.jpg",
+    "artist": "Ingo Mehling",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bologna_-_Piazza_Maggiore_from_Palazzo_Comunale.jpg",
+    "kind": "Photo d'illustration (Bologne)"
+   }
+  ],
+  "madrid": [
+   {
+    "file": "madrid-5.jpg",
+    "artist": "Wikier 2017",
+    "license": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Puerta_de_Alcal%C3%A1,_Madrid,_illuminated_with_the_rainbow_colours_during_the_celebrations_of_WorldPride_2017.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   },
+   {
+    "file": "madrid-4.jpg",
+    "artist": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Templo_de_Debod,_Madrid,_Espa%C3%B1a,_2023-01-03,_DD_89-91_HDR.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   },
+   {
+    "file": "madrid-3.jpg",
+    "artist": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palacio_de_Cristal,_Parque_del_Retiro,_Madrid,_Espa%C3%B1a,_2017-05-18,_DD_24.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   },
+   {
+    "file": "madrid-2.jpg",
+    "artist": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palacio_de_Comunicaciones,_Plaza_de_Cibeles,_Madrid,_Espa%C3%B1a,_2017-05-18,_DD_32-34_HDR.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   },
+   {
+    "file": "madrid-1.jpg",
+    "artist": "Tomascastelazo",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Edificio_Grassy_(Gran_V%C3%ADa_1)_-_north_facade_-_relief_over_entrance.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   },
+   {
+    "file": "madrid-0.jpg",
+    "artist": "Carlos Delgado",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Plaza_Mayor_de_Madrid_-_01.jpg",
+    "kind": "Photo d'illustration (Madrid)"
+   }
+  ]
+ }
+}
