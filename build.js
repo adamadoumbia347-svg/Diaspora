@@ -95,7 +95,9 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
-function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '' }) {
+function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
+  const alts = !noindex && ALTS.get(pathname);
+  const T = UI[lang];
   const ogImage = abs(image && image.startsWith('/') ? image : '/assets/logo-512.png');
   const crumbs = breadcrumbs.length
     ? [{
@@ -112,7 +114,7 @@ function layout({ title, description, pathname, body, jsonLd = [], noindex = fal
         i === breadcrumbs.length - 1 ? ` › <span>${esc(b.name)}</span>` : ` › <a href="${b.url}">${esc(b.name)}</a>`).join('')}</nav>`
     : '';
   return `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -124,7 +126,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${abs(pathname)}">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="${T.locale}">
+${alts ? Object.entries(alts).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${abs(u)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(alts.fr)}">` : ''}
 <meta property="og:image" content="${esc(image && !image.startsWith('/') ? image : ogImage)}">
 <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="theme-color" content="#0f1020">
@@ -157,16 +160,17 @@ ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflar
 ${head}
 </head>
 <body>
-${announce ? `<div class="announce" data-announce="${esc(announce.key)}" hidden><div class="wrap announce-in"><a href="${announce.url}"><strong>Nouveau&nbsp;:</strong> ${announce.text} <span aria-hidden="true">→</span></a><button type="button" class="announce-x" aria-label="Fermer">×</button></div></div>` : ''}
+${announce && lang === 'fr' ? `<div class="announce" data-announce="${esc(announce.key)}" hidden><div class="wrap announce-in"><a href="${announce.url}"><strong>Nouveau&nbsp;:</strong> ${announce.text} <span aria-hidden="true">→</span></a><button type="button" class="announce-x" aria-label="Fermer">×</button></div></div>` : ''}
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="/" aria-label="${esc(config.name)} — accueil"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
+    <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — accueil"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="Rubriques">
-      <a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
+      ${lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
     </nav>
     <div class="top-tools">
+      ${alts ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(alts).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
       <a class="icon-btn" href="/favoris/" aria-label="Mes favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="fav-count" hidden></span></a>
-      <button type="button" class="search-btn" data-search-open aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Rechercher</span></button>
+      <button type="button" class="search-btn" data-search-open aria-label="${T.search}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${T.search}</span></button>
     </div>
     ${config.publish ? '<a class="btn btn-small" href="/publier/">Publier un événement</a>' : ''}
   </div>
@@ -210,10 +214,10 @@ ${body}
 ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" aria-labelledby="consent-t" data-ms="${CONSENT_MS}" hidden>
   <div class="wrap consent-in">
     <div>
-      <p class="consent-t" id="consent-t">Cookies partenaires</p>
-      <p>Avec votre accord, notre partenaire Travelpayouts utilise des cookies pour savoir que vous venez d'${esc(config.name)} quand vous réservez une activité ou un transfert. Cela nous permet de rester gratuit. Refuser ne change rien à votre visite. <a href="/confidentialite/">En savoir plus</a></p>
+      <p class="consent-t" id="consent-t">${T.consentT || 'Cookies partenaires'}</p>
+      <p>${T.consentP || `Avec votre accord, notre partenaire Travelpayouts utilise des cookies pour savoir que vous venez d'${esc(config.name)} quand vous réservez une activité ou un transfert. Cela nous permet de rester gratuit. Refuser ne change rien à votre visite.`} <a href="/confidentialite/" hreflang="fr">${T.consentMore || 'En savoir plus'}</a></p>
     </div>
-    <div class="consent-b"><button type="button" class="btn btn-ghost" data-consent="no">Refuser</button><button type="button" class="btn btn-ghost" data-consent="yes">Accepter</button></div>
+    <div class="consent-b"><button type="button" class="btn btn-ghost" data-consent="no">${T.no || 'Refuser'}</button><button type="button" class="btn btn-ghost" data-consent="yes">${T.yes || 'Accepter'}</button></div>
   </div>
 </div>` : ''}
 <script src="/assets/app.js" defer></script>
@@ -349,6 +353,34 @@ const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && en
 const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
 const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
 const wkCities = cities.filter((ci) => weekendOf(upcoming.filter((e) => e.citySlug === ci.slug)).length);
+// ---------- Versions anglaise et italienne (pages principales) ----------
+const UI = {
+  fr: { locale: 'fr_FR', home: '/', search: 'Rechercher' },
+  en: {
+    locale: 'en_GB', tag: 'en-GB', search: 'Search',
+    consentT: 'Partner cookies', consentP: `With your consent, our partner Travelpayouts uses cookies to know you came from ${esc(config.name)} when you book an activity or a transfer. This keeps the site free. Declining changes nothing to your visit.`, consentMore: 'Learn more (in French)', yes: 'Accept', no: 'Decline', home: '/en/', navHome: 'Home', weekend: 'This weekend', weekendUrl: '/en/this-weekend/', map: 'Map', cityUrl: (c) => `/en/city/${c}/`,
+    free: 'Free', from: 'From', cats: { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinema', spectacles: 'Shows', festivals: 'Festivals', expositions: 'Exhibitions', soirees: 'Nightlife', gastronomie: 'Food & drink', conferences: 'Talks' },
+    cities: { londres: 'London', barcelone: 'Barcelona', bruxelles: 'Brussels', lisbonne: 'Lisbon', vienne: 'Vienna', montreal: 'Montreal' },
+    and: 'and', more: (n) => `and ${n} more`, event: (n) => `${n} event${n > 1 ? 's' : ''}`, frNote: 'Event pages are in French: dates, venue, prices and the official ticket link are easy to spot.',
+  },
+  it: {
+    locale: 'it_IT', tag: 'it-IT', search: 'Cerca',
+    consentT: 'Cookie dei partner', consentP: `Con il tuo consenso, il nostro partner Travelpayouts usa dei cookie per sapere che arrivi da ${esc(config.name)} quando prenoti un'attività o un transfer. Così il sito resta gratuito. Rifiutare non cambia nulla alla tua visita.`, consentMore: 'Maggiori informazioni (in francese)', yes: 'Accetta', no: 'Rifiuta', home: '/it/', navHome: 'Home', weekend: 'Questo weekend', weekendUrl: '/it/questo-weekend/', map: 'Mappa', cityUrl: (c) => `/it/citta/${c}/`,
+    free: 'Gratis', from: 'Da', cats: { concerts: 'Concerti', sport: 'Sport', cinema: 'Cinema', spectacles: 'Spettacoli', festivals: 'Festival', expositions: 'Mostre', soirees: 'Serate', gastronomie: 'Gastronomia', conferences: 'Conferenze' },
+    cities: { londres: 'Londra', barcelone: 'Barcellona', bruxelles: 'Bruxelles', lisbonne: 'Lisbona', vienne: 'Vienna', milan: 'Milano', rome: 'Roma', 'new-york': 'New York', berlin: 'Berlino', amsterdam: 'Amsterdam', montreal: 'Montréal' },
+    and: 'e', more: (n) => `e altri ${n}`, event: (n) => `${n} event${n > 1 ? 'i' : 'o'}`, frNote: 'Le schede degli eventi sono in francese: date, luogo, prezzi e link alla biglietteria ufficiale sono facili da trovare.',
+  },
+};
+const LANGS = ['en', 'it'];
+const cityName = (ci, lang) => (UI[lang].cities || {})[ci.slug] || ci.name;
+const intlCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug && !e.demo).length >= 3);
+// Pages qui existent en trois langues : URL française → { fr, en, it }.
+const ALTS = new Map([
+  ['/', { fr: '/', en: '/en/', it: '/it/' }],
+  ...(weekendOf(upcoming).length ? [['/ce-week-end/', { fr: '/ce-week-end/', en: '/en/this-weekend/', it: '/it/questo-weekend/' }]] : []),
+  ...intlCities.map((ci) => [`/ville/${ci.slug}/`, { fr: `/ville/${ci.slug}/`, en: UI.en.cityUrl(ci.slug), it: UI.it.cityUrl(ci.slug) }]),
+]);
+for (const v of [...ALTS.values()]) for (const u of Object.values(v)) if (u !== v.fr) ALTS.set(u, v);
 // Guides de saison : sélection automatique des événements d'une période (Noël, 31 décembre…).
 // Une page n'est publiée que si la période n'est pas terminée et qu'elle compte assez d'événements.
 const isoAdd = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -1307,6 +1339,155 @@ if (guides.length) {
 <p class="lead">Les sorties des grands moments de l'année, sélectionnées automatiquement dans l'agenda et mises à jour chaque jour.</p>
 <ul class="tips">${guides.map((g) => `<li><a href="${g.url}"><strong>${esc(g.name)}</strong></a> — ${plural(g.list.length, 'événement')}, ${esc(periodFr(g))}</li>`).join('')}</ul>`,
   }));
+}
+
+// Pages en anglais et en italien : accueil, ce week-end, villes. Les fiches événement restent en français.
+{
+  const fmtL = (lang, e, d, iso, opts) => new Intl.DateTimeFormat(UI[lang].tag, { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
+  const whenL = (e, lang) => {
+    if (multiDay(e)) return `${fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short' })} – ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const d = fmtL(lang, e, e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    return e.allDay ? d : `${d} · ${fmtL(lang, e, e.startDate, e.start, { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const priceL = (e, lang) => {
+    if (e.price === 0) return UI[lang].free;
+    if (e.price == null) return '';
+    const amount = new Intl.NumberFormat(UI[lang].tag, { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
+    return e.priceText ? `${UI[lang].from} ${amount}` : amount;
+  };
+  const cardL = (e, lang) => `<article class="card" data-until="${e.until}">
+  <a href="${e.url}" class="card-link" hreflang="fr">
+    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
+    <div class="card-body">
+      <p class="card-meta">${esc(UI[lang].cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</p>
+      <h3>${esc(e.title)}</h3>
+      <p class="card-date"><time datetime="${esc(e.start)}">${esc(whenL(e, lang))}</time></p>
+      <p class="card-foot"><span>${esc(e.venue)}</span><strong>${esc(priceL(e, lang))}</strong></p>
+    </div>
+  </a>
+</article>`;
+  const gridL = (list, lang) => `<div class="grid">${list.map((e) => cardL(e, lang)).join('\n')}</div>`;
+  const joinL = (list, lang) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} ${UI[lang].and} ${list[list.length - 1]}` : list[0] || '');
+  const catSummary = (list, lang) => config.categories.map((c) => [c, list.filter((e) => e.category === c.slug).length]).filter(([, n]) => n)
+    .sort((a, b) => b[1] - a[1]).map(([c, n]) => `${UI[lang].cats[c.slug].toLowerCase()} (${n})`);
+  // Ce qui commence bientôt d'abord, les longues programmations ensuite.
+  const real = upcoming.filter((e) => !e.demo)
+    .sort((a, b) => (startDay(b) >= todayIso) - (startDay(a) >= todayIso) || a.startDate - b.startDate);
+  const wk = weekendOf(real);
+  const monthYear = (lang) => new Intl.DateTimeFormat(UI[lang].tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(NOW);
+  const L = {
+    en: {
+      homeTitle: `What's on: concerts, shows, exhibitions & things to do | ${config.name}`,
+      homeDesc: `${real.length} upcoming events in ${uniq(real.map((e) => e.citySlug)).length} cities, from Paris and Madrid to London and New York: concerts, shows, exhibitions, festivals and free things to do. Updated daily.`,
+      homeH1: 'What\'s on: <em>concerts, shows</em> &amp; things to do',
+      homeLead: `${real.length} upcoming events in ${uniq(real.map((e) => e.citySlug)).length} cities, updated every day. Dates, venues, prices and official ticket links.`,
+      wkH: 'This weekend', allWk: 'All events this weekend →', citiesH: 'Cities', catsH: 'What you will find',
+      catsP: (l) => `The agenda currently lists ${l}.`,
+      aboutH: `About ${config.name}`, aboutP: `${config.name} is a free events guide: concerts, sport, cinema, shows, festivals and exhibitions. Listings come from organisers and official open-data portals (City of Paris, City of Madrid) and are refreshed automatically every night.`,
+      frLink: 'Version française du site', faqH: 'Frequently asked questions',
+      faqHome: (free) => [
+        [`Is ${config.name} free?`, `Yes. ${config.name} is free and needs no account. Tickets are sold by the official box offices linked on each event page.`],
+        ['How often is the agenda updated?', 'Every day: new events are added and past ones removed automatically.'],
+        ...(free ? [['Are there free events?', `Yes, ${free} upcoming events are free to attend, mostly in Paris and Madrid.`]] : []),
+      ],
+      wkTitle: `What's on this weekend (${wkShortL('en')}) | ${config.name}`,
+      wkDesc: (n) => `Things to do this weekend: ${n} events — concerts, shows, exhibitions and free activities, with dates, venues and prices.`,
+      wkH1: 'What\'s on <em>this weekend</em>', wkLead: (n, c) => `${n} events from Friday to Sunday in ${c} cities.`,
+      cityTitle: (c) => `What's on in ${c}: events, concerts & things to do (${monthYear('en')})`,
+      cityDesc: (c, n, l) => `Things to do in ${c}: ${n} upcoming events — ${l}. Dates, venues, prices and official tickets, updated daily.`,
+      cityH1: (c) => `What's on in <em>${c}</em>`,
+      cityLead: (c, n, free) => `${n} upcoming events in ${c}${free ? `, including ${free} free` : ''}. Updated every day.`,
+      upcomingH: 'Upcoming events', mapLink: (c) => `See events in ${c} on the map →`,
+      cityFaq: (c, wkl, free, first) => [
+        [`What's on in ${c} this weekend?`, wkl.length ? `This weekend in ${c}: ${wkl.slice(0, 4).map((e) => e.title).join(', ')}${wkl.length > 4 ? ` and ${wkl.length - 4} more` : ''}.` : `No events listed for this weekend yet. Next up: ${first.title}.`],
+        ...(free.length ? [[`Are there free things to do in ${c}?`, `Yes: ${free.slice(0, 4).map((e) => e.title).join(', ')}${free.length > 4 ? ` and ${free.length - 4} more` : ''}.`]] : []),
+      ],
+      otherCities: 'Other cities',
+    },
+    it: {
+      homeTitle: `Cosa fare: concerti, spettacoli, mostre ed eventi | ${config.name}`,
+      homeDesc: `${real.length} eventi in arrivo in ${uniq(real.map((e) => e.citySlug)).length} città, da Parigi e Madrid a Londra e New York: concerti, spettacoli, mostre, festival ed eventi gratuiti. Aggiornato ogni giorno.`,
+      homeH1: 'Cosa fare: <em>concerti, spettacoli</em> ed eventi',
+      homeLead: `${real.length} eventi in arrivo in ${uniq(real.map((e) => e.citySlug)).length} città, aggiornati ogni giorno. Date, luoghi, prezzi e link alle biglietterie ufficiali.`,
+      wkH: 'Questo weekend', allWk: 'Tutti gli eventi del weekend →', citiesH: 'Città', catsH: 'Cosa trovi',
+      catsP: (l) => `L'agenda propone al momento ${l}.`,
+      aboutH: `Chi siamo`, aboutP: `${config.name} è una guida gratuita agli eventi: concerti, sport, cinema, spettacoli, festival e mostre. Gli eventi provengono dagli organizzatori e dai portali open data ufficiali (Comune di Parigi, Comune di Madrid) e vengono aggiornati automaticamente ogni notte.`,
+      frLink: 'Versione francese del sito', faqH: 'Domande frequenti',
+      faqHome: (free) => [
+        [`${config.name} è gratuito?`, `Sì. ${config.name} è gratuito e non richiede alcun account. I biglietti sono venduti dalle biglietterie ufficiali indicate in ogni scheda.`],
+        ['Ogni quanto viene aggiornata l\'agenda?', 'Ogni giorno: i nuovi eventi vengono aggiunti e quelli passati rimossi automaticamente.'],
+        ...(free ? [['Ci sono eventi gratuiti?', `Sì, ${free} eventi in programma sono gratuiti, soprattutto a Parigi e Madrid.`]] : []),
+      ],
+      wkTitle: `Cosa fare questo weekend (${wkShortL('it')}) | ${config.name}`,
+      wkDesc: (n) => `Cosa fare questo weekend: ${n} eventi — concerti, spettacoli, mostre e attività gratuite, con date, luoghi e prezzi.`,
+      wkH1: 'Cosa fare <em>questo weekend</em>', wkLead: (n, c) => `${n} eventi da venerdì a domenica in ${c} città.`,
+      cityTitle: (c) => `Cosa fare a ${c}: eventi, concerti e spettacoli (${monthYear('it')})`,
+      cityDesc: (c, n, l) => `Cosa fare a ${c}: ${n} eventi in arrivo — ${l}. Date, luoghi, prezzi e biglietti ufficiali, aggiornati ogni giorno.`,
+      cityH1: (c) => `Cosa fare a <em>${c}</em>`,
+      cityLead: (c, n, free) => `${n} eventi in arrivo a ${c}${free ? `, di cui ${free} gratuiti` : ''}. Aggiornato ogni giorno.`,
+      upcomingH: 'Prossimi eventi', mapLink: (c) => `Vedi gli eventi di ${c} sulla mappa →`,
+      cityFaq: (c, wkl, free, first) => [
+        [`Cosa fare a ${c} questo weekend?`, wkl.length ? `Questo weekend a ${c}: ${wkl.slice(0, 4).map((e) => e.title).join(', ')}${wkl.length > 4 ? ` e altri ${wkl.length - 4}` : ''}.` : `Nessun evento in programma questo weekend. Il prossimo: ${first.title}.`],
+        ...(free.length ? [[`Ci sono eventi gratuiti a ${c}?`, `Sì: ${free.slice(0, 4).map((e) => e.title).join(', ')}${free.length > 4 ? ` e altri ${free.length - 4}` : ''}.`]] : []),
+      ],
+      otherCities: 'Altre città',
+    },
+  };
+  function wkShortL(lang) {
+    const f = (d, o) => new Intl.DateTimeFormat(UI[lang].tag, { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
+    return `${f(wkFri, { day: 'numeric', month: 'short' })} – ${f(wkSun, { day: 'numeric', month: 'short' })}`;
+  }
+  const faqHtmlL = faqHtml;
+  for (const lang of LANGS) {
+    const T = L[lang];
+    const U = UI[lang];
+    const cityChips = chips(intlCities.map((ci) => ({ url: U.cityUrl(ci.slug), label: `${esc(cityName(ci, lang))} <small>${real.filter((e) => e.citySlug === ci.slug).length}</small>` })));
+    const frBack = (url) => `<p class="muted">${esc(U.frNote)} <a href="${url}" hreflang="fr" lang="fr">${esc(T.frLink)}</a></p>`;
+    // Accueil
+    const homeFaq = T.faqHome(freeOf(real).length);
+    write(U.home, layout({
+      lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home, jsonLd: [faqLd(homeFaq)],
+      body: `<p class="eyebrow">${esc(config.name)}</p>
+<h1>${T.homeH1}</h1>
+<p class="lead">${T.homeLead}</p>
+${wk.length ? `<section><h2>${T.wkH}</h2>${gridL(wk.slice(0, 8), lang)}<p><a href="${U.weekendUrl}">${T.allWk}</a></p></section>` : ''}
+<section><h2>${T.citiesH}</h2>${cityChips}</section>
+<section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>
+<h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p>${frBack('/')}</section>
+<section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
+    }));
+    // Ce week-end
+    if (wk.length) {
+      write(U.weekendUrl, layout({
+        lang, title: T.wkTitle, description: T.wkDesc(wk.length), pathname: U.weekendUrl, jsonLd: [itemList(wk)],
+        body: `<h1>${T.wkH1}</h1>
+<p class="lead">${esc(T.wkLead(wk.length, uniq(wk.map((e) => e.citySlug)).length))}</p>
+${chips(intlCities.filter((ci) => wk.some((e) => e.citySlug === ci.slug)).map((ci) => ({ url: U.cityUrl(ci.slug), label: esc(cityName(ci, lang)) })))}
+${gridL(wk.slice(0, 48), lang)}
+${frBack('/ce-week-end/')}`,
+      }));
+    }
+    // Villes
+    for (const ci of intlCities) {
+      const list = real.filter((e) => e.citySlug === ci.slug);
+      const name = cityName(ci, lang);
+      const free = freeOf(list);
+      const faq = T.cityFaq(name, weekendOf(list), free, list[0]);
+      write(U.cityUrl(ci.slug), layout({
+        lang, title: pageTitle(T.cityTitle(name)), description: T.cityDesc(name, list.length, joinL(catSummary(list, lang).slice(0, 4), lang)).slice(0, 300),
+        pathname: U.cityUrl(ci.slug), jsonLd: [itemList(list), faqLd(faq)],
+        image: (list.find((e) => e.image && e.image.startsWith('/')) || {}).image,
+        body: `<p class="eyebrow">${esc(ci.country)}</p>
+<h1>${T.cityH1(esc(name))}</h1>
+<p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
+${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLink(name))}</a></p>` : ''}
+<section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
+<section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(list, lang), lang)))}</p>${frBack(`/ville/${ci.slug}/`)}</section>
+<section><h2>${T.faqH}</h2>${faqHtmlL(faq)}</section>
+<section><h2>${T.otherCities}</h2>${cityChips}</section>`,
+      }));
+    }
+  }
 }
 
 // Carte interactive des événements géolocalisés (Leaflet, fonds OpenStreetMap).
