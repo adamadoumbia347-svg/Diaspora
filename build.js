@@ -131,6 +131,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 ${config.impactVerification ? `<meta name='impact-site-verification' value='${esc(config.impactVerification)}'>` : ''}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/fraunces-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
@@ -198,7 +199,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -1263,6 +1264,64 @@ write('/favoris/', layout({
 fs.writeFileSync(path.join(DIST, 'assets/search.json'), JSON.stringify(upcoming.map((e) => ({
   t: e.title, c: e.city, v: e.venue, k: catBySlug[e.category].name, e: catBySlug[e.category].emoji, d: when(e), u: e.url, n: e.until,
 }))));
+
+// Application installable : manifeste, page hors ligne et service worker.
+fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify({
+  name: `${config.name} — l'agenda des sorties`, short_name: config.name, lang: 'fr', dir: 'ltr',
+  description: config.tagline, start_url: '/?source=app', scope: '/', display: 'standalone',
+  background_color: '#ffffff', theme_color: '#0f1020', categories: ['entertainment', 'lifestyle', 'travel'],
+  icons: [
+    { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/assets/logo-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/assets/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+  shortcuts: [
+    { name: 'Ce week-end', url: '/ce-week-end/', icons: [{ src: '/assets/icon-192.png', sizes: '192x192' }] },
+    { name: 'Carte des sorties', url: '/carte/', icons: [{ src: '/assets/icon-192.png', sizes: '192x192' }] },
+    { name: 'Mes favoris', url: '/favoris/', icons: [{ src: '/assets/icon-192.png', sizes: '192x192' }] },
+  ],
+}, null, 1));
+write('/hors-ligne/', layout({
+  title: `Hors ligne | ${config.name}`, description: 'Vous êtes hors ligne.', pathname: '/hors-ligne/', noindex: true,
+  body: `<h1>Vous êtes hors ligne</h1>
+<p class="lead">Pas de connexion pour le moment. Les pages déjà consultées restent disponibles, ainsi que <a href="/favoris/">vos favoris</a>.</p>
+<p><button type="button" class="btn" onclick="location.reload()">Réessayer</button></p>`,
+}), { index: false });
+const SW_VERSION = NOW.getTime().toString(36);
+fs.writeFileSync(path.join(DIST, 'sw.js'), `// Service worker ${config.name} : pages en réseau d'abord (copie hors ligne), fichiers statiques depuis le cache.
+const V = '${SW_VERSION}';
+const PAGES = 'pages-' + V, ASSETS = 'assets-' + V;
+const PRECACHE = ['/', '/hors-ligne/', '/favoris/', '/assets/style.css', '/assets/app.js', '/assets/logo.svg'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => !k.endsWith(V)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname === '/sw.js') return;
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 60)); }
+      return res;
+    }).catch(() => caches.match(req).then((r) => r || caches.match('/hors-ligne/'))));
+    return;
+  }
+  if (url.pathname.startsWith('/assets/') && !url.pathname.endsWith('.json')) {
+    e.respondWith(caches.open(ASSETS).then((c) => c.match(req).then((hit) => {
+      const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()).then(() => trim(ASSETS, 200)); return res; });
+      return hit || net;
+    })));
+  }
+});
+async function trim(name, max) {
+  const c = await caches.open(name);
+  const keys = await c.keys();
+  for (const k of keys.slice(0, Math.max(0, keys.length - max))) await c.delete(k);
+}
+`);
 
 // sitemap.xml et robots.txt
 const today = NOW.toISOString().slice(0, 10);

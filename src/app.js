@@ -383,3 +383,25 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     }, true);
   });
 })();
+
+// Application installable : service worker et bouton « Installer l'application ».
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
+  var deferred = null;
+  var buttons = document.querySelectorAll('[data-install]');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    buttons.forEach(function (b) { b.hidden = false; });
+  });
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; buttons.forEach(function (x) { x.hidden = true; }); });
+    });
+  });
+  window.addEventListener('appinstalled', function () { buttons.forEach(function (x) { x.hidden = true; }); });
+})();
