@@ -1,3 +1,8 @@
+// Entre deux mises à jour du site : retire les cartes des événements déjà terminés.
+document.querySelectorAll('.card[data-until]').forEach(function (c) {
+  if (+c.getAttribute('data-until') < Date.now()) c.remove();
+});
+
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };

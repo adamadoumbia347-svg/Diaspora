@@ -51,6 +51,7 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
     ...(thumb && { image: `/assets/img/paris/${e.sourceId}.jpg` }),
     citySlug: slugify(e.city),
     allDay: e.start.length === 10, // date sans heure : "2027-01-14"
+    until: (end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0), // fin (ms)
     past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
     url: `/evenement/${slug}/`,
   };
@@ -203,7 +204,7 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
 
 function card(e, extra = false) {
   const c = catBySlug[e.category];
-  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-cat="${e.category}" data-city="${e.citySlug}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
+  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-cat="${e.category}" data-city="${e.citySlug}" data-until="${e.until}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
     <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">

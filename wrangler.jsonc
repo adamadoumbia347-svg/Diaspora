@@ -2,6 +2,9 @@
 {
   "name": "diaspora",
   "compatibility_date": "2025-01-01",
+  // Petit Worker : sert le site et relance sa génération chaque nuit (voir worker/cron.js).
+  "main": "worker/cron.js",
+  "triggers": { "crons": ["17 3 * * *"] },
   // Adresses du site : Cloudflare les relie au projet à chaque déploiement.
   "routes": [
     { "pattern": "allonsy.live", "custom_domain": true },
@@ -12,6 +15,7 @@
   },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }
