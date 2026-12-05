@@ -125,6 +125,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta property="og:image" content="${esc(image && !image.startsWith('/') ? image : ogImage)}">
 <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="theme-color" content="#0f1020">
+${config.impactVerification ? `<meta name='impact-site-verification' value='${esc(config.impactVerification)}'>` : ''}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">
