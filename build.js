@@ -430,17 +430,21 @@ ${content.categories[c.slug] ? `<section class="prose">
 }
 
 // Bloc « À faire sur place » : liens partenaires (spécifiques à la ville si renseignés dans site.config.json).
+// Lien partenaire pour une ville : page de la ville via le lien de suivi (deeplink), sinon lien général.
+function partnerUrl(key, citySlug) {
+  const a = (config.affiliates || {})[key];
+  if (!a || !a.default) return null;
+  const page = a.cities[citySlug];
+  if (!page) return { url: a.default, local: false };
+  return { url: a.deeplink && !page.includes('tpm.lv') ? a.deeplink + encodeURIComponent(page) : page, local: true };
+}
 function tiqetsBlock(citySlug, cityName) {
   const aff = config.affiliates || {};
   const links = PARTNERS.filter(([key]) => aff[key] && aff[key].default)
-    .map(([key, label]) => {
-      const page = aff[key].cities[citySlug];
-      // Une page de ville passe par le lien de suivi du partenaire (deeplink) quand il est configuré.
-      const url = page ? (aff[key].deeplink && !page.includes('tpm.lv') ? aff[key].deeplink + encodeURIComponent(page) : page) : aff[key].default;
-      return { label, url, local: !!page };
-    });
+    .map(([key, label]) => ({ label, ...partnerUrl(key, citySlug) }));
   if (!links.length) return '';
   const inCity = links.some((l) => l.local) ? ` à ${esc(cityName)}` : '';
+  const transfer = partnerUrl('kiwitaxi', citySlug);
   return `<aside class="partner">
   <div>
     <p class="partner-kicker">À faire sur place</p>
@@ -448,9 +452,9 @@ function tiqetsBlock(citySlug, cityName) {
     <p>Profitez de votre venue${inCity} pour réserver un musée, une visite guidée ou une attraction, avec billets coupe-file et annulation souvent gratuite.</p>
   </div>
   <div class="partner-links">${links.map((l, n) => `<a class="btn${n ? ' btn-ghost' : ''}" href="${esc(l.url)}" target="_blank" rel="sponsored nofollow noopener">Voir sur ${l.label}</a>`).join('')}</div>
-  ${aff.kiwitaxi && aff.kiwitaxi.default ? `<div class="partner-transfer">
-    <p><strong>Arriver ${inCity ? inCity.replace(' à ', 'à ') : 'sur place'} sans stress&nbsp;:</strong> transfert avec chauffeur depuis l'aéroport ou la gare, à prix fixe réservé à l'avance.</p>
-    <a class="btn btn-ghost" href="${esc(aff.kiwitaxi.cities[citySlug] || aff.kiwitaxi.default)}" target="_blank" rel="sponsored nofollow noopener">Réserver un transfert</a>
+  ${transfer ? `<div class="partner-transfer">
+    <p><strong>Arriver ${transfer.local ? `à ${esc(cityName)}` : 'sur place'} sans stress&nbsp;:</strong> ${transfer.local ? 'transfert avec chauffeur de l\'aéroport jusqu\'en ville' : 'transfert avec chauffeur depuis l\'aéroport ou la gare'}, à prix fixe réservé à l'avance.</p>
+    <a class="btn btn-ghost" href="${esc(transfer.url)}" target="_blank" rel="sponsored nofollow noopener">Réserver un transfert</a>
   </div>` : ''}
   <p class="partner-note">Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.</p>
 </aside>`;

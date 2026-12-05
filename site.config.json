@@ -59,7 +59,31 @@
     },
     "kiwitaxi": {
       "default": "https://kiwitaxi.tpm.lv/G3XLmqMk",
-      "cities": {}
+      "cities": {
+        "paris": "https://kiwitaxi.com/fr/france/charles-de-gaulle-airport-paris",
+        "lyon": "https://kiwitaxi.com/fr/france/lyon-airport-lyon",
+        "cannes": "https://kiwitaxi.com/fr/france/nice-airport-cannes",
+        "marseille": "https://kiwitaxi.com/fr/france/marseille-airport-marseille",
+        "londres": "https://kiwitaxi.com/fr/united-kingdom/heathrow-airport-london",
+        "rome": "https://kiwitaxi.com/fr/italy/rome-fiumicino-airport-termini-train-station-rome",
+        "milan": "https://kiwitaxi.com/fr/italy/malpensa-airport-milan",
+        "barcelone": "https://kiwitaxi.com/fr/spain/el-prat-airport-barcelona",
+        "madrid": "https://kiwitaxi.com/fr/spain/madrid-airport-madrid",
+        "amsterdam": "https://kiwitaxi.com/fr/netherlands/schiphol-airport-amsterdam",
+        "vienne": "https://kiwitaxi.com/fr/austria/vienna-airport-vienna",
+        "berlin": "https://kiwitaxi.com/fr/germany/berlin-airport-berlin",
+        "lisbonne": "https://kiwitaxi.com/fr/portugal/humberto-delgado-airport-lisbon",
+        "dublin": "https://kiwitaxi.com/fr/ireland/dublin-airport-dublin",
+        "bruxelles": "https://kiwitaxi.com/fr/belgium/brussels-zaventem-airport-brussels",
+        "new-york": "https://kiwitaxi.com/fr/usa/new-york-airport-kennedy-new-york",
+        "los-angeles": "https://kiwitaxi.com/fr/usa/los-angeles-airport-los-angeles",
+        "chicago": "https://kiwitaxi.com/fr/usa/chicago-ohare-airport-chicago",
+        "miami": "https://kiwitaxi.com/fr/usa/miami-airport-miami",
+        "las-vegas": "https://kiwitaxi.com/fr/usa/mccarran-airport-las-vegas",
+        "montreal": "https://kiwitaxi.com/fr/canada/montreal-airport-montreal",
+        "toronto": "https://kiwitaxi.com/fr/canada/toronto-airport-pearson-toronto"
+      },
+      "deeplink": "https://tp.media/r?campaign_id=1&marker=789659&p=647&sub_id=Allonsy&trs=611692&u="
     }
   },
   "travelpayoutsScript": "https://emrld.ltd/NjExNjky.js?t=611692",
