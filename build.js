@@ -199,7 +199,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -349,6 +349,55 @@ const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && en
 const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
 const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
 const wkCities = cities.filter((ci) => weekendOf(upcoming.filter((e) => e.citySlug === ci.slug)).length);
+// Guides de saison : sélection automatique des événements d'une période (Noël, 31 décembre…).
+// Une page n'est publiée que si la période n'est pas terminée et qu'elle compte assez d'événements.
+const isoAdd = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const todayIso = isoDay(NOW);
+const textOf = (e) => `${e.title} ${e.description || ''} ${e.audience || ''}`;
+const GUIDE_DEFS = (y) => [
+  {
+    slug: `noel-${y}`, from: `${y}-12-01`, to: `${y + 1}-01-06`, min: 6, maxSpan: 120,
+    name: `Noël ${y}`, h1: `Que faire à Noël ${y}&nbsp;?`,
+    title: `Noël ${y} : marchés, crèches, spectacles et sorties de fêtes`,
+    match: /no[eë]l|crèches?|bel[eé]n|navidad|navideñ|reyes|rois mages|fin d'année|christmas|nacimiento|cabalgata|hiver|patinoire|illumination/i,
+    lead: (n) => `Marchés de Noël, crèches, spectacles, concerts et animations des fêtes&nbsp;: ${n} rendez-vous sélectionnés du 1er décembre ${y} au 6 janvier ${y + 1}.`,
+    tips: ['Les marchés et animations de Noël sont très fréquentés le week-end : venez en semaine ou en fin de journée pour plus de calme.', 'Les jours fériés (25 décembre, 1er janvier) modifient souvent les horaires : vérifiez-les sur la fiche officielle.', 'Les spectacles jeune public affichent vite complet pendant les vacances : réservez dès que possible.'],
+  },
+  {
+    slug: `vacances-de-noel-${y}-en-famille`, from: `${y}-12-19`, to: `${y + 1}-01-03`, min: 6, maxSpan: 120,
+    name: `Vacances de Noël ${y} en famille`, h1: `Vacances de Noël ${y}&nbsp;: <em>sorties en famille</em>`,
+    title: `Vacances de Noël ${y} : sorties en famille et spectacles enfants`,
+    match: /enfant|famil|jeune public|marionnet|conte|t[ií]teres|cuentacuentos|niñ|ans et plus|à partir de \d+ ans|dès \d+ ans|cirque|magie/i,
+    lead: (n) => `Spectacles jeune public, contes, cirque, ateliers et expositions à partager&nbsp;: ${n} idées de sorties en famille du 19 décembre ${y} au 3 janvier ${y + 1}.`,
+    tips: ['Vérifiez l\'âge conseillé indiqué sur chaque fiche avant de réserver.', 'Beaucoup de bibliothèques et de centres culturels proposent des séances gratuites, dans la limite des places : arrivez un peu en avance.', 'Pensez aux expositions : elles se visitent à votre rythme, sans horaire fixe.'],
+  },
+  {
+    slug: `reveillon-31-decembre-${y}`, from: `${y}-12-31`, to: `${y}-12-31`, min: 4, maxSpan: 45,
+    name: `31 décembre ${y}`, h1: `Que faire le 31 décembre ${y}&nbsp;?`,
+    title: `Que faire le 31 décembre ${y} ? Réveillon, concerts et sorties`,
+    lead: (n) => `Concerts, spectacles, soirées et expositions ouverts le jour du réveillon&nbsp;: ${n} idées pour finir l'année ${y}.`,
+    tips: ['Le soir du 31 décembre, les transports sont très sollicités : prévoyez votre trajet retour à l\'avance.', 'Certains lieux ferment plus tôt ce jour-là : vérifiez les horaires sur la fiche officielle.', 'Les spectacles et soirées du réveillon se réservent souvent des semaines à l\'avance.'],
+  },
+  {
+    slug: `saint-valentin-${y + 1}`, from: `${y + 1}-02-12`, to: `${y + 1}-02-15`, min: 4, maxSpan: 45, cats: ['concerts', 'spectacles', 'soirees', 'gastronomie', 'expositions', 'cinema'],
+    name: `Saint-Valentin ${y + 1}`, h1: `Saint-Valentin ${y + 1}&nbsp;: <em>sorties à deux</em>`,
+    title: `Saint-Valentin ${y + 1} : idées de sorties en amoureux`,
+    lead: (n) => `Concerts, spectacles, expositions et dîners&nbsp;: ${n} idées de sorties à deux autour du 14 février ${y + 1}.`,
+    tips: ['Le 14 février, les restaurants et les spectacles affichent vite complet : réservez tôt.', 'Une exposition en fin d\'après-midi suivie d\'un concert est une bonne formule pour une soirée à deux.'],
+  },
+  {
+    slug: `fete-de-la-musique-${y + 1}`, from: `${y + 1}-06-21`, to: `${y + 1}-06-21`, min: 4, maxSpan: 3, cats: ['concerts', 'festivals', 'soirees'],
+    name: `Fête de la musique ${y + 1}`, h1: `Fête de la musique ${y + 1}`,
+    title: `Fête de la musique ${y + 1} : concerts et programme du 21 juin`,
+    lead: (n) => `Concerts et soirées du 21 juin ${y + 1}&nbsp;: ${n} rendez-vous référencés.`,
+    tips: ['Le 21 juin, la plupart des concerts de rue sont gratuits.', 'Les transports fonctionnent souvent plus tard ce soir-là : vérifiez auprès du réseau de votre ville.'],
+  },
+];
+const guides = [NOW.getUTCFullYear() - 1, NOW.getUTCFullYear()].flatMap(GUIDE_DEFS)
+  .filter((g) => g.to >= todayIso && g.from <= isoAdd(todayIso, 240))
+  .map((g) => ({ ...g, url: `/guides/${g.slug}/`, list: upcoming.filter((e) => !e.demo && overlaps(e, g.from, g.to) && (!g.cats || g.cats.includes(e.category)) && (!g.match || g.match.test(textOf(e))) && (Date.parse(endDay(e)) - Date.parse(startDay(e))) / 864e5 <= g.maxSpan)
+    .sort((a, b) => (startDay(b) >= g.from) - (startDay(a) >= g.from) || a.startDate - b.startDate) }))
+  .filter((g) => g.list.length >= g.min);
 // Liens « Quand ? » affichés sur l'accueil et les pages ville.
 function datesNav(ci) {
   const items = ci
@@ -356,7 +405,7 @@ function datesNav(ci) {
       ...(freeOf(upcoming.filter((e) => e.citySlug === ci.slug)).length >= 3 ? [{ url: `/ville/${ci.slug}/gratuit/`, label: `🎁 Gratuit à ${esc(ci.name)}` }] : []),
       ...(upcoming.some((e) => e.citySlug === ci.slug && e.lat) ? [{ url: `/carte/?ville=${ci.slug}`, label: `🗺️ Carte de ${esc(ci.name)}` }] : []),
       ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
-    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
   return items.length ? chips(items) : '';
 }
 
@@ -1212,6 +1261,53 @@ fs.writeFileSync(path.join(DIST, '404.html'), layout({
   title: `Page introuvable | ${config.name}`, description: 'Cette page n\'existe pas.', pathname: '/404.html', noindex: true,
   body: `<h1>Page introuvable</h1><p class="lead">Cette page n'existe pas ou plus.</p><p><a class="btn" href="/">Voir tous les événements</a></p>`,
 }));
+
+// Pages des guides de saison et page d'index /guides/.
+const periodFr = (g) => (g.from === g.to ? `le ${dayFmt(g.from, { day: 'numeric', month: 'long', year: 'numeric' })}` : `du ${dayFmt(g.from, { day: 'numeric', month: 'long' })} au ${dayFmt(g.to, { day: 'numeric', month: 'long', year: 'numeric' })}`);
+for (const g of guides) {
+  const byCity = [...new Map(g.list.map((e) => [e.citySlug, e.city])).entries()]
+    .map(([slug, name]) => ({ slug, name, list: g.list.filter((e) => e.citySlug === slug) }))
+    .sort((a, b) => (b.slug === 'paris') - (a.slug === 'paris') || b.list.length - a.list.length); // Paris d'abord (public francophone)
+  const free = g.list.filter((e) => e.price === 0);
+  const catsIn = config.categories.filter((c) => g.list.some((e) => e.category === c.slug));
+  const faq = [
+    [`Que faire pour ${g.name} ?`, `${config.name} recense ${plural(g.list.length, 'événement')} ${periodFr(g)} : ${joinFr(catsIn.map((c) => lower(c.name)))}. Par exemple : ${g.list.slice(0, 3).map((e) => `${e.title} (${e.city})`).join(', ')}.`],
+    [`Dans quelles villes ?`, joinFr(byCity.map((c) => `${c.name} (${plural(c.list.length, 'événement')})`)) + '.'],
+    ...(free.length ? [[`Y a-t-il des sorties gratuites ?`, `Oui, ${plural(free.length, 'événement')} ${free.length > 1 ? 'sont gratuits' : 'est gratuit'}, dont ${free.slice(0, 3).map((e) => `${e.title} (${e.city})`).join(', ')}.`]] : []),
+  ];
+  write(g.url, layout({
+    title: pageTitle(g.title),
+    description: `${g.name} : ${plural(g.list.length, 'idée')} de sorties ${periodFr(g)} à ${joinFr(byCity.slice(0, 3).map((c) => c.name))}. ${g.list.slice(0, 2).map((e) => e.title).join(', ')}… Dates, lieux et prix.`.slice(0, 300),
+    pathname: g.url,
+    breadcrumbs: [{ name: 'Guides de saison', url: '/guides/' }, { name: g.name, url: g.url }],
+    jsonLd: [itemList(g.list), faqLd(faq)],
+    image: (g.list.find((e) => e.image && e.image.startsWith('/')) || {}).image,
+    body: `<p class="eyebrow">Guide de saison</p>
+<h1>${g.h1}</h1>
+<p class="lead">${g.lead(g.list.length)}</p>
+${byCity.length > 1 ? chips(byCity.map((c) => ({ url: `#${c.slug}`, label: `${esc(c.name)} <small>${c.list.length}</small>` }))) : ''}
+${byCity.map((c) => `<section id="${c.slug}"><h2>${esc(g.name)} à ${esc(c.name)}</h2>${grid(c.list.slice(0, 24), '')}${c.list.length > 24 ? `<p class="muted">Et ${plural(c.list.length - 24, 'autre événement')} dans <a href="/ville/${c.slug}/">l'agenda de ${esc(c.name)}</a>.</p>` : ''}</section>`).join('\n')}
+<section class="prose">
+  <h2>Nos conseils</h2>
+  ${tipsHtml(g.tips)}
+  <p class="muted">Sélection mise à jour chaque jour à partir de l'agenda. Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel de chaque événement.</p>
+</section>
+<section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+<section><h2>Autres idées</h2>${datesNav()}</section>`,
+  }));
+}
+if (guides.length) {
+  write('/guides/', layout({
+    title: pageTitle('Guides de saison : Noël, réveillon, vacances et fêtes'),
+    description: `Nos guides de saison : ${guides.map((g) => g.name).join(', ')}. Les meilleures sorties de chaque période, mises à jour chaque jour.`,
+    pathname: '/guides/',
+    breadcrumbs: [{ name: 'Guides de saison', url: '/guides/' }],
+    body: `<p class="eyebrow">Guides</p>
+<h1>Les guides <em>de saison</em></h1>
+<p class="lead">Les sorties des grands moments de l'année, sélectionnées automatiquement dans l'agenda et mises à jour chaque jour.</p>
+<ul class="tips">${guides.map((g) => `<li><a href="${g.url}"><strong>${esc(g.name)}</strong></a> — ${plural(g.list.length, 'événement')}, ${esc(periodFr(g))}</li>`).join('')}</ul>`,
+  }));
+}
 
 // Carte interactive des événements géolocalisés (Leaflet, fonds OpenStreetMap).
 const mapped = upcoming.filter((e) => e.lat && e.lon && !e.demo);
