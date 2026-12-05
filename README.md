@@ -31,3 +31,7 @@ Le formulaire « Publier un événement » est désactivé pour l'instant (`"pub
 ## Mentions légales
 
 Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique `legal` ; les champs vides ne sont pas affichés.
+
+## Polices
+
+Les titres utilisent Fraunces (SIL Open Font License 1.1), servie depuis `src/fonts/`.

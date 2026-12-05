@@ -128,6 +128,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 ${config.impactVerification ? `<meta name='impact-site-verification' value='${esc(config.impactVerification)}'>` : ''}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/fraunces-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
 ${config.travelpayoutsScript ? `<script>
@@ -151,15 +152,27 @@ ${config.travelpayoutsScript ? `<script>
 ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
 </head>
 <body>
+${announce ? `<div class="announce" data-announce="${esc(announce.key)}" hidden><div class="wrap announce-in"><a href="${announce.url}"><strong>Nouveau&nbsp;:</strong> ${announce.text} <span aria-hidden="true">→</span></a><button type="button" class="announce-x" aria-label="Fermer">×</button></div></div>` : ''}
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="/" aria-label="${esc(config.name)} — accueil"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
-    <nav class="menu" aria-label="Catégories">
-      <a href="/ce-week-end/">Ce week-end</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
+    <nav class="menu" aria-label="Rubriques">
+      <a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
     </nav>
+    <div class="top-tools">
+      <a class="icon-btn" href="/favoris/" aria-label="Mes favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="fav-count" hidden></span></a>
+      <button type="button" class="search-btn" data-search-open aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Rechercher</span></button>
+    </div>
     ${config.publish ? '<a class="btn btn-small" href="/publier/">Publier un événement</a>' : ''}
   </div>
 </header>
+<div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Rechercher un événement" hidden>
+  <div class="finder-box">
+    <div class="finder-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="finder-q" placeholder="Un artiste, une ville, une salle…" autocomplete="off" aria-label="Rechercher"><button type="button" class="finder-x" data-search-close aria-label="Fermer">Échap</button></div>
+    <ul class="finder-list" id="finder-list"></ul>
+    <p class="finder-hint">Astuce&nbsp;: tapez «&nbsp;/&nbsp;» sur n'importe quelle page pour lancer une recherche.</p>
+  </div>
+</div>
 <main class="wrap">
 ${crumbHtml}
 ${body}
@@ -205,7 +218,7 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
 
 function card(e, extra = false) {
   const c = catBySlug[e.category];
-  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-cat="${e.category}" data-city="${e.citySlug}" data-until="${e.until}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
+  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-until="${e.until}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
     <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
@@ -215,7 +228,14 @@ function card(e, extra = false) {
       <p class="card-foot"><span>${esc(e.venue)}</span><strong>${esc(priceOf(e))}</strong></p>
     </div>
   </a>
+  ${e.past ? '' : favBtn(e)}
 </article>`;
+}
+// Bouton « favori » (enregistré dans le navigateur, voir app.js).
+function favBtn(e, big = false) {
+  const c = catBySlug[e.category];
+  const data = { s: e.slug, t: e.title, u: e.url, i: e.image || '', e: c.emoji, k: e.category, c: e.city, d: when(e), n: e.until };
+  return `<button type="button" class="fav${big ? ' fav-big' : ''}" data-fav='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Ajouter « ${esc(e.title)} » à mes favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>${big ? '<span>Favori</span>' : ''}</button>`;
 }
 
 const grid = (list, empty) => list.length
@@ -332,6 +352,62 @@ function datesNav(ci) {
   return items.length ? chips(items) : '';
 }
 
+// ---------- Éléments de l'accueil ----------
+// Bonjour dans la langue des villes de l'agenda (affiché au hasard dans le bandeau d'accueil).
+const GREETINGS = [
+  ['Bonjour', 'en français · Paris'], ['Ciao', 'bonjour en italien · Rome'], ['Hola', 'bonjour en espagnol · Madrid'],
+  ['Hello', 'bonjour en anglais · Londres'], ['Hallo', 'bonjour en allemand · Berlin'], ['Olá', 'bonjour en portugais · Lisbonne'],
+  ['Hoi', 'bonjour en néerlandais · Amsterdam'], ['Servus', 'bonjour à Vienne · Autriche'], ['Hey', 'bonjour à New York · États-Unis'],
+];
+const cutText = (t, max) => (t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')}…`);
+// L'événement du jour : choisi parmi les prochains événements illustrés, différent chaque jour.
+const dayPick = (() => {
+  const pool = upcoming.filter((e) => e.image && !e.demo && e.description).slice(0, 60);
+  if (!pool.length) return upcoming[0] || null;
+  const n = Math.floor(Date.parse(`${parisDay}T00:00:00Z`) / 864e5);
+  return pool[(n * 7) % pool.length];
+})();
+// Bandeau d'annonce en haut des pages (il revient chaque semaine avec le nouveau week-end).
+const announce = (() => {
+  const n = weekendOf(upcoming).length;
+  return n ? { key: wkFri, url: '/ce-week-end/', text: `que faire ce week-end&nbsp;? ${n} sorties ${esc(wkRange.replace(/ \d{4}$/, ''))}` } : null;
+})();
+// Module « Vols / Hôtels » (recherche sur escale.live, site partenaire).
+const ORIGINS = [['PAR', 'Paris'], ['LYS', 'Lyon'], ['MRS', 'Marseille'], ['NCE', 'Nice'], ['TLS', 'Toulouse'], ['BOD', 'Bordeaux'], ['NTE', 'Nantes'], ['LIL', 'Lille'], ['BRU', 'Bruxelles'], ['GVA', 'Genève'], ['YMQ', 'Montréal']];
+function bookingModule() {
+  const f = config.flights;
+  const h = config.hotels;
+  if (!f || !h) return '';
+  const extra = { paris: 'PAR', lyon: 'LYS', marseille: 'MRS', bruxelles: 'BRU' };
+  const dests = cities.map((c) => [f.iata[c.slug] || extra[c.slug], c.name]).filter(([code]) => code);
+  const d1 = addDays(parisDay, 21);
+  const d2 = addDays(parisDay, 24);
+  return `<section class="book" id="reserver">
+  <div class="book-in">
+    <p class="eyebrow">Réserver</p>
+    <h2>Venir et dormir <em>près de l'événement</em></h2>
+    <div class="book-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="vols">✈️ Vols</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="hotels">🛏️ Hôtels</button>
+    </div>
+    <form class="book-form" data-pane="vols" data-site="${esc(h.site)}" data-search="${esc(f.search)}" target="_blank">
+      <label>Départ<select name="from">${ORIGINS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('')}</select></label>
+      <label>Destination<select name="to">${dests.map(([c, n]) => `<option value="${c}"${c === 'LON' ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label>Aller<input type="date" name="dep" value="${d1}" min="${parisDay}" required></label>
+      <label>Retour<input type="date" name="ret" value="${d2}" min="${parisDay}"></label>
+      <button class="btn" type="submit">Voir les vols</button>
+    </form>
+    <form class="book-form" data-pane="hotels" data-site="${esc(h.site)}" data-search="${esc(h.search)}" target="_blank" hidden>
+      <label class="wide">Ville ou salle<input type="text" name="ville" value="Paris" required></label>
+      <label>Arrivée<input type="date" name="arrivee" value="${d1}" min="${parisDay}" required></label>
+      <label>Départ<input type="date" name="depart" value="${d2}" min="${parisDay}" required></label>
+      <button class="btn" type="submit">Voir les hôtels</button>
+    </form>
+    <p class="book-note">Recherche sur <a href="${esc(h.site)}/" target="_blank" rel="noopener">${esc(h.name)}</a>, notre comparateur partenaire&nbsp;: prix en direct, sans surcoût.</p>
+  </div>
+</section>`;
+}
+
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true });
@@ -348,26 +424,53 @@ write('/', layout({
   ],
   body: `<section class="hero">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <p class="kicker">Allons-y&nbsp;!</p>
-  <h1>${esc(config.tagline).replace('événements', '<span class="rotator" data-words="concerts,matchs,festivals,spectacles,films,événements">événements</span>')}</h1>
-  <p>${esc(config.description)}</p>
+  <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS))}'><span class="greet-w">${GREETINGS[0][0]}</span> <span class="greet-l">${esc(GREETINGS[0][1])}</span></p>
+  <p class="eyebrow">${esc(config.name)} · L'agenda de toutes vos sorties</p>
+  <h1>Tous vos événements, <em>une seule envie&nbsp;:</em> sortir.</h1>
   <form class="search" role="search" onsubmit="return false">
     <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
-    <input id="q" type="search" placeholder="Concert, match, ville, salle…" autocomplete="off">
+    <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Concert, match, ville, salle…" autocomplete="off"></div>
     <label class="sr" for="f-city">Ville</label>
     <select id="f-city"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
     <label class="sr" for="f-cat">Catégorie</label>
     <select id="f-cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
   </form>
+  ${chips([{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/ville/paris/', label: 'Paris' }, { url: '/concerts/', label: 'Concerts' }, { url: '/expositions/', label: 'Expositions' }, { url: '/spectacles/', label: 'Spectacles' }, { url: '/agenda/', label: 'Explorer l\'agenda →' }])}
+  <p class="hero-sub">${esc(config.description)}</p>
 </section>
 <div class="marquee" aria-label="Villes">
   <div class="marquee-track">
-    ${[0, 1].map((n) => cities.map((c) => `<a href="/ville/${c.slug}/"${n ? ' aria-hidden="true" tabindex="-1"' : ''}>${esc(c.name)}</a>`).join('')).join('')}
+    ${[0, 1].map((n) => cities.map((c) => `<a href="/ville/${c.slug}/"${n ? ' aria-hidden="true" tabindex="-1"' : ''}>${esc(c.name)}</a><span aria-hidden="true">✦</span>`).join('')).join('')}
   </div>
 </div>
+<ul class="stats" aria-label="${esc(config.name)} en chiffres">
+  <li><strong data-count="${cities.length}">${cities.length}</strong> villes</li>
+  <li><strong data-count="${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}</strong> lieux</li>
+  <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
+  <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> catégories</li>
+</ul>
+<section class="duo">
+  ${dayPick ? `<a class="today" href="${dayPick.url}">
+    <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
+    <div class="today-body">
+      <p class="eyebrow">L'événement du jour</p>
+      <h2>${esc(dayPick.title)}</h2>
+      <p>${esc(dayPick.city)} · ${esc(catBySlug[dayPick.category].name)} · ${esc(when(dayPick))}</p>
+      <p class="today-desc">${esc(cutText(dayPick.description || '', 170))}</p>
+      <span class="link-arrow">Découvrir cet événement →</span>
+    </div>
+  </a>` : ''}
+  <div class="surprise">
+    <p class="eyebrow">Envie d'imprévu&nbsp;?</p>
+    <h2>Laissez l'agenda <em>choisir pour vous</em></h2>
+    <p>${upcoming.length} événements, un seul tirage. Touchez le bouton&nbsp;: nous choisissons votre prochaine sortie.</p>
+    <a class="btn" href="/ce-week-end/" data-surprise>🎲 Surprenez-moi</a>
+  </div>
+</section>
 <section>
-  <h2>Parcourir par catégorie</h2>
-  ${chips(config.categories.map((c) => ({ url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
+  <p class="eyebrow">Par où commencer</p>
+  <h2>${config.categories.length} univers, <em>une sortie pour chacun</em></h2>
+  <div class="universes">${config.categories.map((c, i) => `<a class="universe cat-${c.slug}" href="/${c.slug}/"><span class="u-num">${String(i + 1).padStart(2, '0')}</span><span class="u-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(upcoming.filter((e) => e.category === c.slug).length, 'événement')}</small></a>`).join('')}</div>
 </section>
 <section>
   <h2>Quand sortir&nbsp;?</h2>
@@ -379,6 +482,7 @@ write('/', layout({
   <p class="empty" id="no-result" hidden>Aucun événement ne correspond à votre recherche.</p>
   ${upcoming.some((e) => e.source) ? `<p class="muted">Sélection des grands rendez-vous. La recherche ci-dessus porte sur les ${upcoming.length} événements de l'agenda&nbsp;; retrouvez aussi <a href="/ville/paris/">tout l'agenda de Paris</a>.</p>` : ''}
 </section>
+${bookingModule()}
 <section>
   <h2>Parcourir par ville</h2>
   ${chips(cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${esc(c.country)}</small>` })))}
@@ -831,7 +935,7 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}</p>
+  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1008,6 +1112,24 @@ fs.writeFileSync(path.join(DIST, '404.html'), layout({
   title: `Page introuvable | ${config.name}`, description: 'Cette page n\'existe pas.', pathname: '/404.html', noindex: true,
   body: `<h1>Page introuvable</h1><p class="lead">Cette page n'existe pas ou plus.</p><p><a class="btn" href="/">Voir tous les événements</a></p>`,
 }));
+
+// Favoris : page affichée dans le navigateur à partir des favoris enregistrés.
+write('/favoris/', layout({
+  title: `Mes favoris | ${config.name}`,
+  description: 'Les événements que vous avez gardés en favoris.',
+  pathname: '/favoris/',
+  noindex: true,
+  breadcrumbs: [{ name: 'Mes favoris', url: '/favoris/' }],
+  body: `<h1>Mes favoris</h1>
+<p class="lead">Touchez le cœur d'un événement pour le retrouver ici. Vos favoris restent dans ce navigateur, sans compte ni inscription.</p>
+<div class="grid" id="fav-grid"></div>
+<p class="empty" id="fav-empty" hidden>Aucun favori pour le moment. <a href="/ce-week-end/">Voir les sorties de ce week-end</a></p>`,
+}), { index: false });
+
+// Index de recherche (fenêtre « Rechercher » et bouton « Surprenez-moi »).
+fs.writeFileSync(path.join(DIST, 'assets/search.json'), JSON.stringify(upcoming.map((e) => ({
+  t: e.title, c: e.city, v: e.venue, k: catBySlug[e.category].name, e: catBySlug[e.category].emoji, d: when(e), u: e.url, n: e.until,
+}))));
 
 // sitemap.xml et robots.txt
 const today = NOW.toISOString().slice(0, 10);

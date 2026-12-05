@@ -16,7 +16,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   // Apparition des éléments au défilement, en cascade.
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js');
-    var items = $('main h2, .card, .chips li, .facts div, .form, .event > p, .lead, .faq details, .steps li, .prose > p, .tips');
+    var items = $('main h2, .card, .universe, .stats li, .today, .surprise, .chips li, .facts div, .form, .event > p, .lead, .faq details, .steps li, .prose > p, .tips');
     items.forEach(function (el) { el.classList.add('reveal'); });
     var io = new IntersectionObserver(function (entries) {
       var n = 0;
@@ -110,4 +110,186 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     b.addEventListener('click', function () { box.hidden = false; box.querySelector('button').focus(); });
   });
   if (!get()) box.hidden = false;
+})();
+
+// ---------- Fonctions inspirées des guides de voyage : annonce, recherche, favoris, surprise ----------
+(function () {
+  var $ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var norm = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+
+  // Bandeau d'annonce : masqué une fois fermé, jusqu'au week-end suivant.
+  var bar = document.querySelector('[data-announce]');
+  if (bar) {
+    var key = bar.getAttribute('data-announce');
+    if (store.get('allonsy.announce', '') !== key) bar.hidden = false;
+    bar.querySelector('.announce-x').addEventListener('click', function () { bar.hidden = true; store.set('allonsy.announce', key); });
+  }
+
+  // Index des événements (chargé à la demande).
+  var index = null;
+  function loadIndex(cb) {
+    if (index) return cb(index);
+    fetch('/assets/search.json').then(function (r) { return r.json(); }).then(function (list) {
+      var now = Date.now();
+      index = list.filter(function (e) { return e.n > now; });
+      index.forEach(function (e) { e.x = ' ' + norm(e.t + ' ' + e.c + ' ' + e.v + ' ' + e.k).replace(/[^a-z0-9]+/g, ' '); });
+      cb(index);
+    }).catch(function () {});
+  }
+
+  // Fenêtre « Rechercher ».
+  var finder = document.getElementById('finder');
+  var fq = document.getElementById('finder-q');
+  var fl = document.getElementById('finder-list');
+  var last = null;
+  function render() {
+    loadIndex(function (list) {
+      var words = norm(fq.value).split(/[^a-z0-9]+/).filter(Boolean);
+      var hits = words.length ? list.filter(function (e) { return words.every(function (w) { return e.x.indexOf(' ' + w) !== -1; }); }) : list;
+      fl.innerHTML = hits.slice(0, 12).map(function (e, i) {
+        return '<li><a href="' + e.u + '"' + (i ? '' : ' class="on"') + '><span class="f-emo">' + e.e + '</span><span><strong>' + esc(e.t) + '</strong><small>' + esc(e.c) + ' · ' + esc(e.d) + '</small></span></a></li>';
+      }).join('') || '<li class="f-none">Aucun événement trouvé. Essayez une ville ou un artiste.</li>';
+    });
+  }
+  function openFinder() {
+    if (!finder) return;
+    last = document.activeElement;
+    finder.hidden = false;
+    document.body.style.overflow = 'hidden';
+    fq.value = '';
+    render();
+    setTimeout(function () { fq.focus(); }, 30);
+  }
+  function closeFinder() {
+    finder.hidden = true;
+    document.body.style.overflow = '';
+    if (last) last.focus();
+  }
+  if (finder) {
+    $('[data-search-open]').forEach(function (b) { b.addEventListener('click', openFinder); });
+    $('[data-search-close]').forEach(function (b) { b.addEventListener('click', closeFinder); });
+    finder.addEventListener('click', function (e) { if (e.target === finder) closeFinder(); });
+    fq.addEventListener('input', render);
+    fq.addEventListener('keydown', function (e) {
+      var links = $('a', fl);
+      var on = links.findIndex(function (a) { return a.classList.contains('on'); });
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (on > -1) links[on].classList.remove('on');
+        on = Math.max(0, Math.min(links.length - 1, on + (e.key === 'ArrowDown' ? 1 : -1)));
+        if (links[on]) { links[on].classList.add('on'); links[on].scrollIntoView({ block: 'nearest' }); }
+      } else if (e.key === 'Enter' && links[on]) {
+        location.href = links[on].href;
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !finder.hidden) closeFinder();
+      var t = e.target.tagName;
+      if (e.key === '/' && finder.hidden && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT') { e.preventDefault(); openFinder(); }
+    });
+  }
+
+  // « Surprenez-moi » : un événement à venir tiré au sort.
+  $('[data-surprise]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      loadIndex(function (list) {
+        if (!list.length) { location.href = b.href; return; }
+        b.textContent = '🎲 …';
+        location.href = list[Math.floor(Math.random() * list.length)].u;
+      });
+    });
+  });
+
+  // Favoris (enregistrés dans ce navigateur).
+  var KEY = 'allonsy.favs';
+  var favs = store.get(KEY, []).filter(function (f) { return !f.n || f.n > Date.now(); });
+  var count = document.querySelector('.fav-count');
+  function sync() {
+    var slugs = favs.map(function (f) { return f.s; });
+    $('[data-fav]').forEach(function (b) {
+      var on = slugs.indexOf(JSON.parse(b.getAttribute('data-fav')).s) !== -1;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var label = b.querySelector('span');
+      if (label) label.textContent = on ? 'Dans mes favoris' : 'Favori';
+    });
+    if (count) { count.textContent = favs.length; count.hidden = !favs.length; }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fav]');
+    if (!b) return;
+    e.preventDefault();
+    var f = JSON.parse(b.getAttribute('data-fav'));
+    var i = favs.findIndex(function (x) { return x.s === f.s; });
+    if (i > -1) favs.splice(i, 1); else favs.unshift(f);
+    store.set(KEY, favs);
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    sync();
+    if (document.getElementById('fav-grid')) renderFavs();
+  });
+  function renderFavs() {
+    var grid = document.getElementById('fav-grid');
+    grid.innerHTML = favs.map(function (f) {
+      return '<article class="card"><a href="' + f.u + '" class="card-link"><div class="card-top cat-' + esc(f.k) + '">' + (f.i ? '<img src="' + esc(f.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + f.e + '</span>') + '</div><div class="card-body"><p class="card-meta">' + esc(f.c) + '</p><h3>' + esc(f.t) + '</h3><p class="card-date">' + esc(f.d) + '</p></div></a>' +
+        '<button type="button" class="fav" aria-pressed="true" aria-label="Retirer des favoris" data-fav=\'' + esc(JSON.stringify(f)) + '\'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button></article>';
+    }).join('');
+    document.getElementById('fav-empty').hidden = favs.length > 0;
+  }
+  if (document.getElementById('fav-grid')) renderFavs();
+  sync();
+
+  // Bonjour dans une langue au hasard.
+  var greet = document.querySelector('[data-greet]');
+  if (greet) {
+    var g = JSON.parse(greet.getAttribute('data-greet'));
+    var pick = g[Math.floor(Math.random() * g.length)];
+    greet.querySelector('.greet-w').textContent = pick[0];
+    greet.querySelector('.greet-l').textContent = pick[1];
+  }
+
+  // Chiffres qui défilent.
+  var nums = $('[data-count]');
+  if (nums.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var end = +en.target.getAttribute('data-count');
+        var t0 = performance.now();
+        (function step(t) {
+          var p = Math.min(1, (t - t0) / 1100);
+          en.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      });
+    });
+    nums.forEach(function (n) { io.observe(n); });
+  }
+
+  // Module Vols / Hôtels : onglets et liens vers escale.live.
+  $('.book-tabs button').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $('.book-tabs button').forEach(function (t) { t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+      $('.book-form').forEach(function (f) { f.hidden = f.getAttribute('data-pane') !== tab.getAttribute('data-tab'); });
+    });
+  });
+  var ddmm = function (d) { return d.slice(8, 10) + d.slice(5, 7); };
+  $('.book-form').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
+      var url = f.getAttribute('data-site') + f.getAttribute('data-search');
+      if (f.getAttribute('data-pane') === 'vols') {
+        url += v('from') + ddmm(v('dep')) + v('to') + (v('ret') ? ddmm(v('ret')) : '') + '1';
+      } else {
+        url += '?' + new URLSearchParams({ ville: v('ville'), arrivee: v('arrivee'), depart: v('depart'), adultes: '2', lang: 'fr' });
+      }
+      window.open(url, '_blank', 'noopener');
+    });
+  });
 })();
