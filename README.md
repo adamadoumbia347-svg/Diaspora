@@ -30,6 +30,8 @@ Le formulaire « Publier un événement » est désactivé pour l'instant (`"pub
 
 `node fetch-madrid.js` importe l'agenda culturel de la mairie de Madrid (datos.madrid.es, sans clé) dans `data/events.madrid.json`. Les présentations sont rédigées en français à partir des champs de la source ; les plafonds par catégorie sont en tête du script.
 
+`node fetch-bologna.js` fait de même avec l'agenda culturel de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0) dans `data/events.bologna.json`.
+
 ## Mentions légales
 
 Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique `legal` ; les champs vides ne sont pas affichés.
