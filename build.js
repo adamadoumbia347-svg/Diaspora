@@ -154,7 +154,7 @@ ${config.cfAnalyticsToken ? `<script defer src="https://static.cloudflareinsight
   <div class="wrap top-in">
     <a class="logo" href="/" aria-label="${esc(config.name)} — accueil"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="Catégories">
-      ${config.categories.slice(0, 5).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
+      <a href="/ce-week-end/">Ce week-end</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}
     </nav>
     ${config.publish ? '<a class="btn btn-small" href="/publier/">Publier un événement</a>' : ''}
   </div>
@@ -180,7 +180,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -288,6 +288,49 @@ function write(pathname, html, { index = true } = {}) {
 // Une liste composée uniquement d'exemples ne doit pas être indexée par Google.
 const hasReal = (list) => list.some((e) => !e.demo);
 
+const isoDay = (d) => d.toISOString().slice(0, 10);
+// ---------- Pages par date : « ce week-end » et agenda par mois ----------
+// Le jour de référence est celui de Paris ; chaque événement est daté dans son heure locale.
+const parisDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(NOW);
+const addDays = (day, n) => isoDay(new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5));
+const startDay = (e) => e.start.slice(0, 10);
+const endDay = (e) => (e.end || e.start).slice(0, 10);
+const dayFmt = (day, opts) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
+const overlaps = (e, from, to) => startDay(e) <= to && endDay(e) >= from;
+// Week-end en cours (du vendredi au dimanche) ou prochain week-end.
+const dow = new Date(`${parisDay}T12:00:00Z`).getUTCDay();
+const wkFri = [5, 6, 0].includes(dow) ? addDays(parisDay, dow === 5 ? 0 : dow === 6 ? -1 : -2) : addDays(parisDay, 5 - dow);
+const wkSun = addDays(wkFri, 2);
+const wkFrom = parisDay > wkFri ? parisDay : wkFri;
+const wkRange = (() => {
+  const sameMonth = wkFri.slice(0, 7) === wkSun.slice(0, 7);
+  return `du ${dayFmt(wkFri, sameMonth ? { weekday: 'long', day: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long' })} au ${dayFmt(wkSun, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+})();
+const wkShort = `${dayFmt(wkFri, { day: 'numeric' })}-${dayFmt(wkSun, { day: 'numeric', month: 'long' })}`;
+const weekendOf = (list) => list.filter((e) => overlaps(e, wkFrom, wkSun));
+// Les 6 prochains mois.
+const months = Array.from({ length: 6 }, (_, i) => {
+  const d = new Date(Date.UTC(+parisDay.slice(0, 4), +parisDay.slice(5, 7) - 1 + i, 1, 12));
+  const first = isoDay(d);
+  const last = isoDay(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0, 12)));
+  const label = dayFmt(first, { month: 'long', year: 'numeric' });
+  return { first: i ? first : parisDay, last, label, name: dayFmt(first, { month: 'long' }), slug: slugify(label) };
+});
+const monthStarting = (list, m) => list.filter((e) => startDay(e) >= m.first && startDay(e) <= m.last);
+const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && endDay(e) >= m.first);
+// Pages créées : mois avec au moins un (agenda général) ou deux (ville) événements qui commencent.
+const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
+const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
+const wkCities = cities.filter((ci) => weekendOf(upcoming.filter((e) => e.citySlug === ci.slug)).length);
+// Liens « Quand ? » affichés sur l'accueil et les pages ville.
+function datesNav(ci) {
+  const items = ci
+    ? [...(wkCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-week-end/`, label: `📅 Ce week-end à ${esc(ci.name)}` }] : []),
+      ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
+    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+  return items.length ? chips(items) : '';
+}
+
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true });
@@ -324,6 +367,10 @@ write('/', layout({
 <section>
   <h2>Parcourir par catégorie</h2>
   ${chips(config.categories.map((c) => ({ url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
+</section>
+<section>
+  <h2>Quand sortir&nbsp;?</h2>
+  ${datesNav()}
 </section>
 <section>
   <h2>Événements à venir</h2>
@@ -402,6 +449,7 @@ for (const ci of cities) {
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
 ${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
+${datesNav(ci)}
 ${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}
 ${cg ? `<section class="prose">
   <h2>Sortir à ${esc(ci.name)}</h2>
@@ -483,7 +531,6 @@ function tiqetsBlock(citySlug, cityName) {
 }
 
 // Bloc « Dormir sur place » : hôtels sur escale.live (site partenaire), pré-remplis avec le lieu et les dates.
-const isoDay = (d) => d.toISOString().slice(0, 10);
 function hotelUrl({ place, citySlug, from, to }) {
   const h = config.hotels;
   if (!h) return null;
@@ -533,6 +580,123 @@ function hotelBlock(e, ci) {
   <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir les hôtels sur ${esc(h.name)}</a></div>
 </aside>`;
 }
+
+// Contenu commun aux pages par date.
+function datePage({ pathname, title, description, h1, lead, crumbs, starting, ongoing, startLabel, ongoingLabel, empty, nav, extra = '' }) {
+  const all = [...starting, ...ongoing];
+  const free = all.filter((e) => e.price === 0).length;
+  const catsIn = config.categories.filter((c) => all.some((e) => e.category === c.slug));
+  const shownOngoing = ongoing.slice(0, 48);
+  write(pathname, layout({
+    title, description, pathname,
+    noindex: !hasReal(all),
+    breadcrumbs: crumbs,
+    jsonLd: all.length ? [itemList(all)] : [],
+    body: `<h1>${h1}</h1>
+<p class="lead">${lead}</p>
+${nav}
+${starting.length ? `<section><h2>${startLabel}</h2>${grid(starting, '')}</section>` : ''}
+${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
+${all.length ? '' : `<p class="empty">${empty}</p>`}
+${all.length ? `<section class="prose">
+  <h2>En résumé</h2>
+  <p>${plural(all.length, 'événement')} au programme${catsIn.length ? `, dans ${plural(catsIn.length, 'catégorie')}&nbsp;: ${esc(joinFr(catsIn.map((c) => lower(c.name))))}` : ''}.${free ? ` Dont ${plural(free, 'sortie')} ${free > 1 ? 'gratuites' : 'gratuite'}.` : ''} Les horaires, tarifs et conditions d'accès figurent sur chaque fiche, avec le lien vers la billetterie officielle.</p>
+  <p>Bon à savoir&nbsp;: les places des grands concerts et des matchs partent souvent plusieurs semaines à l'avance, alors que les expositions et les spectacles à l'affiche longtemps se réservent plus facilement à la dernière minute. Vérifiez toujours les horaires sur le site de l'organisateur avant de vous déplacer.</p>
+</section>` : ''}
+${extra}`,
+  }), { index: hasReal(all) });
+}
+
+// Ce week-end : toutes les villes, puis chaque ville.
+{
+  const list = weekendOf(upcoming);
+  const starting = list.filter((e) => startDay(e) >= wkFri);
+  const ongoing = list.filter((e) => startDay(e) < wkFri);
+  datePage({
+    pathname: '/ce-week-end/',
+    title: pageTitle(`Que faire ce week-end ? Sorties et événements (${wkShort})`),
+    description: `Que faire ce week-end (${wkShort}) ? ${plural(list.length, 'événement')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}… Concerts, spectacles, expos et sorties, avec dates, lieux et prix.`,
+    h1: 'Que faire ce week-end&nbsp;?',
+    lead: `Les sorties ${esc(wkRange)}&nbsp;: ${plural(list.length, 'événement')} dans ${plural(uniq(list.map((e) => e.citySlug)).length, 'ville')}, des concerts aux expositions.`,
+    crumbs: [{ name: 'Ce week-end', url: '/ce-week-end/' }],
+    starting, ongoing,
+    startLabel: 'Ça commence ce week-end', ongoingLabel: 'Toujours à l\'affiche',
+    empty: 'Aucun événement référencé pour ce week-end pour le moment.',
+    nav: wkCities.length ? `<section><h2>Ce week-end, par ville</h2>${chips(wkCities.map((ci) => ({ url: `/ville/${ci.slug}/ce-week-end/`, label: esc(ci.name) })))}</section>` : '',
+    extra: monthPages.length ? `<section><h2>Plus tard</h2>${datesNav()}</section>` : '',
+  });
+}
+for (const ci of wkCities) {
+  const list = weekendOf(upcoming.filter((e) => e.citySlug === ci.slug));
+  const starting = list.filter((e) => startDay(e) >= wkFri);
+  const ongoing = list.filter((e) => startDay(e) < wkFri);
+  const venues = uniq([...starting, ...ongoing].map((e) => e.venue)).filter((v) => !/plusieurs lieux|divers lieux/i.test(v));
+  datePage({
+    pathname: `/ville/${ci.slug}/ce-week-end/`,
+    title: pageTitle(`Que faire à ${ci.name} ce week-end ? (${wkShort})`),
+    description: `Que faire à ${ci.name} ce week-end (${wkShort}) ? ${plural(list.length, 'sortie')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}. Dates, horaires, lieux et prix.`,
+    h1: `Que faire à ${esc(ci.name)} ce week-end&nbsp;?`,
+    lead: `${plural(list.length, 'événement')} à ${esc(ci.name)} ${esc(wkRange)}${venues.length ? `, notamment ${venues.length > 1 ? 'à' : 'au lieu'} ${esc(joinFr(venues.slice(0, 4)))}` : ''}.`,
+    crumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: 'Ce week-end', url: `/ville/${ci.slug}/ce-week-end/` }],
+    starting, ongoing,
+    startLabel: 'Ça commence ce week-end', ongoingLabel: 'Toujours à l\'affiche',
+    empty: '',
+    nav: '',
+    extra: `${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
+  });
+}
+
+// Agenda par mois : toutes les villes, puis chaque ville.
+for (const m of monthPages) {
+  const starting = monthStarting(upcoming, m);
+  const ongoing = monthOngoing(upcoming, m);
+  const inCities = cities.filter((ci) => cityMonths(ci.slug).includes(m));
+  datePage({
+    pathname: `/agenda/${m.slug}/`,
+    title: pageTitle(`Agenda ${m.label} : concerts, spectacles, sorties`),
+    description: `Que faire en ${m.label} ? ${plural(starting.length, 'événement')} au programme (${starting.slice(0, 3).map((e) => e.title).join(', ')}…), plus ${ongoing.length} toujours à l'affiche.`,
+    h1: `Agenda de ${esc(m.label)}`,
+    lead: `${plural(starting.length, 'événement')} ${starting.length > 1 ? 'commencent' : 'commence'} en ${esc(m.label)}${ongoing.length ? `, et ${plural(ongoing.length, 'autre')} ${ongoing.length > 1 ? 'se poursuivent' : 'se poursuit'}` : ''}&nbsp;: concerts, sport, spectacles, expositions et festivals.`,
+    crumbs: [{ name: 'Agenda', url: '/agenda/' }, { name: m.label.charAt(0).toUpperCase() + m.label.slice(1), url: `/agenda/${m.slug}/` }],
+    starting, ongoing,
+    startLabel: `Ça commence en ${esc(m.name)}`, ongoingLabel: `Se poursuit en ${esc(m.name)}`,
+    empty: '',
+    nav: inCities.length ? chips(inCities.map((ci) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.name)}` }))) : '',
+    extra: `<section><h2>Autres périodes</h2>${datesNav()}</section>`,
+  });
+}
+for (const ci of cities) {
+  const cl = upcoming.filter((e) => e.citySlug === ci.slug);
+  for (const m of cityMonths(ci.slug)) {
+    const starting = monthStarting(cl, m);
+    const ongoing = monthOngoing(cl, m);
+    const cats = config.categories.filter((c) => starting.some((e) => e.category === c.slug));
+    datePage({
+      pathname: `/ville/${ci.slug}/${m.slug}/`,
+      title: pageTitle(`Que faire à ${ci.name} en ${m.label} ? Agenda des sorties`),
+      description: `${ci.name} en ${m.label} : ${plural(starting.length, 'événement')} (${starting.slice(0, 3).map((e) => e.title).join(', ')}…). Dates, lieux, prix et billetterie officielle.`,
+      h1: `Que faire à ${esc(ci.name)} en ${esc(m.label)}&nbsp;?`,
+      lead: `${plural(starting.length, 'événement')} à ${esc(ci.name)} en ${esc(m.label)}${cats.length ? ` (${esc(joinFr(cats.map((c) => lower(c.name))))})` : ''}${ongoing.length ? `, plus ${plural(ongoing.length, 'événement')} déjà à l'affiche` : ''}.`,
+      crumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: m.label.charAt(0).toUpperCase() + m.label.slice(1), url: `/ville/${ci.slug}/${m.slug}/` }],
+      starting, ongoing,
+      startLabel: `Ça commence en ${esc(m.name)}`, ongoingLabel: `Se poursuit en ${esc(m.name)}`,
+      empty: '',
+      nav: '',
+      extra: `<section><h2>Voir aussi</h2>${datesNav(ci)}${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: `/agenda/${m.slug}/`, label: `Toutes les villes en ${esc(m.label)}` }])}</section>`,
+    });
+  }
+}
+// Sommaire de l'agenda.
+write('/agenda/', layout({
+  title: pageTitle('Agenda des sorties : ce week-end et mois par mois'),
+  description: `L'agenda ${config.name} mois par mois : ${monthPages.map((m) => m.label).join(', ')}. Concerts, sport, spectacles, expositions et festivals.`,
+  pathname: '/agenda/',
+  breadcrumbs: [{ name: 'Agenda', url: '/agenda/' }],
+  body: `<h1>Agenda des sorties</h1>
+<p class="lead">Choisissez une période pour voir tous les événements à venir, ou une ville pour un agenda plus précis.</p>
+${datesNav()}
+<section><h2>Par ville</h2>${chips(cities.map((ci) => ({ url: `/ville/${ci.slug}/`, label: esc(ci.name) })))}</section>`,
+}));
 
 // Pages lieu : présentation, accès et programme.
 const venuePages = new Map();
