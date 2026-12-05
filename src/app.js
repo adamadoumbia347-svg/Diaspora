@@ -405,3 +405,103 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   });
   window.addEventListener('appinstalled', function () { buttons.forEach(function (x) { x.hidden = true; }); });
 })();
+
+// Options des listes : quand, gratuit, catégorie, tri et nombre de résultats.
+(function () {
+  if (document.documentElement.lang !== 'fr' || document.getElementById('q') || document.getElementById('fav-grid')) return;
+  var grids = Array.prototype.slice.call(document.querySelectorAll('main .grid'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('main .grid .card[data-start]'));
+  if (cards.length < 6) return;
+  var CATS = { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinéma', spectacles: 'Spectacles', festivals: 'Festivals', expositions: 'Expositions', soirees: 'Soirées', gastronomie: 'Gastronomie', conferences: 'Conférences' };
+  var cats = {};
+  cards.forEach(function (c) { cats[c.dataset.cat] = (cats[c.dataset.cat] || 0) + 1; });
+  var catKeys = Object.keys(cats);
+  var hasFree = cards.some(function (c) { return c.dataset.price === '0'; });
+  var hasPrice = cards.some(function (c) { return c.dataset.price !== ''; });
+  var state = { when: 'all', free: false, cat: '', sort: 'date' };
+  var WHEN = [['all', 'Toutes les dates'], ['today', 'Aujourd\'hui'], ['weekend', 'Ce week-end'], ['week', '7 jours'], ['month', '30 jours']];
+  var bar = document.createElement('div');
+  bar.className = 'opts';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Options de la liste');
+  bar.innerHTML = '<div class="opts-row" role="group" aria-label="Quand">' +
+    WHEN.map(function (w) { return '<button type="button" class="opt' + (w[0] === 'all' ? ' on' : '') + '" data-when="' + w[0] + '" aria-pressed="' + (w[0] === 'all') + '">' + w[1] + '</button>'; }).join('') +
+    (hasFree ? '<button type="button" class="opt" data-free aria-pressed="false">🎁 Gratuit</button>' : '') + '</div>' +
+    '<div class="opts-row">' +
+    (catKeys.length > 1 ? '<label class="opt-sel"><span>Catégorie</span><select data-cat-sel><option value="">Toutes</option>' + catKeys.map(function (k) { return '<option value="' + k + '">' + (CATS[k] || k) + ' (' + cats[k] + ')</option>'; }).join('') + '</select></label>' : '') +
+    '<label class="opt-sel"><span>Trier</span><select data-sort><option value="date">Par date</option><option value="soon">Bientôt terminé</option>' + (hasPrice ? '<option value="price">Prix croissant</option>' : '') + '</select></label>' +
+    '<span class="opts-count" aria-live="polite"></span><button type="button" class="opt-reset" hidden>Réinitialiser</button></div>';
+  var first = grids[0].closest('section') || grids[0];
+  first.parentNode.insertBefore(bar, first);
+  var empty = document.createElement('p');
+  empty.className = 'empty';
+  empty.hidden = true;
+  empty.textContent = 'Aucun événement ne correspond à ces options.';
+  bar.after(empty);
+
+  function day0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }
+  function range() {
+    var now = Date.now(), t0 = day0(now), D = 864e5;
+    if (state.when === 'today') return [now, t0 + D];
+    if (state.when === 'week') return [now, t0 + 7 * D];
+    if (state.when === 'month') return [now, t0 + 30 * D];
+    if (state.when === 'weekend') {
+      var dow = new Date(now).getDay(); // 0 = dimanche
+      var fri = dow === 0 ? t0 - 2 * D : dow === 6 ? t0 - D : t0 + (5 - dow) * D;
+      return [Math.max(now, fri), fri + 3 * D];
+    }
+    return null;
+  }
+  function apply() {
+    var r = range(), shown = 0;
+    cards.forEach(function (c) {
+      var s = +c.dataset.start, u = +c.dataset.until;
+      var ok = (!r || (s < r[1] && u > r[0])) && (!state.free || c.dataset.price === '0') && (!state.cat || c.dataset.cat === state.cat) && u > Date.now();
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    grids.forEach(function (g) {
+      var list = Array.prototype.slice.call(g.querySelectorAll('.card[data-start]'));
+      list.sort(function (a, b) {
+        if (state.sort === 'price') {
+          var pa = a.dataset.price === '' ? Infinity : +a.dataset.price, pb = b.dataset.price === '' ? Infinity : +b.dataset.price;
+          return pa - pb || a.dataset.start - b.dataset.start;
+        }
+        if (state.sort === 'soon') return a.dataset.until - b.dataset.until;
+        return a.dataset.start - b.dataset.start;
+      }).forEach(function (c) { g.appendChild(c); });
+      var sec = g.closest('section');
+      var vis = list.some(function (c) { return !c.hidden; });
+      if (sec && sec !== document.querySelector('main')) sec.hidden = !vis;
+      else g.hidden = !vis;
+    });
+    var active = state.when !== 'all' || state.free || state.cat || state.sort !== 'date';
+    bar.querySelector('.opts-count').textContent = shown + ' événement' + (shown > 1 ? 's' : '');
+    bar.querySelector('.opt-reset').hidden = !active;
+    empty.hidden = shown > 0;
+  }
+  bar.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-when')) {
+      state.when = b.getAttribute('data-when');
+      bar.querySelectorAll('[data-when]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    } else if (b.hasAttribute('data-free')) {
+      state.free = !state.free;
+      b.classList.toggle('on', state.free);
+      b.setAttribute('aria-pressed', state.free);
+    } else if (b.classList.contains('opt-reset')) {
+      state = { when: 'all', free: false, cat: '', sort: 'date' };
+      bar.querySelectorAll('[data-when]').forEach(function (x) { var on = x.getAttribute('data-when') === 'all'; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      var f = bar.querySelector('[data-free]'); if (f) { f.classList.remove('on'); f.setAttribute('aria-pressed', 'false'); }
+      bar.querySelectorAll('select').forEach(function (s) { s.selectedIndex = 0; });
+    } else return;
+    apply();
+  });
+  bar.addEventListener('change', function (ev) {
+    if (ev.target.hasAttribute('data-cat-sel')) state.cat = ev.target.value;
+    if (ev.target.hasAttribute('data-sort')) state.sort = ev.target.value;
+    apply();
+  });
+  apply();
+})();
