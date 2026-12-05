@@ -397,6 +397,7 @@ ${venues.length ? `<section class="prose">
     return venueUrl(ev) ? `<a href="${venueUrl(ev)}">${esc(name)}</a>` : esc(name);
   }))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
 </section>` : ''}
+${hotelBlock(null, ci)}
 ${tiqetsBlock(ci.slug, ci.name)}
 ${sameCountry.length ? `<section>
   <h2>Autres villes&nbsp;: ${esc(ci.country)}</h2>
@@ -457,6 +458,58 @@ function tiqetsBlock(citySlug, cityName) {
     <a class="btn btn-ghost" href="${esc(transfer.url)}" target="_blank" rel="sponsored nofollow noopener">Réserver un transfert</a>
   </div>` : ''}
   <p class="partner-note">Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.</p>
+</aside>`;
+}
+
+// Bloc « Dormir sur place » : hôtels sur escale.live (site partenaire), pré-remplis avec le lieu et les dates.
+const isoDay = (d) => d.toISOString().slice(0, 10);
+function hotelUrl({ place, citySlug, from, to }) {
+  const h = config.hotels;
+  if (!h) return null;
+  if (citySlug && h.cities[citySlug]) return h.site + h.cities[citySlug];
+  const q = new URLSearchParams({ ville: place });
+  if (from) {
+    q.set('arrivee', from);
+    q.set('depart', to);
+  }
+  q.set('adultes', '2');
+  q.set('lang', 'fr');
+  return `${h.site}${h.search}?${q}`;
+}
+function hotelBlock(e, ci) {
+  const h = config.hotels;
+  if (!h) return '';
+  let url;
+  let title;
+  let text;
+  if (e) {
+    // Arrivée le jour de l'événement, départ le lendemain (ou à la fin d'un événement de quelques jours).
+    const start = (e.start || '').slice(0, 10);
+    let from = null;
+    let to = null;
+    if (start >= isoDay(NOW)) {
+      from = start;
+      const end = (e.end || '').slice(0, 10);
+      const next = isoDay(new Date(Date.parse(`${start}T12:00:00Z`) + 864e5));
+      // Festival ou compétition de quelques jours : séjour jusqu'au dernier jour ; sinon une nuit.
+      const stay = ['festivals', 'sport'].includes(e.category) && end > start && Date.parse(end) - Date.parse(start) <= 4 * 864e5;
+      to = stay ? isoDay(new Date(Date.parse(`${end}T12:00:00Z`) + 864e5)) : next;
+    }
+    url = hotelUrl({ place: `${e.venue}, ${e.city}`, from, to });
+    title = `Dormir près de ${esc(e.venue)}`;
+    text = `Comparez les hôtels autour du lieu${from ? `, dès le ${esc(fmtDate({ start: from, startDate: new Date(`${from}T12:00:00Z`) }, DAY))}` : ''}&nbsp;: prix en direct sur une carte, pour rentrer à pied ou en quelques minutes après l'événement. Les dates se modifient en un clic.`;
+  } else {
+    url = hotelUrl({ citySlug: ci.slug, place: `${ci.name}, ${ci.country}` });
+    title = `Où dormir à ${esc(ci.name)}&nbsp;?`;
+    text = `Comparez les hôtels de ${esc(ci.name)} par quartier, avec les prix en direct, pour loger au plus près des salles et des lieux d'événements.`;
+  }
+  return `<aside class="partner partner-hotel">
+  <div>
+    <p class="partner-kicker">Dormir sur place</p>
+    <h2>${title}</h2>
+    <p>${text}</p>
+  </div>
+  <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir les hôtels sur ${esc(h.name)}</a></div>
 </aside>`;
 }
 
@@ -590,6 +643,7 @@ for (const e of events) {
   ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}
   <p class="muted">Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel avant d'acheter vos billets ou de vous déplacer.</p>` : ''}
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
+  ${e.past ? '' : hotelBlock(e)}
   ${tiqetsBlock(e.citySlug, e.city)}
   <p class="share">Partager&nbsp;: <a href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener nofollow">WhatsApp</a> · <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(abs(e.url))}" target="_blank" rel="noopener nofollow">Facebook</a> · <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener nofollow">X</a></p>
 </article>
@@ -727,6 +781,7 @@ write('/confidentialite/', layout({
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
 <p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
+<p>Les liens «&nbsp;Voir les hôtels&nbsp;» mènent vers ${config.hotels ? `<a href="${esc(config.hotels.site)}/">${esc(config.hotels.name)}</a>, un comparateur d'hôtels et de vols partenaire, qui applique sa propre politique de confidentialité` : 'des sites partenaires'}. Aucune donnée personnelle ne lui est transmise par ${esc(config.name)}&nbsp;: seuls le lieu et les dates de l'événement figurent dans le lien.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>
 <h2>Si vous nous écrivez</h2>

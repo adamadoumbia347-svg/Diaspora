@@ -296,5 +296,14 @@
         "timezone": "America/Los_Angeles"
       }
     ]
+  },
+  "hotels": {
+    "name": "Escale",
+    "site": "https://escale.live",
+    "search": "/hotels-en-direct/",
+    "cities": {
+      "paris": "/hotel-pas-cher-paris/",
+      "montreal": "/hotel-pas-cher-montreal/"
+    }
   }
 }
