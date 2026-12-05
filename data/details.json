@@ -188,6 +188,129 @@
     "Match des étoiles de la MLB 2027": {
       "about": ["Le All-Star Game oppose chaque été les meilleurs joueurs de la Ligue américaine et de la Ligue nationale de baseball. La veille, le Home Run Derby, concours de coups de circuit, est l'un des moments les plus populaires de la saison.", "Wrigley Field, antre des Chicago Cubs, n'avait plus accueilli le match des étoiles depuis 1990."],
       "facts": [["Discipline", "Baseball"], ["La veille", "Home Run Derby"], ["Stade", "L'un des plus anciens des ligues majeures"]]
+    },
+    "Exposition Kandinsky au Palazzo Bonaparte": {
+      "about": ["Vassily Kandinsky (1866-1944), peintre d'origine russe, est considéré comme l'un des pionniers de l'art abstrait. Il a enseigné au Bauhaus dans les années 1920. L'exposition romaine est placée sous le commissariat d'Angela Lampe, conservatrice au Centre Pompidou."],
+      "facts": [["Dates", "Du 15 septembre 2026 au 14 février 2027"]]
+    },
+    "Exposition « Dalí et la mode » au Palazzo Reale": {
+      "about": ["Salvador Dalí (1904-1989) est l'une des figures majeures du surréalisme. Il a collaboré avec le monde de la mode, notamment avec la créatrice Elsa Schiaparelli. L'exposition est réalisée en collaboration avec la Fundació Gala-Salvador Dalí."],
+      "facts": [["Dates", "Du 24 septembre 2026 au 31 janvier 2027"]]
+    },
+    "Exposition Keith Haring au Palazzo Braschi": {
+      "about": ["Keith Haring (1958-1990) est un artiste américain issu de la scène new-yorkaise du graffiti et du pop art des années 1980. Son style graphique, fait de figures simples et de lignes épaisses, est mondialement reconnu. Une section de l'exposition documente ses interventions à Rome en 1984."],
+      "facts": [["Dates", "Du 6 octobre 2026 au 11 avril 2027"]]
+    },
+    "Exposition « Matisse. Le monde dans une pièce » au Mudec": {
+      "about": ["Henri Matisse (1869-1954) est l'un des maîtres de la peinture moderne et la figure de proue du fauvisme. Ses voyages, notamment au Maroc et à Tahiti, ont nourri son œuvre. Le Mudec est le musée des cultures de Milan, installé dans l'ancienne zone industrielle Ansaldo."],
+      "facts": [["Dates", "Du 8 octobre 2026 au 21 février 2027"]]
+    },
+    "Exposition Picabia au Palazzo Reale": {
+      "about": ["Francis Picabia (1879-1953) est un peintre et poète français, figure du mouvement Dada. Son œuvre traverse l'impressionnisme, l'abstraction, le dadaïsme et la figuration. L'exposition est placée sous le commissariat d'Anne Berest-Picabia, son arrière-petite-nièce."],
+      "facts": [["Dates", "Du 9 octobre 2026 au 24 janvier 2027"]]
+    },
+    "Exposition Pontormo aux Scuderie del Quirinale": {
+      "about": ["Jacopo Carucci, dit Pontormo (1494-1557), est un peintre florentin majeur du maniérisme. Il est notamment l'auteur de la Déposition de la chapelle Capponi à Santa Felicita, à Florence. L'exposition est placée sous le commissariat de Cristina Acidini."],
+      "facts": [["Dates", "Du 9 octobre 2026 au 7 février 2027"]]
+    },
+    "Exposition « Oriana » sur Oriana Fallaci au Palazzo Reale": {
+      "about": ["Oriana Fallaci (1929-2006) est une journaliste et écrivaine italienne, célèbre pour ses reportages de guerre et ses interviews de grands dirigeants mondiaux. L'exposition est promue par le ministère italien de la Culture avec la Ville de Milan."],
+      "facts": [["Dates", "Du 4 décembre 2026 au 28 février 2027"]]
+    },
+    "« Otello » de Verdi, ouverture de saison à la Scala": {
+      "about": ["La « Prima » de la Scala a lieu chaque 7 décembre, jour de la Saint-Ambroise, patron de Milan, et est retransmise en direct sur Rai 1. Cette production marque les débuts de Myung-Whun Chung comme directeur musical du théâtre. Otello, inspiré de Shakespeare, a été créé à la Scala en 1887."],
+      "facts": [["Dates", "Première le 7 décembre 2026 à 18h00, représentations jusqu'au 5 janvier 2027"]]
+    },
+    "« Le Lac des cygnes » au Teatro dell'Opera de Rome": {
+      "about": ["Le Lac des cygnes, sur une musique de Piotr Ilitch Tchaïkovski, a été créé à Moscou en 1877 et figure parmi les ballets les plus joués au monde. Le Teatro Costanzi, inauguré en 1880, est le siège de l'Opéra de Rome."],
+      "facts": [["Dates", "Représentations du 17 au 31 décembre 2026 (dont le 31 décembre à 18h00)"]]
+    },
+    "« Andrea Chénier » au Teatro dell'Opera de Rome": {
+      "about": ["Andrea Chénier, opéra d'Umberto Giordano créé à la Scala en 1896, s'inspire de la vie du poète André Chénier, guillotiné sous la Terreur. Marco Bellocchio est un cinéaste italien de renom, réalisateur notamment des « Poings dans les poches »."],
+      "facts": [["Dates", "17 janvier (19h00), 19, 20, 21 janvier (20h00), 23 janvier (18h00), 24 janvier (16h30) et 26 janvier 2027 (20h00)"]]
+    },
+    "Tournoi des Six Nations 2027 : matchs de l'Italie au Stadio Olimpico": {
+      "about": ["Le Tournoi des Six Nations oppose chaque année l'Angleterre, l'Écosse, la France, l'Irlande, l'Italie et le pays de Galles. L'Italie l'a rejoint en 2000. Le Stadio Olimpico, au Foro Italico, accueille ses matchs à domicile."],
+      "facts": [["Dates", "Italie-Irlande le 13 février, Italie-France le 6 mars, Italie-Pays de Galles le 13 mars 2027, à 15h10"], ["Horaire", "15 h 10"]]
+    },
+    "Simple Minds à l'Unipol Forum": {
+      "performers": ["Simple Minds"],
+      "about": ["Simple Minds est un groupe écossais formé à Glasgow à la fin des années 1970, emmené par Jim Kerr. Il est connu notamment pour « Don't You (Forget About Me) » et « Alive and Kicking »."]
+    },
+    "Internazionali BNL d'Italia 2027 (tennis) au Foro Italico": {
+      "about": ["Le tournoi de Rome est l'un des principaux tournois sur terre battue du circuit, disputé avant Roland-Garros. Il fait partie des Masters 1000 ATP et des WTA 1000. Il se joue au Foro Italico, complexe sportif construit dans les années 1930."],
+      "facts": [["Dates", "Du 27 avril au 16 mai 2027"]]
+    },
+    "Vasco Rossi au Stadio Olimpico (10 dates)": {
+      "performers": ["Vasco Rossi"],
+      "about": ["Vasco Rossi, né en 1952 à Zocca, est l'une des plus grandes figures du rock italien. Il détient le record d'affluence pour un concert payant, avec plus de 220 000 spectateurs à Modène en 2017. Selon Sky TG24, plus de 550 000 billets ont été vendus en moins d'une demi-heure pour ces dates romaines."],
+      "facts": [["Dates", "Les 6, 7, 10, 11, 15, 16, 19, 20, 24 et 25 juin 2027"]]
+    },
+    "Annalisa au Stade San Siro": {
+      "performers": ["Annalisa"],
+      "about": ["Annalisa Scarrone, née en 1985 en Ligurie, s'est fait connaître en 2011 grâce à l'émission Amici. Elle est devenue l'une des chanteuses pop les plus écoutées en Italie et participe régulièrement au Festival de Sanremo."]
+    },
+    "blink-182 aux I-Days Milano (Ippodromo SNAI San Siro)": {
+      "performers": ["blink-182"],
+      "about": ["blink-182 est un groupe de pop-punk américain formé en 1992 en Californie. Il est connu pour les albums « Enema of the State » (1999) et des titres comme « All the Small Things »."]
+    },
+    "Slash feat. Myles Kennedy and The Conspirators à Rock in Roma": {
+      "performers": ["Slash feat. Myles Kennedy and The Conspirators"],
+      "about": ["Slash est le guitariste emblématique de Guns N' Roses. Depuis 2010, il mène en parallèle une carrière solo avec le chanteur Myles Kennedy et le groupe The Conspirators."]
+    },
+    "Achille Lauro au Stade San Siro": {
+      "performers": ["Achille Lauro"],
+      "about": ["Achille Lauro, de son vrai nom Lauro De Marinis, est un chanteur romain né en 1990. Il s'est fait remarquer par ses prestations très théâtrales au Festival de Sanremo."]
+    },
+    "Pinguini Tattici Nucleari au Stade San Siro": {
+      "performers": ["Pinguini Tattici Nucleari"],
+      "about": ["Pinguini Tattici Nucleari est un groupe pop-rock originaire de la province de Bergame, formé en 2010. Il a terminé troisième du Festival de Sanremo 2020 avec « Ringo Starr » et figure parmi les groupes italiens les plus populaires."]
+    },
+    "Fontaines D.C. à Rock in Roma": {
+      "performers": ["Fontaines D.C."],
+      "about": ["Fontaines D.C. est un groupe post-punk formé à Dublin en 2017. Son album « Romance » (2024) a confirmé sa place parmi les groupes rock les plus en vue de sa génération."]
+    },
+    "Fontaines D.C. aux I-Days Milano (Ippodromo SNAI San Siro)": {
+      "performers": ["Fontaines D.C."],
+      "about": ["Fontaines D.C. est un groupe post-punk formé à Dublin en 2017. Son album « Romance » (2024) a confirmé sa place parmi les groupes rock les plus en vue de sa génération."]
+    },
+    "Ultimo au Stade San Siro": {
+      "performers": ["Ultimo"],
+      "about": ["Ultimo, de son vrai nom Niccolò Moriconi, est un auteur-compositeur-interprète romain né en 1996. Il a remporté la catégorie Nouvelles propositions du Festival de Sanremo en 2018 et remplit régulièrement les stades italiens."]
+    },
+    "Olly au Stade San Siro": {
+      "performers": ["Olly"],
+      "about": ["Olly, de son vrai nom Federico Olivieri, est un chanteur génois né en 2001. Il a remporté le Festival de Sanremo 2025 avec la chanson « Balorda nostalgia »."]
+    },
+    "Olly au Stadio Olimpico": {
+      "performers": ["Olly"],
+      "about": ["Olly, de son vrai nom Federico Olivieri, est un chanteur génois né en 2001. Il a remporté le Festival de Sanremo 2025 avec la chanson « Balorda nostalgia »."]
+    },
+    "Laura Pausini au Stadio Olimpico": {
+      "performers": ["Laura Pausini"],
+      "about": ["Laura Pausini, née en 1974 en Émilie-Romagne, s'est révélée en remportant la catégorie Nouvelles propositions du Festival de Sanremo 1993 avec « La solitudine ». Elle a remporté un Grammy Award et chante en italien, en espagnol et dans d'autres langues."]
+    },
+    "U2 au Stade San Siro": {
+      "performers": ["U2"],
+      "about": ["U2 est un groupe de rock irlandais formé à Dublin en 1976, mené par Bono et The Edge. Il est l'un des groupes les plus vendeurs de l'histoire, avec des albums comme « The Joshua Tree » (1987)."],
+      "facts": [["Dates", "Les lundi 5 et mardi 6 juillet 2027"]]
+    },
+    "Pinguini Tattici Nucleari au Stadio Olimpico": {
+      "performers": ["Pinguini Tattici Nucleari"],
+      "about": ["Pinguini Tattici Nucleari est un groupe pop-rock originaire de la province de Bergame, formé en 2010. Il a terminé troisième du Festival de Sanremo 2020 avec « Ringo Starr » et figure parmi les groupes italiens les plus populaires."]
+    },
+    "Sombr aux I-Days Milano (Ippodromo SNAI San Siro)": {
+      "performers": ["Sombr"],
+      "about": ["Sombr, de son vrai nom Shane Boose, est un jeune auteur-compositeur-interprète américain révélé en 2025 par des titres comme « Back to Friends » et « Undressed »."]
+    },
+    "Oasis au Stadio Olimpico": {
+      "performers": ["Oasis"],
+      "about": ["Oasis est un groupe de rock britannique formé à Manchester en 1991 autour des frères Liam et Noel Gallagher. Figure de proue de la britpop, il s'est séparé en 2009 et s'est reformé en 2025 pour une tournée mondiale."],
+      "facts": [["Dates", "Les jeudi 29 et vendredi 30 juillet 2027"]]
+    },
+    "Stray Kids au Stade San Siro": {
+      "performers": ["Stray Kids"],
+      "about": ["Stray Kids est un boys band de K-pop formé en 2018 par l'agence JYP Entertainment. Le groupe compte parmi les formations de K-pop les plus populaires au monde."]
     }
   },
   "venues": {
