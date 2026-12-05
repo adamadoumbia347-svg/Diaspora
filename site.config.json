@@ -31,7 +31,31 @@
     },
     "klook": {
       "default": "https://klook.tpm.lv/k2zJx0PA",
-      "cities": {}
+      "cities": {
+        "amsterdam": "https://www.klook.com/fr/destination/c90-amsterdam/",
+        "vienne": "https://www.klook.com/fr/destination/c91-vienna/",
+        "rome": "https://www.klook.com/fr/destination/c92-rome/",
+        "new-york": "https://www.klook.com/fr/destination/c93-new-york/",
+        "berlin": "https://www.klook.com/fr/destination/c103-berlin/",
+        "londres": "https://www.klook.com/fr/destination/c106-london/",
+        "paris": "https://www.klook.com/fr/destination/c107-paris/",
+        "barcelone": "https://www.klook.com/fr/destination/c108-barcelona/",
+        "madrid": "https://www.klook.com/fr/destination/c109-madrid/",
+        "los-angeles": "https://www.klook.com/fr/destination/c124-los-angeles/",
+        "las-vegas": "https://www.klook.com/fr/destination/c136-las-vegas/",
+        "miami": "https://www.klook.com/fr/destination/c198-Miami/",
+        "dublin": "https://www.klook.com/fr/destination/c281-dublin/",
+        "bruxelles": "https://www.klook.com/fr/destination/c306-brussels/",
+        "lisbonne": "https://www.klook.com/fr/destination/c308-lisbon/",
+        "toronto": "https://www.klook.com/fr/destination/c535-toronto/",
+        "milan": "https://www.klook.com/fr/destination/c79468-milan/",
+        "marseille": "https://www.klook.com/fr/destination/c185152-marseille/",
+        "lyon": "https://www.klook.com/fr/destination/c365009-lyon/",
+        "phoenix": "https://www.klook.com/fr/destination/c365305-phoenix/",
+        "chicago": "https://www.klook.com/fr/destination/c701807-chicago/",
+        "montreal": "https://www.klook.com/fr/destination/c365404-montreal/"
+      },
+      "deeplink": "https://tp.media/r?campaign_id=137&marker=789659&p=4110&sub_id=Allonsy&trs=611692&u="
     },
     "kiwitaxi": {
       "default": "https://kiwitaxi.tpm.lv/G3XLmqMk",
