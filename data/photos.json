@@ -1,137 +1,590 @@
 {
- "events": {},
+ "events": {
+  "Anyma présente ÆDEN": {
+   "file": "anyma-presente-den.jpg",
+   "artist": "ObAnyma",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Anyma_Afterlife_Printworks.jpg"
+  },
+  "Semaine verte internationale (Grüne Woche)": {
+   "file": "semaine-verte-internationale-grune-woche.jpg",
+   "artist": "Leonhard Lenz",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:AVUS-Trib%C3%BCne_with_Gr%C3%BCne_Woche_banner_2025-01-18_02.jpg",
+   "kind": "Photo du lieu"
+  },
+  "NOS Alive 2027": {
+   "file": "nos-alive-2027.jpg",
+   "artist": "luismad",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Optimus_Alive_13.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Match des étoiles de la MLB 2027": {
+   "file": "match-des-etoiles-de-la-mlb-2027.jpg",
+   "artist": "Ryan Dickey",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wrigley_Field_2018_-_42195054760.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Exposition Kandinsky au Palazzo Bonaparte": {
+   "file": "exposition-kandinsky-au-palazzo-bonaparte.jpg",
+   "artist": "Vassily Kandinsky by Adolf Elnain Photo credits : Georges Meguerditchian - Centr",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Kandinsky_-_Vassily_Kandinsky_by_Adolf_Elnain_Photo_credits_-_Georges_Meguerditchian.jpg"
+  },
+  "Exposition « Dalí et la mode » au Palazzo Reale": {
+   "file": "exposition-dali-et-la-mode-au-palazzo-reale.jpg",
+   "artist": "Van Vechten, Carl, 1880-1964.",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Salvador_Dal%C3%AD_1939.jpg"
+  },
+  "Exposition Keith Haring au Palazzo Braschi": {
+   "file": "exposition-keith-haring-au-palazzo-braschi.jpg",
+   "artist": "Bernard Gotfryd",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Haringpalladium_(cropped).jpg"
+  },
+  "Exposition « Matisse. Le monde dans une pièce » au Mudec": {
+   "file": "exposition-matisse-le-monde-dans-une-piece-au-mudec.jpg",
+   "artist": "Alvin Langdon Coburn",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Henri_Matisse,_1913,_photograph_by_Alvin_Langdon_Coburn.jpg"
+  },
+  "Exposition Picabia au Palazzo Reale": {
+   "file": "exposition-picabia-au-palazzo-reale.jpg",
+   "artist": "Francis Picabia",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Francis_Picabia,_1919,_Danse_de_Saint-Guy,_The_Little_Review,_Picabia_number,_Autumn_1922.jpg"
+  },
+  "Exposition Pontormo aux Scuderie del Quirinale": {
+   "file": "exposition-pontormo-aux-scuderie-del-quirinale.jpg",
+   "artist": "Pontormo",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Pontormo,_deposizione_capponi,_1525-28_(s._felicita),_02.jpg"
+  },
+  "Exposition « Oriana » sur Oriana Fallaci au Palazzo Reale": {
+   "file": "exposition-oriana-sur-oriana-fallaci-au-palazzo-reale.jpg",
+   "artist": "Oriana Fallaci",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Oriana_Fallaci_self_portrait_Rolleiflex.jpg"
+  },
+  "« Otello » de Verdi, ouverture de saison à la Scala": {
+   "file": "otello-de-verdi-ouverture-de-saison-a-la-scala.jpg",
+   "artist": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_alla_Scala_interior_Milan.jpg",
+   "kind": "Photo du lieu"
+  },
+  "« Le Lac des cygnes » au Teatro dell'Opera de Rome": {
+   "file": "le-lac-des-cygnes-au-teatro-dell-opera-de-rome.jpg",
+   "artist": "Diego Delso",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_de_la_%C3%93pera,_Roma,_Italia,_2022-09-16,_DD_29.jpg",
+   "kind": "Photo du lieu"
+  },
+  "« Andrea Chénier » au Teatro dell'Opera de Rome": {
+   "file": "andrea-chenier-au-teatro-dell-opera-de-rome.jpg",
+   "artist": "Diego Delso",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_de_la_%C3%93pera,_Roma,_Italia,_2022-09-16,_DD_29.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Tournoi des Six Nations 2027 : matchs de l'Italie au Stadio Olimpico": {
+   "file": "tournoi-des-six-nations-2027-matchs-de-l-italie-au-stadio-olimpico.jpg",
+   "artist": "ildirettore",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Stadio_Olimpico_(Roma,_ITA).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Simple Minds à l'Unipol Forum": {
+   "file": "simple-minds-a-l-unipol-forum.jpg",
+   "artist": "Stefan Brending (2eight)",
+   "license": "CC BY-SA 3.0 de",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Simple_Minds_-_Jim_Kerr_-_by_2eight_-_8SC5621.jpg"
+  },
+  "Internazionali BNL d'Italia 2027 (tennis) au Foro Italico": {
+   "file": "internazionali-bnl-d-italia-2027-tennis-au-foro-italico.jpg",
+   "artist": "Barbanera",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Foro_Italico_2012_-_panoramio.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Vasco Rossi au Stadio Olimpico (10 dates)": {
+   "file": "vasco-rossi-au-stadio-olimpico-10-dates.jpg",
+   "artist": "Ciro",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Vasco_Rossi_Concerto_Torino_2013_-6236_(9058128908).jpg"
+  },
+  "Annalisa au Stade San Siro": {
+   "file": "annalisa-au-stade-san-siro.jpg",
+   "artist": "Baelfire Scamander",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Annalisa_al_suo_concerto_al_Forum_di_Milano.jpg"
+  },
+  "blink-182 aux I-Days Milano (Ippodromo SNAI San Siro)": {
+   "file": "blink-182-aux-i-days-milano-ippodromo-snai-san-siro.jpg",
+   "artist": "BreakfestEater2000",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blink-182_2025_(cropped_2).jpg"
+  },
+  "Slash feat. Myles Kennedy and The Conspirators à Rock in Roma": {
+   "file": "slash-feat-myles-kennedy-and-the-conspirators-a-rock-in-roma.jpg",
+   "artist": "Kreepin Deth",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Slash_live_in_London_2022_(Cropped_-_upright).jpg"
+  },
+  "Achille Lauro au Stade San Siro": {
+   "file": "achille-lauro-au-stade-san-siro.jpg",
+   "artist": "Michael Doherty",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Eurovision_2022_-_Semi-final_2_-_San_Marino_-_Achille_Lauro_(02).jpg"
+  },
+  "Pinguini Tattici Nucleari au Stade San Siro": {
+   "file": "pinguini-tattici-nucleari-au-stade-san-siro.jpg",
+   "artist": "Dario Crespi",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pinguini_Tattici_Nucleari_in_Assago_Forum,_2022-07-04_(1).jpg"
+  },
+  "Fontaines D.C. à Rock in Roma": {
+   "file": "fontaines-d-c-a-rock-in-roma.jpg",
+   "artist": "Paul Hudson from United Kingdom",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fontaines_D.C._(49135254267).jpg"
+  },
+  "Fontaines D.C. aux I-Days Milano (Ippodromo SNAI San Siro)": {
+   "file": "fontaines-d-c-aux-i-days-milano-ippodromo-snai-san-siro.jpg",
+   "artist": "Paul Hudson from United Kingdom",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fontaines_D.C._(49135254267).jpg"
+  },
+  "Ultimo au Stade San Siro": {
+   "file": "ultimo-au-stade-san-siro.jpg",
+   "artist": "Zdravkopetrov",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:UltimoIMG_4813_(cropped).JPG"
+  },
+  "Laura Pausini au Stadio Olimpico": {
+   "file": "laura-pausini-au-stadio-olimpico.jpg",
+   "artist": "Ferdinando Traversa",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laura_Pausini_a_Sanremo_2026_(headshot).jpg"
+  },
+  "U2 au Stade San Siro": {
+   "file": "u2-au-stade-san-siro.jpg",
+   "artist": "Remy",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:U2_on_Joshua_Tree_Tour_2017_Brussels_8-1-17.jpg"
+  },
+  "Pinguini Tattici Nucleari au Stadio Olimpico": {
+   "file": "pinguini-tattici-nucleari-au-stadio-olimpico.jpg",
+   "artist": "Dario Crespi",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pinguini_Tattici_Nucleari_in_Assago_Forum,_2022-07-04_(1).jpg"
+  },
+  "Sombr aux I-Days Milano (Ippodromo SNAI San Siro)": {
+   "file": "sombr-aux-i-days-milano-ippodromo-snai-san-siro.jpg",
+   "artist": "Drew de F Fawkes",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sombr,_Islington_Academy,_London.jpg"
+  },
+  "Oasis au Stadio Olimpico": {
+   "file": "oasis-au-stadio-olimpico.jpg",
+   "artist": "Raph_PH",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Oasis_-_Principality_Stadium,_Cardiff_-_Friday_4th_July_2025_member_collage.jpg"
+  },
+  "Stray Kids au Stade San Siro": {
+   "file": "stray-kids-au-stade-san-siro.jpg",
+   "artist": "뉴스인스타 (News In Star)",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:190424_Stray_Kids_The_Fact_Music_Awards_(derived).jpg"
+  }
+ },
  "venues": {
-  "Museo de Historia de Madrid": {
+  "Madrid|Museo de Historia de Madrid": {
    "file": "museo-de-historia-de-madrid.jpg",
    "artist": "León Gil de Palacio",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Museo_de_Historia_de_Madrid-3334-Modelo_de_Madrid-Vista_general.jpg",
    "kind": "Photo du lieu"
   },
-  "Matadero Madrid": {
+  "Madrid|Matadero Madrid": {
    "file": "matadero-madrid.jpg",
    "artist": "Malopez 21",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Matadero_y_puente_de_Matadero,_Arganzuela,_vista_desde_Madrid_R%C3%ADo_2.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Galileo (Chamberí)": {
+  "Madrid|Centro Cultural Galileo (Chamberí)": {
    "file": "centro-cultural-galileo-chamberi.jpg",
    "artist": "Luis García (Zaqarbal)",
    "license": "CC BY-SA 3.0 es",
    "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Galileo_(Madrid)_01.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Buenavista (Salamanca)": {
+  "Madrid|Centro Cultural Buenavista (Salamanca)": {
    "file": "centro-cultural-buenavista-salamanca.jpg",
    "artist": "Luis García (Zaqarbal)",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Buenavista_(Madrid)_01.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro de Educación Ambiental y Cultural Maris Stella (Usera)": {
+  "Madrid|Centro de Educación Ambiental y Cultural Maris Stella (Usera)": {
    "file": "centro-de-educacion-ambiental-y-cultural-maris-stella-usera.jpg",
    "artist": "Mentxuwiki",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Centro_de_Educaci%C3%B3n_Ambiental_y_Cultural_Maris_Stella_4.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Fernando de los Ríos (Latina)": {
+  "Madrid|Centro Cultural Fernando de los Ríos (Latina)": {
    "file": "centro-cultural-fernando-de-los-rios-latina.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Latina,_Aluche,_Centro_Cultural_Fernando_de_los_R%C3%ADos_y_Biblioteca_P%C3%BAblica_Municipal_Aluche_2.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Sociocultural Bohemios (Villaverde)": {
+  "Madrid|Centro Sociocultural Bohemios (Villaverde)": {
    "file": "centro-sociocultural-bohemios-villaverde.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Sociocultural_Bohemios_(barrio_de_Los_%C3%81ngeles,_Villaverde)_3.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Puerta de Toledo (Centro)": {
+  "Madrid|Centro Cultural Puerta de Toledo (Centro)": {
    "file": "centro-cultural-puerta-de-toledo-centro.jpg",
    "artist": "Javier Perez Montes",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Puerta_de_Toledo_-_Madrid_01.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Casa de Vacas (Retiro)": {
+  "Madrid|Centro Cultural Casa de Vacas (Retiro)": {
    "file": "centro-cultural-casa-de-vacas-retiro.jpg",
    "artist": "Carlos Delgado",
    "license": "CC BY-SA 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Casa_de_Vacas_-_01.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Quinta del Berro - Rafael Altamira (Salamanca)": {
+  "Madrid|Centro Cultural Quinta del Berro - Rafael Altamira (Salamanca)": {
    "file": "centro-cultural-quinta-del-berro-rafael-altamira-salamanca.jpg",
    "artist": "Américo Toledano",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Quinta_de_la_Fuente_del_Berro,_Madrid_-_Centro_Cultural_Rafael_Altamira_-_009.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Sara Montiel (Latina)": {
+  "Madrid|Centro Cultural Sara Montiel (Latina)": {
    "file": "centro-cultural-sara-montiel-latina.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Latina,_Campamento,_Centro_Cultural_Sara_Montiel_2.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural La Vaguada (Fuencarral - El Pardo)": {
+  "Madrid|Centro Cultural La Vaguada (Fuencarral - El Pardo)": {
    "file": "centro-cultural-la-vaguada-fuencarral-el-pardo.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_La_Vaguada_1.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Casa del Reloj (Arganzuela)": {
+  "Madrid|Centro Cultural Casa del Reloj (Arganzuela)": {
    "file": "centro-cultural-casa-del-reloj-arganzuela.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_Casa_del_Reloj_(antiguo_matadero_de_Arganzuela).jpg",
    "kind": "Photo du lieu"
   },
-  "Museo Nacional de Ciencias Naturales": {
+  "Madrid|Museo Nacional de Ciencias Naturales": {
    "file": "museo-nacional-de-ciencias-naturales.jpg",
    "artist": "José-Manuel Benito Álvarez (España) —> Locutus Borg",
    "license": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Museo_Nacional_de_Ciencias_Naturales_(Madrid)-Sala_de_Historia_Natural.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Alfredo Kraus (Fuencarral - El Pardo)": {
+  "Madrid|Centro Cultural Alfredo Kraus (Fuencarral - El Pardo)": {
    "file": "centro-cultural-alfredo-kraus-fuencarral-el-pardo.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Cultural_Alfredo_Kraus_(Mirasierra)_2.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Sociocultural García Lorca (Carabanchel)": {
+  "Madrid|Centro Sociocultural García Lorca (Carabanchel)": {
    "file": "centro-sociocultural-garcia-lorca-carabanchel.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Carabanchel_-_Centro_Sociocultural_Garc%C3%ADa_Lorca.JPG",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural Fernando Lázaro Carreter (Carabanchel)": {
+  "Madrid|Centro Cultural Fernando Lázaro Carreter (Carabanchel)": {
    "file": "centro-cultural-fernando-lazaro-carreter-carabanchel.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Carabanchel_-_Centro_Cultural_Fernando_L%C3%A1zaro_Carreter.JPG",
    "kind": "Photo du lieu"
   },
-  "Plaza de Daoíz y Velarde": {
+  "Madrid|Plaza de Daoíz y Velarde": {
    "file": "plaza-de-daoiz-y-velarde.jpg",
    "artist": "Javier Perez Montes",
    "license": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Fuente_de_chorros_-_Plaza_de_Daoiz_y_Velarde_-_Madrid_01.jpg",
    "kind": "Photo du lieu"
   },
-  "Centro Cultural El Pozo del tío Raimundo (Puente de Vallecas)": {
+  "Madrid|Centro Cultural El Pozo del tío Raimundo (Puente de Vallecas)": {
    "file": "centro-cultural-el-pozo-del-tio-raimundo-puente-de-vallecas.jpg",
    "artist": "Zarateman",
    "license": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Puente_de_Vallecas_-_Centro_Cultural_El_Pozo_del_Tio_Raimundo_1.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Biblioteca Pública Municipal Eugenio Trías. Casa de Fieras de El Retiro (Retiro)": {
+   "file": "biblioteca-publica-municipal-eugenio-trias-casa-de-fieras-de-el-retiro.jpg",
+   "artist": "J.L. de Diego",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Retiro_-_Casa_de_Fieras_08_recortada.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Biblioteca Pública Municipal María Lejárraga (Hortaleza)": {
+   "file": "biblioteca-publica-municipal-maria-lejarraga-hortaleza.jpg",
+   "artist": "Diario de Madrid",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%E2%80%98Mar%C3%ADa_Lej%C3%A1rraga%E2%80%99,_la_nueva_biblioteca_en_Hortaleza,_alberga_25.000_ejemplares_(04).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Centro Sociocultural Alberto Sánchez (Puente de Vallecas)": {
+   "file": "centro-sociocultural-alberto-sanchez-puente-de-vallecas.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Centro_Sociocultural_Alberto_S%C3%A1nchez_3.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia de la Asunción de Aravaca": {
+   "file": "parroquia-de-la-asuncion-de-aravaca.jpg",
+   "artist": "Matt Joseph",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2026-09-03_-_Parroquia_Asunci%C3%B3n_de_Ntra._Sra._de_Aravaca_in_Aravaca_Madrid_Spain.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Imprenta Municipal. Artes del libro": {
+   "file": "imprenta-municipal-artes-del-libro.jpg",
+   "artist": "Diario de Madrid",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:La_Imprenta_Municipal_%E2%80%93_Artes_del_Libro_acoge_la_exposici%C3%B3n_homenaje_al_escritor_barroco_Agust%C3%ADn_Moreto_02.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia San Ramón Nonato": {
+   "file": "parroquia-san-ramon-nonato.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Puente_de_Vallecas_-_Iglesia_de_San_Ram%C3%B3n_Nonato_4.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Centro Cultural Meseta de Orcasitas (Usera)": {
+   "file": "centro-cultural-meseta-de-orcasitas-usera.jpg",
+   "artist": "Mentxuwiki",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Meseta_de_Orcasitas_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia San Francisco de Paula": {
+   "file": "parroquia-san-francisco-de-paula.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Puente_de_Vallecas,_Entrev%C3%ADas,_Parroquia_San_Francisco_de_Paula_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia San Cristóbal": {
+   "file": "parroquia-san-cristobal.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Barrio_de_Alameda_de_Osuna,_Parroquia_de_San_Crist%C3%B3bal_2.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Cineteca Madrid": {
+   "file": "cineteca-madrid.jpg",
+   "artist": "Diario de Madrid",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:DocumentaMadrid,_protagonista_del_mes_de_mayo_en_Cineteca_(01).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia San Raimundo de Peñafort": {
+   "file": "parroquia-san-raimundo-de-penafort.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Parroquia_San_Raimundo_de_Pe%C3%B1afort_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia San Pablo": {
+   "file": "parroquia-san-pablo.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Parroquia_San_Pablo_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Centro Cultural Eduardo Úrculo (Tetuán)": {
+   "file": "centro-cultural-eduardo-urculo-tetuan.jpg",
+   "artist": "Luis García (Zaqarbal)",
+   "license": "CC BY-SA 3.0 es",
+   "page": "https://commons.wikimedia.org/wiki/File:Centro_Cultural_Eduardo_%C3%9Arculo_(Madrid)_02.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia Encarnación del Señor": {
+   "file": "parroquia-encarnacion-del-senor.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Parroquia_de_La_Encarnaci%C3%B3n_del_Se%C3%B1or_23.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Madrid|Parroquia Buen Pastor": {
+   "file": "parroquia-buen-pastor.jpg",
+   "artist": "Zarateman",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Parroquia_Buen_Pastor_01.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Strada Maggiore, 29": {
+   "file": "strada-maggiore-29.jpg",
+   "artist": "MenkinAlRire",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_portico_of_Strada_Maggiore_(1).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Teatro Testoni Ragazzi": {
+   "file": "teatro-testoni-ragazzi.jpg",
+   "artist": "voir la page Wikimedia Commons",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro-testoni.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Museo Medievale": {
+   "file": "museo-medievale.jpg",
+   "artist": "sailko",
+   "license": "CC BY 2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Museo_medievale,_bologna,_vetri_da_murano_01.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|via Castiglione, 10": {
+   "file": "via-castiglione-10.jpg",
+   "artist": "Armin Kleiner",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_Via_Sampieri_from_Via_Castiglione.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Via Zamboni 33": {
+   "file": "via-zamboni-33.jpg",
+   "artist": "Universität Bologna",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Italy_%E2%80%94_Bologna_%E2%80%94_Via_Zamboni,_33_(Museo_di_Palazzo_Poggi_%C2%B7_Eintrittskarte_%C2%B7_Vorderseite_%C2%B7_2017)_Mattes_scan.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Palazzo Pepoli": {
+   "file": "palazzo-pepoli.jpg",
+   "artist": "ThêtaBlackhole",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna_in_scena._Il_sacro_(palazzo_Pepoli).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Fondazione Gramsci Emilia": {
+   "file": "fondazione-gramsci-emilia.jpg",
+   "artist": "GramsciEmiliaRomagna",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:20160704_FondazioneGramsci_0123_2.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Piazza del Nettuno 3": {
+   "file": "piazza-del-nettuno-3.jpg",
+   "artist": "Armin Kleiner",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_Piazza_del_Nettuno_with_Palazzo_Re_Enzo_(3).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Piazza Re Enzo": {
+   "file": "piazza-re-enzo.jpg",
+   "artist": "Armin Kleiner",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_Piazza_Re_Enzo_(1).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Teatro Duse": {
+   "file": "teatro-duse.jpg",
+   "artist": "voir la page Wikimedia Commons",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro-duse.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Locomotiv": {
+   "file": "locomotiv.jpg",
+   "artist": "DeLo 99",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Enrico_Brizzi_e_Yuguerra_al_Locomotiv_Club.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Teatro Dehon": {
+   "file": "teatro-dehon.jpg",
+   "artist": "Webmgr",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_Dehon_Bologna.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|piazza Nettuno, 3": {
+   "file": "piazza-nettuno-3.jpg",
+   "artist": "Armin Kleiner",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_Piazza_del_Nettuno_with_Palazzo_Re_Enzo_(3).jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|piazza Verdi": {
+   "file": "piazza-verdi.jpg",
+   "artist": "sailko",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bologna,_piazza_verdi.JPG",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Via Santo Stefano, 119": {
+   "file": "via-santo-stefano-119.jpg",
+   "artist": "Mattia Barci",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baraccano_-_Sede_quartiere_S.Stefano.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Teatro Comunale di Bologna": {
+   "file": "teatro-comunale-di-bologna.jpg",
+   "artist": "San2Kan",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Teatro_Comunale_di_Bologna.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Teatro Bibiena": {
+   "file": "teatro-bibiena.jpg",
+   "artist": "Francesco Galli Bibiena / Jean Joseph Chamant",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Francesco_Bibiena_and_Giuseppe_Chamant,_drawing_of_the_auditorium_and_stage_of_the_Teatro_Filarmonico,_Verona,_c._1729.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Piazza San Domenico, 12": {
+   "file": "piazza-san-domenico-12.jpg",
+   "artist": "Vlach Pavel",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:N%C3%A1m%C4%9Bst%C3%AD_Piazza_San_Domenico.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Bologne|Cinema Lumière": {
+   "file": "cinema-lumiere.jpg",
+   "artist": "Velthur",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lumiere,_manifattura_delle_Arti.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Milan|Stadio San Siro (Giuseppe Meazza)": {
+   "file": "stadio-san-siro-giuseppe-meazza.jpg",
+   "artist": "Prelvini",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Stadio_Meazza_2021_3.jpg",
+   "kind": "Photo du lieu"
+  },
+  "Rome|Stadio Olimpico": {
+   "file": "stadio-olimpico.jpg",
+   "artist": "ildirettore",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Stadio_Olimpico_(Roma,_ITA).jpg",
    "kind": "Photo du lieu"
   }
  },
