@@ -306,5 +306,45 @@
       "montreal": "/hotel-pas-cher-montreal/"
     }
   },
-  "impactVerification": "e17b2d40-0aea-4826-bc34-ed94c1c93faa"
+  "impactVerification": "e17b2d40-0aea-4826-bc34-ed94c1c93faa",
+  "flights": {
+    "origin": "PAR",
+    "originName": "Paris",
+    "search": "/recherche/?flightSearch=",
+    "skip": [
+      "lyon",
+      "marseille",
+      "bruxelles"
+    ],
+    "pages": {
+      "paris": "/vols-pour-paris/",
+      "londres": "/vols-pour-londres/",
+      "madrid": "/vols-pour-madrid/",
+      "new-york": "/vols-pour-new-york/",
+      "montreal": "/vols-pour-montreal/"
+    },
+    "iata": {
+      "londres": "LON",
+      "berlin": "BER",
+      "madrid": "MAD",
+      "barcelone": "BCN",
+      "milan": "MIL",
+      "rome": "ROM",
+      "amsterdam": "AMS",
+      "vienne": "VIE",
+      "dublin": "DUB",
+      "lisbonne": "LIS",
+      "montreal": "YMQ",
+      "toronto": "YTO",
+      "new-york": "NYC",
+      "los-angeles": "LAX",
+      "chicago": "CHI",
+      "miami": "MIA",
+      "las-vegas": "LAS",
+      "phoenix": "PHX",
+      "indio": "PSP",
+      "cannes": "NCE",
+      "clisson": "NTE"
+    }
+  }
 }

@@ -545,12 +545,29 @@ function hotelUrl({ place, citySlug, from, to }) {
   q.set('lang', 'fr');
   return `${h.site}${h.search}?${q}`;
 }
+// Lien « Venir en avion » vers la recherche de vols d'Escale (départ de Paris par défaut).
+function ddmm(day) { return day.slice(8, 10) + day.slice(5, 7); }
+function flightLink(citySlug, from, to) {
+  const f = config.flights;
+  if (!f || !config.hotels || f.skip.includes(citySlug)) return null;
+  const site = config.hotels.site;
+  if (citySlug === 'paris' || (!from && f.pages[citySlug])) {
+    return f.pages[citySlug] ? { url: site + f.pages[citySlug], label: `Comparez les vols pour ${citySlug === 'paris' ? 'Paris' : 'cette ville'} depuis l'Europe et l'Amérique du Nord` } : null;
+  }
+  const iata = f.iata[citySlug];
+  if (!iata) return null;
+  const tomorrow = addDays(parisDay, 1);
+  const dep = from && from >= tomorrow ? from : (from ? tomorrow : addDays(parisDay, 30));
+  const ret = to && to > dep ? to : addDays(dep, 3);
+  return { url: `${site}${f.search}${f.origin}${ddmm(dep)}${iata}${ddmm(ret)}1`, label: `Vols au départ de ${f.originName}${from ? ' aux dates de l\'événement' : ''}, prix en direct (ville de départ modifiable)` };
+}
 function hotelBlock(e, ci) {
   const h = config.hotels;
   if (!h) return '';
   let url;
   let title;
   let text;
+  let flight = null;
   if (e) {
     // Arrivée le jour de l'événement, départ le lendemain (ou à la fin d'un événement de quelques jours).
     const start = (e.start || '').slice(0, 10);
@@ -565,20 +582,28 @@ function hotelBlock(e, ci) {
       to = stay ? isoDay(new Date(Date.parse(`${end}T12:00:00Z`) + 864e5)) : next;
     }
     url = hotelUrl({ place: `${e.venue}, ${e.city}`, from, to });
+    // Avion : mêmes dates que l'hôtel (sauf événement de longue durée : dates libres).
+    const longEvent = Date.parse((e.end || e.start).slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 4 * 864e5;
+    flight = flightLink(e.citySlug, longEvent ? null : from, longEvent ? null : to);
     title = `Dormir près de ${esc(e.venue)}`;
     text = `Comparez les hôtels autour du lieu${from ? `, dès le ${esc(fmtDate({ start: from, startDate: new Date(`${from}T12:00:00Z`) }, DAY))}` : ''}&nbsp;: prix en direct sur une carte, pour rentrer à pied ou en quelques minutes après l'événement. Les dates se modifient en un clic.`;
   } else {
     url = hotelUrl({ citySlug: ci.slug, place: `${ci.name}, ${ci.country}` });
+    flight = flightLink(ci.slug, null, null);
     title = `Où dormir à ${esc(ci.name)}&nbsp;?`;
     text = `Comparez les hôtels de ${esc(ci.name)} par quartier, avec les prix en direct, pour loger au plus près des salles et des lieux d'événements.`;
   }
   return `<aside class="partner partner-hotel">
   <div>
-    <p class="partner-kicker">Dormir sur place</p>
+    <p class="partner-kicker">${flight ? 'Venir et dormir sur place' : 'Dormir sur place'}</p>
     <h2>${title}</h2>
     <p>${text}</p>
   </div>
   <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir les hôtels sur ${esc(h.name)}</a></div>
+  ${flight ? `<div class="partner-transfer">
+    <p><strong>Venir en avion&nbsp;:</strong> ${esc(flight.label)}.</p>
+    <a class="btn btn-ghost" href="${esc(flight.url)}" target="_blank" rel="noopener">Voir les vols</a>
+  </div>` : ''}
 </aside>`;
 }
 
