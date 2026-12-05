@@ -28,6 +28,8 @@ Le formulaire « Publier un événement » est désactivé pour l'instant (`"pub
 
 `node fetch-paris.js` importe une sélection d'événements du jeu de données « Que faire à Paris ? » de la Ville de Paris (licence ODbL, sans clé) dans `data/events.paris.json`. Seules les fiches complètes (lieu, adresse, photo, description) sont retenues, dans la limite fixée par catégorie en tête du script. Si l'import échoue pendant la construction, le fichier présent dans le dépôt est utilisé. Les vignettes des photos sont dans `src/img/paris/` ; une fiche sans vignette affiche l'image d'origine.
 
+`node fetch-madrid.js` importe l'agenda culturel de la mairie de Madrid (datos.madrid.es, sans clé) dans `data/events.madrid.json`. Les présentations sont rédigées en français à partir des champs de la source ; les plafonds par catégorie sont en tête du script.
+
 ## Mentions légales
 
 Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique `legal` ; les champs vides ne sont pas affichés.
