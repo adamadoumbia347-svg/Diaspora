@@ -373,37 +373,40 @@ const announce = (() => {
   return n ? { key: wkFri, url: '/ce-week-end/', text: `que faire ce week-end&nbsp;? ${n} sorties ${esc(wkRange.replace(/ \d{4}$/, ''))}` } : null;
 })();
 // Module « Vols / Hôtels » (recherche sur escale.live, site partenaire).
-const ORIGINS = [['PAR', 'Paris'], ['LYS', 'Lyon'], ['MRS', 'Marseille'], ['NCE', 'Nice'], ['TLS', 'Toulouse'], ['BOD', 'Bordeaux'], ['NTE', 'Nantes'], ['LIL', 'Lille'], ['BRU', 'Bruxelles'], ['GVA', 'Genève'], ['YMQ', 'Montréal']];
-function bookingModule() {
+function bookingModule(ci) {
   const f = config.flights;
   const h = config.hotels;
   if (!f || !h) return '';
   const extra = { paris: 'PAR', lyon: 'LYS', marseille: 'MRS', bruxelles: 'BRU' };
-  const dests = cities.map((c) => [f.iata[c.slug] || extra[c.slug], c.name]).filter(([code]) => code);
+  const toCode = ci ? f.iata[ci.slug] || extra[ci.slug] : 'LON';
+  const toName = ci ? ci.name : 'Londres';
+  const fromCode = toCode === 'PAR' ? '' : 'PAR';
+  const fromName = fromCode ? 'Paris' : '';
   const d1 = addDays(parisDay, 21);
   const d2 = addDays(parisDay, 24);
+  const place = (name, label, code, text, ph) => `<label class="ac">${label}<input type="text" name="${name}-q" value="${esc(text ? `${text}${code ? ` (${code})` : ''}` : '')}" placeholder="${ph}" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="${name}" value="${code}"><ul class="ac-list" role="listbox" hidden></ul></label>`;
   return `<section class="book" id="reserver">
   <div class="book-in">
     <p class="eyebrow">Réserver</p>
-    <h2>Venir et dormir <em>près de l'événement</em></h2>
+    <h2>Venir et dormir <em>${ci ? `à ${esc(ci.name)}` : 'près de l\'événement'}</em></h2>
     <div class="book-tabs" role="tablist">
       <button type="button" role="tab" aria-selected="true" data-tab="vols">✈️ Vols</button>
       <button type="button" role="tab" aria-selected="false" data-tab="hotels">🛏️ Hôtels</button>
     </div>
     <form class="book-form" data-pane="vols" data-site="${esc(h.site)}" data-search="${esc(f.search)}" target="_blank">
-      <label>Départ<select name="from">${ORIGINS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('')}</select></label>
-      <label>Destination<select name="to">${dests.map(([c, n]) => `<option value="${c}"${c === 'LON' ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      ${place('from', 'Départ', fromCode, fromName, 'Ville ou aéroport de départ')}
+      ${place('to', 'Destination', toCode || '', toCode ? toName : '', 'Où allez-vous ?')}
       <label>Aller<input type="date" name="dep" value="${d1}" min="${parisDay}" required></label>
       <label>Retour<input type="date" name="ret" value="${d2}" min="${parisDay}"></label>
       <button class="btn" type="submit">Voir les vols</button>
     </form>
     <form class="book-form" data-pane="hotels" data-site="${esc(h.site)}" data-search="${esc(h.search)}" target="_blank" hidden>
-      <label class="wide">Ville ou salle<input type="text" name="ville" value="Paris" required></label>
+      <label class="wide">Ville ou salle<input type="text" name="ville" value="${esc(ci ? ci.name : 'Paris')}" required></label>
       <label>Arrivée<input type="date" name="arrivee" value="${d1}" min="${parisDay}" required></label>
       <label>Départ<input type="date" name="depart" value="${d2}" min="${parisDay}" required></label>
       <button class="btn" type="submit">Voir les hôtels</button>
     </form>
-    <p class="book-note">Recherche sur <a href="${esc(h.site)}/" target="_blank" rel="noopener">${esc(h.name)}</a>, notre comparateur partenaire&nbsp;: prix en direct, sans surcoût.</p>
+    <p class="book-note">Recherche sur <a href="${esc(h.site)}/" target="_blank" rel="noopener">${esc(h.name)}</a>, notre comparateur partenaire&nbsp;: prix en direct, sans surcoût. Tapez une ville ou un aéroport, partout dans le monde.</p>
   </div>
 </section>`;
 }
@@ -571,7 +574,7 @@ ${venues.length ? `<section class="prose">
     return venueUrl(ev) ? `<a href="${venueUrl(ev)}">${esc(name)}</a>` : esc(name);
   }))}. L'adresse exacte et le plan d'accès figurent sur chaque fiche.</p>
 </section>` : ''}
-${hotelBlock(null, ci)}
+${bookingModule(ci) || hotelBlock(null, ci)}
 ${tiqetsBlock(ci.slug, ci.name)}
 ${sameCountry.length ? `<section>
   <h2>Autres villes&nbsp;: ${esc(ci.country)}</h2>

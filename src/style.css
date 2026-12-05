@@ -369,3 +369,11 @@ section>.eyebrow:first-child{margin-top:3.2em}
 @media (max-width:760px){.hero .search select{font-size:.9rem;padding:12px 10px}}
 .book-form input,.book-form select{min-width:0;max-width:100%}
 @media (max-width:420px){.book-form input[type=date]{font-size:.85rem;padding:11px 8px}}
+/* Suggestions de villes et d'aéroports */
+.ac{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.3);z-index:20;max-height:320px;overflow:auto;min-width:260px;text-transform:none;letter-spacing:0}
+.ac-list li{padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.ac-list li.on,.ac-list li:hover{background:#fff1f4}
+.ac-list strong{display:block;font-size:.95rem}
+.ac-list strong span{color:var(--brand-d);font-size:.8rem;margin-left:4px}
+.ac-list small{display:block;color:var(--mute);font-size:.8rem;font-weight:500}

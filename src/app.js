@@ -293,3 +293,93 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     });
   });
 })();
+
+// Recherche de vols : saisie libre d'une ville ou d'un aéroport, avec suggestions.
+(function () {
+  var fields = Array.prototype.slice.call(document.querySelectorAll('.ac'));
+  if (!fields.length) return;
+  var data = null;
+  // Pays mis en avant dans les suggestions (destinations courantes des visiteurs francophones).
+  var PREF = ['FR', 'BE', 'CH', 'LU', 'CA', 'GB', 'IE', 'ES', 'PT', 'IT', 'DE', 'AT', 'NL', 'US', 'MA', 'DZ', 'TN', 'SN', 'CI'];
+  var norm = function (s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function load(cb) {
+    if (data) return cb(data);
+    fetch('/assets/data/airports.json').then(function (r) { return r.json(); }).then(function (list) {
+      data = list.map(function (a) { return { code: a[0], city: a[1], name: a[2], cc: a[3], all: a[2] === 'Tous les aéroports', c: norm(a[1]), n: norm(a[2]) }; });
+      cb(data);
+    }).catch(function () {});
+  }
+  function find(q) {
+    q = norm(q.replace(/\s*\([A-Z]{3}\)\s*$/, '')).trim();
+    if (!q) return [];
+    var up = q.toUpperCase();
+    var scored = [];
+    data.forEach(function (a) {
+      var s = a.code === up ? 0 : a.c.indexOf(q) === 0 ? 1 : a.c.indexOf(' ' + q) > -1 ? 2 : a.n.indexOf(q) > -1 ? 3 : -1;
+      if (s > -1) scored.push([s * 10 + (a.all ? 0 : 1) + (PREF.indexOf(a.cc) > -1 ? 0 : 5), a]);
+    });
+    return scored.sort(function (x, y) { return x[0] - y[0] || x[1].city.localeCompare(y[1].city); }).slice(0, 8).map(function (x) { return x[1]; });
+  }
+  fields.forEach(function (label) {
+    var input = label.querySelector('input[type=text]');
+    var hidden = label.querySelector('input[type=hidden]');
+    var list = label.querySelector('.ac-list');
+    var hits = [];
+    var on = 0;
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+    function choose(a) {
+      input.value = a.city + ' (' + a.code + ')';
+      hidden.value = a.code;
+      input.setCustomValidity('');
+      close();
+    }
+    function show() {
+      load(function () {
+        hits = find(input.value);
+        on = 0;
+        list.innerHTML = hits.map(function (a, i) {
+          return '<li role="option" data-i="' + i + '"' + (i ? '' : ' class="on"') + '><strong>' + esc(a.city) + ' <span>' + a.code + '</span></strong><small>' + esc(a.all ? 'Tous les aéroports' : a.name) + ' · ' + a.cc + '</small></li>';
+        }).join('');
+        list.hidden = !hits.length;
+        input.setAttribute('aria-expanded', hits.length ? 'true' : 'false');
+      });
+    }
+    input.addEventListener('focus', function () { load(function () {}); if (!hidden.value) show(); else input.select(); });
+    input.addEventListener('input', function () { hidden.value = ''; show(); });
+    input.addEventListener('keydown', function (e) {
+      if (list.hidden) return;
+      var items = list.querySelectorAll('li');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[on].classList.remove('on');
+        on = (on + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+        items[on].classList.add('on');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (hits[on]) choose(hits[on]);
+      } else if (e.key === 'Escape') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) {
+      var li = e.target.closest('li');
+      if (li) { e.preventDefault(); choose(hits[+li.getAttribute('data-i')]); }
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(function () {
+        // Saisie sans choix dans la liste : on retient la meilleure suggestion.
+        if (!hidden.value && input.value.trim() && data) { var best = find(input.value)[0]; if (best) choose(best); }
+        close();
+      }, 120);
+    });
+    // Avant l'envoi : il faut une ville reconnue.
+    label.closest('form').addEventListener('submit', function (e) {
+      if (!hidden.value && input.value.trim() && data) { var best = find(input.value)[0]; if (best) choose(best); }
+      if (!hidden.value) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        input.setCustomValidity('Choisissez une ville ou un aéroport dans la liste.');
+        input.reportValidity();
+      }
+    }, true);
+  });
+})();
