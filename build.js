@@ -147,7 +147,7 @@ ${config.travelpayoutsScript ? `<script>
   } catch (e) {}
 })();
 </script>` : ''}
-${config.cfAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
+${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
 </head>
 <body>
 <header class="top">
