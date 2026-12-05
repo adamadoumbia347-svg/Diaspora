@@ -20,6 +20,7 @@ const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/event
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
 const NOW = new Date();
+const CONSENT_MS = 182 * 864e5; // durée de validité du choix cookies (6 mois)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -127,15 +128,25 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld}
-${config.travelpayoutsScript ? `<script data-noptimize="1" data-cfasync="false" data-cmp-ab="2">
+${config.travelpayoutsScript ? `<script>
+// Script partenaire (Travelpayouts) chargé uniquement après accord, valable 6 mois.
 (function () {
-  var script = document.createElement("script");
-  script.async = 1;
-  script.setAttribute("data-cmp-ab", "2");
-  script.src = ${JSON.stringify(config.travelpayoutsScript)};
-  document.head.appendChild(script);
+  window.allonsyTP = function () {
+    if (window.allonsyTPLoaded) return;
+    window.allonsyTPLoaded = true;
+    var script = document.createElement("script");
+    script.async = 1;
+    script.setAttribute("data-cmp-ab", "2");
+    script.src = ${JSON.stringify(config.travelpayoutsScript)};
+    document.head.appendChild(script);
+  };
+  try {
+    var c = JSON.parse(localStorage.getItem("allonsy.consent") || "null");
+    if (c && c.v === "yes" && Date.now() - c.t < ${CONSENT_MS}) window.allonsyTP();
+  } catch (e) {}
 })();
 </script>` : ''}
+${config.cfAnalyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
 </head>
 <body>
 <header class="top">
@@ -168,7 +179,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li></ul>
+      <ul><li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -176,6 +187,15 @@ ${body}
     </div>` : ''}
   </div>
 </footer>
+${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" aria-labelledby="consent-t" data-ms="${CONSENT_MS}" hidden>
+  <div class="wrap consent-in">
+    <div>
+      <p class="consent-t" id="consent-t">Cookies partenaires</p>
+      <p>Avec votre accord, notre partenaire Travelpayouts utilise des cookies pour savoir que vous venez d'${esc(config.name)} quand vous réservez une activité ou un transfert. Cela nous permet de rester gratuit. Refuser ne change rien à votre visite. <a href="/confidentialite/">En savoir plus</a></p>
+    </div>
+    <div class="consent-b"><button type="button" class="btn btn-ghost" data-consent="no">Refuser</button><button type="button" class="btn btn-ghost" data-consent="yes">Accepter</button></div>
+  </div>
+</div>` : ''}
 <script src="/assets/app.js" defer></script>
 </body>
 </html>`;
@@ -780,7 +800,10 @@ write('/confidentialite/', layout({
 <p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
-<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
+<p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Si vous l'acceptez dans le bandeau «&nbsp;Cookies partenaires&nbsp;», un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Si vous refusez, ce script n'est pas chargé et le site fonctionne de la même façon. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
+<h2>Cookies et choix</h2>
+<p>${esc(config.name)} ne dépose aucun cookie publicitaire sans votre accord. Votre choix est enregistré dans votre navigateur pendant 6 mois, puis la question vous est reposée. Vous pouvez le modifier à tout moment&nbsp;: <button type="button" class="linklike" data-consent-open>gérer les cookies</button>. Pour effacer les cookies déjà déposés, utilisez les réglages de votre navigateur.</p>
+<p>La mesure d'audience, lorsqu'elle est active, utilise Cloudflare Web Analytics&nbsp;: elle ne dépose aucun cookie, ne suit pas les visiteurs d'un site à l'autre et ne produit que des statistiques globales (pages vues, provenance, performances).</p>
 <p>Les liens «&nbsp;Voir les hôtels&nbsp;» mènent vers ${config.hotels ? `<a href="${esc(config.hotels.site)}/">${esc(config.hotels.name)}</a>, un comparateur d'hôtels et de vols partenaire, qui applique sa propre politique de confidentialité` : 'des sites partenaires'}. Aucune donnée personnelle ne lui est transmise par ${esc(config.name)}&nbsp;: seuls le lieu et les dates de l'événement figurent dans le lien.</p>
 <h2>Liens vers d'autres sites</h2>
 <p>Les fiches renvoient vers les sites des organisateurs, des billetteries, vers Google Maps et vers des réseaux sociaux pour le partage. Ces sites appliquent leur propre politique de confidentialité dès que vous cliquez sur un lien.</p>

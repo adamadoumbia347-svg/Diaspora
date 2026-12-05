@@ -219,3 +219,12 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:2.4em 0 .9em}
 @media (max-width:640px){.partner-links{justify-content:flex-start}}
 .partner-transfer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-top:10px;padding-top:14px;border-top:1px solid rgba(124,58,237,.18)}
 .partner-transfer p{flex:1 1 320px}
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card,#fff);box-shadow:0 -8px 30px rgba(15,16,32,.18);border-top:1px solid var(--line)}
+.consent[hidden]{display:none}
+.consent-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:16px;padding-bottom:16px}
+.consent-in>div:first-child{flex:1 1 420px}
+.consent p{margin:0;font-size:.9rem;line-height:1.5}
+.consent .consent-t{font-weight:800;font-size:1rem;margin-bottom:4px}
+.consent-b{display:flex;gap:10px}
+.consent-b .btn{min-width:120px;justify-content:center}
+.linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}

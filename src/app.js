@@ -77,3 +77,32 @@
   }
   [q, city, cat].forEach(function (el) { el.addEventListener('input', apply); });
 })();
+
+// Bandeau cookies : le script partenaire n'est chargé qu'après « Accepter ».
+(function () {
+  var box = document.getElementById('consent');
+  if (!box) return;
+  var KEY = 'allonsy.consent';
+  var MS = +box.getAttribute('data-ms');
+  function get() {
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return c && Date.now() - c.t < MS ? c : null;
+    } catch (e) { return null; }
+  }
+  function set(v) {
+    var before = get();
+    try { localStorage.setItem(KEY, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {}
+    box.hidden = true;
+    if (v === 'yes' && window.allonsyTP) window.allonsyTP();
+    // Retrait de l'accord : on recharge pour ne plus exécuter le script partenaire.
+    if (v === 'no' && before && before.v === 'yes') location.reload();
+  }
+  box.querySelectorAll('[data-consent]').forEach(function (b) {
+    b.addEventListener('click', function () { set(b.getAttribute('data-consent')); });
+  });
+  document.querySelectorAll('[data-consent-open]').forEach(function (b) {
+    b.addEventListener('click', function () { box.hidden = false; box.querySelector('button').focus(); });
+  });
+  if (!get()) box.hidden = false;
+})();
