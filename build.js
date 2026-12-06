@@ -772,19 +772,23 @@ function hotelUrl({ place, citySlug, from, to }) {
 }
 // Lien « Venir en avion » vers la recherche de vols d'Escale (départ de Paris par défaut).
 function ddmm(day) { return day.slice(8, 10) + day.slice(5, 7); }
-function flightLink(citySlug, from, to) {
+// Codes des villes françaises et belges absentes de la liste des vols internationaux.
+const EXTRA_IATA = { paris: 'PAR', lyon: 'LYS', marseille: 'MRS', bruxelles: 'BRU', nantes: 'NTE', toulouse: 'TLS', bordeaux: 'BOD', nice: 'NCE', strasbourg: 'SXB', lille: 'LIL', montpellier: 'MPL', rennes: 'RNS' };
+function flightLink(citySlug, from, to, cityName) {
   const f = config.flights;
   if (!f || !config.hotels || f.skip.includes(citySlug)) return null;
   const site = config.hotels.site;
-  if (citySlug === 'paris' || (!from && f.pages[citySlug])) {
-    return f.pages[citySlug] ? { url: site + f.pages[citySlug], label: `Comparez les vols pour ${citySlug === 'paris' ? 'Paris' : 'cette ville'} depuis l'Europe et l'Amérique du Nord` } : null;
-  }
-  const iata = f.iata[citySlug];
-  if (!iata) return null;
+  const iata = f.iata[citySlug] || EXTRA_IATA[citySlug];
   const tomorrow = addDays(parisDay, 1);
   const dep = from && from >= tomorrow ? from : (from ? tomorrow : addDays(parisDay, 30));
   const ret = to && to > dep ? to : addDays(dep, 3);
-  return { url: `${site}${f.search}${f.origin}${ddmm(dep)}${iata}${ddmm(ret)}1`, label: `Vols au départ de ${f.originName}${from ? ' aux dates de l\'événement' : ''}, prix en direct (ville de départ modifiable)` };
+  // Données de la fenêtre « Trouver un vol » (départ localisé dans le navigateur, dates modifiables).
+  const box = iata ? { to: iata, toName: cityName || '', dep, ret, base: site + f.search } : null;
+  if (citySlug === 'paris' || (!from && f.pages[citySlug])) {
+    return f.pages[citySlug] ? { url: site + f.pages[citySlug], box, label: `Choisissez votre ville de départ et vos dates : prix en direct` } : null;
+  }
+  if (!iata) return null;
+  return { url: `${site}${f.search}${f.origin}${ddmm(dep)}${iata}${ddmm(ret)}1`, box, label: `Votre ville de départ est trouvée automatiquement${from ? ', aux dates de l\'événement' : ''} ; dates et villes modifiables, prix en direct` };
 }
 function hotelBlock(e, ci) {
   const h = config.hotels;
@@ -809,12 +813,12 @@ function hotelBlock(e, ci) {
     url = hotelUrl({ place: `${e.venue}, ${e.city}`, from, to });
     // Avion : mêmes dates que l'hôtel (sauf événement de longue durée : dates libres).
     const longEvent = Date.parse((e.end || e.start).slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 4 * 864e5;
-    flight = flightLink(e.citySlug, longEvent ? null : from, longEvent ? null : to);
+    flight = flightLink(e.citySlug, longEvent ? null : from, longEvent ? null : to, e.city);
     title = `Dormir près de ${esc(e.venue)}`;
     text = `Comparez les hôtels autour du lieu${from ? `, dès le ${esc(fmtDate({ start: from, startDate: new Date(`${from}T12:00:00Z`) }, DAY))}` : ''}&nbsp;: prix en direct sur une carte, pour rentrer à pied ou en quelques minutes après l'événement. Les dates se modifient en un clic.`;
   } else {
     url = hotelUrl({ citySlug: ci.slug, place: `${ci.name}, ${ci.country}` });
-    flight = flightLink(ci.slug, null, null);
+    flight = flightLink(ci.slug, null, null, ci.name);
     title = `Où dormir à ${esc(ci.name)}&nbsp;?`;
     text = `Comparez les hôtels de ${esc(ci.name)} par quartier, avec les prix en direct, pour loger au plus près des salles et des lieux d'événements.`;
   }
@@ -827,7 +831,7 @@ function hotelBlock(e, ci) {
   <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir les hôtels sur ${esc(h.name)}</a></div>
   ${flight ? `<div class="partner-transfer">
     <p><strong>Venir en avion&nbsp;:</strong> ${esc(flight.label)}.</p>
-    <a class="btn btn-ghost" href="${esc(flight.url)}" target="_blank" rel="noopener">Voir les vols</a>
+    <a class="btn btn-ghost" href="${esc(flight.url)}" target="_blank" rel="noopener"${flight.box ? ` data-flight='${esc(JSON.stringify({ ...flight.box, what: e ? e.title : '' }))}'` : ''}>✈️ Chercher un vol</a>
   </div>` : ''}
 </aside>`;
 }
@@ -1318,7 +1322,8 @@ write('/confidentialite/', layout({
   body: `<div class="prose"><h1>Confidentialité</h1>
 <p class="lead">${esc(config.name)} se consulte librement, sans compte ni inscription.</p>
 <h2>Données collectées</h2>
-<p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis.</p>
+<p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis. Vos dernières recherches et votre dernière ville de départ sont gardées dans ce navigateur pour vous les reproposer.</p>
+<p>Quand vous cherchez un vol, le site peut vous proposer l'aéroport le plus proche de vous. Votre navigateur vous demande alors l'autorisation de partager votre position&nbsp;; elle sert uniquement, dans votre navigateur, à trouver cet aéroport, et n'est ni envoyée à ${esc(config.name)} ni enregistrée. Vous pouvez refuser et taper votre ville.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
 <p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Si vous l'acceptez dans le bandeau «&nbsp;Cookies partenaires&nbsp;», un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Si vous refusez, ce script n'est pas chargé et le site fonctionne de la même façon. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>

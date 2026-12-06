@@ -257,7 +257,6 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
 // Recherche de vols : saisie libre d'une ville ou d'un aéroport, avec suggestions.
 (function () {
   var fields = Array.prototype.slice.call(document.querySelectorAll('.ac'));
-  if (!fields.length) return;
   var data = null;
   // Pays mis en avant dans les suggestions (destinations courantes des visiteurs francophones).
   var PREF = ['FR', 'BE', 'CH', 'LU', 'CA', 'GB', 'IE', 'ES', 'PT', 'IT', 'DE', 'AT', 'NL', 'US', 'MA', 'DZ', 'TN', 'SN', 'CI'];
@@ -281,7 +280,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     });
     return scored.sort(function (x, y) { return x[0] - y[0] || x[1].city.localeCompare(y[1].city); }).slice(0, 8).map(function (x) { return x[1]; });
   }
-  fields.forEach(function (label) {
+  function bind(label) {
     var input = label.querySelector('input[type=text]');
     var hidden = label.querySelector('input[type=hidden]');
     var list = label.querySelector('.ac-list');
@@ -341,7 +340,10 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
         input.reportValidity();
       }
     }, true);
-  });
+    label.acChoose = choose;
+  }
+  fields.forEach(bind);
+  window.AllonsyAc = { bind: bind, load: load, find: find };
 })();
 
 // Application installable : service worker et bouton « Installer l'application ».
@@ -464,4 +466,164 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     apply();
   });
   apply();
+})();
+
+// « Chercher un vol » : fenêtre avec départ localisé, destination et dates modifiables.
+(function () {
+  var ac = window.AllonsyAc;
+  if (!ac) return;
+  var FROM = 'allonsy.from';
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var saved = function () { try { return JSON.parse(localStorage.getItem(FROM)) || null; } catch (e) { return null; } };
+  var save = function (code, text) { try { localStorage.setItem(FROM, JSON.stringify({ code: code, text: text })); } catch (e) {} };
+  var geo = null;
+  function loadGeo(cb) {
+    if (geo) return cb(geo);
+    fetch('/assets/data/airports-geo.json').then(function (r) { return r.json(); }).then(function (g) { geo = g; cb(g); }).catch(function () {});
+  }
+  // Aéroport le plus proche (les grands aéroports sont favorisés), puis code « tous les aéroports » de la ville s'il existe.
+  function nearest(lat, lon, cb) {
+    ac.load(function (list) {
+      loadGeo(function (g) {
+        var best = null, bestD = 1e9, rad = Math.PI / 180;
+        Object.keys(g).forEach(function (code) {
+          var p = g[code];
+          var x = (p[1] - lon) * rad * Math.cos((p[0] + lat) / 2 * rad), y = (p[0] - lat) * rad;
+          var d = Math.sqrt(x * x + y * y) * 6371 + (p[2] ? 0 : 60);
+          if (d < bestD) { bestD = d; best = code; }
+        });
+        var a = list.filter(function (x) { return x.code === best; })[0];
+        if (!a) return cb(null);
+        var metro = list.filter(function (x) { return x.all && x.c === a.c && x.cc === a.cc; })[0];
+        cb(metro || a, Math.round(bestD));
+      });
+    });
+  }
+  // Bouton « Me localiser » sur un champ Départ.
+  function locate(label, status, auto) {
+    if (!navigator.geolocation) { if (!auto) say(status, 'La localisation n\'est pas disponible sur ce navigateur : tapez votre ville.'); return; }
+    say(status, '📍 Recherche de votre position…');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      nearest(pos.coords.latitude, pos.coords.longitude, function (a) {
+        if (!a) { say(status, 'Aucun aéroport trouvé près de vous : tapez votre ville.'); return; }
+        label.acChoose(a);
+        say(status, '📍 Départ le plus proche de vous : ' + a.city + ' (' + a.code + '). Modifiable.');
+      });
+    }, function (err) {
+      say(status, err.code === 1 ? 'Localisation refusée : tapez votre ville de départ.' : 'Position introuvable : tapez votre ville de départ.');
+      if (auto) label.querySelector('input[type=text]').focus();
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 6 * 36e5 });
+  }
+  function say(el, t) { if (el) { el.textContent = t; el.hidden = !t; } }
+  function addLocate(label, status) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ac-locate';
+    b.setAttribute('aria-label', 'Me localiser');
+    b.title = 'Me localiser';
+    b.textContent = '📍';
+    b.addEventListener('click', function () { locate(label, status, false); });
+    label.appendChild(b);
+  }
+  var ddmm = function (d) { return d.slice(8, 10) + d.slice(5, 7); };
+  var day = function (offset) { var d = new Date(Date.now() + offset * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  // Formulaire « Vols » de l'accueil et des pages ville : départ mémorisé et bouton de localisation.
+  Array.prototype.slice.call(document.querySelectorAll('.book-form[data-pane=vols]')).forEach(function (f) {
+    var label = f.querySelector('input[name=from]').closest('.ac');
+    var status = document.createElement('p');
+    status.className = 'ac-status'; status.hidden = true; status.setAttribute('aria-live', 'polite');
+    label.after(status);
+    addLocate(label, status);
+    var s = saved();
+    if (s && s.code !== f.elements.to.value) { f.elements['from-q'].value = s.text; f.elements.from.value = s.code; }
+    f.addEventListener('submit', function () { if (f.elements.from.value) save(f.elements.from.value, f.elements['from-q'].value); });
+  });
+
+  // Fenêtre ouverte par les boutons « Chercher un vol » des fiches.
+  var triggers = Array.prototype.slice.call(document.querySelectorAll('[data-flight]'));
+  if (!triggers.length) return;
+  var base = '';
+  var dlg = document.createElement('div');
+  dlg.className = 'fdlg';
+  dlg.hidden = true;
+  dlg.setAttribute('role', 'dialog');
+  dlg.setAttribute('aria-modal', 'true');
+  dlg.setAttribute('aria-labelledby', 'fdlg-t');
+  dlg.innerHTML = '<div class="fdlg-box">' +
+    '<div class="fdlg-head"><h2 id="fdlg-t">✈️ Chercher un vol</h2><button type="button" class="fdlg-x" aria-label="Fermer">✕</button></div>' +
+    '<p class="fdlg-sub"></p>' +
+    '<form class="fdlg-form" novalidate>' +
+    '<label class="ac">Départ<input type="text" name="from-q" placeholder="Votre ville ou aéroport" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="from"><ul class="ac-list" role="listbox" hidden></ul></label>' +
+    '<p class="ac-status" aria-live="polite" hidden></p>' +
+    '<button type="button" class="fdlg-swap" aria-label="Inverser départ et arrivée">⇅</button>' +
+    '<label class="ac">Arrivée<input type="text" name="to-q" placeholder="Ville ou aéroport d\'arrivée" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="to"><ul class="ac-list" role="listbox" hidden></ul></label>' +
+    '<div class="fdlg-row"><label>Aller<input type="date" name="dep" required></label><label>Retour<input type="date" name="ret"></label></div>' +
+    '<div class="fdlg-row"><label class="fdlg-check"><input type="checkbox" name="oneway"> Aller simple</label><label>Voyageurs<select name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>' +
+    '<button class="btn fdlg-go" type="submit">Voir les vols et les prix</button>' +
+    '<p class="fdlg-note">Prix en direct sur Escale, notre comparateur partenaire. Votre position sert uniquement à trouver l\'aéroport le plus proche ; elle n\'est ni envoyée ni enregistrée.</p>' +
+    '</form></div>';
+  document.body.appendChild(dlg);
+  var form = dlg.querySelector('form');
+  var labels = dlg.querySelectorAll('.ac');
+  var fromL = labels[0], toL = labels[1];
+  var status = dlg.querySelector('.ac-status');
+  ac.bind(fromL); ac.bind(toL);
+  addLocate(fromL, status);
+  var last = null;
+  function close() { dlg.hidden = true; document.body.style.overflow = ''; if (last) last.focus(); }
+  dlg.querySelector('.fdlg-x').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) close(); });
+  form.elements.oneway.addEventListener('change', function () { form.elements.ret.disabled = form.elements.oneway.checked; });
+  form.elements.dep.addEventListener('change', function () {
+    form.elements.ret.min = form.elements.dep.value;
+    if (form.elements.ret.value && form.elements.ret.value < form.elements.dep.value) form.elements.ret.value = form.elements.dep.value;
+  });
+  dlg.querySelector('.fdlg-swap').addEventListener('click', function () {
+    var e = form.elements, a = [e['from-q'].value, e.from.value];
+    e['from-q'].value = e['to-q'].value; e.from.value = e.to.value;
+    e['to-q'].value = a[0]; e.to.value = a[1];
+  });
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var e = form.elements;
+    if (!e.from.value) { e['from-q'].setCustomValidity('Choisissez une ville de départ dans la liste.'); e['from-q'].reportValidity(); return; }
+    if (!e.to.value) { e['to-q'].setCustomValidity('Choisissez une ville d\'arrivée dans la liste.'); e['to-q'].reportValidity(); return; }
+    if (!e.dep.value) { e.dep.reportValidity(); return; }
+    if (e.from.value === e.to.value) { e['to-q'].setCustomValidity('Le départ et l\'arrivée sont identiques.'); e['to-q'].reportValidity(); return; }
+    save(e.from.value, e['from-q'].value);
+    var ret = e.oneway.checked || !e.ret.value ? '' : ddmm(e.ret.value);
+    window.open(base + e.from.value + ddmm(e.dep.value) + e.to.value + ret + e.pax.value, '_blank', 'noopener');
+  });
+  ['from-q', 'to-q'].forEach(function (n) { form.elements[n].addEventListener('input', function () { form.elements[n].setCustomValidity(''); }); });
+
+  triggers.forEach(function (t) {
+    t.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var d = JSON.parse(t.getAttribute('data-flight'));
+      var e = form.elements;
+      base = d.base;
+      last = t;
+      dlg.querySelector('.fdlg-sub').textContent = d.what ? 'Pour « ' + d.what + ' » · ' + d.toName : 'Vers ' + d.toName;
+      e.dep.min = day(0); e.ret.min = d.dep || day(0);
+      e.dep.value = d.dep && d.dep >= day(0) ? d.dep : day(30);
+      e.ret.value = d.ret && d.ret > e.dep.value ? d.ret : '';
+      ac.load(function (list) {
+        var to = list.filter(function (a) { return a.code === d.to; })[0];
+        if (to) toL.acChoose(to); else { e['to-q'].value = d.toName; e.to.value = d.to; }
+      });
+      dlg.hidden = false;
+      document.body.style.overflow = 'hidden';
+      var s = saved();
+      if (s && s.code !== d.to) {
+        e['from-q'].value = s.text; e.from.value = s.code;
+        say(status, '📍 Votre dernier départ. Touchez 📍 pour vous localiser.');
+        setTimeout(function () { form.querySelector('.fdlg-go').focus(); }, 30);
+      } else if (!e.from.value) {
+        // Le visiteur vient de toucher le bouton : on peut demander sa position.
+        locate(fromL, status, true);
+      }
+    });
+  });
 })();
