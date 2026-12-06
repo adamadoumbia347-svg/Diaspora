@@ -19,7 +19,7 @@ const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join
 // Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
 const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
-const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json'))];
+const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json'))];
 
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
@@ -1166,6 +1166,7 @@ for (const e of events) {
   <p class="muted">Les dates, horaires et tarifs peuvent évoluer&nbsp;: vérifiez-les sur le site officiel avant d'acheter vos billets ou de vous déplacer.</p>` : ''}
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
   ${e.source === 'madrid' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la mairie de Madrid</a> — Ayuntamiento de Madrid, portail de données ouvertes datos.madrid.es. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
+  ${e.source === 'nantes' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda des événements de Nantes Métropole</a> — Nantes Métropole, données ouvertes sous Licence Ouverte (Etalab).</p>` : ''}
   ${e.source === 'bologna' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la commune de Bologne</a> — Comune di Bologna, données ouvertes sous licence CC BY 4.0. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
   ${e.past ? '' : hotelBlock(e)}
   ${tiqetsBlock(e.citySlug, e.city)}
@@ -1284,7 +1285,7 @@ ${[
 <p>Le site est hébergé par Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis — <a href="https://www.cloudflare.com/" target="_blank" rel="noopener nofollow">cloudflare.com</a>.</p>
 <h2>Propriété intellectuelle</h2>
 <p>La présentation du site, son logo et ses textes éditoriaux sont la propriété de ${esc(L.company || config.name)}. Les noms, marques et logos des événements, artistes, salles et organisateurs cités appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre d'information.</p>
-<p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Les événements de Madrid proviennent du portail de données ouvertes de la mairie de Madrid (datos.madrid.es, Ayuntamiento de Madrid). Ceux de Bologne proviennent du portail de données ouvertes de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0).</p>
+<p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Les événements de Madrid proviennent du portail de données ouvertes de la mairie de Madrid (datos.madrid.es, Ayuntamiento de Madrid). Ceux de Bologne proviennent du portail de données ouvertes de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0). Ceux de Nantes proviennent de l'agenda des événements de Nantes Métropole (data.nantesmetropole.fr, Licence Ouverte Etalab).</p>
 <h2>Responsabilité</h2>
 <p>${esc(config.name)} est un agenda d'information et ne vend pas de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
 <p>Le site contient des liens vers des sites tiers, dont le contenu et les conditions de vente relèvent de la seule responsabilité de leurs éditeurs.</p>

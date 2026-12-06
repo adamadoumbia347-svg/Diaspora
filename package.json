@@ -4,7 +4,7 @@
   "private": true,
   "description": "Allonsy — l'agenda des événements : concerts, sport, cinéma, spectacles et plus",
   "scripts": {
-    "build": "node fetch-events.js && node fetch-paris.js && node fetch-madrid.js && node fetch-bologna.js && node build.js",
+    "build": "node fetch-events.js && node fetch-paris.js && node fetch-madrid.js && node fetch-bologna.js && node fetch-nantes.js && node build.js",
     "start": "node build.js && npx --yes serve dist"
   }
 }
