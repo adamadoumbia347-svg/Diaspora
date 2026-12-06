@@ -515,6 +515,27 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 6 * 36e5 });
   }
   function say(el, t) { if (el) { el.textContent = t; el.hidden = !t; } }
+  // Sans aucune demande : position GPS si le visiteur l'a déjà autorisée, sinon ville approximative de la connexion.
+  var approx = null;
+  function quietLocate(label, status, done) {
+    function byIp() {
+      (approx || (approx = fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })))
+        .then(function (g) {
+          if (!g || g.lat == null) { done && done(false); return; }
+          nearest(g.lat, g.lon, function (a) {
+            if (!a) { done && done(false); return; }
+            label.acChoose(a);
+            say(status, '📍 Départ proposé près de chez vous : ' + a.city + ' (' + a.code + '). Pas le bon ? Tapez votre ville ou touchez 📍.');
+            done && done(true);
+          });
+        });
+    }
+    if (navigator.permissions && navigator.geolocation) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        if (p.state === 'granted') locate(label, status, true); else byIp();
+      }).catch(byIp);
+    } else byIp();
+  }
   function addLocate(label, status) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -537,6 +558,18 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     addLocate(label, status);
     var s = saved();
     if (s && s.code !== f.elements.to.value) { f.elements['from-q'].value = s.text; f.elements.from.value = s.code; }
+    else if ('IntersectionObserver' in window) {
+      // Le départ par défaut (Paris) est remplacé par la ville la plus proche quand le module devient visible.
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return;
+        io.disconnect();
+        var before = f.elements.from.value;
+        quietLocate(label, status, function (ok) {
+          if (ok && f.elements.from.value === f.elements.to.value) { f.elements['from-q'].value = ''; f.elements.from.value = before; say(status, ''); }
+        });
+      });
+      io.observe(f);
+    }
     f.addEventListener('submit', function () { if (f.elements.from.value) save(f.elements.from.value, f.elements['from-q'].value); });
   });
 
@@ -561,7 +594,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     '<div class="fdlg-row"><label>Aller<input type="date" name="dep" required></label><label>Retour<input type="date" name="ret"></label></div>' +
     '<div class="fdlg-row"><label class="fdlg-check"><input type="checkbox" name="oneway"> Aller simple</label><label>Voyageurs<select name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>' +
     '<button class="btn fdlg-go" type="submit">Voir les vols et les prix</button>' +
-    '<p class="fdlg-note">Prix en direct sur Escale, notre comparateur partenaire. Votre position sert uniquement à trouver l\'aéroport le plus proche ; elle n\'est ni envoyée ni enregistrée.</p>' +
+    '<p class="fdlg-note">Prix en direct sur Escale, notre comparateur partenaire. L\'aéroport proposé est déduit de votre connexion (ou de votre position si vous touchez 📍), uniquement pour ce choix : rien n\'est enregistré.</p>' +
     '</form></div>';
   document.body.appendChild(dlg);
   var form = dlg.querySelector('form');
@@ -621,8 +654,11 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
         say(status, '📍 Votre dernier départ. Touchez 📍 pour vous localiser.');
         setTimeout(function () { form.querySelector('.fdlg-go').focus(); }, 30);
       } else if (!e.from.value) {
-        // Le visiteur vient de toucher le bouton : on peut demander sa position.
-        locate(fromL, status, true);
+        say(status, '📍 Recherche de l\'aéroport le plus proche…');
+        quietLocate(fromL, status, function (ok) {
+          if (ok && e.from.value === d.to) { e['from-q'].value = ''; e.from.value = ''; ok = false; }
+          if (!ok) { say(status, 'Tapez votre ville de départ, ou touchez 📍 pour vous localiser.'); e['from-q'].focus(); }
+        });
       }
     });
   });

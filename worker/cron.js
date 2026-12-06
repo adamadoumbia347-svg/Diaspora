@@ -7,6 +7,15 @@
 export default {
   // Les fichiers existants sont servis directement ; seules les adresses inconnues arrivent ici.
   fetch(request, env) {
+    // Position approximative du visiteur (ville), déduite par Cloudflare de sa connexion :
+    // sert à proposer l'aéroport de départ le plus proche, sans rien enregistrer.
+    if (new URL(request.url).pathname === '/api/geo') {
+      const cf = request.cf || {};
+      const body = cf.latitude ? { lat: +cf.latitude, lon: +cf.longitude, city: cf.city || '', country: cf.country || '' } : {};
+      return new Response(JSON.stringify(body), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' },
+      });
+    }
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
