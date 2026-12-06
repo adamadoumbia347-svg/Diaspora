@@ -289,33 +289,47 @@ function itemList(list) {
   };
 }
 
-function eventLd(e) {
+// Prix minimal lisible dans un texte de tarif (« à partir de 5 € », « De 20,80 € à 23,80 € »).
+const priceFromText = (t) => {
+  const m = String(t || '').match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?\b|EUR\b)/i);
+  return m ? Number(m[1].replace(',', '.')) : null;
+};
+const BUILD_DAY = new Date().toISOString().slice(0, 10);
+
+function eventLd(e, { context = true } = {}) {
+  const perf = performersOf(e);
+  const price = e.price != null ? e.price : priceFromText(e.priceText);
+  const orgUrl = e.organizerUrl || e.sourceUrl || e.ticketUrl || abs(e.url);
   const o = {
-    '@context': 'https://schema.org',
+    ...(context && { '@context': 'https://schema.org' }),
     '@type': catBySlug[e.category].schema || 'Event',
     name: e.title,
     description: e.description,
     startDate: e.start,
-    ...(e.end && { endDate: e.end }),
+    // Sans date de fin connue, l'événement se termine le jour même.
+    endDate: e.end || e.start,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url: abs(e.url),
     location: {
       '@type': 'Place', name: e.venue,
       address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: e.city, addressCountry: e.countryCode },
+      ...(e.lat != null && { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lon } }),
     },
     ...(e.image && { image: [e.image.startsWith('/') ? abs(e.image) : e.image] }),
-    ...(e.organizer && { organizer: { '@type': 'Organization', name: e.organizer } }),
-    ...((details.events[e.title] || {}).performers && {
-      performer: details.events[e.title].performers.map((name) => ({ '@type': 'PerformingGroup', name, url: abs(artistUrl(name)) })),
+    // À défaut d'organisateur connu, le lieu qui accueille l'événement en est l'hôte.
+    organizer: { '@type': 'Organization', name: e.organizer || e.venue, url: orgUrl },
+    ...(perf.length && {
+      performer: perf.map((name) => ({ '@type': 'PerformingGroup', name, url: abs(artistUrl(name)) })),
     }),
+    offers: {
+      '@type': 'Offer',
+      url: e.ticketUrl || abs(e.url),
+      ...(price != null && { price, priceCurrency: e.currency || 'EUR' }),
+      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      validFrom: e.onSaleDate || e.priceDate || BUILD_DAY,
+    },
   };
-  if (e.price != null) {
-    o.offers = {
-      '@type': 'Offer', price: e.price, priceCurrency: e.currency || 'EUR',
-      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: e.ticketUrl || abs(e.url),
-    };
-  }
   return o;
 }
 
@@ -993,7 +1007,7 @@ for (const [name, list] of artists) {
     noindex: !next.length,
     breadcrumbs: [{ name: 'Artistes', url: '/artistes/' }, { name, url: artistUrl(name) }],
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { event: next.map((e) => ({ '@type': 'Event', name: e.title, startDate: e.start, url: abs(e.url) })) }) },
+      { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { event: next.map((e) => eventLd(e, { context: false })) }) },
       ...(next.length ? [itemList(next)] : []),
       faqLd(faq),
     ],
