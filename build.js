@@ -73,18 +73,30 @@ const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, na
 
 // Lieux avec une page : ceux décrits dans data/details.json, et ceux qui accueillent au moins
 // VENUE_MIN événements à venir (page générée à partir de leur programme).
-const VENUE_MIN = 3;
-const VAGUE_VENUE = /plusieurs lieux|divers lieux|en ligne|online|^\d/i;
-const venueCount = new Map();
+const VENUE_MIN = 2;
+// Noms trop vagues, ou adresses utilisées comme nom de lieu (« via Mascarella, 24/B »).
+const VAGUE_VENUE = /plusieurs lieux|divers lieux|en ligne|online|^\d|^(via|viale|piazza|calle|rue|avenue|boulevard|place|plaza|paseo)\b.*\d/i;
+// Variantes d'un même nom (« Salle Paul Fort » / « Salle Paul-Fort », « La Compagnie… » / « Compagnie… ») : une seule page.
+const venueKey = (e) => `${slugify(e.venue.replace(/^(la|le|les|l'|the|el|il|lo)\s*/i, '').replace(/\s*\((la|le|les)\)$/i, ''))}|${e.citySlug}`;
+const venueNames = new Map();
 for (const e of upcoming) {
   if (e.demo || !e.venue || VAGUE_VENUE.test(e.venue)) continue;
-  const k = `${e.venue}|${e.citySlug}`;
-  venueCount.set(k, (venueCount.get(k) || 0) + 1);
+  const k = venueKey(e);
+  if (!venueNames.has(k)) venueNames.set(k, new Map());
+  venueNames.get(k).set(e.venue, (venueNames.get(k).get(e.venue) || 0) + 1);
 }
+const venueCanon = new Map([...venueNames].map(([k, names]) => {
+  const total = [...names.values()].reduce((x, y) => x + y, 0);
+  const name = [...names].sort((x, y) => y[1] - x[1] || y[0].length - x[0].length)[0][0];
+  return [k, { name, total }];
+}));
 const venueOf = (e) => {
+  if (!e.venue) return null;
   const info = details.venues[e.venue] || null;
-  if (!info && (venueCount.get(`${e.venue}|${e.citySlug}`) || 0) < VENUE_MIN) return null;
-  return { name: e.venue, slug: slugify(`${e.venue} ${e.city}`), info };
+  const canon = venueCanon.get(venueKey(e));
+  if (!info && (!canon || canon.total < VENUE_MIN)) return null;
+  const name = info ? e.venue : canon.name;
+  return { name, slug: slugify(`${name} ${e.city}`), info: info || details.venues[name] || null };
 };
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
 const performersOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
