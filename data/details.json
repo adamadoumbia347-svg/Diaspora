@@ -314,6 +314,12 @@
     }
   },
   "venues": {
+    "Stade de France": {
+      "about": "Construit pour la Coupe du monde de football 1998 à Saint-Denis, aux portes de Paris, le Stade de France est le plus grand stade du pays. Il accueille les matchs des équipes de France de football et de rugby, la finale du Top 14, la finale de la Coupe de France et les plus grands concerts.",
+      "capacity": "Environ 80 000 places, jusqu'à 90 000 en concert",
+      "opened": "1998",
+      "transit": "RER D, gare Stade de France – Saint-Denis ; RER B, gare La Plaine – Stade de France ; métro ligne 13, station Saint-Denis – Porte de Paris"
+    },
     "Accor Arena": { "about": "Inaugurée en 1984 sous le nom de Palais omnisports de Paris-Bercy, l'Accor Arena est la plus grande salle couverte de Paris intra-muros. Reconnaissable à ses façades de pelouse inclinées, elle accueille concerts, basket, tennis et grands spectacles.", "capacity": "Jusqu'à 20 000 places environ", "opened": "1984", "transit": "Métro lignes 6 et 14, station Bercy" },
     "Paris La Défense Arena": { "about": "Ouverte en 2017 à Nanterre, au pied du quartier d'affaires de La Défense, c'est la plus grande salle de spectacle d'Europe. Elle est aussi le stade du club de rugby du Racing 92.", "capacity": "Jusqu'à 40 000 places en concert", "opened": "2017", "transit": "Métro ligne 1 et RER A, station La Défense" },
     "L'Olympia": { "about": "Fondé en 1893 boulevard des Capucines, l'Olympia est le plus ancien music-hall de Paris encore en activité. Sa façade aux lettres rouges a vu passer Édith Piaf, les Beatles, Jacques Brel et la plupart des grands noms de la chanson.", "capacity": "Environ 2 000 places", "opened": "1893", "transit": "Métro stations Opéra ou Madeleine" },

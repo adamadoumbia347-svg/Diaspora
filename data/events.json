@@ -1254,5 +1254,170 @@
     "start": "2027-07-31",
     "description": "Le groupe sud-coréen Stray Kids clôt sa tournée mondiale « RUN IT » le samedi 31 juillet 2027 au stade San Siro de Milan.",
     "ticketUrl": "https://www.ticketone.it/artist/stray-kids/"
+  },
+  {
+    "title": "France – Galles, Tournoi des Six Nations 2027",
+    "category": "sport",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-02-06T17:40:00+01:00",
+    "performers": [
+      "XV de France"
+    ],
+    "description": "Le XV de France ouvre son Tournoi des Six Nations 2027 au Stade de France face au pays de Galles, lors de la première journée de la compétition. Coup d'envoi prévu à 17 h 40."
+  },
+  {
+    "title": "France – Écosse, Tournoi des Six Nations 2027",
+    "category": "sport",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-02-21T16:10:00+01:00",
+    "performers": [
+      "XV de France"
+    ],
+    "description": "Pour la troisième journée du Tournoi des Six Nations 2027, le XV de France reçoit l'Écosse au Stade de France, à Saint-Denis. Coup d'envoi prévu à 16 h 10."
+  },
+  {
+    "title": "Niska au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-04-10",
+    "end": "2027-04-11",
+    "performers": [
+      "Niska"
+    ],
+    "schedule": [
+      "Samedi 10 avril 2027",
+      "Dimanche 11 avril 2027"
+    ],
+    "description": "Le rappeur Niska, figure du rap français, monte sur la scène du Stade de France pour ses plus grands concerts au printemps 2027. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "Sofiane Pamart au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-04-17",
+    "performers": [
+      "Sofiane Pamart"
+    ],
+    "description": "Le pianiste Sofiane Pamart, qui a fait du piano solo un spectacle de stade, se produit au Stade de France le samedi 17 avril 2027. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "SCH au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-04-24",
+    "performers": [
+      "SCH"
+    ],
+    "description": "Le rappeur marseillais SCH donne un concert au Stade de France le samedi 24 avril 2027, devant près de 80 000 spectateurs. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "U2 au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-05-05",
+    "end": "2027-05-08",
+    "performers": [
+      "U2"
+    ],
+    "schedule": [
+      "Mercredi 5 mai 2027",
+      "Samedi 8 mai 2027"
+    ],
+    "description": "U2 revient au Stade de France avec sa nouvelle tournée mondiale, pour plusieurs soirs en mai 2027. Le groupe irlandais y a déjà joué à guichets fermés lors de ses précédentes tournées. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "Kaaris au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-05-22",
+    "performers": [
+      "Kaaris"
+    ],
+    "description": "Kaaris, pionnier de la trap française, s'offre le Stade de France le samedi 22 mai 2027. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "Finale du Top 14 2027",
+    "category": "sport",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-06-26",
+    "description": "La finale du championnat de France de rugby, le Top 14, se dispute traditionnellement au Stade de France fin juin. L'édition 2027 est annoncée le samedi 26 juin ; les deux finalistes seront connus à l'issue des demi-finales. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
+  },
+  {
+    "title": "Oasis au Stade de France",
+    "category": "concerts",
+    "city": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "timezone": "Europe/Paris",
+    "venue": "Stade de France",
+    "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
+    "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
+    "currency": "EUR",
+    "start": "2027-07-20",
+    "end": "2027-07-23",
+    "performers": [
+      "Oasis"
+    ],
+    "schedule": [
+      "Mardi 20 juillet 2027",
+      "Vendredi 23 juillet 2027"
+    ],
+    "description": "Oasis, réuni depuis 2025, joue au Stade de France en juillet 2027 : deux soirées pour retrouver les tubes de Liam et Noel Gallagher, de Wonderwall à Don't Look Back in Anger. Dates annoncées par la billetterie du stade : horaires, tarifs et éventuelles dates supplémentaires sont à vérifier sur la billetterie officielle."
   }
 ]

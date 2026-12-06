@@ -586,6 +586,13 @@
    "license": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Stadio_Olimpico_(Roma,_ITA).jpg",
    "kind": "Photo du lieu"
+  },
+  "Paris|Stade de France": {
+   "file": "stade-de-france.jpg",
+   "artist": "Zakarie Faibis",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:France-Angleterre_au_Stade_De_France.jpg",
+   "kind": "Photo du lieu"
   }
  },
  "cities": {
