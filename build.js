@@ -71,8 +71,21 @@ const upcoming = events.filter((e) => !e.past);
 const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, name: e.city, country: e.country }])).values()]
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
-// Lieux disposant d'une fiche (data/details.json) et d'au moins un événement.
-const venueOf = (e) => (details.venues[e.venue] ? { name: e.venue, slug: slugify(`${e.venue} ${e.city}`), info: details.venues[e.venue] } : null);
+// Lieux avec une page : ceux décrits dans data/details.json, et ceux qui accueillent au moins
+// VENUE_MIN événements à venir (page générée à partir de leur programme).
+const VENUE_MIN = 3;
+const VAGUE_VENUE = /plusieurs lieux|divers lieux|en ligne|online|^\d/i;
+const venueCount = new Map();
+for (const e of upcoming) {
+  if (e.demo || !e.venue || VAGUE_VENUE.test(e.venue)) continue;
+  const k = `${e.venue}|${e.citySlug}`;
+  venueCount.set(k, (venueCount.get(k) || 0) + 1);
+}
+const venueOf = (e) => {
+  const info = details.venues[e.venue] || null;
+  if (!info && (venueCount.get(`${e.venue}|${e.citySlug}`) || 0) < VENUE_MIN) return null;
+  return { name: e.venue, slug: slugify(`${e.venue} ${e.city}`), info };
+};
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
 const performersOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
@@ -213,7 +226,7 @@ ${body}
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -380,6 +393,13 @@ const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && en
 const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
 const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
 const wkCities = cities.filter((ci) => weekendOf(upcoming.filter((e) => e.citySlug === ci.slug)).length);
+// Ce soir / demain (jour de Paris au moment de la génération, refaite chaque nuit).
+const tmDay = addDays(parisDay, 1);
+const hourOf = (e) => (e.start.length > 10 ? +e.start.slice(11, 13) : null);
+const todayOf = (list) => list.filter((e) => overlaps(e, parisDay, parisDay));
+const tomorrowOf = (list) => list.filter((e) => overlaps(e, tmDay, tmDay));
+// Pages « ce soir » et « demain » : villes bien fournies, adresses stables d'un jour à l'autre.
+const dayCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug && !e.demo).length >= 25);
 // ---------- Versions anglaise et italienne (pages principales) ----------
 const UI = {
   fr: { locale: 'fr_FR', home: '/', search: 'Rechercher' },
@@ -460,11 +480,12 @@ const guides = [NOW.getUTCFullYear() - 1, NOW.getUTCFullYear()].flatMap(GUIDE_DE
 // Liens « Quand ? » affichés sur l'accueil et les pages ville.
 function datesNav(ci) {
   const items = ci
-    ? [...(wkCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-week-end/`, label: `📅 Ce week-end à ${esc(ci.name)}` }] : []),
+    ? [...(dayCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-soir/`, label: `🌙 Ce soir` }, { url: `/ville/${ci.slug}/demain/`, label: 'Demain' }] : []),
+      ...(wkCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-week-end/`, label: `📅 Ce week-end à ${esc(ci.name)}` }] : []),
       ...(freeOf(upcoming.filter((e) => e.citySlug === ci.slug)).length >= 3 ? [{ url: `/ville/${ci.slug}/gratuit/`, label: `🎁 Gratuit à ${esc(ci.name)}` }] : []),
       ...(upcoming.some((e) => e.citySlug === ci.slug && e.lat) ? [{ url: `/carte/?ville=${ci.slug}`, label: `🗺️ Carte de ${esc(ci.name)}` }] : []),
       ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
-    : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+    : [{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: 'Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
   return items.length ? chips(items) : '';
 }
 
@@ -837,19 +858,21 @@ function hotelBlock(e, ci) {
 }
 
 // Contenu commun aux pages par date.
-function datePage({ pathname, title, description, h1, lead, crumbs, starting, ongoing, startLabel, ongoingLabel, empty, nav, extra = '', cap = 48 }) {
+function datePage({ pathname, title, description, h1, lead, crumbs, starting, ongoing, startLabel, ongoingLabel, empty, nav, extra = '', cap = 48, minIndex = 1, before = '' }) {
   const all = [...starting, ...ongoing];
+  const indexable = hasReal(all) && all.filter((e) => !e.demo).length >= minIndex;
   const free = all.filter((e) => e.price === 0).length;
   const catsIn = config.categories.filter((c) => all.some((e) => e.category === c.slug));
   const shownOngoing = ongoing.slice(0, cap);
   write(pathname, layout({
     title, description, pathname,
-    noindex: !hasReal(all),
+    noindex: !indexable,
     breadcrumbs: crumbs,
     jsonLd: all.length ? [itemList(all)] : [],
     body: `<h1>${h1}</h1>
 <p class="lead">${lead}</p>
 ${nav}
+${before}
 ${starting.length ? `<section><h2>${startLabel}</h2>${grid(starting, '')}</section>` : ''}
 ${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
 ${all.length ? '' : `<p class="empty">${empty}</p>`}
@@ -859,7 +882,7 @@ ${all.length ? `<section class="prose">
   <p>Bon à savoir&nbsp;: les places des grands concerts et des matchs partent souvent plusieurs semaines à l'avance, alors que les expositions et les spectacles à l'affiche longtemps se réservent plus facilement à la dernière minute. Vérifiez toujours les horaires sur le site de l'organisateur avant de vous déplacer.</p>
 </section>` : ''}
 ${extra}`,
-  }), { index: hasReal(all) });
+  }), { index: indexable });
 }
 
 // Ce week-end : toutes les villes, puis chaque ville.
@@ -899,6 +922,68 @@ for (const ci of wkCities) {
     nav: '',
     extra: `${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
   });
+}
+
+// Ce soir et demain : toutes les villes, puis chaque ville bien fournie.
+{
+  const todayTxt = dayFmt(parisDay, { weekday: 'long', day: 'numeric', month: 'long' });
+  const tmTxt = dayFmt(tmDay, { weekday: 'long', day: 'numeric', month: 'long' });
+  const tonight = (e) => hourOf(e) !== null && hourOf(e) >= 17 && startDay(e) === parisDay;
+  const split = (list, day) => {
+    const starting = list.filter((e) => startDay(e) === day).sort((a, b) => (hourOf(b) >= 17) - (hourOf(a) >= 17) || a.startDate - b.startDate);
+    const ongoing = list.filter((e) => startDay(e) < day);
+    return { starting, ongoing };
+  };
+  const dayPages = (ci) => {
+    const base = ci ? upcoming.filter((e) => e.citySlug === ci.slug) : upcoming;
+    const at = ci ? ` à ${ci.name}` : '';
+    const atH = ci ? ` à ${esc(ci.name)}` : '';
+    const pre = ci ? `/ville/${ci.slug}` : '';
+    const crumb0 = ci ? [{ name: ci.name, url: `/ville/${ci.slug}/` }] : [];
+    const other = (here) => `<section><h2>Voir aussi</h2>${chips([
+      here === 'soir' ? { url: `${pre}/demain/`, label: `Demain${atH}` } : { url: `${pre}/ce-soir/`, label: `🌙 Ce soir${atH}` },
+      ...(ci ? (wkCities.includes(ci) ? [{ url: `${pre}/ce-week-end/`, label: `📅 Ce week-end${atH}` }] : []) : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }]),
+      ...(ci ? [{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }] : [{ url: '/agenda/', label: 'Agenda par mois' }]),
+      ...(!ci ? dayCities.map((c) => ({ url: `/ville/${c.slug}${here === 'soir' ? '/ce-soir/' : '/demain/'}`, label: `${here === 'soir' ? 'Ce soir' : 'Demain'} à ${esc(c.name)}` })) : []),
+    ])}</section>${ci ? hotelBlock(null, ci) : ''}`;
+    // Ce soir
+    {
+      const list = todayOf(base);
+      const { starting, ongoing } = split(list, parisDay);
+      const night = starting.filter(tonight);
+      datePage({
+        pathname: `${pre}/ce-soir/`,
+        title: pageTitle(`Que faire ce soir${at} ? Sorties du ${todayTxt}`),
+        description: `Que faire ce soir${at} (${todayTxt}) ? ${plural(list.length, 'sortie')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}. Horaires, lieux et prix, mis à jour chaque jour.`,
+        h1: `Que faire ce soir${atH}&nbsp;?`,
+        lead: `Le programme du ${esc(todayTxt)}${atH}&nbsp;: ${night.length ? `${plural(night.length, 'événement')} en soirée, ` : ''}${plural(list.length, 'sortie')} au total, concerts, spectacles, expositions et rendez-vous du jour. Page mise à jour chaque nuit.`,
+        crumbs: [...crumb0, { name: 'Ce soir', url: `${pre}/ce-soir/` }],
+        starting, ongoing, minIndex: 3,
+        startLabel: night.length ? 'Ce soir et aujourd\'hui' : 'Aujourd\'hui', ongoingLabel: 'Toujours à l\'affiche aujourd\'hui',
+        empty: `Aucun événement référencé ce soir${atH} pour le moment. Voyez plutôt <a href="${pre}/demain/">demain</a> ou <a href="${ci ? `/ville/${ci.slug}/` : '/agenda/'}">l'agenda complet</a>.`,
+        nav: '', extra: other('soir'),
+      });
+    }
+    // Demain
+    {
+      const list = tomorrowOf(base);
+      const { starting, ongoing } = split(list, tmDay);
+      datePage({
+        pathname: `${pre}/demain/`,
+        title: pageTitle(`Que faire demain${at} ? Sorties du ${tmTxt}`),
+        description: `Que faire demain${at} (${tmTxt}) ? ${plural(list.length, 'sortie')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}. Horaires, lieux et prix.`,
+        h1: `Que faire demain${atH}&nbsp;?`,
+        lead: `Le programme du ${esc(tmTxt)}${atH}&nbsp;: ${plural(list.length, 'sortie')}, dont ${plural(starting.length, 'événement')} qui ${starting.length > 1 ? 'ont' : 'a'} lieu ce jour-là. Page mise à jour chaque nuit.`,
+        crumbs: [...crumb0, { name: 'Demain', url: `${pre}/demain/` }],
+        starting, ongoing, minIndex: 3,
+        startLabel: 'Demain', ongoingLabel: 'Toujours à l\'affiche demain',
+        empty: `Aucun événement référencé demain${atH} pour le moment. Voyez <a href="${pre}/ce-soir/">ce soir</a> ou <a href="${ci ? `/ville/${ci.slug}/` : '/agenda/'}">l'agenda complet</a>.`,
+        nav: '', extra: other('demain'),
+      });
+    }
+  };
+  dayPages(null);
+  dayCities.forEach(dayPages);
 }
 
 // Agenda par mois : toutes les villes, puis chaque ville.
@@ -1051,35 +1136,74 @@ for (const v of venuePages.values()) {
   const url = `/lieu/${v.slug}/`;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}`;
   const cg = content.cities[v.citySlug];
+  const info = v.info || {};
+  const real = v.list.filter((e) => !e.demo);
+  const geo = v.list.find((e) => e.lat);
+  const nextUp = v.list.find((e) => e.startDate >= NOW) || v.list[0];
+  const catMix = Object.entries(v.list.reduce((m, e) => ({ ...m, [e.category]: (m[e.category] || 0) + 1 }), {}))
+    .sort((x, y) => y[1] - x[1]).map(([c]) => catBySlug[c]).filter(Boolean);
+  const label = `${v.name}${v.name.includes(v.city) ? '' : ` (${v.city})`}`;
+  // Présentation : celle de data/details.json, sinon un résumé tiré du programme.
+  const about = info.about || `${v.name} est un lieu de sortie à ${v.city} (${v.country}) qui accueille ${catMix.length
+    ? joinFr(catMix.slice(0, 3).map((c) => lower(c.name))) : 'des événements'}. ${v.list.length
+    ? `${plural(v.list.length, 'événement')} y ${v.list.length > 1 ? 'sont' : 'est'} au programme prochainement.` : ''}`.trim();
+  const photo = PHOTOS.venues[`${v.city}|${v.name}`];
   write(url, layout({
-    title: pageTitle(`${v.name}${v.name.includes(v.city) ? '' : ` (${v.city})`} : programme et accès`),
-    description: `${v.name} à ${v.city} : ${v.list.length ? `${plural(v.list.length, 'événement')} à venir, ` : ''}adresse, accès en transports${v.info.capacity ? ', capacité' : ''} et présentation du lieu.`,
+    title: pageTitle(`${label} : programme${info.transit ? ' et accès' : ' et agenda'}`),
+    description: `${v.name} à ${v.city} : ${v.list.length ? `${plural(v.list.length, 'événement')} à venir${catMix.length ? ` (${joinFr(catMix.slice(0, 3).map((c) => lower(c.name)))})` : ''}, ` : ''}dates, prix, adresse${info.transit ? ' et accès en transports' : ' et plan'}.`,
     pathname: url,
-    noindex: !v.list.length,
-    image: (v.list.find((e) => e.image) || {}).image,
+    noindex: !real.length,
+    image: (photo && `/assets/img/photos/${photo.file}`) || (v.list.find((e) => e.image) || {}).image,
     breadcrumbs: [{ name: v.city, url: `/ville/${v.citySlug}/` }, { name: v.name, url }],
     jsonLd: [{
-      '@context': 'https://schema.org', '@type': 'EventVenue', name: v.name, url: abs(url), description: v.info.about,
+      '@context': 'https://schema.org', '@type': 'EventVenue', name: v.name, url: abs(url), description: about,
       address: { '@type': 'PostalAddress', streetAddress: v.address, addressLocality: v.city, addressCountry: v.countryCode },
+      ...(geo && { geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon } }),
     }, ...(v.list.length ? [itemList(v.list)] : [])],
-    body: `<h1>${esc(v.name)}</h1>
-<p class="lead">${esc(v.info.about)}</p>
+    body: `<h1>${esc(v.name)}${v.name.includes(v.city) ? '' : ` <small>${esc(v.city)}</small>`}</h1>
+<p class="lead">${esc(about)}${nextUp ? ` Prochain rendez-vous&nbsp;: <a href="${nextUp.url}">${esc(nextUp.title)}</a>, ${esc(lower(when(nextUp, true)))}.` : ''}</p>
 <dl class="facts">
   <div><dt>Adresse</dt><dd>${esc(v.address)}<br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
-  <div><dt>Accès</dt><dd>${esc(v.info.transit)}</dd></div>
-  ${v.info.capacity ? `<div><dt>Capacité</dt><dd>${esc(v.info.capacity)}</dd></div>` : ''}
-  ${v.info.opened ? `<div><dt>Ouverture</dt><dd>${esc(v.info.opened)}</dd></div>` : ''}
+  ${info.transit ? `<div><dt>Accès</dt><dd>${esc(info.transit)}</dd></div>` : ''}
+  ${info.capacity ? `<div><dt>Capacité</dt><dd>${esc(info.capacity)}</dd></div>` : ''}
+  ${info.opened ? `<div><dt>Ouverture</dt><dd>${esc(info.opened)}</dd></div>` : ''}
+  <div><dt>À l'affiche</dt><dd>${plural(v.list.length, 'événement')}</dd></div>
 </dl>
 <section>
-  <h2>Programme&nbsp;: prochains événements</h2>
+  <h2>Programme de ${esc(v.name)}&nbsp;: prochains événements</h2>
   ${grid(v.list, `Aucun événement à venir pour le moment à ${esc(v.name)}.`)}
 </section>
 ${cg ? `<section class="prose">
   <h2>Venir à ${esc(v.city)}</h2>
   <p>${esc(cg.transport)}</p>
-  <p><a href="/ville/${v.citySlug}/">Tous les événements à ${esc(v.city)} →</a></p>
-</section>` : ''}`,
-  }), { index: v.list.length > 0 });
+</section>` : ''}
+<section>
+  <h2>Autres lieux à ${esc(v.city)}</h2>
+  ${chips([...venuePages.values()].filter((o) => o.citySlug === v.citySlug && o.slug !== v.slug && o.list.length)
+    .sort((x, y) => y.list.length - x.list.length).slice(0, 12)
+    .map((o) => ({ url: `/lieu/${o.slug}/`, label: esc(o.name) })))}
+  <p><a href="/ville/${v.citySlug}/">Tous les événements à ${esc(v.city)} →</a> · <a href="/lieux/">Toutes les salles et lieux →</a></p>
+</section>`,
+  }), { index: real.length > 0 });
+}
+
+// Index des salles et lieux, par ville.
+{
+  const byCity = cities.map((ci) => ({ ci, list: [...venuePages.values()].filter((v) => v.citySlug === ci.slug && v.list.length).sort((x, y) => y.list.length - x.list.length) }))
+    .filter((x) => x.list.length);
+  const total = byCity.reduce((n, x) => n + x.list.length, 0);
+  write('/lieux/', layout({
+    title: pageTitle('Salles de concert, théâtres et lieux de sortie : programmes'),
+    description: `${total} salles, théâtres, stades et lieux culturels dans ${byCity.length} villes, avec leur programme à venir, leur adresse et leurs prochaines dates.`,
+    pathname: '/lieux/',
+    breadcrumbs: [{ name: 'Salles et lieux', url: '/lieux/' }],
+    body: `<h1>Salles et lieux de sortie</h1>
+<p class="lead">${total} salles de concert, théâtres, stades, musées et lieux culturels, classés par ville, avec leur programme à venir.</p>
+${byCity.map(({ ci, list }) => `<section>
+  <h2><a class="plain" href="/ville/${ci.slug}/">${esc(ci.name)}</a></h2>
+  ${chips(list.map((v) => ({ url: `/lieu/${v.slug}/`, label: `${esc(v.name)} <small>${v.list.length}</small>` })))}
+</section>`).join('\n')}`,
+  }), { index: total > 0 });
 }
 
 // Événements terminés : page gardée 120 jours (non indexée, avec lien vers la suite), puis supprimée.
@@ -1173,7 +1297,7 @@ for (const e of events) {
   ${tipsHtml(e.schedule)}` : ''}
   <h2>Fiche détaillée</h2>
   <table class="sheet"><tbody>${sheet.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('')}</tbody></table>
-  ${v ? `<h2>Le lieu&nbsp;: ${esc(e.venue)}</h2>
+  ${v && v.info ? `<h2>Le lieu&nbsp;: ${esc(e.venue)}</h2>
   <p>${esc(v.info.about)}</p>
   ${tipsHtml([...(v.info.capacity ? [`Capacité : ${lower(v.info.capacity)}`] : []), ...(v.info.opened ? [`Ouverture : ${v.info.opened}`] : []), `Accès : ${lower(v.info.transit)}`])}
   <p><a href="${venueUrl(e)}">Fiche et programme du lieu →</a> · <a href="${mapUrl}" target="_blank" rel="noopener nofollow">Itinéraire</a></p>` : ''}
@@ -1631,6 +1755,9 @@ write('/favoris/', layout({
   add('Ce week-end', '/ce-week-end/', '📅', 'Toutes les sorties du week-end', 'weekend we samedi dimanche', 5);
   add('Sorties gratuites', '/gratuit/', '🎁', 'Événements gratuits', 'gratuit free', 5);
   add('Carte des sorties', '/carte/', '🗺️', 'Autour de vous, sur la carte', 'carte map plan autour', 2);
+  add('Que faire ce soir', '/ce-soir/', '🌙', 'Les sorties de ce soir', 'ce soir aujourd hui tonight', 4);
+  add('Que faire demain', '/demain/', '📅', 'Les sorties de demain', 'demain tomorrow', 3);
+  add('Salles et lieux', '/lieux/', '🏛️', 'Salles, théâtres et lieux par ville', 'salle salles lieu lieux theatre stade musee', 2);
   for (const c of config.categories) add(c.name, `/${c.slug}/`, c.emoji, 'Catégorie', c.slug, 3);
   for (const ci of cities) {
     const n = nCity(ci.slug);
@@ -1639,6 +1766,11 @@ write('/favoris/', layout({
     add(`${ci.name} ce week-end`, `/ville/${ci.slug}/ce-week-end/`, '📅', 'Sorties du week-end', `${ci.name} weekend we`, 3, ci.slug);
     add(`Sorties gratuites à ${ci.name}`, `/ville/${ci.slug}/gratuit/`, '🎁', 'Événements gratuits', `${ci.name} gratuit free`, 3, ci.slug);
     for (const c of config.categories) add(`${c.name} à ${ci.name}`, `/ville/${ci.slug}/${c.slug}/`, c.emoji, ci.name, `${ci.name} ${c.slug}`, 2, ci.slug);
+    add(`${ci.name} ce soir`, `/ville/${ci.slug}/ce-soir/`, '🌙', 'Sorties de ce soir', `${ci.name} ce soir aujourd hui`, 3, ci.slug);
+    add(`${ci.name} demain`, `/ville/${ci.slug}/demain/`, '📅', 'Sorties de demain', `${ci.name} demain`, 2, ci.slug);
+  }
+  for (const v of venuePages.values()) {
+    if (v.list.length) add(v.name, `/lieu/${v.slug}/`, '🏛️', `Lieu · ${v.city} · ${v.list.length} événement${v.list.length > 1 ? 's' : ''}`, `salle lieu ${v.city}`, 3);
   }
   for (const [name, list] of artists) {
     const next = list.filter((e) => !e.past);
