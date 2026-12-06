@@ -187,9 +187,9 @@ ${announce && lang === 'fr' ? `<div class="announce" data-announce="${esc(announ
 </header>
 <div class="finder" id="finder" role="dialog" aria-modal="true" aria-label="Rechercher un événement" hidden>
   <div class="finder-box">
-    <div class="finder-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="finder-q" placeholder="Un artiste, une ville, une salle…" autocomplete="off" aria-label="Rechercher"><button type="button" class="finder-x" data-search-close aria-label="Fermer">Échap</button></div>
-    <ul class="finder-list" id="finder-list"></ul>
-    <p class="finder-hint">Astuce&nbsp;: tapez «&nbsp;/&nbsp;» sur n'importe quelle page pour lancer une recherche.</p>
+    <form class="finder-field" action="/recherche/" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" name="q" id="finder-q" placeholder="Artiste, ville, « gratuit ce week-end »…" autocomplete="off" aria-label="Rechercher" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list"><button type="button" class="finder-x" data-search-close aria-label="Fermer"><span class="kbd">Échap</span><span class="x" aria-hidden="true">✕</span></button></form>
+    <div class="finder-list" id="finder-list" role="listbox"></div>
+    <p class="finder-hint"><span>↑ ↓ pour choisir · Entrée pour ouvrir</span><span>Tapez «&nbsp;/&nbsp;» sur n'importe quelle page pour chercher.</span></p>
   </div>
 </div>
 <main class="wrap">
@@ -230,6 +230,7 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
     <div class="consent-b"><button type="button" class="btn btn-ghost" data-consent="no">${T.no || 'Refuser'}</button><button type="button" class="btn btn-ghost" data-consent="yes">${T.yes || 'Accepter'}</button></div>
   </div>
 </div>` : ''}
+<script src="/assets/search.js" defer></script>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>`;
@@ -545,13 +546,15 @@ write('/', layout({
   <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS))}'><span class="greet-w">${GREETINGS[0][0]}</span> <span class="greet-l">${esc(GREETINGS[0][1])}</span></p>
   <p class="eyebrow">${esc(config.name)} · L'agenda de toutes vos sorties</p>
   <h1>Tous vos événements, <em>une seule envie&nbsp;:</em> sortir.</h1>
-  <form class="search" role="search" onsubmit="return false">
+  <form class="search" role="search" action="/recherche/" method="get" data-suggest>
     <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
-    <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Concert, match, ville, salle…" autocomplete="off"></div>
+    <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Ex. : jazz à Nantes ce week-end" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
     <label class="sr" for="f-city">Ville</label>
-    <select id="f-city"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+    <select id="f-city" name="ville"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
     <label class="sr" for="f-cat">Catégorie</label>
-    <select id="f-cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+    <select id="f-cat" name="cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+    <button type="submit" class="btn search-go">Rechercher</button>
+    <div class="suggest" id="q-suggest" role="listbox" hidden></div>
   </form>
   ${chips([{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/ville/paris/', label: 'Paris' }, { url: '/concerts/', label: 'Concerts' }, { url: '/expositions/', label: 'Expositions' }, { url: '/spectacles/', label: 'Spectacles' }, { url: '/agenda/', label: 'Explorer l\'agenda →' }])}
   <p class="hero-sub">${esc(config.description)}</p>
@@ -596,8 +599,7 @@ write('/', layout({
 </section>
 <section>
   <h2>Événements à venir</h2>
-  <div class="grid">${upcoming.map((e) => card(e, !!e.source)).join('\n')}</div>
-  <p class="empty" id="no-result" hidden>Aucun événement ne correspond à votre recherche.</p>
+  <div class="grid">${upcoming.filter((e) => !e.source).map((e) => card(e)).join('\n')}</div>
   ${upcoming.some((e) => e.source) ? `<p class="muted">Sélection des grands rendez-vous. La recherche ci-dessus porte sur les ${upcoming.length} événements de l'agenda&nbsp;; retrouvez aussi <a href="/ville/paris/">tout l'agenda de Paris</a>.</p>` : ''}
 </section>
 ${bookingModule()}
@@ -1568,6 +1570,39 @@ if (mapped.length) {
   }));
 }
 
+// Recherche : résultats complets, calculés dans le navigateur à partir de l'index (non indexée par Google).
+write('/recherche/', layout({
+  title: `Rechercher une sortie | ${config.name}`,
+  description: `Cherchez parmi les ${upcoming.length} événements de l'agenda : artiste, ville, salle, date ou sorties gratuites.`,
+  pathname: '/recherche/',
+  noindex: true,
+  breadcrumbs: [{ name: 'Recherche', url: '/recherche/' }],
+  body: `<h1>Rechercher une sortie</h1>
+<form class="search search-page" role="search" action="/recherche/" method="get" id="rs-form">
+  <label class="sr" for="rs-q">Rechercher</label>
+  <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="rs-q" name="q" type="search" placeholder="Ex. : concert gratuit à Paris ce week-end" autocomplete="off"></div>
+  <label class="sr" for="rs-city">Ville</label>
+  <select id="rs-city" name="ville"><option value="">Toutes les villes</option>${cities.filter((c) => upcoming.some((e) => e.citySlug === c.slug && !e.demo)).sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+  <label class="sr" for="rs-cat">Catégorie</label>
+  <select id="rs-cat" name="cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+</form>
+<div class="rs-when" role="group" aria-label="Quand">
+  <button type="button" data-when="" aria-pressed="true">Toutes les dates</button>
+  <button type="button" data-when="today" aria-pressed="false">Aujourd'hui</button>
+  <button type="button" data-when="tomorrow" aria-pressed="false">Demain</button>
+  <button type="button" data-when="weekend" aria-pressed="false">Ce week-end</button>
+  <button type="button" data-when="week" aria-pressed="false">7 jours</button>
+  <button type="button" data-when="month" aria-pressed="false">30 jours</button>
+  <button type="button" data-free aria-pressed="false">🎁 Gratuit</button>
+</div>
+<div class="rs-bar"><p id="rs-count" aria-live="polite">Chargement…</p><label>Trier <select id="rs-sort"><option value="">Pertinence</option><option value="date">Date</option></select></label></div>
+<div class="rs-pages" id="rs-pages"></div>
+<div class="grid" id="rs-grid"></div>
+<p class="center"><button type="button" class="btn btn-ghost" id="rs-more" hidden>Afficher plus de résultats</button></p>
+<div class="empty" id="rs-empty" hidden><p>Aucun événement ne correspond.</p><p>Essayez sans filtre de date, avec une autre orthographe, ou parcourez <a href="/ce-week-end/">les sorties du week-end</a> et <a href="/agenda/">l'agenda complet</a>.</p></div>
+<noscript><p>La recherche a besoin de JavaScript. Parcourez <a href="/agenda/">l'agenda par mois</a> ou <a href="/ce-week-end/">les sorties du week-end</a>.</p></noscript>`,
+}), { index: false });
+
 // Favoris : page affichée dans le navigateur à partir des favoris enregistrés.
 write('/favoris/', layout({
   title: `Mes favoris | ${config.name}`,
@@ -1581,10 +1616,40 @@ write('/favoris/', layout({
 <p class="empty" id="fav-empty" hidden>Aucun favori pour le moment. <a href="/ce-week-end/">Voir les sorties de ce week-end</a></p>`,
 }), { index: false });
 
-// Index de recherche (fenêtre « Rechercher » et bouton « Surprenez-moi »).
-fs.writeFileSync(path.join(DIST, 'assets/search.json'), JSON.stringify(upcoming.map((e) => ({
-  t: e.title, c: e.city, v: e.venue, k: catBySlug[e.category].name, e: catBySlug[e.category].emoji, d: when(e), u: e.url, n: e.until,
-}))));
+// Index de recherche (fenêtre « Rechercher », recherche de l'accueil, page /recherche/ et « Surprenez-moi »).
+// ev : événements à venir ; pg : pages utiles (villes, catégories, artistes, guides…) proposées en raccourci.
+{
+  const has = (u) => pages.includes(u);
+  const pg = [];
+  const add = (t, u, e, sub, x = '', w = 0, y = '') => { if (has(u)) pg.push({ t, u, e, s: sub, x, w, ...(y && { y }) }); };
+  const nCity = (slug) => upcoming.filter((e) => e.citySlug === slug && !e.demo).length;
+  add('Ce week-end', '/ce-week-end/', '📅', 'Toutes les sorties du week-end', 'weekend we samedi dimanche', 5);
+  add('Sorties gratuites', '/gratuit/', '🎁', 'Événements gratuits', 'gratuit free', 5);
+  add('Carte des sorties', '/carte/', '🗺️', 'Autour de vous, sur la carte', 'carte map plan autour', 2);
+  for (const c of config.categories) add(c.name, `/${c.slug}/`, c.emoji, 'Catégorie', c.slug, 3);
+  for (const ci of cities) {
+    const n = nCity(ci.slug);
+    if (!n) continue;
+    add(`Que faire à ${ci.name}`, `/ville/${ci.slug}/`, '📍', `${n} événement${n > 1 ? 's' : ''} · ${ci.country}`, `${ci.name} ${ci.country}`, 4 + Math.min(3, n / 100), ci.slug);
+    add(`${ci.name} ce week-end`, `/ville/${ci.slug}/ce-week-end/`, '📅', 'Sorties du week-end', `${ci.name} weekend we`, 3, ci.slug);
+    add(`Sorties gratuites à ${ci.name}`, `/ville/${ci.slug}/gratuit/`, '🎁', 'Événements gratuits', `${ci.name} gratuit free`, 3, ci.slug);
+    for (const c of config.categories) add(`${c.name} à ${ci.name}`, `/ville/${ci.slug}/${c.slug}/`, c.emoji, ci.name, `${ci.name} ${c.slug}`, 2, ci.slug);
+  }
+  for (const [name, list] of artists) {
+    const next = list.filter((e) => !e.past);
+    if (next.length) add(name, artistUrl(name), '🎤', `Artiste · ${next.length} date${next.length > 1 ? 's' : ''}`, 'artiste', 3);
+  }
+  for (const g of guides) add(g.name, g.url, '✨', `Guide · ${periodFr(g)}`, 'guide', 3);
+  for (const m of monthPages) add(`Agenda de ${m.label}`, `/agenda/${m.slug}/`, '🗓️', 'Agenda du mois', '', 1);
+  fs.writeFileSync(path.join(DIST, 'assets/search.json'), JSON.stringify({
+    ev: upcoming.filter((e) => !e.demo).map((e) => ({
+      t: e.title, c: e.city, v: e.venue, k: catBySlug[e.category].name, e: catBySlug[e.category].emoji, d: when(e), u: e.url, n: e.until,
+      s: e.startDate.getTime(), y: e.citySlug, z: e.category, ...(e.price === 0 && { f: 1 }), ...(e.image && { i: e.image }),
+      ...(performersOf(e).length && { a: performersOf(e).join(' ') }), ...(priceOf(e) && { p: priceOf(e) }), sl: e.slug,
+    })),
+    pg,
+  }));
+}
 
 // Application installable : manifeste, page hors ligne et service worker.
 fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify({
@@ -1612,7 +1677,7 @@ const SW_VERSION = NOW.getTime().toString(36);
 fs.writeFileSync(path.join(DIST, 'sw.js'), `// Service worker ${config.name} : pages en réseau d'abord (copie hors ligne), fichiers statiques depuis le cache.
 const V = '${SW_VERSION}';
 const PAGES = 'pages-' + V, ASSETS = 'assets-' + V;
-const PRECACHE = ['/', '/hors-ligne/', '/favoris/', '/assets/style.css', '/assets/app.js', '/assets/logo.svg'];
+const PRECACHE = ['/', '/hors-ligne/', '/favoris/', '/assets/style.css', '/assets/search.js', '/assets/app.js', '/assets/logo.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });

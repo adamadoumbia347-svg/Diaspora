@@ -56,31 +56,6 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     }, 2200);
   }
 
-  // Filtre instantané des événements sur la page d'accueil.
-  var q = document.getElementById('q');
-  if (!q) return;
-  var city = document.getElementById('f-city');
-  var cat = document.getElementById('f-cat');
-  var cards = $('.card');
-  var none = document.getElementById('no-result');
-  function norm(s) {
-    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  }
-  function apply() {
-    var words = norm(q.value).split('-').filter(Boolean);
-    var shown = 0;
-    var active = words.length > 0 || !!city.value || !!cat.value;
-    cards.forEach(function (c) {
-      var ok = (!city.value || c.dataset.city === city.value) &&
-        (!cat.value || c.dataset.cat === cat.value) &&
-        words.every(function (w) { return c.dataset.text.indexOf(w) !== -1; });
-      // Sans recherche en cours, seule la sélection est affichée.
-      c.hidden = !ok || (!active && c.hasAttribute('data-extra'));
-      if (!c.hidden) { c.classList.add('in'); shown++; }
-    });
-    if (none) none.hidden = shown > 0 || cards.length === 0;
-  }
-  [q, city, cat].forEach(function (el) { el.addEventListener('input', apply); });
 })();
 
 // Bandeau cookies : le script partenaire n'est chargé qu'après « Accepter ».
@@ -130,40 +105,26 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     bar.querySelector('.announce-x').addEventListener('click', function () { bar.hidden = true; store.set('allonsy.announce', key); });
   }
 
-  // Index des événements (chargé à la demande).
-  var index = null;
+  // Index des événements (chargé à la demande, partagé avec le moteur de recherche).
   function loadIndex(cb) {
-    if (index) return cb(index);
-    fetch('/assets/search.json').then(function (r) { return r.json(); }).then(function (list) {
-      var now = Date.now();
-      index = list.filter(function (e) { return e.n > now; });
-      index.forEach(function (e) { e.x = ' ' + norm(e.t + ' ' + e.c + ' ' + e.v + ' ' + e.k).replace(/[^a-z0-9]+/g, ' '); });
-      cb(index);
-    }).catch(function () {});
+    window.AllonsySearch.load(function (data) { cb(data.ev); });
   }
 
-  // Fenêtre « Rechercher ».
+  // Fenêtre « Rechercher » (loupe de l'en-tête).
   var finder = document.getElementById('finder');
   var fq = document.getElementById('finder-q');
   var fl = document.getElementById('finder-list');
   var last = null;
-  function render() {
-    loadIndex(function (list) {
-      var words = norm(fq.value).split(/[^a-z0-9]+/).filter(Boolean);
-      var hits = words.length ? list.filter(function (e) { return words.every(function (w) { return e.x.indexOf(' ' + w) !== -1; }); }) : list;
-      fl.innerHTML = hits.slice(0, 12).map(function (e, i) {
-        return '<li><a href="' + e.u + '"' + (i ? '' : ' class="on"') + '><span class="f-emo">' + e.e + '</span><span><strong>' + esc(e.t) + '</strong><small>' + esc(e.c) + ' · ' + esc(e.d) + '</small></span></a></li>';
-      }).join('') || '<li class="f-none">Aucun événement trouvé. Essayez une ville ou un artiste.</li>';
-    });
-  }
-  function openFinder() {
+  var finderUI = null;
+  function openFinder(e) {
     if (!finder) return;
+    if (e && e.preventDefault) e.preventDefault();
     last = document.activeElement;
     finder.hidden = false;
     document.body.style.overflow = 'hidden';
-    fq.value = '';
-    render();
-    setTimeout(function () { fq.focus(); }, 30);
+    if (!finderUI) finderUI = window.AllonsySearch.attach(fq, fl, { max: 8, pages: 4, onClose: closeFinder });
+    finderUI.render();
+    setTimeout(function () { fq.focus(); fq.select(); }, 30);
   }
   function closeFinder() {
     finder.hidden = true;
@@ -174,25 +135,23 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     $('[data-search-open]').forEach(function (b) { b.addEventListener('click', openFinder); });
     $('[data-search-close]').forEach(function (b) { b.addEventListener('click', closeFinder); });
     finder.addEventListener('click', function (e) { if (e.target === finder) closeFinder(); });
-    fq.addEventListener('input', render);
-    fq.addEventListener('keydown', function (e) {
-      var links = $('a', fl);
-      var on = links.findIndex(function (a) { return a.classList.contains('on'); });
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (on > -1) links[on].classList.remove('on');
-        on = Math.max(0, Math.min(links.length - 1, on + (e.key === 'ArrowDown' ? 1 : -1)));
-        if (links[on]) { links[on].classList.add('on'); links[on].scrollIntoView({ block: 'nearest' }); }
-      } else if (e.key === 'Enter' && links[on]) {
-        location.href = links[on].href;
-      }
-    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !finder.hidden) closeFinder();
       var t = e.target.tagName;
-      if (e.key === '/' && finder.hidden && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT') { e.preventDefault(); openFinder(); }
+      if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && finder.hidden && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT') { e.preventDefault(); openFinder(); }
     });
   }
+
+  // Recherche de l'accueil : suggestions sous le champ, Entrée pour tous les résultats.
+  $('form[data-suggest]').forEach(function (f) {
+    var input = f.querySelector('input[type=search]');
+    var box = f.querySelector('.suggest');
+    var ui = window.AllonsySearch.attach(input, box, {
+      max: 6, pages: 3, dropdown: true,
+      extra: function () { return { city: f.elements.ville.value, cat: f.elements.cat.value }; },
+    });
+    [f.elements.ville, f.elements.cat].forEach(function (sel) { sel.addEventListener('change', function () { if (input.value.trim()) ui.render(); }); });
+  });
 
   // « Surprenez-moi » : un événement à venir tiré au sort.
   $('[data-surprise]').forEach(function (b) {
@@ -242,6 +201,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   }
   if (document.getElementById('fav-grid')) renderFavs();
   sync();
+  document.addEventListener('allonsy:cards', sync);
 
   // Bonjour dans une langue au hasard.
   var greet = document.querySelector('[data-greet]');
