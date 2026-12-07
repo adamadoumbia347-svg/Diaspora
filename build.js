@@ -19,7 +19,26 @@ const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join
 // Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
 const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
-const apiEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json'))];
+const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json'))];
+// Archive : événements importés les jours précédents et absents de l'import du jour (terminés, ou retirés
+// par la source ou la sélection). Leur page est gardée : « Terminé » s'ils sont passés, sinon non indexée
+// avec un avertissement. Sources : archive du dépôt et copie publiée par la construction précédente.
+const ARCHIVE_DAYS = 120;
+const srcKey = (e) => `${e.source}|${e.sourceId}`;
+const freshKeys = new Set(freshEvents.map(srcKey));
+const archived = new Map();
+for (const e of [...readJson(path.join(ROOT, 'data/archive.json')), ...readJson(path.join(ROOT, 'data/archive.live.json'))]) {
+  if (!e || !e.source || !e.sourceId || !e.start || freshKeys.has(srcKey(e))) continue;
+  if (Date.now() - Date.parse((e.end || e.start).slice(0, 10)) > ARCHIVE_DAYS * 864e5) continue;
+  archived.set(srcKey(e), { ...e, stale: true });
+}
+// Adresse stable : une fiche importée garde l'adresse (slug) de sa première publication, même quand
+// la source avance sa date de début à la prochaine séance.
+const savedSlugs = new Map();
+for (const e of [...readJson(path.join(ROOT, 'data/archive.json')), ...readJson(path.join(ROOT, 'data/archive.live.json'))]) {
+  if (e && e.slug && e.source && e.sourceId) savedSlugs.set(srcKey(e), e.slug);
+}
+const apiEvents = [...freshEvents, ...archived.values()].map((e) => (savedSlugs.has(srcKey(e)) ? { ...e, slug: savedSlugs.get(srcKey(e)) } : e));
 
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
@@ -63,11 +82,13 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
     allDay: e.start.length === 10, // date sans heure : "2027-01-14"
     until: (end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0), // fin (ms)
     past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
+    // Disparu de la source alors qu'il n'est pas terminé : page gardée, mais hors des listes.
+    stale: !!e.stale && new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) >= NOW,
     url: `/evenement/${slug}/`,
   };
 }).filter(Boolean).sort((a, b) => a.startDate - b.startDate);
 
-const upcoming = events.filter((e) => !e.past);
+const upcoming = events.filter((e) => !e.past && !e.stale);
 const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, name: e.city, country: e.country }])).values()]
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
@@ -1083,7 +1104,7 @@ ${datesNav()}
 
 // Pages artistes : toutes les dates, lieux et prix d'un artiste.
 const artists = new Map();
-for (const e of events) {
+for (const e of events.filter((x) => !x.stale)) {
   for (const name of performersOf(e)) {
     if (!artists.has(name)) artists.set(name, []);
     artists.get(name).push(e);
@@ -1138,7 +1159,7 @@ ${chips(sorted.map((n) => ({ url: artistUrl(n), label: `${esc(n)} <small>${artis
 
 // Pages lieu : présentation, accès et programme.
 const venuePages = new Map();
-for (const e of events) {
+for (const e of events.filter((x) => !x.stale)) {
   const v = venueOf(e);
   if (!v) continue;
   if (!venuePages.has(v.slug)) venuePages.set(v.slug, { ...v, city: e.city, citySlug: e.citySlug, country: e.country, countryCode: e.countryCode, address: e.address, list: [] });
@@ -1278,13 +1299,14 @@ for (const e of events) {
     title: pageTitle(`${e.title} — ${e.title.includes(e.city) ? '' : `${e.city}, `}${fmtDate(e, DAY)}`),
     description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true)}. ${e.description}`.slice(0, 300),
     pathname: e.url,
-    noindex: !!e.demo || e.past,
+    noindex: !!e.demo || e.past || e.stale,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
     image: e.image,
     body: `<article class="event">
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
+  ${e.stale ? `<p class="notice">Cet événement n'apparaît plus dans l'agenda de sa source&nbsp;: il a pu être annulé, reporté ou complet. Vérifiez auprès de l'organisateur avant de vous déplacer, ou voyez <a href="/ville/${e.citySlug}/${e.category}/">les prochains événements à ${esc(e.city)}</a>.</p>` : ''}
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
   ${e.past ? `<div class="ended" role="status"><p class="ended-t"><span class="ended-badge">Terminé</span> Cet événement ${esc(whenSentence(e))}.</p>
   ${nextEd ? `<p>Prochaine édition ou date à venir&nbsp;: <a class="btn" href="${nextEd.url}">${esc(nextEd.title)} — ${esc(lower(when(nextEd)))}</a></p>` : `<p>Voir les prochains événements&nbsp;: <a href="/ville/${e.citySlug}/${e.category}/">${esc(catBySlug[e.category].name)} à ${esc(e.city)}</a> · <a href="/ville/${e.citySlug}/">tout l'agenda de ${esc(e.city)}</a></p>`}
@@ -1330,7 +1352,7 @@ for (const e of events) {
 </article>
 ${inCity.length ? `<section><h2>Autres événements à ${esc(e.city)}</h2>${grid(inCity, '')}<p><a href="/ville/${e.citySlug}/">Tout l'agenda de ${esc(e.city)} →</a></p></section>` : ''}
 ${sameCat.length ? `<section><h2>${esc(c.name)}&nbsp;: à voir aussi</h2>${grid(sameCat, '')}<p><a href="/${c.slug}/">Toute la rubrique ${esc(c.name)} →</a></p></section>` : ''}`,
-  }), { index: !e.demo && !e.past });
+  }), { index: !e.demo && !e.past && !e.stale });
 }
 
 // Publier un événement (formulaire traité par worker/index.js, envoyé par e-mail).
@@ -1857,6 +1879,13 @@ async function trim(name, max) {
   for (const k of keys.slice(0, Math.max(0, keys.length - max))) await c.delete(k);
 }
 `);
+
+// Archive publiée pour la construction suivante (lue par fetch-archive.js) : événements importés,
+// du jour et archivés, jusqu'à ARCHIVE_DAYS jours après leur fin.
+const slugOf = new Map(events.filter((e) => e.source).map((e) => [srcKey(e), e.slug]));
+fs.writeFileSync(path.join(DIST, 'assets/archive.json'), JSON.stringify(apiEvents
+  .filter((e) => Date.now() - Date.parse((e.end || e.start).slice(0, 10)) <= ARCHIVE_DAYS * 864e5)
+  .map(({ stale, ...e }) => ({ ...e, ...(slugOf.has(srcKey(e)) && { slug: slugOf.get(srcKey(e)) }) }))));
 
 // sitemap.xml et robots.txt
 const today = NOW.toISOString().slice(0, 10);

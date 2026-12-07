@@ -33,6 +33,8 @@ Le formulaire « Publier un événement » est désactivé pour l'instant (`"pub
 `node fetch-bologna.js` fait de même avec l'agenda culturel de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0) dans `data/events.bologna.json`.
 `node fetch-nantes.js` importe l'agenda des événements de Nantes Métropole (data.nantesmetropole.fr, Licence Ouverte) dans `data/events.nantes.json` : une fiche par événement, dates regroupées, photos de l'organisateur.
 
+`node fetch-archive.js` récupère l'archive publiée par la construction précédente (`/assets/archive.json`). `build.js` s'en sert, avec `data/archive.json`, pour que chaque fiche importée garde la même adresse d'un jour à l'autre et que sa page reste en ligne quand elle disparaît de la source : « Terminé » si elle est passée, sinon non indexée avec un avertissement. Durée de conservation : 120 jours après la fin.
+
 ## Mentions légales
 
 Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique `legal` ; les champs vides ne sont pas affichés.
