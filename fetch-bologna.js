@@ -71,6 +71,8 @@ function mapRecord(r, today, horizon) {
     ticketUrl: r.url,
     description: cut(`${title} : ${what} à Bologne, ${whenText}${found ? `, à ${venue}` : ''}.`, 300),
     body: paras,
+    // Présentation d'origine, en italien : affichée telle quelle sur la version italienne du site.
+    ...(desc.length >= 30 && { textIt: cut(desc, 1200) }),
     ...(schedule.length && { schedule }),
     lat: Math.round(c.lat * 1e5) / 1e5,
     lon: Math.round(c.lon * 1e5) / 1e5,

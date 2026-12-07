@@ -19,8 +19,9 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « scrittori e scrittrici diverse ogni sabato »"
   ],
+  "textIt": "scrittori e scrittrici diverse ogni sabato",
   "schedule": [
-   "Dates : le 5 décembre 2026, le 12 décembre 2026, le 19 décembre 2026"
+   "Dates : le 12 décembre 2026, le 19 décembre 2026"
   ],
   "lat": 44.54828,
   "lon": 11.3572,
@@ -46,6 +47,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Valentina Malgarise, Claudia Tagliacozzo e Valeria Valenza | Precede l’inaugurazione “Il Cantico dei Cantici di Marc Chagall” con la Compagnia “Il Ruggiero” »"
   ],
+  "textIt": "Valentina Malgarise, Claudia Tagliacozzo e Valeria Valenza | Precede l’inaugurazione “Il Cantico dei Cantici di Marc Chagall” con la Compagnia “Il Ruggiero”",
   "lat": 44.49612,
   "lon": 11.3479,
   "sourceUrl": "https://culturabologna.it/events/570645"
@@ -70,33 +72,10 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Iconografie vegetali tra sussistenza antica, ricostruzione nazionale e tutela globale | mostra »"
   ],
+  "textIt": "Iconografie vegetali tra sussistenza antica, ricostruzione nazionale e tutela globale | mostra",
   "lat": 44.49287,
   "lon": 11.34366,
   "sourceUrl": "https://culturabologna.it/events/570575"
- },
- {
-  "source": "bologna",
-  "sourceId": "571492",
-  "title": "Carte in Tavola",
-  "category": "conferences",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Via Tartini 1",
-  "address": "Via Tartini 1, Bologna",
-  "start": "2026-09-10",
-  "end": "2026-12-10",
-  "ticketUrl": "https://culturabologna.it/events/571492",
-  "description": "Carte in Tavola : une rencontre à Bologne, du 10 septembre 2026 au 10 décembre 2026.",
-  "body": [
-   "Rendez-vous à l'adresse Via Tartini 1, dans le quartier San Donato - San Vitale, à Bologne. Une rencontre inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « appuntamenti organizzati dall'Archivio Storico Comunale »"
-  ],
-  "lat": 44.5017,
-  "lon": 11.36176,
-  "sourceUrl": "https://culturabologna.it/events/571492"
  },
  {
   "source": "bologna",
@@ -118,6 +97,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Mostra a cura di Laura De Marco »"
   ],
+  "textIt": "Mostra a cura di Laura De Marco",
   "lat": 44.49256,
   "lon": 11.34999,
   "sourceUrl": "https://culturabologna.it/events/569481"
@@ -142,6 +122,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Una trentina di macchine riprodotte fedelmente in legno e altri materiali a partire dai disegni originali del grande genio italiano »"
   ],
+  "textIt": "Una trentina di macchine riprodotte fedelmente in legno e altri materiali a partire dai disegni originali del grande genio italiano",
   "lat": 44.4966,
   "lon": 11.33439,
   "sourceUrl": "https://culturabologna.it/events/566946"
@@ -166,8 +147,9 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Matinée merenda + film | Programma settembre 2026/gennaio 2027 »"
   ],
+  "textIt": "Matinée merenda + film | Programma settembre 2026/gennaio 2027",
   "schedule": [
-   "Dates : le 6 décembre 2026, le 20 décembre 2026, le 10 janvier 2027, le 24 janvier 2027"
+   "Dates : le 20 décembre 2026, le 10 janvier 2027, le 24 janvier 2027"
   ],
   "lat": 44.49975,
   "lon": 11.35049,
@@ -239,6 +221,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Mostra a cura di Luigi Gallo e Elena Rossoni »"
   ],
+  "textIt": "Mostra a cura di Luigi Gallo e Elena Rossoni",
   "lat": 44.49772,
   "lon": 11.35358,
   "sourceUrl": "https://culturabologna.it/events/568178"
@@ -289,6 +272,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra a cura di Ilaria Bignotti e Roberto Borghi »"
   ],
+  "textIt": "mostra a cura di Ilaria Bignotti e Roberto Borghi",
   "lat": 44.5122,
   "lon": 11.35715,
   "sourceUrl": "https://culturabologna.it/events/572867"
@@ -313,6 +297,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
   ],
+  "textIt": "Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27",
   "lat": 44.5083,
   "lon": 11.34628,
   "sourceUrl": "https://culturabologna.it/events/569031"
@@ -337,6 +322,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra | inaugurazione giovedì 15 ottobre 2026 ore 18 »"
   ],
+  "textIt": "mostra | inaugurazione giovedì 15 ottobre 2026 ore 18",
   "lat": 44.50252,
   "lon": 11.3371,
   "sourceUrl": "https://culturabologna.it/events/573435"
@@ -361,6 +347,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra | inaugurazione 16 ottobre 2026 »"
   ],
+  "textIt": "mostra | inaugurazione 16 ottobre 2026",
   "lat": 44.49648,
   "lon": 11.34208,
   "sourceUrl": "https://culturabologna.it/events/575183"
@@ -385,6 +372,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra su alcuni libri appartenuti a Umberto Eco »"
   ],
+  "textIt": "mostra su alcuni libri appartenuti a Umberto Eco",
   "lat": 44.50074,
   "lon": 11.3379,
   "sourceUrl": "https://culturabologna.it/events/575317"
@@ -409,6 +397,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra | inaugurazione giovedì 22 ottobre 2026 ore 18.00 »"
   ],
+  "textIt": "mostra | inaugurazione giovedì 22 ottobre 2026 ore 18.00",
   "lat": 44.50252,
   "lon": 11.3371,
   "sourceUrl": "https://culturabologna.it/events/573438"
@@ -433,6 +422,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Mostra temporanea dedicata alla fotografa Edith Tudor Hart »"
   ],
+  "textIt": "Mostra temporanea dedicata alla fotografa Edith Tudor Hart",
   "lat": 44.49216,
   "lon": 11.34637,
   "sourceUrl": "https://culturabologna.it/events/575378"
@@ -457,6 +447,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Mostra - Prima parte | Inaugurazione sabato 24 ottobre 2026, ore 16.00 »"
   ],
+  "textIt": "Mostra - Prima parte | Inaugurazione sabato 24 ottobre 2026, ore 16.00",
   "lat": 44.49688,
   "lon": 11.35241,
   "sourceUrl": "https://culturabologna.it/events/576724"
@@ -481,6 +472,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2025/2026 »"
   ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2025/2026",
   "lat": 44.4894,
   "lon": 11.31258,
   "sourceUrl": "https://culturabologna.it/events/557185"
@@ -505,6 +497,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « prima grande personale in Italia dell’artista belga David Claerbout »"
   ],
+  "textIt": "prima grande personale in Italia dell’artista belga David Claerbout",
   "lat": 44.50507,
   "lon": 11.29639,
   "sourceUrl": "https://culturabologna.it/events/578285"
@@ -529,6 +522,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « in scena il meglio del repertorio classico dei burattini di scuola bolognese »"
   ],
+  "textIt": "in scena il meglio del repertorio classico dei burattini di scuola bolognese",
   "schedule": [
    "Dates : le 26 décembre 2026, le 6 janvier 2027"
   ],
@@ -556,6 +550,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Quattro appuntamenti con Luigi Gallo per scoprire capolavori, artisti e vicende che hanno segnato la storia dell’arte bolognese »"
   ],
+  "textIt": "Quattro appuntamenti con Luigi Gallo per scoprire capolavori, artisti e vicende che hanno segnato la storia dell’arte bolognese",
   "lat": 44.49772,
   "lon": 11.35358,
   "sourceUrl": "https://culturabologna.it/events/578399"
@@ -603,9 +598,35 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra dedicata a uno dei più grandi maestri del fumetto italiano, nel trentennale della sua scomparsa »"
   ],
+  "textIt": "mostra dedicata a uno dei più grandi maestri del fumetto italiano, nel trentennale della sua scomparsa",
   "lat": 44.49638,
   "lon": 11.34244,
   "sourceUrl": "https://culturabologna.it/events/574446"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "578636",
+  "title": "FIAT LUX! Walter Hertzsch incontra Giorgio Morandi",
+  "category": "expositions",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Via Fondazza 36",
+  "address": "Via Fondazza 36 - Bologna",
+  "start": "2026-11-07",
+  "end": "2027-01-10",
+  "ticketUrl": "https://culturabologna.it/events/578636",
+  "description": "FIAT LUX! Walter Hertzsch incontra Giorgio Morandi : une exposition à Bologne, du 7 novembre 2026 au 10 janvier 2027.",
+  "body": [
+   "Rendez-vous à l'adresse Via Fondazza 36, dans le quartier Santo Stefano, à Bologne. Une exposition inscrite à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « mostra | inaugurazione 6 novembre 2026 ore 17 »"
+  ],
+  "textIt": "mostra | inaugurazione 6 novembre 2026 ore 17",
+  "lat": 44.48932,
+  "lon": 11.35509,
+  "sourceUrl": "https://culturabologna.it/events/578636"
  },
  {
   "source": "bologna",
@@ -627,33 +648,10 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « XVIII edizione del ciclo sui diritti della Fondazione Gramsci Emilia-Romagna »"
   ],
+  "textIt": "XVIII edizione del ciclo sui diritti della Fondazione Gramsci Emilia-Romagna",
   "lat": 44.49571,
   "lon": 11.34891,
   "sourceUrl": "https://culturabologna.it/events/580254"
- },
- {
-  "source": "bologna",
-  "sourceId": "580958",
-  "title": "Sottolebombe - Mostra delle tavole del nuovo libro di Lorenzo Mattotti",
-  "category": "expositions",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Arena del Sole e Teatro delle Moline",
-  "address": "Via dell'Indipendenza, 44, 40121 Bologna BO",
-  "start": "2026-11-21",
-  "end": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/580958",
-  "description": "Sottolebombe - Mostra delle tavole del nuovo libro di Lorenzo Mattotti : une exposition à Bologne, du 21 novembre 2026 au 6 décembre 2026, à Teatro Arena del Sole e Teatro delle Moline.",
-  "body": [
-   "Rendez-vous à Teatro Arena del Sole e Teatro delle Moline (Via dell'Indipendenza, 44), dans le quartier Porto - Saragozza, à Bologne. Une exposition inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
-  ],
-  "lat": 44.49968,
-  "lon": 11.34353,
-  "sourceUrl": "https://culturabologna.it/events/580958"
  },
  {
   "source": "bologna",
@@ -675,6 +673,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « mostra a cura di Francesco Spampinato, nell’ambito delle iniziative per i 55 anni del DAMS di Bologna »"
   ],
+  "textIt": "mostra a cura di Francesco Spampinato, nell’ambito delle iniziative per i 55 anni del DAMS di Bologna",
   "lat": 44.50231,
   "lon": 11.33469,
   "sourceUrl": "https://culturabologna.it/events/580851"
@@ -699,6 +698,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « la mostra della fotografa che esplora il confine instabile tra documentazione e finzione nelle periferie rurali che circondano Linz, in Austria »"
   ],
+  "textIt": "la mostra della fotografa che esplora il confine instabile tra documentazione e finzione nelle periferie rurali che circondano Linz, in Austria",
   "lat": 44.49348,
   "lon": 11.36288,
   "sourceUrl": "https://culturabologna.it/events/581620"
@@ -723,6 +723,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
   ],
+  "textIt": "Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27",
   "lat": 44.5083,
   "lon": 11.34628,
   "sourceUrl": "https://culturabologna.it/events/569051"
@@ -747,6 +748,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Il calcio è ancora della gente? »"
   ],
+  "textIt": "Il calcio è ancora della gente?",
   "lat": 44.50637,
   "lon": 11.34591,
   "sourceUrl": "https://culturabologna.it/events/581876"
@@ -771,6 +773,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
   ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27",
   "lat": 44.49968,
   "lon": 11.34353,
   "sourceUrl": "https://culturabologna.it/events/578689"
@@ -795,57 +798,10 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « i venticinque compleanni della Biblioteca Salaborsa attraverso i manifesti firmati da grandi autrici e autori »"
   ],
+  "textIt": "i venticinque compleanni della Biblioteca Salaborsa attraverso i manifesti firmati da grandi autrici e autori",
   "lat": 44.49463,
   "lon": 11.34193,
   "sourceUrl": "https://culturabologna.it/events/581599"
- },
- {
-  "source": "bologna",
-  "sourceId": "581873",
-  "title": "Lavorare (non) stanca",
-  "category": "cinema",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Via dello Scalo 21 | Via Lodovico Berti 2/7",
-  "address": "Via dello Scalo 21 | Via Lodovico Berti 2/7 - Bologna",
-  "start": "2026-12-01",
-  "end": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/581873",
-  "description": "Lavorare (non) stanca : une projection à Bologne, du 1 décembre 2026 au 5 décembre 2026.",
-  "body": [
-   "Rendez-vous à l'adresse Via dello Scalo 21 | Via Lodovico Berti 2/7, dans le quartier Porto - Saragozza, à Bologne. Une projection inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « festival cinematografico di Associazione Corso Doc »"
-  ],
-  "lat": 44.5024,
-  "lon": 11.33003,
-  "sourceUrl": "https://culturabologna.it/events/581873"
- },
- {
-  "source": "bologna",
-  "sourceId": "569448",
-  "title": "Il giorno in cui mio padre mi ha insegnato ad andare in bicicletta",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Arena del Sole e Teatro delle Moline",
-  "address": "Via dell'Indipendenza, 44 - 40121 Bologna",
-  "start": "2026-12-03",
-  "end": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/569448",
-  "description": "Il giorno in cui mio padre mi ha insegnato ad andare in bicicletta : un spectacle à Bologne, du 3 décembre 2026 au 6 décembre 2026, à Teatro Arena del Sole e Teatro delle Moline.",
-  "body": [
-   "Rendez-vous à Teatro Arena del Sole e Teatro delle Moline (Via dell'Indipendenza, 44), dans le quartier Porto - Saragozza, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
-  ],
-  "lat": 44.49968,
-  "lon": 11.34353,
-  "sourceUrl": "https://culturabologna.it/events/569448"
  },
  {
   "source": "bologna",
@@ -867,243 +823,10 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « La Cineteca di Bologna e la Fondazione Simonetta Puccini mettono in mostra gli scatti inediti realizzati da Giacomo Puccini »"
   ],
+  "textIt": "La Cineteca di Bologna e la Fondazione Simonetta Puccini mettono in mostra gli scatti inediti realizzati da Giacomo Puccini",
   "lat": 44.49414,
   "lon": 11.34381,
   "sourceUrl": "https://culturabologna.it/events/581194"
- },
- {
-  "source": "bologna",
-  "sourceId": "577688",
-  "title": "Strappo alla regola",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Duse",
-  "address": "Via Cartoleria, 42 40124 Bologna",
-  "start": "2026-12-04",
-  "end": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/577688",
-  "description": "Strappo alla regola : un spectacle à Bologne, du 4 décembre 2026 au 6 décembre 2026, à Teatro Duse.",
-  "body": [
-   "Rendez-vous à Teatro Duse (Via Cartoleria, 42), dans le quartier Santo Stefano, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
-  ],
-  "lat": 44.48854,
-  "lon": 11.34823,
-  "sourceUrl": "https://culturabologna.it/events/577688"
- },
- {
-  "source": "bologna",
-  "sourceId": "569450",
-  "title": "Alla meta",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Arena del Sole e Teatro delle Moline",
-  "address": "Via delle Moline, 1 40126 Bologna",
-  "start": "2026-12-04",
-  "end": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/569450",
-  "description": "Alla meta : un spectacle à Bologne, du 4 décembre 2026 au 5 décembre 2026, à Teatro Arena del Sole e Teatro delle Moline.",
-  "body": [
-   "Rendez-vous à Teatro Arena del Sole e Teatro delle Moline (Via delle Moline, 1), dans le quartier Santo Stefano, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
-  ],
-  "lat": 44.49784,
-  "lon": 11.34817,
-  "sourceUrl": "https://culturabologna.it/events/569450"
- },
- {
-  "source": "bologna",
-  "sourceId": "577215",
-  "title": "Diss Gatcha // SOLD OUT",
-  "category": "concerts",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Locomotiv",
-  "address": "Via Sebastiano Serlio, 25/2 - 40128 Bologna",
-  "start": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/577215",
-  "description": "Diss Gatcha // SOLD OUT : un concert à Bologne, le 5 décembre 2026, à Locomotiv.",
-  "body": [
-   "Rendez-vous à Locomotiv (Via Sebastiano Serlio, 25/2), dans le quartier Navile, à Bologne. Un concert inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
-  ],
-  "lat": 44.50811,
-  "lon": 11.35233,
-  "sourceUrl": "https://culturabologna.it/events/577215"
- },
- {
-  "source": "bologna",
-  "sourceId": "569641",
-  "title": "LA PARABOLA DISCENDENTE DI UN PADRE AMBIENTALISTA",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Dehon",
-  "address": "Via Libia, 59 - 40138 Bologna",
-  "start": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/569641",
-  "description": "LA PARABOLA DISCENDENTE DI UN PADRE AMBIENTALISTA : un spectacle à Bologne, le 5 décembre 2026, à Teatro Dehon.",
-  "body": [
-   "Rendez-vous à Teatro Dehon (Via Libia, 59), dans le quartier San Donato - San Vitale, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Teatro Dehon | Stagione 2026-2027 »"
-  ],
-  "lat": 44.49792,
-  "lon": 11.36541,
-  "sourceUrl": "https://culturabologna.it/events/569641"
- },
- {
-  "source": "bologna",
-  "sourceId": "569689",
-  "title": "Âme. Les Farfadais",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Celebrazioni",
-  "address": "Via Saragozza, 234 - Bologna",
-  "start": "2026-12-05",
-  "end": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/569689",
-  "description": "Âme. Les Farfadais : un spectacle à Bologne, du 5 décembre 2026 au 6 décembre 2026, à Teatro Celebrazioni.",
-  "body": [
-   "Rendez-vous à Teatro Celebrazioni (Via Saragozza, 234), dans le quartier Porto - Saragozza, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 »"
-  ],
-  "lat": 44.4894,
-  "lon": 11.31255,
-  "sourceUrl": "https://culturabologna.it/events/569689"
- },
- {
-  "source": "bologna",
-  "sourceId": "569068",
-  "title": "STORIA DI UN ARMADIO",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Testoni Ragazzi",
-  "address": "via Matteotti 16, Bologna",
-  "start": "2026-12-05",
-  "end": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/569068",
-  "description": "STORIA DI UN ARMADIO : un spectacle à Bologne, du 5 décembre 2026 au 6 décembre 2026, à Teatro Testoni Ragazzi.",
-  "body": [
-   "Rendez-vous à Teatro Testoni Ragazzi (via Matteotti 16), dans le quartier Navile, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
-  ],
-  "lat": 44.5083,
-  "lon": 11.34628,
-  "sourceUrl": "https://culturabologna.it/events/569068"
- },
- {
-  "source": "bologna",
-  "sourceId": "581543",
-  "title": "Digging The Culture - scavare nelle storie, ricostruire connessioni",
-  "category": "conferences",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "piazza Nettuno, 3",
-  "address": "piazza Nettuno, 3 Bologna",
-  "start": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/581543",
-  "description": "Digging The Culture - scavare nelle storie, ricostruire connessioni : une rencontre à Bologne, le 5 décembre 2026.",
-  "body": [
-   "Rendez-vous à l'adresse piazza Nettuno, 3, dans le quartier Porto - Saragozza, à Bologne. Une rencontre inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Tavola rotonda di presentazione del Centro di Ricerca sulla Cultura Hip Hop (CRHH) »"
-  ],
-  "lat": 44.49464,
-  "lon": 11.34193,
-  "sourceUrl": "https://culturabologna.it/events/581543"
- },
- {
-  "source": "bologna",
-  "sourceId": "578733",
-  "title": "There’s no waste in Boma | Docufilm di Federico Russo",
-  "category": "cinema",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Via Amilcare Ponchielli, 21",
-  "address": "Via Amilcare Ponchielli, 21, 40141 Bologna BO",
-  "start": "2026-12-05",
-  "ticketUrl": "https://culturabologna.it/events/578733",
-  "description": "There’s no waste in Boma | Docufilm di Federico Russo : une projection à Bologne, le 5 décembre 2026.",
-  "body": [
-   "Rendez-vous à l'adresse Via Amilcare Ponchielli, 21, dans le quartier Savena, à Bologne. Une projection inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « REFUGIA 2026 - Cosa ci muove | Festival di Quartiere »"
-  ],
-  "lat": 44.46356,
-  "lon": 11.37521,
-  "sourceUrl": "https://culturabologna.it/events/578733"
- },
- {
-  "source": "bologna",
-  "sourceId": "569070",
-  "title": "BIANCANEVE",
-  "category": "spectacles",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Teatro Testoni Ragazzi",
-  "address": "via Matteotti 16, Bologna",
-  "start": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/569070",
-  "description": "BIANCANEVE : un spectacle à Bologne, le 6 décembre 2026, à Teatro Testoni Ragazzi.",
-  "body": [
-   "Rendez-vous à Teatro Testoni Ragazzi (via Matteotti 16), dans le quartier Navile, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
-  ],
-  "lat": 44.5083,
-  "lon": 11.34628,
-  "sourceUrl": "https://culturabologna.it/events/569070"
- },
- {
-  "source": "bologna",
-  "sourceId": "580669",
-  "title": "Birdman",
-  "category": "cinema",
-  "city": "Bologne",
-  "country": "Italie",
-  "countryCode": "IT",
-  "timezone": "Europe/Rome",
-  "venue": "Cinema Italia di Castenaso",
-  "address": "Via Garibaldi, 35 - 40054 Budrio (BO), Bologna",
-  "start": "2026-12-06",
-  "ticketUrl": "https://culturabologna.it/events/580669",
-  "description": "Birdman : une projection à Bologne, le 6 décembre 2026, à Cinema Italia di Castenaso.",
-  "body": [
-   "Rendez-vous à Cinema Italia di Castenaso (Via Garibaldi, 35 - 40054 Budrio (BO)), à Bologne. Une projection inscrite à l'agenda culturel officiel de la ville.",
-   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
-   "Présentation de l'organisateur (en italien) : « Rassegna 'Il Cinema A Teatro” in collaborazione con Cinema Italia di Castenaso »"
-  ],
-  "lat": 44.53782,
-  "lon": 11.5369,
-  "sourceUrl": "https://culturabologna.it/events/580669"
  },
  {
   "source": "bologna",
@@ -1124,6 +847,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577875"
@@ -1148,6 +872,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Ebe Stignani | Stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Ebe Stignani | Stagione 2026/2027",
   "schedule": [
    "Dates : le 8 décembre 2026, le 9 décembre 2026, le 10 décembre 2026, le 11 décembre 2026, le 12 décembre 2026, le 12 décembre 2026, le 13 décembre 2026"
   ],
@@ -1174,6 +899,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027",
   "lat": 44.4894,
   "lon": 11.31255,
   "sourceUrl": "https://culturabologna.it/events/578065"
@@ -1198,6 +924,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « un setting luminoso celebra la straordinaria creatività di Andrea Pazienza a 70 anni dalla nascita e a 50 dal 1977 »"
   ],
+  "textIt": "un setting luminoso celebra la straordinaria creatività di Andrea Pazienza a 70 anni dalla nascita e a 50 dal 1977",
   "lat": 44.49627,
   "lon": 11.35067,
   "sourceUrl": "https://culturabologna.it/events/581976"
@@ -1222,6 +949,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « le iconiche Natività in terracotta, un'inedita opera sulla Passione di Cristo, sculture, bronzi e dipinti | Inaugurazione 8 dicembre »"
   ],
+  "textIt": "le iconiche Natività in terracotta, un'inedita opera sulla Passione di Cristo, sculture, bronzi e dipinti | Inaugurazione 8 dicembre",
   "schedule": [
    "Dates : le 8 décembre 2026, le 12 décembre 2026"
   ],
@@ -1248,6 +976,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Dehon | Stagione 2026-2027 »"
   ],
+  "textIt": "Teatro Dehon | Stagione 2026-2027",
   "lat": 44.49792,
   "lon": 11.36541,
   "sourceUrl": "https://culturabologna.it/events/569643"
@@ -1272,6 +1001,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577896"
@@ -1295,9 +1025,34 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Presentazione di Teiko. Territori (gennaio - ottobre 2026) Discutono il numero Maurizio Bergamaschi, Massimo De Angelis e Marina Misaghinejad, assieme ad alcun componenti della redazione di Teiko I territori sono campi di forze attraversati da infrastrutture e migrazioni, guerre e piattaforme, logistica e crisi ecologica, trasformati dal capitale e dalle lotte, dal comando e dalle pratiche che lo interrompono e generano autonomie. Questo numero di Teiko prova a disegnare una cartografia politica attraverso esplorazioni teoriche, analisi di soggetti, ritratti urbani e l’individuazione dei principali vettori della trasformazione. Dalla metropoli alle frontiere, dai data center alle macerie della guerra. Teiko è una rivista indipendente e autoprodotta. Una bussola per orientarsi nel caos sistemico del presente: questa è la sua ambizione, che fin dal nome (un sostantivo giapponese… »"
   ],
+  "textIt": "Presentazione di Teiko. Territori (gennaio - ottobre 2026) Discutono il numero Maurizio Bergamaschi, Massimo De Angelis e Marina Misaghinejad, assieme ad alcun componenti della redazione di Teiko I territori sono campi di forze attraversati da infrastrutture e migrazioni, guerre e piattaforme, logistica e crisi ecologica, trasformati dal capitale e dalle lotte, dal comando e dalle pratiche che lo interrompono e generano autonomie. Questo numero di Teiko prova a disegnare una cartografia politica attraverso esplorazioni teoriche, analisi di soggetti, ritratti urbani e l’individuazione dei principali vettori della trasformazione. Dalla metropoli alle frontiere, dai data center alle macerie della guerra. Teiko è una rivista indipendente e autoprodotta. Una bussola per orientarsi nel caos sistemico del presente: questa è la sua ambizione, che fin dal nome (un sostantivo giapponese traducibile con resistenza, uguale sia al femminile che al maschile) dichiara la propria intenzione di pensare nuove militanze",
   "lat": 44.49878,
   "lon": 11.34942,
   "sourceUrl": "https://culturabologna.it/events/581562"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "582846",
+  "title": "BREVIARIO DI ETICA ARTISTICA",
+  "category": "conferences",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "via San Vitale 69",
+  "address": "via San Vitale 69 Bologna",
+  "start": "2026-12-09",
+  "ticketUrl": "https://culturabologna.it/events/582846",
+  "description": "BREVIARIO DI ETICA ARTISTICA : une rencontre à Bologne, le 9 décembre 2026.",
+  "body": [
+   "Rendez-vous à l'adresse via San Vitale 69, dans le quartier Santo Stefano, à Bologne. Une rencontre inscrite à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « presentazione del libro Breviario di etica artistica. Arte, persone, istituzioni | Atelier Sì - Stagione 2026/2027 »"
+  ],
+  "textIt": "presentazione del libro Breviario di etica artistica. Arte, persone, istituzioni | Atelier Sì - Stagione 2026/2027",
+  "lat": 44.49398,
+  "lon": 11.35507,
+  "sourceUrl": "https://culturabologna.it/events/582846"
  },
  {
   "source": "bologna",
@@ -1319,6 +1074,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « oltre trenta opere tra dipinti, sculture e oggetti d’arte dal Quattrocento al Novecento »"
   ],
+  "textIt": "oltre trenta opere tra dipinti, sculture e oggetti d’arte dal Quattrocento al Novecento",
   "lat": 44.49153,
   "lon": 11.34447,
   "sourceUrl": "https://culturabologna.it/events/582207"
@@ -1342,6 +1098,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/577360"
@@ -1365,6 +1122,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/581164"
@@ -1388,6 +1146,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Dehon | Stagione 2025-2026 »"
   ],
+  "textIt": "Teatro Dehon | Stagione 2025-2026",
   "lat": 44.49792,
   "lon": 11.36541,
   "sourceUrl": "https://culturabologna.it/events/544078"
@@ -1411,6 +1170,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Terzo appuntamento del ciclo “Tre volte Magnus: incontri con un maestro del fumetto” | Nell’ambito della mostra Magnus: eroi e no »"
   ],
+  "textIt": "Terzo appuntamento del ciclo “Tre volte Magnus: incontri con un maestro del fumetto” | Nell’ambito della mostra Magnus: eroi e no",
   "lat": 44.49638,
   "lon": 11.34244,
   "sourceUrl": "https://culturabologna.it/events/580630"
@@ -1435,6 +1195,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Una mostra documentaria e fotografica per i 120 anni dal Nobel (10 dicembre 2026) e dalla morte (16 febbraio 2027) di Giosue Carducci »"
   ],
+  "textIt": "Una mostra documentaria e fotografica per i 120 anni dal Nobel (10 dicembre 2026) e dalla morte (16 febbraio 2027) di Giosue Carducci",
   "lat": 44.488,
   "lon": 11.35692,
   "sourceUrl": "https://culturabologna.it/events/581583"
@@ -1458,6 +1219,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Come l'IA ci sta abituando all'orrore | presentazione del libro di Donatella Della Ratta »"
   ],
+  "textIt": "Come l'IA ci sta abituando all'orrore | presentazione del libro di Donatella Della Ratta",
   "lat": 44.49878,
   "lon": 11.34942,
   "sourceUrl": "https://culturabologna.it/events/582181"
@@ -1481,6 +1243,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Stagione Sinfonica 2026 del Teatro Comunale di Bologna »"
   ],
+  "textIt": "Stagione Sinfonica 2026 del Teatro Comunale di Bologna",
   "lat": 44.49701,
   "lon": 11.34283,
   "sourceUrl": "https://culturabologna.it/events/543889"
@@ -1505,6 +1268,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
   ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27",
   "lat": 44.49968,
   "lon": 11.34353,
   "sourceUrl": "https://culturabologna.it/events/569458"
@@ -1528,6 +1292,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/581175"
@@ -1552,6 +1317,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027",
   "lat": 44.4894,
   "lon": 11.31255,
   "sourceUrl": "https://culturabologna.it/events/569691"
@@ -1576,6 +1342,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/577364"
@@ -1599,6 +1366,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Jolly | Stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Jolly | Stagione 2026/2027",
   "lat": 44.39683,
   "lon": 11.58911,
   "sourceUrl": "https://culturabologna.it/events/577825"
@@ -1623,6 +1391,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577898"
@@ -1646,6 +1415,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Donne con disabilità: altre narrazioni e pratiche di autodeterminazione | I Fiori Blu festival IX edizione Gruppo Elettrogeno »"
   ],
+  "textIt": "Donne con disabilità: altre narrazioni e pratiche di autodeterminazione | I Fiori Blu festival IX edizione Gruppo Elettrogeno",
   "lat": 44.48856,
   "lon": 11.35562,
   "sourceUrl": "https://culturabologna.it/events/582014"
@@ -1669,6 +1439,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Gli amori difficili di Italo Calvino Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027 »"
   ],
+  "textIt": "Gli amori difficili di Italo Calvino Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027",
   "lat": 44.66454,
   "lon": 11.13385,
   "sourceUrl": "https://culturabologna.it/events/579262"
@@ -1692,6 +1463,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Palazzo Minerva | Stagione 2026/2027 »"
   ],
+  "textIt": "Palazzo Minerva | Stagione 2026/2027",
   "lat": 44.62303,
   "lon": 11.48896,
   "sourceUrl": "https://culturabologna.it/events/580447"
@@ -1715,6 +1487,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/580815"
@@ -1739,6 +1512,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
   ],
+  "textIt": "Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27",
   "schedule": [
    "Dates : le 12 décembre 2026, le 17 décembre 2026"
   ],
@@ -1765,6 +1539,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Dehon | Stagione 2026-2027 »"
   ],
+  "textIt": "Teatro Dehon | Stagione 2026-2027",
   "lat": 44.49792,
   "lon": 11.36541,
   "sourceUrl": "https://culturabologna.it/events/569647"
@@ -1788,6 +1563,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/580245"
@@ -1812,6 +1588,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Dehon | Stagione 2026-2027 »"
   ],
+  "textIt": "Teatro Dehon | Stagione 2026-2027",
   "lat": 44.49792,
   "lon": 11.36541,
   "sourceUrl": "https://culturabologna.it/events/569651"
@@ -1835,6 +1612,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27 »"
   ],
+  "textIt": "Teatro Testoni Ragazzi. Dove lo sguardo si allarga | Stagione 2026/27",
   "lat": 44.5083,
   "lon": 11.34628,
   "sourceUrl": "https://culturabologna.it/events/569073"
@@ -1858,6 +1636,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/579884"
@@ -1881,6 +1660,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Palazzo Pepoli in Musica | Bologna Festival 2026 - La Musica risplende »"
   ],
+  "textIt": "Palazzo Pepoli in Musica | Bologna Festival 2026 - La Musica risplende",
   "lat": 44.492,
   "lon": 11.3464,
   "sourceUrl": "https://culturabologna.it/events/552062"
@@ -1904,9 +1684,58 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577219"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "577900",
+  "title": "L’Amante",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Duse",
+  "address": "Via Cartoleria, 42 40124 Bologna",
+  "start": "2026-12-14",
+  "ticketUrl": "https://culturabologna.it/events/577900",
+  "description": "L’Amante : un spectacle à Bologne, le 14 décembre 2026, à Teatro Duse.",
+  "body": [
+   "Rendez-vous à Teatro Duse (Via Cartoleria, 42), dans le quartier Santo Stefano, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
+  ],
+  "textIt": "Teatro Duse stagione 2026/2027",
+  "lat": 44.48854,
+  "lon": 11.34823,
+  "sourceUrl": "https://culturabologna.it/events/577900"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "577367",
+  "title": "Alessandro Cattelan | Benvenuto nell’AI!",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro EuropAuditorium",
+  "address": "Piazza Costituzione, 4 - Bologna",
+  "start": "2026-12-14",
+  "ticketUrl": "https://culturabologna.it/events/577367",
+  "description": "Alessandro Cattelan | Benvenuto nell’AI! : un spectacle à Bologne, le 14 décembre 2026, à Teatro EuropAuditorium.",
+  "body": [
+   "Rendez-vous à Teatro EuropAuditorium (Piazza Costituzione, 4), dans le quartier San Donato - San Vitale, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro EuropAuditorium stagione 2026/2027 »"
+  ],
+  "textIt": "Teatro EuropAuditorium stagione 2026/2027",
+  "lat": 44.51208,
+  "lon": 11.36257,
+  "sourceUrl": "https://culturabologna.it/events/577367"
  },
  {
   "source": "bologna",
@@ -1927,6 +1756,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Agenda 2030 | LabOratorio di San Filippo Neri settembre-dicembre 2026 - Fuori programma »"
   ],
+  "textIt": "Agenda 2030 | LabOratorio di San Filippo Neri settembre-dicembre 2026 - Fuori programma",
   "lat": 44.49658,
   "lon": 11.34218,
   "sourceUrl": "https://culturabologna.it/events/580293"
@@ -1950,9 +1780,35 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Balletto in due atti tratto dal testo originale di Giambattista Basile | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Balletto in due atti tratto dal testo originale di Giambattista Basile | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577902"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "569462",
+  "title": "Taci, anzi parla. Diario di una femminista 1972-1977",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Arena del Sole e Teatro delle Moline",
+  "address": "Via dell'Indipendenza, 44 - 40121 Bologna",
+  "start": "2026-12-16",
+  "end": "2026-12-20",
+  "ticketUrl": "https://culturabologna.it/events/569462",
+  "description": "Taci, anzi parla. Diario di una femminista 1972-1977 : un spectacle à Bologne, du 16 décembre 2026 au 20 décembre 2026, à Teatro Arena del Sole e Teatro delle Moline.",
+  "body": [
+   "Rendez-vous à Teatro Arena del Sole e Teatro delle Moline (Via dell'Indipendenza, 44), dans le quartier Porto - Saragozza, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
+  ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27",
+  "lat": 44.49968,
+  "lon": 11.34353,
+  "sourceUrl": "https://culturabologna.it/events/569462"
  },
  {
   "source": "bologna",
@@ -1973,6 +1829,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577224"
@@ -1996,6 +1853,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027",
   "lat": 44.4894,
   "lon": 11.31255,
   "sourceUrl": "https://culturabologna.it/events/569693"
@@ -2019,6 +1877,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Serata in ricordo del maestro Francesco Guccini | I Martedì di San Domenico eccezionalmente di mercoledì »"
   ],
+  "textIt": "Serata in ricordo del maestro Francesco Guccini | I Martedì di San Domenico eccezionalmente di mercoledì",
   "lat": 44.48966,
   "lon": 11.34397,
   "sourceUrl": "https://culturabologna.it/events/582593"
@@ -2042,9 +1901,83 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatri di Vita | stagione settembre - dicembre »"
   ],
+  "textIt": "Teatri di Vita | stagione settembre - dicembre",
   "lat": 44.5135,
   "lon": 11.28665,
   "sourceUrl": "https://culturabologna.it/events/578588"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "579906",
+  "title": "Breaking Brecht – Sing’n’Song Cabaret",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Duse",
+  "address": "Via Cartoleria, 42 40124 Bologna",
+  "start": "2026-12-17",
+  "ticketUrl": "https://culturabologna.it/events/579906",
+  "description": "Breaking Brecht – Sing’n’Song Cabaret : un spectacle à Bologne, le 17 décembre 2026, à Teatro Duse.",
+  "body": [
+   "Rendez-vous à Teatro Duse (Via Cartoleria, 42), dans le quartier Santo Stefano, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
+  ],
+  "textIt": "Teatro Duse stagione 2026/2027",
+  "lat": 44.48854,
+  "lon": 11.34823,
+  "sourceUrl": "https://culturabologna.it/events/579906"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "569464",
+  "title": "Faust",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Arena del Sole e Teatro delle Moline",
+  "address": "Via dell'Indipendenza, 44 - 40121 Bologna",
+  "start": "2026-12-18",
+  "end": "2026-12-19",
+  "ticketUrl": "https://culturabologna.it/events/569464",
+  "description": "Faust : un spectacle à Bologne, du 18 décembre 2026 au 19 décembre 2026, à Teatro Arena del Sole e Teatro delle Moline.",
+  "body": [
+   "Rendez-vous à Teatro Arena del Sole e Teatro delle Moline (Via dell'Indipendenza, 44), dans le quartier Porto - Saragozza, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 »"
+  ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27",
+  "lat": 44.49968,
+  "lon": 11.34353,
+  "sourceUrl": "https://culturabologna.it/events/569464"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "577830",
+  "title": "Via Mondo ventnov",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Jolly",
+  "address": "Via Matteotti 99, 40024, Castel San Pietro Terme (BO), Bologna",
+  "start": "2026-12-18",
+  "ticketUrl": "https://culturabologna.it/events/577830",
+  "description": "Via Mondo ventnov : un spectacle à Bologne, le 18 décembre 2026, à Teatro Jolly.",
+  "body": [
+   "Rendez-vous à Teatro Jolly (Via Matteotti 99, 40024, Castel San Pietro Terme (BO)), à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro Jolly | Stagione 2026/2027 »"
+  ],
+  "textIt": "Teatro Jolly | Stagione 2026/2027",
+  "lat": 44.39683,
+  "lon": 11.58911,
+  "sourceUrl": "https://culturabologna.it/events/577830"
  },
  {
   "source": "bologna",
@@ -2065,9 +1998,35 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « una serata tra cinema e giornalismo dal vivo al Cinema Lumière »"
   ],
+  "textIt": "una serata tra cinema e giornalismo dal vivo al Cinema Lumière",
   "lat": 44.50231,
   "lon": 11.33469,
   "sourceUrl": "https://culturabologna.it/events/582293"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "552127",
+  "title": "Fratello Sole, Sorella Luna",
+  "category": "spectacles",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Celebrazioni",
+  "address": "Via Saragozza, 234 - Bologna",
+  "start": "2026-12-18",
+  "end": "2026-12-20",
+  "ticketUrl": "https://culturabologna.it/events/552127",
+  "description": "Fratello Sole, Sorella Luna : un spectacle à Bologne, du 18 décembre 2026 au 20 décembre 2026, à Teatro Celebrazioni.",
+  "body": [
+   "Rendez-vous à Teatro Celebrazioni (Via Saragozza, 234), dans le quartier Porto - Saragozza, à Bologne. Un spectacle inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2025/2026 »"
+  ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2025/2026",
+  "lat": 44.4894,
+  "lon": 11.31255,
+  "sourceUrl": "https://culturabologna.it/events/552127"
  },
  {
   "source": "bologna",
@@ -2088,6 +2047,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577237"
@@ -2112,9 +2072,34 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Disney Concerts | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Disney Concerts | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/577349"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "582853",
+  "title": "ALBERTO CASSANI / Adrenalina",
+  "category": "conferences",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "via San Vitale 69",
+  "address": "via San Vitale 69 Bologna",
+  "start": "2026-12-18",
+  "ticketUrl": "https://culturabologna.it/events/582853",
+  "description": "ALBERTO CASSANI / Adrenalina : une rencontre à Bologne, le 18 décembre 2026.",
+  "body": [
+   "Rendez-vous à l'adresse via San Vitale 69, dans le quartier Santo Stefano, à Bologne. Une rencontre inscrite à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « presentazione del libro Adrenalina, il nuovo romanzo di Alberto Cassani | Atelier Sì - Stagione 2026/2027 »"
+  ],
+  "textIt": "presentazione del libro Adrenalina, il nuovo romanzo di Alberto Cassani | Atelier Sì - Stagione 2026/2027",
+  "lat": 44.49398,
+  "lon": 11.35507,
+  "sourceUrl": "https://culturabologna.it/events/582853"
  },
  {
   "source": "bologna",
@@ -2135,6 +2120,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577246"
@@ -2159,6 +2145,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Atelier Sì - Stagione 2026/2027 »"
   ],
+  "textIt": "Atelier Sì - Stagione 2026/2027",
   "lat": 44.49403,
   "lon": 11.35498,
   "sourceUrl": "https://culturabologna.it/events/580266"
@@ -2182,6 +2169,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 -EVENTO OSPITE »"
   ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 -EVENTO OSPITE",
   "lat": 44.49968,
   "lon": 11.34353,
   "sourceUrl": "https://culturabologna.it/events/581122"
@@ -2205,6 +2193,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 -EVENTO OSPITE »"
   ],
+  "textIt": "Opera aperta. Teatro Arena del Sole e Teatro delle Moline | Stagione 2026/27 -EVENTO OSPITE",
   "lat": 44.49968,
   "lon": 11.34353,
   "sourceUrl": "https://culturabologna.it/events/581126"
@@ -2228,6 +2217,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/579940"
@@ -2251,6 +2241,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « balletto in due atti su musica di Pëtr Il’ič Čajkovskij | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "balletto in due atti su musica di Pëtr Il’ič Čajkovskij | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/579948"
@@ -2275,6 +2266,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Concerto di fine anno dell'Orchestra Senzaspine | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Concerto di fine anno dell'Orchestra Senzaspine | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577904"
@@ -2298,6 +2290,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Giuseppe Giacobazzi, Andrea Vasumi e i Masa | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Giuseppe Giacobazzi, Andrea Vasumi e i Masa | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/577369"
@@ -2321,6 +2314,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « The piano Odyssey – One Hundred years in one night | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "The piano Odyssey – One Hundred years in one night | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/577879"
@@ -2344,6 +2338,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Stagione Sinfonica 2026 del Teatro Comunale di Bologna »"
   ],
+  "textIt": "Stagione Sinfonica 2026 del Teatro Comunale di Bologna",
   "lat": 44.49701,
   "lon": 11.34283,
   "sourceUrl": "https://culturabologna.it/events/543895"
@@ -2367,6 +2362,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/582465"
@@ -2390,6 +2386,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Concerto di Capodanno 2027 della Filarmonica del Teatro Comunale di Bologna »"
   ],
+  "textIt": "Concerto di Capodanno 2027 della Filarmonica del Teatro Comunale di Bologna",
   "lat": 44.49721,
   "lon": 11.34251,
   "sourceUrl": "https://culturabologna.it/events/582584"
@@ -2413,6 +2410,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/579952"
@@ -2436,6 +2434,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Il grande tributo a Fabrizio De André | Teatro Duse stagione 2026/2027 - Fuori cartellone »"
   ],
+  "textIt": "Il grande tributo a Fabrizio De André | Teatro Duse stagione 2026/2027 - Fuori cartellone",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/579957"
@@ -2460,6 +2459,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Il Musical | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Il Musical | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/577691"
@@ -2484,6 +2484,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Giovanni Scifoni e Lorella Cuccarini | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Giovanni Scifoni e Lorella Cuccarini | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/580604"
@@ -2507,6 +2508,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 | EVENTO OSPITE »"
   ],
+  "textIt": "Teatro Celebrazioni. Ti porta dove vuoi tu - Stagione 2026/2027 | EVENTO OSPITE",
   "lat": 44.4894,
   "lon": 11.31255,
   "sourceUrl": "https://culturabologna.it/events/574298"
@@ -2530,6 +2532,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/579890"
@@ -2553,6 +2556,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Stagione Sinfonica 2027 del Teatro Comunale di Bologna »"
   ],
+  "textIt": "Stagione Sinfonica 2027 del Teatro Comunale di Bologna",
   "lat": 44.49721,
   "lon": 11.34251,
   "sourceUrl": "https://culturabologna.it/events/581518"
@@ -2576,6 +2580,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « di e con Paolo Ruffini | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "di e con Paolo Ruffini | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/580614"
@@ -2599,6 +2604,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Viaggio tra le canzoni di Battisti e Mogol | Teatro Duse stagione 2026/2027 - Fuori cartellone »"
   ],
+  "textIt": "Viaggio tra le canzoni di Battisti e Mogol | Teatro Duse stagione 2026/2027 - Fuori cartellone",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580406"
@@ -2622,6 +2628,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Tributo a Giorgio Gaber | Teatro Duse stagione 2026/2027 - Fuori cartellone »"
   ],
+  "textIt": "Tributo a Giorgio Gaber | Teatro Duse stagione 2026/2027 - Fuori cartellone",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580410"
@@ -2645,6 +2652,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577400"
@@ -2668,6 +2676,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/580591"
@@ -2691,6 +2700,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Locomotiv | Eventi stagione 2026/27 »"
   ],
+  "textIt": "Locomotiv | Eventi stagione 2026/27",
   "lat": 44.50811,
   "lon": 11.35233,
   "sourceUrl": "https://culturabologna.it/events/577403"
@@ -2714,6 +2724,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Tributo a Michael Jackson | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Tributo a Michael Jackson | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580416"
@@ -2737,6 +2748,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « balletto in due atti su musica di Pëtr Il’ič Čajkovskij | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "balletto in due atti su musica di Pëtr Il’ič Čajkovskij | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580419"
@@ -2760,9 +2772,34 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Le tecniche di comunicazione che hanno cambiato la nostra vita | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Le tecniche di comunicazione che hanno cambiato la nostra vita | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580477"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "580479",
+  "title": "Sergio Caputo Trio",
+  "category": "concerts",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Teatro Duse",
+  "address": "Via Cartoleria, 42 40124 Bologna",
+  "start": "2027-01-21",
+  "ticketUrl": "https://culturabologna.it/events/580479",
+  "description": "Sergio Caputo Trio : un concert à Bologne, le 21 janvier 2027, à Teatro Duse.",
+  "body": [
+   "Rendez-vous à Teatro Duse (Via Cartoleria, 42), dans le quartier Santo Stefano, à Bologne. Un concert inscrit à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Teatro Duse stagione 2026/2027 »"
+  ],
+  "textIt": "Teatro Duse stagione 2026/2027",
+  "lat": 44.48854,
+  "lon": 11.34823,
+  "sourceUrl": "https://culturabologna.it/events/580479"
  },
  {
   "source": "bologna",
@@ -2784,6 +2821,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Tragedia lirica in due atti | Stagione Opera 2027 del Teatro Comunale di Bologna »"
   ],
+  "textIt": "Tragedia lirica in due atti | Stagione Opera 2027 del Teatro Comunale di Bologna",
   "schedule": [
    "Dates : le 22 janvier 2027, le 24 janvier 2027"
   ],
@@ -2811,6 +2849,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Avannotti, sole Blu e la storia della giovane Saracinesca | Teatro Duse stagione 2026/2027 »"
   ],
+  "textIt": "Avannotti, sole Blu e la storia della giovane Saracinesca | Teatro Duse stagione 2026/2027",
   "lat": 44.48854,
   "lon": 11.34823,
   "sourceUrl": "https://culturabologna.it/events/580484"
@@ -2834,6 +2873,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « E poi scegliere con cura le parole Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027 »"
   ],
+  "textIt": "E poi scegliere con cura le parole Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027",
   "lat": 44.66454,
   "lon": 11.13385,
   "sourceUrl": "https://culturabologna.it/events/579342"
@@ -2857,6 +2897,7 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « Cook La Buona Novella – Anteprima tour 2027 | Teatro EuropAuditorium stagione 2026/2027 »"
   ],
+  "textIt": "Cook La Buona Novella – Anteprima tour 2027 | Teatro EuropAuditorium stagione 2026/2027",
   "lat": 44.51208,
   "lon": 11.36257,
   "sourceUrl": "https://culturabologna.it/events/580788"
@@ -2880,8 +2921,33 @@
    "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
    "Présentation de l'organisateur (en italien) : « I mezzalira Panni sporchi fritti in casa Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027 »"
   ],
+  "textIt": "I mezzalira Panni sporchi fritti in casa Teatro Bibiena, Sant’Agata Bolognese Stagione 2026-2027",
   "lat": 44.66454,
   "lon": 11.13385,
   "sourceUrl": "https://culturabologna.it/events/579356"
+ },
+ {
+  "source": "bologna",
+  "sourceId": "571723",
+  "title": "Buster Keaton: Cineconcerto",
+  "category": "cinema",
+  "city": "Bologne",
+  "country": "Italie",
+  "countryCode": "IT",
+  "timezone": "Europe/Rome",
+  "venue": "Piazza del Popolo, 1 40033 Casalecchio di Reno",
+  "address": "Piazza del Popolo, 1 40033 Casalecchio di Reno, Bologna",
+  "start": "2027-04-05",
+  "ticketUrl": "https://culturabologna.it/events/571723",
+  "description": "Buster Keaton: Cineconcerto : une projection à Bologne, le 5 avril 2027.",
+  "body": [
+   "Rendez-vous à l'adresse Piazza del Popolo, 1 40033 Casalecchio di Reno, à Bologne. Une projection inscrite à l'agenda culturel officiel de la ville.",
+   "Les horaires, les tarifs et les conditions de réservation sont indiqués sur la page officielle de l'événement : vérifiez-les avant de vous déplacer.",
+   "Présentation de l'organisateur (en italien) : « Caro teatro, ti scrivo....| Stagione 2026-2027 »"
+  ],
+  "textIt": "Caro teatro, ti scrivo....| Stagione 2026-2027",
+  "lat": 44.47825,
+  "lon": 11.27738,
+  "sourceUrl": "https://culturabologna.it/events/571723"
  }
 ]
