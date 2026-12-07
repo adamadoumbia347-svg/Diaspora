@@ -1198,8 +1198,9 @@
     "venue": "Stadio San Siro (Giuseppe Meazza)",
     "address": "Piazzale Angelo Moratti, 20151 Milan",
     "start": "2027-07-05",
-    "end": "2027-07-06",
-    "description": "U2 se produit les 5 et 6 juillet 2027 au stade San Siro de Milan, avec Wolf Alice en invité, sous l'organisation de Live Nation Italia.",
+    "end": "2027-07-09",
+    "schedule": ["Lundi 5 juillet 2027", "Mardi 6 juillet 2027", "Vendredi 9 juillet 2027"],
+    "description": "U2 se produit trois soirs au stade San Siro de Milan, les 5, 6 et 9 juillet 2027, avec Wolf Alice en invité, dans le cadre de sa tournée mondiale The Greatest Show on Earth.",
     "ticketUrl": "https://www.ticketone.it/event/u2-stadio-san-siro-22374097/"
   },
   {
@@ -1493,5 +1494,181 @@
       "Triangle des Bermudes"
     ],
     "description": "Le groupe Triangle des Bermudes, révélation du rap français, joue au Stade de France le samedi 26 août 2028. Horaires et tarifs : voir la billetterie officielle du Stade de France."
+  },
+  {
+    "title": "Karol G au Stade San Siro",
+    "category": "concerts",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-07-24",
+    "ticketUrl": "https://www.ticketone.it/",
+    "performers": [
+      "Karol G"
+    ],
+    "description": "La star colombienne du reggaeton Karol G pose son Viajando Por El Mundo Tropitour au stade San Siro de Milan le samedi 24 juillet 2027. Horaires et tarifs : voir la billetterie officielle."
+  },
+  {
+    "title": "AC Milan – Sunderland, Ligue Europa",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2026-12-10T21:00:00+01:00",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit Sunderland à San Siro pour la 6e journée de la phase de ligue de la Ligue Europa. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Inter – Torino, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2026-12-13T15:00:00+01:00",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter Milan accueille le Torino à San Siro pour la 15e journée de Serie A. Coup d'envoi à 15 h."
+  },
+  {
+    "title": "AC Milan – Como, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2026-12-19T18:00:00+01:00",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "Derby lombard à San Siro : l'AC Milan reçoit Côme pour la 16e journée de Serie A. Coup d'envoi à 18 h."
+  },
+  {
+    "title": "Inter – Lazio, finale de la Supercoppa Italiana",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2026-12-22T21:00:00+01:00",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "La finale de la Supercoppa Italiana oppose l'Inter Milan à la Lazio Rome au stade San Siro. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Inter – Sassuolo, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-03T12:30:00+01:00",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter Milan reçoit Sassuolo à San Siro pour la 17e journée de Serie A. Coup d'envoi à 12 h 30."
+  },
+  {
+    "title": "AC Milan – Fiorentina, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-05T20:45:00+01:00",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan accueille la Fiorentina à San Siro pour la 18e journée de Serie A. Coup d'envoi à 20 h 45."
+  },
+  {
+    "title": "Inter – Juventus, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-10T20:45:00+01:00",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "Le « Derby d'Italia » : l'Inter Milan reçoit la Juventus à San Siro pour la 19e journée de Serie A. Coup d'envoi à 20 h 45."
+  },
+  {
+    "title": "AC Milan – Monza, Coupe d'Italie",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-13T21:00:00+01:00",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "Huitième de finale de la Coupe d'Italie à San Siro entre l'AC Milan et Monza. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Inter – Liverpool, Ligue des champions",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-19T21:00:00+01:00",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "Grande affiche européenne à San Siro : l'Inter Milan reçoit Liverpool pour la 7e journée de la phase de ligue de la Ligue des champions. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "AC Milan – Ararat-Armenia, Ligue Europa",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-28T21:00:00+01:00",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit l'Ararat-Armenia à San Siro pour la 8e et dernière journée de la phase de ligue de la Ligue Europa. Coup d'envoi à 21 h."
   }
 ]

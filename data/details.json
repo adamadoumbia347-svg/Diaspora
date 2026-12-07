@@ -314,6 +314,12 @@
     }
   },
   "venues": {
+    "Stadio San Siro (Giuseppe Meazza)": {
+      "about": "Inauguré en 1926, le stade San Siro, officiellement Stadio Giuseppe Meazza, est l'enceinte que se partagent l'Inter Milan et l'AC Milan. C'est le plus grand stade d'Italie et l'une des scènes de concerts les plus prisées d'Europe.",
+      "capacity": "Environ 75 000 places",
+      "opened": "1926",
+      "transit": "Métro ligne M5, station San Siro Stadio ; tram 16, arrêt Piazzale Axum"
+    },
     "Stade de France": {
       "about": "Construit pour la Coupe du monde de football 1998 à Saint-Denis, aux portes de Paris, le Stade de France est le plus grand stade du pays. Il accueille les matchs des équipes de France de football et de rugby, la finale du Top 14, la finale de la Coupe de France et les plus grands concerts.",
       "capacity": "Environ 80 000 places, jusqu'à 90 000 en concert",
