@@ -89,6 +89,10 @@ const events = [...manualEvents, ...apiEvents].map((e) => {
 }).filter(Boolean).sort((a, b) => a.startDate - b.startDate);
 
 const upcoming = events.filter((e) => !e.past && !e.stale);
+// Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
+const cityCatSet = new Set(upcoming.map((e) => `${e.citySlug}/${e.category}`));
+const hasCityCat = (e) => cityCatSet.has(`${e.citySlug}/${e.category}`);
+const cityCatHref = (e) => (hasCityCat(e) ? `/ville/${e.citySlug}/${e.category}/` : `/ville/${e.citySlug}/`);
 const cities = [...new Map(events.map((e) => [e.citySlug, { slug: e.citySlug, name: e.city, country: e.country }])).values()]
   .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
@@ -175,13 +179,13 @@ function layout({ title, description, pathname, body, jsonLd = [], noindex = fal
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
+<title>${esc(fitTitle(title))}</title>
+<meta name="description" content="${esc(clipText(description, 158))}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${abs(pathname)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(config.name)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
+<meta property="og:title" content="${esc(fitTitle(title))}">
+<meta property="og:description" content="${esc(clipText(description, 200))}">
 <meta property="og:url" content="${abs(pathname)}">
 <meta property="og:locale" content="${T.locale}">
 ${alts ? Object.entries(alts).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${abs(u)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(alts.fr)}">` : ''}
@@ -314,7 +318,7 @@ function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
-    <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
+    <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
@@ -350,6 +354,33 @@ const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const lower = (str) => str.charAt(0).toLowerCase() + str.slice(1);
 // Titre de page : on retire la marque quand le titre dépasserait ~65 caractères.
 const pageTitle = (text) => (text.length + config.name.length + 3 <= 65 ? `${text} | ${config.name}` : text);
+// Coupe un texte à la limite affichée par Google (titre ~60 caractères, description ~155), sur un mot entier.
+const clipText = (text, max) => {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  return t.length <= max ? t : `${t.slice(0, max - 1).replace(/[\s,;:.—-]+\S*$/, '')}…`;
+};
+// Titre trop long pour Google : on retire d'abord la marque, puis la précision finale (« (décembre 2026) », « , 21 febbraio 2027 »), puis on coupe.
+const fitTitle = (t) => {
+  if (t.length <= 65) return t;
+  const steps = [(x) => x.replace(new RegExp(` \\| ${config.name}$`), ''), (x) => x.replace(/\s*\([^()]*\)$/, ''), (x) => (/ [–—] /.test(x) ? x.replace(/,\s[^,–—]+$/, '') : x)];
+  let out = t;
+  for (const step of steps) {
+    out = step(out);
+    if (out.length <= 65) return out;
+  }
+  return clipText(out, 65);
+};
+// Titre d'une fiche : « Titre — Ville, date | Allonsy », raccourci par étapes pour rester sous 65 caractères.
+const eventTitle = (e) => {
+  const place = e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : e.city;
+  const date = fmtDate(e, DAY);
+  const tries = [
+    pageTitle(`${e.title} — ${place ? `${place}, ` : ''}${date}`),
+    place ? `${e.title} — ${place}` : '',
+    `${clipText(e.title, 64 - (place ? place.length + 3 : 0))}${place ? ` — ${place}` : ''}`,
+  ].filter(Boolean);
+  return tries.find((t) => t.length <= 65) || tries[tries.length - 1];
+};
 const uniq = (list) => [...new Set(list)];
 const joinFr = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0] || '');
 // Phrase de date : « a lieu le samedi 3 juillet 2027 à 20:00 » ou « se déroule du 9 au 20 décembre 2026 ».
@@ -636,7 +667,7 @@ fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true }
 
 // Accueil
 write('/', layout({
-  title: `${config.name} — Concerts, sport, cinéma, spectacles : tous les événements`,
+  title: `${config.name} — Agenda des concerts, spectacles et sorties`,
   description: config.description,
   pathname: '/',
   jsonLd: [
@@ -675,7 +706,7 @@ write('/', layout({
 </ul>
 <section class="duo">
   ${dayPick ? `<a class="today" href="${dayPick.url}">
-    <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
+    <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="${esc(dayPick.title)}" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
     <div class="today-body">
       <p class="eyebrow">L'événement du jour</p>
       <h2>${esc(dayPick.title)}</h2>
@@ -1345,20 +1376,20 @@ for (const e of events) {
   const shareText = encodeURIComponent(`${e.title} — ${abs(e.url)}`);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
-    title: pageTitle(`${e.title} — ${e.title.includes(e.city) ? '' : `${e.city}, `}${fmtDate(e, DAY)}`),
-    description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true)}. ${e.description}`.slice(0, 300),
+    title: eventTitle(e),
+    description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true).replace(/^./, (x) => x.toUpperCase())}. ${(e.description || '').length >= 40 ? e.description : (e.body || [])[0] || e.description || ''}`,
     pathname: e.url,
     noindex: !!e.demo || e.past || e.stale,
-    breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, { name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }, { name: e.title, url: e.url }],
+    breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, ...(hasCityCat(e) ? [{ name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }] : []), { name: e.title, url: e.url }],
     jsonLd: e.demo ? [] : [eventLd(e)],
     image: e.image,
     body: `<article class="event">
-  <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
-  ${e.stale ? `<p class="notice">Cet événement n'apparaît plus dans l'agenda de sa source&nbsp;: il a pu être annulé, reporté ou complet. Vérifiez auprès de l'organisateur avant de vous déplacer, ou voyez <a href="/ville/${e.citySlug}/${e.category}/">les prochains événements à ${esc(e.city)}</a>.</p>` : ''}
+  ${e.stale ? `<p class="notice">Cet événement n'apparaît plus dans l'agenda de sa source&nbsp;: il a pu être annulé, reporté ou complet. Vérifiez auprès de l'organisateur avant de vous déplacer, ou voyez <a href="${cityCatHref(e)}">les prochains événements à ${esc(e.city)}</a>.</p>` : ''}
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
   ${e.past ? `<div class="ended" role="status"><p class="ended-t"><span class="ended-badge">Terminé</span> Cet événement ${esc(whenSentence(e))}.</p>
-  ${nextEd ? `<p>Prochaine édition ou date à venir&nbsp;: <a class="btn" href="${nextEd.url}">${esc(nextEd.title)} — ${esc(lower(when(nextEd)))}</a></p>` : `<p>Voir les prochains événements&nbsp;: <a href="/ville/${e.citySlug}/${e.category}/">${esc(catBySlug[e.category].name)} à ${esc(e.city)}</a> · <a href="/ville/${e.citySlug}/">tout l'agenda de ${esc(e.city)}</a></p>`}
+  ${nextEd ? `<p>Prochaine édition ou date à venir&nbsp;: <a class="btn" href="${nextEd.url}">${esc(nextEd.title)} — ${esc(lower(when(nextEd)))}</a></p>` : `<p>Voir les prochains événements&nbsp;: ${hasCityCat(e) ? `<a href="${cityCatHref(e)}">${esc(catBySlug[e.category].name)} à ${esc(e.city)}</a> · ` : ''}<a href="/ville/${e.citySlug}/">tout l'agenda de ${esc(e.city)}</a></p>`}
   </div>` : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
@@ -1470,7 +1501,7 @@ ${tipsHtml(config.categories.map((c) => `${c.name} : ${c.intro}`))}
 }));
 
 write('/contact/', layout({
-  title: `Contact | ${config.name}`,
+  title: `Contacter ${config.name} : questions, partenariats, événements`,
   description: `Contacter ${config.name} : signaler une erreur sur une fiche, suggérer un événement ou une ville, demander le retrait d'une photo.`,
   pathname: '/contact/',
   breadcrumbs: [{ name: 'Contact', url: '/contact/' }],
@@ -1616,7 +1647,7 @@ if (guides.length) {
   };
   const cardL = (e, lang) => `<article class="card" data-until="${e.until}">
   <a href="${lang === 'it' ? UI.it.eventUrl(e.slug) : e.url}" class="card-link"${lang === 'it' ? '' : ' hreflang="fr"'}>
-    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
+    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
     <div class="card-body">
       <p class="card-meta">${esc(UI[lang].cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</p>
       <h3>${esc(e.title)}</h3>
@@ -1805,13 +1836,17 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
       const ld = { ...eventLd(e), url: abs(url), inLanguage: 'it' };
       write(url, layout({
         lang, pathname: url,
-        title: pageTitle(`${e.title} – ${ital(e)}, ${multiDay(e) ? 'fino al ' : ''}${fIt(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`),
+        title: ((full) => {
+          if (full.length <= 65) return full;
+          const tail = ` – ${e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : `${ital(e)}, `}${fIt(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
+          return `${clipText(e.title, 65 - tail.length)}${tail}`;
+        })(pageTitle(`${e.title} – ${ital(e)}, ${multiDay(e) ? 'fino al ' : ''}${fIt(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Biglietti, orari e indirizzo su ${config.name}.`.slice(0, 300),
         image: e.image,
         jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }])],
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
-  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(creditIt(e))}</a>` : esc(creditIt(e))}</p>` : ''}
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
@@ -1906,8 +1941,8 @@ if (mapped.length) {
   }))));
   const mapCats = config.categories.filter((c) => mapped.some((e) => e.category === c.slug));
   write('/carte/', layout({
-    title: pageTitle(`Carte des sorties et événements à ${mapCities.map((c) => c.name).join(' et ')}`),
-    description: `Carte interactive de ${mapped.length} sorties à venir à ${mapCities.map((c) => c.name).join(' et ')} : concerts, expositions, spectacles, festivals… Trouvez ce qui se passe près de chez vous.`,
+    title: pageTitle('Carte interactive des sorties et événements'),
+    description: `Carte interactive de ${mapped.length} sorties à venir à ${joinFr(mapCities.map((c) => c.name))} : concerts, expositions, spectacles, festivals… Trouvez ce qui se passe près de chez vous.`,
     pathname: '/carte/',
     breadcrumbs: [{ name: 'Carte des sorties', url: '/carte/' }],
     head: '<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">',

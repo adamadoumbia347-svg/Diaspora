@@ -160,7 +160,7 @@ function mapEvent(e, ag, schema, today, horizon) {
     ...(price && { priceText: cut(price, 220) }),
     ticketUrl: ticket,
     organizer: cut(licensor, 100),
-    description: cut(short || text[0], 300),
+    description: cut(short.length >= 40 ? short : text[0], 300),
     body: body(text),
     ...(schedule.length && { schedule }),
     ...(e.age && e.age.min != null && { audience: e.age.max != null && e.age.max < 99 ? `De ${e.age.min} à ${e.age.max} ans` : `À partir de ${e.age.min} ans` }),
