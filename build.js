@@ -2089,6 +2089,22 @@ fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="
 ${pages.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+// Redirections (fichier _redirects lu par Cloudflare) : une fiche importée déjà publiée dont la page
+// n'est plus générée (doublon écarté, catégorie ou durée hors critères) renvoie vers l'événement gardé
+// le même jour, sinon vers sa ville. Plus de page introuvable pour une adresse que Google connaît.
+{
+  const byDay = new Map(events.map((e) => [dayKey(e), e.url]));
+  const lines = [];
+  for (const e of apiEvents) {
+    if (!e.slug || seen.has(e.slug)) continue;
+    if (Date.now() - Date.parse((e.end || e.start).slice(0, 10)) > ARCHIVE_DAYS * 864e5) continue;
+    const city = cities.find((ci) => ci.slug === slugify(e.city));
+    const to = byDay.get(dayKey(e)) || (city ? `/ville/${city.slug}/` : '/');
+    lines.push(`/evenement/${e.slug}/ ${to} 301`, `/evenement/${e.slug}/agenda.ics ${to} 301`);
+  }
+  fs.writeFileSync(path.join(DIST, '_redirects'), `${lines.slice(0, 1900).join('\n')}\n`);
+  console.log(`Redirections : ${lines.length / 2} anciennes adresses renvoyées vers une page existante.`);
+}
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 
 console.log(`Site généré : ${events.length} événements, ${cities.length} villes, ${pages.length} pages dans le sitemap.`);
