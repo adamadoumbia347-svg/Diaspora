@@ -161,6 +161,26 @@
       "venues": ["Orange Vélodrome", "Le Dôme", "Mucem", "Friche la Belle de Mai", "Opéra de Marseille"],
       "transport": "Deux lignes de métro et le tramway desservent le centre ; le Vélodrome est directement accessible en métro."
     },
+    "toulouse": {
+      "guide": "La Ville rose a une vie culturelle très riche, portée par ses étudiants. Le Théâtre du Capitole programme opéras et ballets, l'Orchestre national du Capitole joue à la Halle aux Grains, et les grandes tournées passent par le Zénith. Au printemps, le festival Rio Loco anime la prairie des Filtres. Le Stadium accueille aussi les matchs du Toulouse FC et les grandes affiches du Stade Toulousain.",
+      "venues": ["Zénith de Toulouse", "Théâtre du Capitole", "Halle aux Grains", "Le Bikini", "Stadium de Toulouse", "Couvent des Jacobins"],
+      "transport": "Deux lignes de métro (A et B), le tramway et le réseau Tisséo desservent le centre ; le Zénith est accessible en tramway et en bus, le Bikini en métro puis en bus."
+    },
+    "bordeaux": {
+      "guide": "Inscrite au patrimoine mondial de l'Unesco, Bordeaux allie grands spectacles et culture du vin. L'Opéra National de Bordeaux se produit au Grand-Théâtre et à l'Auditorium, l'Arkéa Arena reçoit les grandes tournées, et le Capc et la Cité du Vin proposent des expositions toute l'année. Le Matmut Atlantique accueille les matchs des Girondins et de l'UBB.",
+      "venues": ["Arkéa Arena", "Grand-Théâtre de Bordeaux", "Auditorium de Bordeaux", "Rocher de Palmer", "Matmut Atlantique", "La Cité du Vin"],
+      "transport": "Quatre lignes de tramway (A à D) et le réseau TBM couvrent la ville ; le Matmut Atlantique et le Parc des Expositions sont desservis par le tramway C, l'Arkéa Arena par le tramway A ou B puis le bus."
+    },
+    "lille": {
+      "guide": "Capitale des Flandres, Lille vit au rythme des grands rendez-vous de lille3000, de la Braderie de septembre et d'une scène théâtrale très active. Le Théâtre du Nord, le Théâtre Sébastopol et l'Opéra de Lille se partagent l'affiche, le Zénith et le Stade Pierre-Mauroy reçoivent les grandes tournées, et le Palais des Beaux-Arts propose de grandes expositions.",
+      "venues": ["Zénith de Lille", "Stade Pierre-Mauroy", "Opéra de Lille", "Théâtre du Nord", "Théâtre Sébastopol", "Aéronef"],
+      "transport": "Deux lignes de métro automatique, deux lignes de tramway et le bus couvrent la métropole ; le Zénith est à deux pas de la gare Lille-Europe, le Stade Pierre-Mauroy est desservi par le métro (ligne 1)."
+    },
+    "rennes": {
+      "guide": "Ville étudiante et festive, Rennes est connue pour les Trans Musicales de décembre et le festival Mythos au printemps. L'Opéra, le Théâtre national de Bretagne et la Salle de la Cité font vivre le spectacle toute l'année, le Liberté accueille les grandes tournées, et le Roazhon Park reçoit les matchs du Stade Rennais.",
+      "venues": ["Le Liberté", "Théâtre national de Bretagne", "Opéra de Rennes", "Salle de la Cité", "Roazhon Park", "Parc des Expositions de Rennes"],
+      "transport": "Deux lignes de métro automatique (a et b) et le réseau STAR desservent la ville ; le Roazhon Park est accessible en bus, le Liberté se trouve sur l'esplanade Charles-de-Gaulle, en plein centre."
+    },
     "londres": {
       "guide": "Londres est l'une des villes les plus actives au monde pour la musique live, le théâtre et le sport. Les comédies musicales du West End se jouent toute l'année, les plus grandes tournées remplissent l'O2 Arena et le stade de Wembley, et le Royal Albert Hall accueille chaque été les concerts des BBC Proms.",
       "venues": ["The O2 Arena", "Wembley Stadium", "Royal Albert Hall", "Alexandra Palace", "Théâtres du West End"],
