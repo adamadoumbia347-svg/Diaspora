@@ -191,7 +191,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 ${alts ? Object.entries(alts).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${abs(u)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(alts.fr)}">` : ''}
 <meta property="og:image" content="${esc(image && !image.startsWith('/') ? image : ogImage)}">
 <meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
-<meta name="theme-color" content="#0f1020">
+<meta name="theme-color" content="#07071a">
 ${config.impactVerification ? `<meta name='impact-site-verification' value='${esc(config.impactVerification)}'>` : ''}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -665,6 +665,26 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true });
 
+// ---------- Données de l'accueil ----------
+const homeImg = (list) => list.filter((e) => e.image && !e.demo);
+// À l'affiche : les 30 prochains jours, en alternant les villes pour varier.
+const homePicks = (() => {
+  const soon = homeImg(upcoming).filter((e) => e.startDate - NOW < 30 * 864e5);
+  const byCity = new Map();
+  soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
+  const out = [];
+  for (let i = 0; out.length < 14 && i < 40; i++) for (const l of byCity.values()) if (l[i] && out.length < 14) out.push(l[i]);
+  return out;
+})();
+const homeBig = homeImg(upcoming).filter((e) => !e.source && !homePicks.includes(e)).slice(0, 8);
+const homeReel = homeImg(upcoming).filter((e) => !e.source).slice(0, 14);
+const homeCities = cities.map((ci) => {
+  const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo);
+  const pic = homeImg(list).find((e) => !e.source) || homeImg(list)[0];
+  return { ...ci, n: list.length, img: pic && pic.image };
+}).filter((c) => c.n).sort((x, y) => y.n - x.n);
+const rubric = (n, eyebrow, title, more) => `<header class="rh"><span class="rh-n" aria-hidden="true">${n}</span><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>${more ? `<a class="rh-more" href="${more.url}">${more.label} <span aria-hidden="true">→</span></a>` : ''}</header>`;
+
 // Accueil
 write('/', layout({
   title: `${config.name} — Agenda des concerts, spectacles et sorties`,
@@ -675,41 +695,52 @@ write('/', layout({
     { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png'), email: 'contact@allonsy.live' },
     faqLd(content.home.faq),
   ],
-  body: `<section class="hero">
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS))}'><span class="greet-w">${GREETINGS[0][0]}</span> <span class="greet-l">${esc(GREETINGS[0][1])}</span></p>
-  <p class="eyebrow">${esc(config.name)} · L'agenda de toutes vos sorties</p>
-  <h1>Tous vos événements, <em>une seule envie&nbsp;:</em> sortir.</h1>
-  <form class="search" role="search" action="/recherche/" method="get" data-suggest>
-    <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
-    <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Ex. : jazz à Nantes ce week-end" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
-    <label class="sr" for="f-city">Ville</label>
-    <select id="f-city" name="ville"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
-    <label class="sr" for="f-cat">Catégorie</label>
-    <select id="f-cat" name="cat"><option value="">Toutes les catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
-    <button type="submit" class="btn search-go">Rechercher</button>
-    <div class="suggest" id="q-suggest" role="listbox" hidden></div>
-  </form>
-  ${chips([{ url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/ville/paris/', label: 'Paris' }, { url: '/concerts/', label: 'Concerts' }, { url: '/expositions/', label: 'Expositions' }, { url: '/spectacles/', label: 'Spectacles' }, { url: '/agenda/', label: 'Explorer l\'agenda →' }])}
-  <p class="hero-sub">${esc(config.description)}</p>
-</section>
-<div class="marquee" aria-label="Villes">
-  <div class="marquee-track">
-    ${[0, 1].map((n) => cities.map((c) => `<a href="/ville/${c.slug}/"${n ? ' aria-hidden="true" tabindex="-1"' : ''}>${esc(c.name)}</a><span aria-hidden="true">✦</span>`).join('')).join('')}
+  body: `<section class="hx" data-spot>
+  <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
+  <div class="hx-in">
+    <div class="hx-text">
+      <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS))}'><span class="greet-w">${GREETINGS[0][0]}</span> <span class="greet-l">${esc(GREETINGS[0][1])}</span></p>
+      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
+      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>à Paris</b></span></span></h1>
+      <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
+      <form class="search" role="search" action="/recherche/" method="get" data-suggest>
+        <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
+        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Ex. : jazz à Nantes ce week-end" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
+        <label class="sr" for="f-city">Ville</label>
+        <select id="f-city" name="ville"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
+        <button type="submit" class="btn search-go">Rechercher</button>
+        <div class="suggest" id="q-suggest" role="listbox" hidden></div>
+      </form>
+      ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }])}
+    </div>
+    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
-</div>
-<ul class="stats" aria-label="${esc(config.name)} en chiffres">
-  <li><strong data-count="${cities.length}">${cities.length}</strong> villes</li>
-  <li><strong data-count="${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}</strong> lieux</li>
-  <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
-  <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> catégories</li>
-</ul>
-<section class="duo">
+  <ul class="hx-stats" aria-label="${esc(config.name)} en chiffres">
+    <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
+    <li><strong data-count="${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}</strong> lieux</li>
+    <li><strong data-count="${homeCities.length}">${homeCities.length}</strong> villes</li>
+    <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> univers</li>
+  </ul>
+</section>
+<div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
+
+<section class="rub">
+  ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
+    <div class="rail-track">${homePicks.map((e) => card(e)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
+  </div>
+</section>
+
+<section class="rub">
+  ${rubric('02', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`)}
+  <div class="duo">
   ${dayPick ? `<a class="today" href="${dayPick.url}">
     <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="${esc(dayPick.title)}" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
     <div class="today-body">
       <p class="eyebrow">L'événement du jour</p>
-      <h2>${esc(dayPick.title)}</h2>
+      <h3>${esc(dayPick.title)}</h3>
       <p>${esc(dayPick.city)} · ${esc(catBySlug[dayPick.category].name)} · ${esc(when(dayPick))}</p>
       <p class="today-desc">${esc(cutText(dayPick.description || '', 170))}</p>
       <span class="link-arrow">Découvrir cet événement →</span>
@@ -717,30 +748,33 @@ write('/', layout({
   </a>` : ''}
   <div class="surprise">
     <p class="eyebrow">Envie d'imprévu&nbsp;?</p>
-    <h2>Laissez l'agenda <em>choisir pour vous</em></h2>
+    <h3>Laissez l'agenda <em>choisir pour vous</em></h3>
     <p>${upcoming.length} événements, un seul tirage. Touchez le bouton&nbsp;: nous choisissons votre prochaine sortie.</p>
     <a class="btn" href="/ce-week-end/" data-surprise>🎲 Surprenez-moi</a>
   </div>
-</section>
-<section>
-  <p class="eyebrow">Par où commencer</p>
-  <h2>${config.categories.length} univers, <em>une sortie pour chacun</em></h2>
-  <div class="universes">${config.categories.map((c, i) => `<a class="universe cat-${c.slug}" href="/${c.slug}/"><span class="u-num">${String(i + 1).padStart(2, '0')}</span><span class="u-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(upcoming.filter((e) => e.category === c.slug).length, 'événement')}</small></a>`).join('')}</div>
-</section>
-<section>
-  <h2>Quand sortir&nbsp;?</h2>
+  </div>
   ${datesNav()}
 </section>
-<section>
-  <h2>Événements à venir</h2>
-  <div class="grid">${upcoming.filter((e) => !e.source).map((e) => card(e)).join('\n')}</div>
-  ${upcoming.some((e) => e.source) ? `<p class="muted">Sélection des grands rendez-vous. La recherche ci-dessus porte sur les ${upcoming.length} événements de l'agenda&nbsp;; retrouvez aussi <a href="/ville/paris/">tout l'agenda de Paris</a>.</p>` : ''}
+
+<section class="rub">
+  ${rubric('03', 'Par envie', `${config.categories.length} univers, <em>une sortie pour chacun</em>`)}
+  <div class="bento">${config.categories.map((c, i) => {
+    const n = upcoming.filter((e) => e.category === c.slug).length;
+    return `<a class="tile cat-${c.slug}" href="/${c.slug}/"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(n, 'événement')}</small><span class="tile-go" aria-hidden="true">→</span></a>`;
+  }).join('')}</div>
 </section>
+
+<section class="rub">
+  ${rubric('04', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
+  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  ${chips(homeCities.slice(9).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}
+</section>
+
+${homeBig.length ? `<section class="rub">
+  ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
+  <div class="grid">${homeBig.map((e) => card(e)).join('\n')}</div>
+</section>` : ''}
 ${bookingModule()}
-<section>
-  <h2>Parcourir par ville</h2>
-  ${chips(cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${esc(c.country)}</small>` })))}
-</section>
 <section>
   <h2>Comment ça marche&nbsp;?</h2>
   <ol class="steps">${content.home.steps.map(([t, d]) => `<li><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('')}</ol>
@@ -2057,7 +2091,7 @@ write('/favoris/', layout({
 fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify({
   name: `${config.name} — l'agenda des sorties`, short_name: config.name, lang: 'fr', dir: 'ltr',
   description: config.tagline, start_url: '/?source=app', scope: '/', display: 'standalone',
-  background_color: '#ffffff', theme_color: '#0f1020', categories: ['entertainment', 'lifestyle', 'travel'],
+  background_color: '#ffffff', theme_color: '#07071a', categories: ['entertainment', 'lifestyle', 'travel'],
   icons: [
     { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/assets/logo-512.png', sizes: '512x512', type: 'image/png' },

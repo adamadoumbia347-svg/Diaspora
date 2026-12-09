@@ -2,7 +2,7 @@
 (function () {
   var el = document.getElementById('map');
   if (!el || !window.L) return;
-  var COLORS = { concerts: '#ff3d6e', sport: '#16a34a', cinema: '#7c3aed', spectacles: '#e11d48', festivals: '#ffb020', expositions: '#0ea5e9', soirees: '#9333ea', gastronomie: '#f97316', conferences: '#475569' };
+  var COLORS = { concerts: '#6b4dff', sport: '#16a34a', cinema: '#00b8f0', spectacles: '#5233f0', festivals: '#c6ff3a', expositions: '#0ea5e9', soirees: '#9333ea', gastronomie: '#f97316', conferences: '#475569' };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var map = L.map(el, { scrollWheelZoom: false });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -26,7 +26,7 @@
     var pts = [];
     data.forEach(function (e) {
       if (e.c !== city || !cats[e.k] || (freeOnly && !e.f) || e.n < now) return;
-      var m = L.circleMarker([e.a, e.o], { radius: 8, color: '#fff', weight: 2, fillColor: COLORS[e.k] || '#ff3d6e', fillOpacity: 0.9 });
+      var m = L.circleMarker([e.a, e.o], { radius: 8, color: '#fff', weight: 2, fillColor: COLORS[e.k] || '#6b4dff', fillOpacity: 0.9 });
       m.bindPopup('<p class="map-pop-k">' + esc(e.e) + ' ' + esc(e.d) + '</p><p class="map-pop-t"><a href="' + esc(e.u) + '">' + esc(e.t) + '</a></p><p class="map-pop-v">' + esc(e.v) + (e.f ? ' · Gratuit' : '') + '</p>');
       m.addTo(layer);
       pts.push([e.a, e.o]);
