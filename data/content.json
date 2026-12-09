@@ -181,6 +181,11 @@
       "venues": ["Le Liberté", "Théâtre national de Bretagne", "Opéra de Rennes", "Salle de la Cité", "Roazhon Park", "Parc des Expositions de Rennes"],
       "transport": "Deux lignes de métro automatique (a et b) et le réseau STAR desservent la ville ; le Roazhon Park est accessible en bus, le Liberté se trouve sur l'esplanade Charles-de-Gaulle, en plein centre."
     },
+    "dijon": {
+      "guide": "Capitale des ducs de Bourgogne, Dijon a une vie culturelle animée par ses étudiants et ses salles de spectacle. La Vapeur, scène de musiques actuelles, reçoit tout au long de l'année les tournées pop, rock et électro ; l'Opéra de Dijon se partage entre le Grand Théâtre et l'Auditorium, et le Zénith accueille les grandes tournées. Le musée des Beaux-Arts, dans le palais des Ducs, est gratuit.",
+      "venues": ["La Vapeur", "Zénith de Dijon", "Auditorium de Dijon", "Grand Théâtre de Dijon", "Musée des Beaux-Arts de Dijon"],
+      "transport": "Deux lignes de tramway et le réseau Divia desservent la ville ; La Vapeur et le Zénith sont accessibles en bus, le centre historique se parcourt à pied."
+    },
     "londres": {
       "guide": "Londres est l'une des villes les plus actives au monde pour la musique live, le théâtre et le sport. Les comédies musicales du West End se jouent toute l'année, les plus grandes tournées remplissent l'O2 Arena et le stade de Wembley, et le Royal Albert Hall accueille chaque été les concerts des BBC Proms.",
       "venues": ["The O2 Arena", "Wembley Stadium", "Royal Albert Hall", "Alexandra Palace", "Théâtres du West End"],

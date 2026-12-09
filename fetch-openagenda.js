@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Import des agendas officiels de grandes villes françaises publiés sur OpenAgenda
-// (Toulouse, Bordeaux, Lille, Rennes…). Seuls les événements sous licence ouverte
+// (Toulouse, Bordeaux, Lille, Rennes, Marseille, Dijon…). Seuls les événements sous licence ouverte
 // (Licence Ouverte Etalab, CC BY, CC BY-SA, CC0) sont repris, avec le nom de l'agenda source.
 // Nécessite la variable OPENAGENDA_API_KEY (clé publique, lecture seule), envoyée dans l'en-tête « key ».
 // Écrit data/events.openagenda.json. Sans clé ou en cas d'échec réseau, le fichier existant est conservé.
@@ -20,6 +20,10 @@ const AGENDAS = [
   { uid: 83392987, city: 'Bordeaux' },
   { uid: 57621068, city: 'Lille' },
   { uid: 20500020, city: 'Rennes' },
+  { uid: 6850878, city: 'Marseille' }, // Office de tourisme de Marseille
+  { uid: 46688663, city: 'Marseille' }, // Bibliothèques de Marseille
+  { uid: 21769447, city: 'Marseille' }, // Aix-Marseille-Provence Métropole
+  { uid: 42109814, city: 'Dijon' }, // Dijon Web Agenda (ville de Dijon)
 ];
 
 // Libellé de catégorie de l'agenda → catégorie du site (le premier motif reconnu l'emporte).
@@ -36,6 +40,16 @@ const CATS = [
 const SKIP = /atelier|stage|marché|braderie|brocante|vide.grenier|visite|réunion|conseil|cérémonie|inauguration|loto|salon|foire|solidarité|nature/i;
 const SKIP_TITLE = /\b(ateliers?|permanences?|initiation|stages?|cours|soluces|club de lecture|heure du conte|accompagnement numérique|visites? guidées?|portes ouvertes|colis|distribution|inscriptions?)\b/i;
 const MUSIC = /concert|orchestre|jazz|chanson|chorale|choeur|chœur|récital|rap\b|rock|électro|musique|symphon|quatuor|piano|dj\b|orchestr|violon|violoncell|altiste|baroque|lyrique|gospel/i;
+// Agendas sans champ « type » : catégorie déduite des mots-clés, du titre et du résumé.
+const GUESS = [
+  [/^expo(sition)?\b|\bexposition\b|\bvernissage\b/i, 'expositions'],
+  [/\bfestival\b/i, 'festivals'],
+  [/\b(concert|récital|live)\b/i, 'concerts'],
+  [/\b(théâtre|spectacle|danse|cirque|humour|stand.up|one.(wo)?man.show|opéra|ballet|marionnettes?)\b/i, 'spectacles'],
+  [/\b(cinéma|projection|ciné.club|film|documentaire)\b/i, 'cinema'],
+  [/\b(match|course|marathon|tournoi|championnat)\b/i, 'sport'],
+  [/\b(conférence|rencontre|débat|table.ronde|séminaire)\b/i, 'conferences'],
+];
 const CAPS = { concerts: 60, spectacles: 60, expositions: 35, festivals: 25, cinema: 12, conferences: 25, sport: 10 };
 const OPEN_LICENSE = /^(etalab|cc-by(-sa)?(-\d|$)|cc0|odbl|lo-)/i;
 
@@ -82,8 +96,14 @@ function labels(e, schema) {
 function category(e, labs) {
   // Catégories des médiathèques (« Café musique », « Conférence musicale »…) : trop fines, ignorées.
   const types = labs.filter((l) => /type|categ/i.test(l.field) && !/mediatheque/i.test(l.field)).map((l) => l.label);
-  if (!types.length) return null;
   const words = `${tr(e.title)} ${tr(e.description)} ${tr(e.longDescription).slice(0, 400)}`;
+  if (!types.length) {
+    const kw = [].concat((e.keywords && (e.keywords.fr || e.keywords)) || []).join(' ');
+    const hay = `${kw} ${tr(e.title)} ${tr(e.description)}`;
+    const g = GUESS.find(([re]) => re.test(hay));
+    if (!g) return MUSIC.test(`${kw} ${tr(e.title)}`) ? 'concerts' : null;
+    return g[1] === 'spectacles' && MUSIC.test(tr(e.title)) ? 'concerts' : g[1];
+  }
   if (/^expo(sition)?\b/i.test(tr(e.title).trim())) return 'expositions';
   for (const [re, cat] of CATS) {
     const hit = types.find((t) => re.test(t));
@@ -235,10 +255,12 @@ async function main() {
   const horizon = new Date(Date.parse(today) + HORIZON_DAYS * 864e5).toISOString().slice(0, 10);
   const mapped = [];
   const report = [];
+  const seenUid = new Set();
   for (const ag of AGENDAS) {
     try {
       const { schema, events } = await agendaEvents(ag, key);
-      const kept = events.map((e) => mapEvent(e, ag, schema, today, horizon)).filter(Boolean);
+      const kept = events.filter((e) => !seenUid.has(e.uid) && seenUid.add(e.uid))
+        .map((e) => mapEvent(e, ag, schema, today, horizon)).filter(Boolean);
       mapped.push(...kept);
       report.push(`${ag.city} ${kept.length}/${events.length}`);
     } catch (err) {
