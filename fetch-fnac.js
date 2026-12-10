@@ -27,12 +27,14 @@ const COUNTRIES = {
 const CATS = [
   [/festival/i, 'festivals'],
   [/football|rugby|basket|handball|tennis|hockey|volley|boxe|catch|moto|auto|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl/i, 'sport'],
-  [/expo|mus[ée]e|visite/i, 'expositions'],
+  [/expo|mus[ée]e/i, 'expositions'],
   [/humour|one.(wo)?man|stand.?up|th[ée][âa]tre|com[ée]die|danse|ballet|cirque|magie|spectacle|op[ée]ra|op[ée]rette|cabaret|jeune public|enfant|famille|marionnette|revue|music.?hall|com[ée]die musicale|conte|show/i, 'spectacles'],
   [/concert|musique|rap|hip.?hop|rock|pop|jazz|blues|soul|funk|r&b|reggae|electro|[ée]lectro|techno|house|dj|chanson|vari[ée]t[ée]|classique|symphon|orchestre|lyrique|m[ée]tal|metal|punk|folk|country|gospel|world|afro|latino|salsa|k-?pop|tribute|r[ée]cital|piano|chorale|zouk|kompa|ra[iï]\b/i, 'concerts'],
 ];
 // Produits qui ne sont pas des sorties : bons cadeaux, parkings, pass, visites de parcs, hôtels…
-const SKIP = /\b(parking|carte cadeau|e-?carte|bon cadeau|ch[èe]que cadeau|pass annuel|abonnement|h[ôo]tel|navette|vestiaire|merch|t-?shirt|coffret|bracelet cashless|upgrade|consigne)\b/i;
+// Familles Fnac hors agenda de sorties (visites guidées, parcs, croisières…), testées sur la catégorie seule.
+const SKIP_CAT = /visite|tour guid|croisi[èe]re|parc|attraction|loisir|escape|mus[ée]es?, monuments|h[ôo]tel|transport/i;
+const SKIP = /\b(tour guid[ée]|parking|carte cadeau|e-?carte|bon cadeau|ch[èe]que cadeau|pass annuel|abonnement|h[ôo]tel|navette|vestiaire|merch|t-?shirt|coffret|bracelet cashless|upgrade|consigne)\b/i;
 const PARK = /disneyland|parc ast[ée]rix|futuroscope|puy du fou|zoo|aquarium|walibi|parc d'attractions|grand rex visite/i;
 
 const clean = (s) => String(s || '')
@@ -125,7 +127,7 @@ function csvParser(onRow) {
 }
 function parseCsv(text) { const rows = []; const p = csvParser((r) => rows.push(r)); p.push(text); p.end(); return rows; }
 
-const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|tk_.*)$/;
+const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|valid_to|merchant_deep_link|delivery_restrictions|parent_product_id|custom_[1-9]|tk_.*)$/;
 
 const DIAG = { header: [], samples: [] };
 
@@ -158,8 +160,12 @@ async function readFeed(stream, onRecord) {
 }
 
 function category(r) {
-  const hay = [r.tk_genre, r.merchant_category, r.merchant_product_category_path, r.merchant_product_second_category, r.category_name, r.product_type].filter(Boolean).join(' | ');
-  for (const [re, cat] of CATS) if (re.test(hay)) return cat;
+  // Du plus précis au plus général : « Rap, Hip-Hop » l'emporte sur la famille Awin « Theatre ».
+  const fields = [r.merchant_product_second_category, r.merchant_product_category_path, r.merchant_category, r.tk_genre, r.product_type, r.category_name];
+  for (const f of fields) {
+    if (!f) continue;
+    for (const [re, cat] of CATS) if (re.test(f)) return cat;
+  }
   const title = `${r.tk_event_name || ''} ${r.product_name || ''}`;
   for (const [re, cat] of CATS) if (re.test(title)) return cat;
   return null;
@@ -172,35 +178,72 @@ const own = (v) => (typeof v === 'string' ? Buffer.from(v, 'utf8').toString('utf
 const REJECT = {};
 const rej = (why) => { REJECT[why] = (REJECT[why] || 0) + 1; return null; };
 
+// Grandes villes et leurs communes de salles (Stade de France, La Défense Arena, LDLC Arena…) :
+// code postal → ville affichée. Les autres codes postaux passent par le nom de ville du produit.
+const CP_CITY = [
+  [/^75\d{3}$|^93(200|210)$|^92(000|100)$/, 'Paris'], [/^6900\d$|^69(100|150)$/, 'Lyon'], [/^130(0\d|1[0-6])$/, 'Marseille'],
+  [/^31(000|100|200|300|400|500)$/, 'Toulouse'], [/^33(000|100|200|300|800|270)$/, 'Bordeaux'], [/^59(000|160|260|777|800|650)$/, 'Lille'],
+  [/^44(000|100|200|300|800)$/, 'Nantes'], [/^35(000|200|700|510)$/, 'Rennes'], [/^21000$/, 'Dijon'], [/^67(000|100|200)$/, 'Strasbourg'],
+  [/^06(000|100|200|300)$/, 'Nice'], [/^34(000|070|080|090)$/, 'Montpellier'], [/^38(000|100)$/, 'Grenoble'], [/^76(000|100)$/, 'Rouen'],
+  [/^37(000|100|200)$/, 'Tours'], [/^49(000|100)$/, 'Angers'], [/^63(000|100)$/, 'Clermont-Ferrand'], [/^51100$/, 'Reims'],
+  [/^57(000|050|070)$/, 'Metz'], [/^54(000|100)$/, 'Nancy'], [/^14000$/, 'Caen'], [/^29200$/, 'Brest'], [/^84000$/, 'Avignon'],
+  [/^30(000|900)$/, 'Nîmes'], [/^42(000|100)$/, 'Saint-Étienne'], [/^45(000|100)$/, 'Orléans'], [/^83(000|100|200)$/, 'Toulon'],
+  [/^13(080|090|100|290)$/, 'Aix-en-Provence'], [/^72(000|100)$/, 'Le Mans'], [/^87(000|100|280)$/, 'Limoges'], [/^80(000|080|090)$/, 'Amiens'],
+  [/^66(000|100)$/, 'Perpignan'], [/^25000$/, 'Besançon'], [/^64000$/, 'Pau'], [/^86000$/, 'Poitiers'], [/^17000$/, 'La Rochelle'],
+  [/^74000$/, 'Annecy'], [/^76(600|610|620)$/, 'Le Havre'], [/^68(100|200)$/, 'Mulhouse'], [/^1000$|^10[0-9]{2}$|^1[0-2][0-9]{2}$/, null],
+];
+const unslug = (s) => s.split('-').map((w) => (SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ').replace(/^./, (c) => c.toUpperCase()).replace(/\b([LDld]) (?=\p{L})/gu, "$1'");
+
 function rowToShow(r, today, horizon) {
-  const cc = COUNTRIES[String(r.tk_event_location_country || 'France').trim().toLowerCase()];
-  if (!cc) return rej('pays');
-  const name = niceCase(r.tk_event_name || r.tk_primary_artist || r.product_name);
-  if (!name || SKIP.test(`${name} ${r.product_name}`) || PARK.test(name)) return rej('titre');
+  const cc = COUNTRIES[String(r.custom_5 || r.tk_event_location_country || 'FR').trim().toLowerCase()];
+  if (!cc || cc[1] !== 'FR') return rej('hors France');
+  const full = clean(r.product_name || '');
+  // « Titre - Salle, Ville » / « Titre - Tournée » / « Titre »
+  const dash = full.indexOf(' - ');
+  let name = dash > 0 ? full.slice(0, dash) : full;
+  const tail = dash > 0 ? full.slice(dash + 3) : '';
+  let venue = '';
+  let cityName = '';
+  const m = tail.match(/^(.+),\s*([^,]+)$/);
+  if (m) { venue = m[1]; cityName = m[2]; } else if (tail && !/tourn[ée]e|^\d{4}$|saison|nouveau spectacle/i.test(tail)) name = full;
+  name = niceCase(r.tk_event_name || name);
+  if (SKIP_CAT.test(`${r.merchant_category} | ${r.merchant_product_category_path} | ${r.merchant_product_second_category}`)) return rej('famille hors agenda');
+  if (!name || SKIP.test(full) || PARK.test(full)) return rej('titre');
+  // Salle : nom du produit, sinon lien Fnac vers la salle (…/city/nantes-2034/venue/theatre-de-jeanne-nantes-78454/).
+  const vu = String(r.delivery_restrictions || '').match(/\/city\/([a-z0-9-]+?)-\d+\/venue\/([a-z0-9-]+?)-\d+\//);
+  if (!venue && vu) venue = unslug(vu[2].replace(new RegExp(`-${vu[1]}$`), ''));
+  if (!venue) venue = r.tk_venue_name || '';
+  venue = niceCase(venue);
+  const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim();
+  const mapped = CP_CITY.find(([re]) => re.test(cp));
+  const city = (mapped && mapped[1]) || niceCity(cityName || (vu ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
   const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
   if (!d) return rej('date absente');
-  if (d.day < today || d.day > horizon) return rej('date hors période');
-  const city = niceCity(r.tk_event_location_city || '');
-  const venue = niceCase(r.tk_venue_name || '');
-  const link = r.aw_deep_link;
+  const end = parseDate(r.valid_to);
+  if ((end ? end.day : d.day) < today || d.day > horizon) return rej('date hors période');
+  if (end && (Date.parse(end.day) - Date.parse(d.day)) / 864e5 > 400) return rej('période trop longue');
+  const time = /^\d{2}:\d{2}$/.test(r.custom_7 || '') && r.custom_7 !== '00:00' ? r.custom_7 : d.time;
   if (!city) return rej('ville absente');
   if (!venue) return rej('salle absente');
+  const link = r.aw_deep_link;
   if (!isUrl(link)) return rej('lien absent');
   const cat = category(r);
   if (!cat) return rej('catégorie inconnue');
-  const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder/i.test(u));
+  const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder|blank\.gif/i.test(u));
+  const isArtist = cat === 'concerts' || /humour|one man|woman show/i.test(`${r.merchant_category} ${r.merchant_product_category_path}`);
   return {
-    key: `${slug(name)}|${slug(venue)}|${slug(city)}`,
-    name, venue, city, cat, cc, day: d.day, time: d.time, link, image,
-    artist: niceCase(r.tk_primary_artist || ''),
+    key: `${r.parent_product_id || slug(name)}|${slug(venue)}|${slug(city)}`,
+    name, venue, city, cat, cc, day: d.day < today ? today : d.day, time, link, image,
+    ...(end && end.day > d.day && { endDay: end.day }),
+    artist: niceCase(r.tk_primary_artist || (isArtist && name.length <= 40 && !/[:«»"]/.test(name) ? name.split(/ se | en | - /)[0] : '')),
     artist2: niceCase(r.tk_second_artist || ''),
-    address: clean(r.tk_event_location_address || r.tk_venue_address || ''),
-    zip: clean(r.tk_event_location_zipcode || ''),
+    address: niceCase(clean(r.custom_4 || r.tk_event_location_address || r.tk_venue_address || '')),
+    zip: cp,
     lat: num(r.tk_latitude), lon: num(r.tk_longitude),
     min: num(r.tk_min_price) ?? num(r.search_price) ?? num(r.display_price),
     max: num(r.tk_max_price),
-    desc: clean(r.description || r.product_short_description || ''),
-    genre: clean(r.tk_genre || r.merchant_category || ''),
+    desc: clean(r.description || r.product_short_description || '').replace(/\s{2,}/g, ' ').replace(/([a-zà-ü.!?»)])([A-ZÀ-Ü«])/g, '$1 $2'),
+    genre: clean(r.merchant_product_second_category || r.tk_genre || r.merchant_category || ''),
     soldOut: /^(0|false|no|non|n|out of stock|épuisé)$/i.test(r.in_stock || '') || /^(0|false|no)$/i.test(r.is_for_sale || ''),
     id: r.merchant_product_id || r.aw_product_id,
   };
@@ -221,6 +264,7 @@ function toEvent(group) {
   const f = group[0];
   const last = group[group.length - 1];
   const days = [...new Set(group.map((s) => s.day))];
+  const lastDay = group.reduce((m, s) => (s.endDay && s.endDay > m ? s.endDay : m), last.day);
   const [country, countryCode, timezone] = f.cc;
   const vIn = slug(f.name).includes(slug(f.venue)) || slug(f.venue).includes(slug(f.name));
   const title = vIn ? `${f.name} à ${f.city}` : `${f.name} — ${f.venue}`;
@@ -228,7 +272,9 @@ function toEvent(group) {
   const maxs = group.map((s) => s.max || s.min).filter((n) => n > 0);
   const min = mins.length ? Math.min(...mins) : null;
   const max = maxs.length ? Math.max(...maxs) : null;
-  const dates = days.length === 1
+  const dates = days.length === 1 && lastDay > f.day
+    ? `du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(lastDay).replace(/^./, (c) => c.toLowerCase())}`
+    : days.length === 1
     ? `le ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}`
     : `${days.length} dates, du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(last.day).replace(/^./, (c) => c.toLowerCase())}`;
   const desc = desc0.length >= 60 ? desc0 : '';
@@ -248,7 +294,7 @@ function toEvent(group) {
     venue: cut(f.venue, 80),
     address,
     start: f.time ? `${f.day}T${f.time}:00` : f.day,
-    ...(days.length > 1 && { end: last.day }),
+    ...(lastDay > f.day && { end: lastDay }),
     ...(min && { price: min, currency: 'EUR', priceText: max && max > min ? `De ${String(min).replace('.', ',')} € à ${String(max).replace('.', ',')} €` : `À partir de ${String(min).replace('.', ',')} €` }),
     ticketUrl: f.link,
     fnacUrl: f.link,
