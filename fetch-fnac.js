@@ -190,13 +190,22 @@ const CP_CITY = [
   [/^30(000|900)$/, 'Nîmes'], [/^42(000|100)$/, 'Saint-Étienne'], [/^45(000|100)$/, 'Orléans'], [/^83(000|100|200)$/, 'Toulon'],
   [/^13(080|090|100|290)$/, 'Aix-en-Provence'], [/^72(000|100)$/, 'Le Mans'], [/^87(000|100|280)$/, 'Limoges'], [/^80(000|080|090)$/, 'Amiens'],
   [/^66(000|100)$/, 'Perpignan'], [/^25000$/, 'Besançon'], [/^64000$/, 'Pau'], [/^86000$/, 'Poitiers'], [/^17000$/, 'La Rochelle'],
-  [/^74000$/, 'Annecy'], [/^76(600|610|620)$/, 'Le Havre'], [/^68(100|200)$/, 'Mulhouse'], [/^1000$|^10[0-9]{2}$|^1[0-2][0-9]{2}$/, null],
+  [/^74000$/, 'Annecy'], [/^76(600|610|620)$/, 'Le Havre'], [/^68(100|200)$/, 'Mulhouse']
 ];
+// Belgique, Suisse, Luxembourg : codes postaux à 4 chiffres, propres à chaque pays.
+const CP_ABROAD = {
+  BE: [[/^1(0[0-9]0|1[0-9]0|200|210)$/, 'Bruxelles'], [/^2(000|018|020|030|040|050|060|100|140|170|180|600|610|660)$/, 'Anvers'],
+    [/^40[0-3]0$/, 'Liège'], [/^9000$|^90(30|31|32|40|41|42|50|51|52)$/, 'Gand'], [/^6000$|^60(01|10|20|30|31|32|40|41|42|43|44|60|61)$/, 'Charleroi'],
+    [/^5000$|^50(01|02|03|04|20|21|22|24)$/, 'Namur'], [/^1348$|^1340$/, 'Louvain-la-Neuve'], [/^7000$/, 'Mons'], [/^8000$/, 'Bruges']],
+  CH: [[/^12(0[0-9]|1[0-9])$/, 'Genève'], [/^10(0[0-9]|1[0-8])$/, 'Lausanne'], [/^80[0-9]{2}$/, 'Zurich'], [/^40[0-5][0-9]$/, 'Bâle'],
+    [/^30[0-2][0-9]$/, 'Berne'], [/^170[0-9]$/, 'Fribourg'], [/^20(00|06|07|08)$/, 'Neuchâtel'], [/^18(15|20)$/, 'Montreux'], [/^1950$/, 'Sion']],
+  LU: [[/^(L-)?[12][0-9]{3}$/, 'Luxembourg'], [/^(L-)?4[0-4][0-9]{2}$/, 'Esch-sur-Alzette']],
+};
 const unslug = (s) => s.split('-').map((w) => (SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ').replace(/^./, (c) => c.toUpperCase()).replace(/\b([LDld]) (?=\p{L})/gu, "$1'");
 
 function rowToShow(r, today, horizon) {
   const cc = COUNTRIES[String(r.custom_5 || r.tk_event_location_country || 'FR').trim().toLowerCase()];
-  if (!cc || cc[1] !== 'FR') return rej('hors France');
+  if (!cc) return rej('pays non couvert');
   const full = clean(r.product_name || '');
   // « Titre - Salle, Ville » / « Titre - Tournée » / « Titre »
   const dash = full.indexOf(' - ');
@@ -215,7 +224,7 @@ function rowToShow(r, today, horizon) {
   if (!venue) venue = r.tk_venue_name || '';
   venue = niceCase(venue);
   const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim();
-  const mapped = CP_CITY.find(([re]) => re.test(cp));
+  const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
   const city = (mapped && mapped[1]) || niceCity(cityName || (vu ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
   const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
   if (!d) return rej('date absente');
@@ -356,7 +365,8 @@ function build(st) {
   const count = {};
   const out = [];
   for (const e of events) {
-    if (out.length >= MAX_EVENTS || (count[e.category] || 0) >= (CAPS[e.category] || 0)) continue;
+    // Belgique, Suisse, Luxembourg : peu nombreux, gardés hors des plafonds par catégorie.
+    if (out.length >= MAX_EVENTS || (e.countryCode === 'FR' && (count[e.category] || 0) >= (CAPS[e.category] || 0))) continue;
     count[e.category] = (count[e.category] || 0) + 1;
     delete e._score;
     out.push(e);

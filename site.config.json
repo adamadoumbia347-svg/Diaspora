@@ -5,7 +5,7 @@
   "fnacSpectacles": {
     "awin": "https://www.awin1.com/cread.php?awinmid=12494&awinaffid=3178087&ued=",
     "search": "https://www.fnacspectacles.com/search/?searchterm=",
-    "countries": ["FR"],
+    "countries": ["FR", "BE", "CH", "LU"],
     "categories": ["concerts", "spectacles", "sport", "festivals"]
   },
   "affiliates": {
