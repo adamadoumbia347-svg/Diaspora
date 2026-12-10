@@ -24,6 +24,8 @@ const AGENDAS = [
   { uid: 46688663, city: 'Marseille' }, // Bibliothèques de Marseille
   { uid: 21769447, city: 'Marseille' }, // Aix-Marseille-Provence Métropole
   { uid: 42109814, city: 'Dijon' }, // Dijon Web Agenda (ville de Dijon)
+  { uid: 68587339, city: 'Strasbourg' }, // POLE-SUD, centre de développement chorégraphique national
+  { uid: 65401129, city: 'Montpellier' }, // Ville de Montpellier
 ];
 
 // Libellé de catégorie de l'agenda → catégorie du site (le premier motif reconnu l'emporte).

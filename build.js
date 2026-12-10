@@ -424,6 +424,8 @@ const priceFromText = (t) => {
 };
 const BUILD_DAY = new Date().toISOString().slice(0, 10);
 
+// Code postal lu dans l'adresse (« 10 rue Saint-Louis, 35000 Rennes », « L-1855 Luxembourg »).
+const postalOf = (e) => { const m = String(e.address || '').match(/\b(?:L-)?(\d{5}|\d{4})\b(?=[ ,]+\p{L})/u); return m ? m[1] : ''; };
 function eventLd(e, { context = true } = {}) {
   const perf = performersOf(e);
   const price = e.price != null ? e.price : priceFromText(e.priceText);
@@ -441,7 +443,7 @@ function eventLd(e, { context = true } = {}) {
     url: abs(e.url),
     location: {
       '@type': 'Place', name: e.venue,
-      address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: e.city, addressCountry: e.countryCode },
+      address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: e.city, ...(postalOf(e) && { postalCode: postalOf(e) }), addressCountry: e.countryCode },
       ...(e.lat != null && { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lon } }),
     },
     ...(e.image && { image: [e.image.startsWith('/') ? abs(e.image) : e.image] }),
@@ -454,7 +456,7 @@ function eventLd(e, { context = true } = {}) {
       '@type': 'Offer',
       url: e.ticketUrl || abs(e.url),
       ...(price != null && { price, priceCurrency: e.currency || 'EUR' }),
-      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      availability: e.soldOut || /complet|sold.?out/i.test(e.booking || '') ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
       validFrom: e.onSaleDate || e.priceDate || BUILD_DAY,
     },
   };
@@ -514,6 +516,13 @@ const todayOf = (list) => list.filter((e) => overlaps(e, parisDay, parisDay));
 const tomorrowOf = (list) => list.filter((e) => overlaps(e, tmDay, tmDay));
 // Pages « ce soir » et « demain » : villes bien fournies, adresses stables d'un jour à l'autre.
 const dayCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug && !e.demo).length >= 25);
+// « Concerts ce soir », « Spectacles ce soir » : pour tout le site et les villes bien fournies dans la catégorie.
+const TONIGHT_CATS = ['concerts', 'spectacles'];
+const tonightCat = (ci, cat) => (!ci || dayCities.includes(ci)) && upcoming.filter((e) => (!ci || e.citySlug === ci.slug) && e.category === cat && !e.demo).length >= 12;
+const tonightCatUrl = (ci, cat) => `${ci ? `/ville/${ci.slug}` : ''}/${cat}/ce-soir/`;
+// Têtes d'affiche d'une liste : soirées, avec image et artiste, avant les rendez-vous de journée.
+const headline = (e) => (hourOf(e) !== null && hourOf(e) >= 17 ? 4 : 0) + (e.image ? 2 : 0) + ((e.performers || []).length || e.source === 'fnac' ? 1 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 1 : 0);
+const headlines = (list, n = 3) => [...list].sort((a, b) => headline(b) - headline(a)).slice(0, n).map((e) => e.title);
 // ---------- Versions anglaise et italienne (pages principales) ----------
 const UI = {
   fr: { locale: 'fr_FR', home: '/', search: 'Rechercher' },
@@ -825,7 +834,7 @@ for (const c of config.categories) {
     jsonLd: [...(list.length ? [itemList(list)] : []), ...(cc ? [faqLd(cc.faq)] : [])],
     body: `<h1>${c.emoji} ${esc(c.name)}</h1>
 <p class="lead">${esc(c.intro)}${list.length ? ` ${plural(list.length, 'événement')} à venir dans ${plural(inCities.length, 'ville')}.` : ''}</p>
-${inCities.length ? chips(inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))) : ''}
+${inCities.length || TONIGHT_CATS.includes(c.slug) ? chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(null, c.slug) ? [{ url: tonightCatUrl(null, c.slug), label: `🌙 ${esc(c.name)} ce soir` }] : []), ...inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))]) : ''}
 ${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
 ${cc ? `<section class="prose">
   <h2>${esc(c.name)} : bien préparer sa sortie</h2>
@@ -909,7 +918,7 @@ ${content.categories[c.slug] ? `<section class="prose">
 </section>` : ''}
 <section>
   <h2>Voir aussi</h2>
-  ${chips([{ url: `/ville/${ci.slug}/`, label: `Tous les événements à ${esc(ci.name)}` }, { url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} dans toutes les villes` }])}
+  ${chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(ci, c.slug) ? [{ url: tonightCatUrl(ci, c.slug), label: `🌙 ${esc(c.name)} ce soir à ${esc(ci.name)}` }] : []), { url: `/ville/${ci.slug}/`, label: `Tous les événements à ${esc(ci.name)}` }, { url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} dans toutes les villes` }])}
 </section>`,
     }), { index: hasReal(sub) });
   }
@@ -1112,6 +1121,7 @@ for (const ci of wkCities) {
     const other = (here) => `<section><h2>Voir aussi</h2>${chips([
       here === 'soir' ? { url: `${pre}/demain/`, label: `Demain${atH}` } : { url: `${pre}/ce-soir/`, label: `🌙 Ce soir${atH}` },
       ...(ci ? (wkCities.includes(ci) ? [{ url: `${pre}/ce-week-end/`, label: `📅 Ce week-end${atH}` }] : []) : [{ url: '/ce-week-end/', label: '📅 Ce week-end' }]),
+      ...(here === 'soir' ? TONIGHT_CATS.filter((c) => tonightCat(ci, c)).map((c) => ({ url: tonightCatUrl(ci, c), label: `${catBySlug[c].emoji} ${esc(catBySlug[c].name)} ce soir${atH}` })) : []),
       ...(ci ? [{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }] : [{ url: '/agenda/', label: 'Agenda par mois' }]),
       ...(!ci ? dayCities.map((c) => ({ url: `/ville/${c.slug}${here === 'soir' ? '/ce-soir/' : '/demain/'}`, label: `${here === 'soir' ? 'Ce soir' : 'Demain'} à ${esc(c.name)}` })) : []),
     ])}</section>${ci ? hotelBlock(null, ci) : ''}`;
@@ -1123,7 +1133,7 @@ for (const ci of wkCities) {
       datePage({
         pathname: `${pre}/ce-soir/`,
         title: pageTitle(`Que faire ce soir${at} ? Sorties du ${todayTxt}`),
-        description: `Que faire ce soir${at} (${todayTxt}) ? ${plural(list.length, 'sortie')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}. Horaires, lieux et prix, mis à jour chaque jour.`,
+        description: `Que faire ce soir${at} (${todayTxt}) ? ${plural(list.length, 'sortie')} : ${headlines(starting.length ? starting : ongoing).join(', ')}. Horaires, lieux et prix, mis à jour chaque jour.`,
         h1: `Que faire ce soir${atH}&nbsp;?`,
         lead: `Le programme du ${esc(todayTxt)}${atH}&nbsp;: ${night.length ? `${plural(night.length, 'événement')} en soirée, ` : ''}${plural(list.length, 'sortie')} au total, concerts, spectacles, expositions et rendez-vous du jour. Page mise à jour chaque nuit.`,
         crumbs: [...crumb0, { name: 'Ce soir', url: `${pre}/ce-soir/` }],
@@ -1133,6 +1143,39 @@ for (const ci of wkCities) {
         nav: '', extra: other('soir'),
       });
     }
+    // Concerts ce soir, spectacles ce soir
+    for (const cat of TONIGHT_CATS) {
+      if (!tonightCat(ci, cat)) continue;
+      const c = catBySlug[cat];
+      const lc = lower(c.name);
+      const list = todayOf(base.filter((e) => e.category === cat));
+      const { starting, ongoing } = split(list, parisDay);
+      const night = starting.filter(tonight);
+      const upcomingCat = base.filter((e) => e.category === cat && startDay(e) > parisDay).slice(0, 12);
+      const pathname = tonightCatUrl(ci, cat);
+      datePage({
+        pathname,
+        title: pageTitle(`${c.name} ce soir${at} : programme du ${todayTxt}`),
+        description: list.length
+          ? `${c.name} ce soir${at} (${todayTxt}) : ${headlines(starting.length ? starting : ongoing).join(', ')}. ${plural(list.length, 'date')}, horaires, salles et billets.`
+          : `${c.name}${at} : pas de date ce soir (${todayTxt}). Les prochaines : ${headlines(upcomingCat).join(', ')}. Horaires, salles et billets.`,
+        h1: `${esc(c.name)} ce soir${atH}`,
+        lead: list.length
+          ? `${night.length ? `${plural(night.length, 'rendez-vous')} en soirée le ${esc(todayTxt)}${atH}` : `Le programme du ${esc(todayTxt)}${atH}`}&nbsp;: ${esc(lc)}, salles, horaires et prix. Page mise à jour chaque nuit.`
+          : `Pas de ${esc(lc)} référencés ce soir${atH}. Voici les prochaines dates, mises à jour chaque nuit.`,
+        crumbs: [...crumb0, { name: c.name, url: ci ? `/ville/${ci.slug}/${cat}/` : `/${cat}/` }, { name: 'Ce soir', url: pathname }],
+        starting: list.length ? starting : upcomingCat, ongoing: list.length ? ongoing : [], minIndex: 1,
+        startLabel: list.length ? (night.length ? 'Ce soir' : 'Aujourd\'hui') : 'Prochaines dates', ongoingLabel: 'Toujours à l\'affiche aujourd\'hui',
+        empty: `Aucune date pour le moment. Voyez <a href="${ci ? `/ville/${ci.slug}/${cat}/` : `/${cat}/`}">tout le programme</a>.`,
+        nav: '', extra: `<section><h2>Voir aussi</h2>${chips([
+          { url: `${pre}/ce-soir/`, label: `🌙 Toutes les sorties ce soir${atH}` },
+          { url: `${pre}/demain/`, label: `Demain${atH}` },
+          { url: ci ? `/ville/${ci.slug}/${cat}/` : `/${cat}/`, label: `Tous les ${esc(lc)}${atH}` },
+          ...TONIGHT_CATS.filter((o) => o !== cat && tonightCat(ci, o)).map((o) => ({ url: tonightCatUrl(ci, o), label: `${catBySlug[o].emoji} ${esc(catBySlug[o].name)} ce soir${atH}` })),
+          ...(!ci ? dayCities.filter((x) => tonightCat(x, cat)).map((x) => ({ url: tonightCatUrl(x, cat), label: `${esc(c.name)} ce soir à ${esc(x.name)}` })) : []),
+        ])}</section>`,
+      });
+    }
     // Demain
     {
       const list = tomorrowOf(base);
@@ -1140,7 +1183,7 @@ for (const ci of wkCities) {
       datePage({
         pathname: `${pre}/demain/`,
         title: pageTitle(`Que faire demain${at} ? Sorties du ${tmTxt}`),
-        description: `Que faire demain${at} (${tmTxt}) ? ${plural(list.length, 'sortie')} : ${[...starting, ...ongoing].slice(0, 3).map((e) => e.title).join(', ')}. Horaires, lieux et prix.`,
+        description: `Que faire demain${at} (${tmTxt}) ? ${plural(list.length, 'sortie')} : ${headlines(starting.length ? starting : ongoing).join(', ')}. Horaires, lieux et prix.`,
         h1: `Que faire demain${atH}&nbsp;?`,
         lead: `Le programme du ${esc(tmTxt)}${atH}&nbsp;: ${plural(list.length, 'sortie')}, dont ${plural(starting.length, 'événement')} qui ${starting.length > 1 ? 'ont' : 'a'} lieu ce jour-là. Page mise à jour chaque nuit.`,
         crumbs: [...crumb0, { name: 'Demain', url: `${pre}/demain/` }],
@@ -2098,6 +2141,7 @@ write('/favoris/', layout({
     for (const c of config.categories) add(`${c.name} à ${ci.name}`, `/ville/${ci.slug}/${c.slug}/`, c.emoji, ci.name, `${ci.name} ${c.slug}`, 2, ci.slug);
     add(`${ci.name} ce soir`, `/ville/${ci.slug}/ce-soir/`, '🌙', 'Sorties de ce soir', `${ci.name} ce soir aujourd hui`, 3, ci.slug);
     add(`${ci.name} demain`, `/ville/${ci.slug}/demain/`, '📅', 'Sorties de demain', `${ci.name} demain`, 2, ci.slug);
+    TONIGHT_CATS.filter((c) => tonightCat(ci, c)).forEach((c) => add(`${catBySlug[c].name} ce soir à ${ci.name}`, tonightCatUrl(ci, c), '🌙', `${catBySlug[c].name} du jour`, `${ci.name} ${c} ce soir aujourd hui`, 2, ci.slug));
   }
   for (const v of venuePages.values()) {
     if (v.list.length) add(v.name, `/lieu/${v.slug}/`, '🏛️', `Lieu · ${v.city} · ${v.list.length} événement${v.list.length > 1 ? 's' : ''}`, `salle lieu ${v.city}`, 3);
