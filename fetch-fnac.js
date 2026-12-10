@@ -82,33 +82,51 @@ const frDay = (day) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 
   .format(new Date(`${day}T12:00:00Z`)).replace(/^./, (c) => c.toUpperCase());
 
 // Lecteur CSV (RFC 4180) : guillemets, virgules et retours à la ligne dans les champs.
-function parseCsv(text) {
-  const rows = [];
+// Chaque ligne est passée à onRow dès qu'elle est lue, pour ne pas garder tout le flux en mémoire.
+function parseCsv(text, onRow) {
   let row = [];
+  let start = 0;
   let field = '';
   let q = false;
+  const rows = onRow ? null : [];
+  const emit = (r) => { if (r.length > 1 || r[0] !== '') (onRow ? onRow(r) : rows.push(r)); };
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+    const c = text.charCodeAt(i);
     if (q) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c;
-    } else if (c === '"') q = true;
-    else if (c === ',') { row.push(field); field = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); field = '';
-      if (row.length > 1 || row[0] !== '') rows.push(row);
+      if (c === 34) {
+        if (text.charCodeAt(i + 1) === 34) { field += text.slice(start, i + 1); i++; start = i + 1; } else { field += text.slice(start, i); q = false; start = i + 1; }
+      }
+    } else if (c === 34) { field += text.slice(start, i); q = true; start = i + 1; }
+    else if (c === 44) { row.push(field + text.slice(start, i)); field = ''; start = i + 1; }
+    else if (c === 10 || c === 13) {
+      row.push(field + text.slice(start, i)); field = '';
+      if (c === 13 && text.charCodeAt(i + 1) === 10) i++;
+      start = i + 1;
+      emit(row);
       row = [];
-    } else field += c;
+    }
   }
-  if (field || row.length) { row.push(field); rows.push(row); }
+  if (start < text.length || field || row.length) { row.push(field + text.slice(start)); emit(row); }
   return rows;
 }
 
+const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|tk_.*)$/;
+
 function toRecords(buf) {
   const raw = buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf) : buf;
-  const rows = parseCsv(raw.toString('utf8').replace(/^﻿/, ''));
-  const head = (rows.shift() || []).map((h) => h.trim().replace(/^Tickets[:%3A]+/i, 'tk_').replace(/^tickets_/i, 'tk_'));
-  return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  const text = raw.toString('utf8').replace(/^\uFEFF/, '');
+  const out = [];
+  let idx = null;
+  parseCsv(text, (r) => {
+    if (!idx) {
+      idx = r.map((h, i) => [h.trim().replace(/^Tickets(:|%3A)/i, 'tk_').replace(/^tickets_/i, 'tk_'), i]).filter(([h]) => KEEP.test(h));
+      return;
+    }
+    const o = {};
+    for (const [h, i] of idx) o[h] = (r[i] || '').trim();
+    out.push(o);
+  });
+  return out;
 }
 
 function category(r) {
