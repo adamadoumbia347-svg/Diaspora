@@ -1466,18 +1466,21 @@
     "venue": "Stade de France",
     "address": "ZAC du Cornillon Nord, 93200 Saint-Denis",
     "ticketUrl": "https://www.stadefrance.com/fr/billetteries",
-    "start": "2028-04-20",
+    "slug": "ninho-au-stade-de-france-paris-2028-04-20",
+    "start": "2028-04-15",
     "end": "2028-04-23",
     "performers": [
       "Ninho"
     ],
     "schedule": [
+      "Samedi 15 avril 2028",
+      "Dimanche 16 avril 2028",
       "Jeudi 20 avril 2028",
       "Vendredi 21 avril 2028",
       "Samedi 22 avril 2028",
       "Dimanche 23 avril 2028"
     ],
-    "description": "Ninho, le rappeur aux records de ventes, investit le Stade de France pour quatre soirs consécutifs en avril 2028. Horaires et tarifs : voir la billetterie officielle du Stade de France."
+    "description": "Ninho, le rappeur aux records de ventes, investit le Stade de France pour six soirs en avril 2028 : les 15 et 16, puis du 20 au 23 avril. Horaires et tarifs : voir la billetterie officielle du Stade de France."
   },
   {
     "title": "Triangle des Bermudes au Stade de France",
