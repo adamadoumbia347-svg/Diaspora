@@ -19,7 +19,7 @@ const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join
 // Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
 const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
-const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json')), ...readJson(path.join(ROOT, 'data/events.openagenda.json'))];
+const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json')), ...readJson(path.join(ROOT, 'data/events.openagenda.json')), ...readJson(path.join(ROOT, 'data/events.fnac.json'))];
 // Archive : événements importés les jours précédents et absents de l'import du jour (terminés, ou retirés
 // par la source ou la sélection). Leur page est gardée : « Terminé » s'ils sont passés, sinon non indexée
 // avec un avertissement. Sources : archive du dépôt et copie publiée par la construction précédente.
@@ -127,6 +127,7 @@ const venueOf = (e) => {
 // Lien partenaire Fnac Spectacles (programme Awin) : recherche de l'artiste ou du spectacle sur leur billetterie.
 const fnacUrl = (e) => {
   const f = config.fnacSpectacles;
+  if (e.fnacUrl && !e.past && !e.stale) return e.fnacUrl; // fiche importée du catalogue Fnac : lien d'affiliation direct
   if (!f || e.past || e.stale || e.demo || e.price === 0 || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) return '';
   const perf = performersOf(e)[0];
   const q = (perf || e.title.split(/ [—–-] | : | au | à l['’]| à /)[0]).replace(/[«»"“”]/g, '').trim().slice(0, 60);
@@ -1400,7 +1401,8 @@ for (const e of events) {
     ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
     ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
     ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
-    ...(e.ticketUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
+    ...(e.fnacUrl ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">Fnac Spectacles</a>`]] : []),
+    ...(e.ticketUrl && !e.fnacUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
   ];
   // Fichier d'agenda (.ics) à télécharger.
   const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -1447,7 +1449,7 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== e.fnacUrl ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1472,6 +1474,7 @@ for (const e of events) {
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
   ${e.source === 'madrid' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la mairie de Madrid</a> — Ayuntamiento de Madrid, portail de données ouvertes datos.madrid.es. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
   ${e.source === 'nantes' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda des événements de Nantes Métropole</a> — Nantes Métropole, données ouvertes sous Licence Ouverte (Etalab).</p>` : ''}
+  ${e.source === 'fnac' ? `<p class="muted">Source&nbsp;: catalogue Fnac Spectacles (programme partenaire Awin). Dates, salles et prix peuvent évoluer&nbsp;: vérifiez-les sur la page de réservation.</p>` : ''}
   ${e.source === 'openagenda' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda «&nbsp;${esc(e.sourceName || e.city)}&nbsp;» sur OpenAgenda</a> — données ouvertes${e.sourceLicense ? ` sous ${esc(e.sourceLicense)}` : ''}.</p>` : ''}
   ${e.source === 'bologna' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la commune de Bologne</a> — Comune di Bologna, données ouvertes sous licence CC BY 4.0. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
   ${e.past ? '' : hotelBlock(e)}
@@ -1592,6 +1595,7 @@ ${[
 <h2>Propriété intellectuelle</h2>
 <p>La présentation du site, son logo et ses textes éditoriaux sont la propriété de ${esc(L.company || config.name)}. Les noms, marques et logos des événements, artistes, salles et organisateurs cités appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre d'information.</p>
 <p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Les événements de Madrid proviennent du portail de données ouvertes de la mairie de Madrid (datos.madrid.es, Ayuntamiento de Madrid). Ceux de Bologne proviennent du portail de données ouvertes de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0). Ceux de Nantes proviennent de l'agenda des événements de Nantes Métropole (data.nantesmetropole.fr, Licence Ouverte Etalab). Ceux de Toulouse, Bordeaux, Lille, Rennes, Marseille et Dijon proviennent d'agendas officiels publiés sur OpenAgenda (villes, office de tourisme, bibliothèques, métropoles) (openagenda.com), réutilisés sous Licence Ouverte (Etalab) ; l'agenda d'origine est cité sur chaque fiche.</p>
+<p>Une partie des concerts et spectacles provient du catalogue de Fnac Spectacles, diffusé à ses partenaires via le réseau d'affiliation Awin ; les visuels de ces fiches sont ceux fournis par Fnac Spectacles.</p>
 <h2>Responsabilité</h2>
 <p>${esc(config.name)} est un agenda d'information et ne vend pas de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
 <p>Le site contient des liens vers des sites tiers, dont le contenu et les conditions de vente relèvent de la seule responsabilité de leurs éditeurs.</p>
@@ -1899,7 +1903,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su Fnac Spectacles <small>link partner</small></a>` : ''}${e.ticketUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su Fnac Spectacles <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== e.fnacUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}

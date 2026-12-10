@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+// Import du catalogue Fnac Spectacles (France) depuis le flux produits Awin (programme 12494).
+// L'adresse du flux contient la clé Awin : elle est lue uniquement dans la variable secrète
+// FNAC_FEED_URL (Cloudflare → Variables and secrets), jamais écrite dans le dépôt.
+// Chaque ligne du flux est une séance ; les séances d'un même spectacle dans une même salle sont
+// regroupées en une fiche. Le lien de réservation est le lien d'affiliation Awin du flux.
+// Écrit data/events.fnac.json. Sans variable ou en cas d'échec, le fichier existant est conservé.
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+const ROOT = __dirname;
+const OUT = path.join(ROOT, 'data/events.fnac.json');
+const HORIZON_DAYS = 300;
+const MAX_EVENTS = 2000; // plafond total : le site reste sous la limite de fichiers de Cloudflare (20 000)
+const MIN_CITY_EVENTS = 3; // une ville n'est gardée que si elle a assez de spectacles
+const CAPS = { concerts: 850, spectacles: 850, sport: 150, festivals: 100, expositions: 80 };
+
+const COUNTRIES = {
+  france: ['France', 'FR', 'Europe/Paris'], fr: ['France', 'FR', 'Europe/Paris'],
+  belgique: ['Belgique', 'BE', 'Europe/Brussels'], be: ['Belgique', 'BE', 'Europe/Brussels'], belgium: ['Belgique', 'BE', 'Europe/Brussels'],
+  suisse: ['Suisse', 'CH', 'Europe/Zurich'], ch: ['Suisse', 'CH', 'Europe/Zurich'], switzerland: ['Suisse', 'CH', 'Europe/Zurich'],
+  luxembourg: ['Luxembourg', 'LU', 'Europe/Luxembourg'], lu: ['Luxembourg', 'LU', 'Europe/Luxembourg'],
+};
+
+// Genre / catégorie Fnac → catégorie du site (le premier motif reconnu l'emporte).
+const CATS = [
+  [/festival/i, 'festivals'],
+  [/football|rugby|basket|handball|tennis|hockey|volley|boxe|catch|moto|auto|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl/i, 'sport'],
+  [/expo|mus[ée]e|visite/i, 'expositions'],
+  [/humour|one.(wo)?man|stand.?up|th[ée][âa]tre|com[ée]die|danse|ballet|cirque|magie|spectacle|op[ée]ra|op[ée]rette|cabaret|jeune public|enfant|famille|marionnette|revue|music.?hall|com[ée]die musicale|conte|show/i, 'spectacles'],
+  [/concert|musique|rap|hip.?hop|rock|pop|jazz|blues|soul|funk|r&b|reggae|electro|[ée]lectro|techno|house|dj|chanson|vari[ée]t[ée]|classique|symphon|orchestre|lyrique|m[ée]tal|metal|punk|folk|country|gospel|world|afro|latino|salsa|k-?pop|tribute|r[ée]cital|piano|chorale|zouk|kompa|ra[iï]\b/i, 'concerts'],
+];
+// Produits qui ne sont pas des sorties : bons cadeaux, parkings, pass, visites de parcs, hôtels…
+const SKIP = /\b(parking|carte cadeau|e-?carte|bon cadeau|ch[èe]que cadeau|pass annuel|abonnement|h[ôo]tel|navette|vestiaire|merch|t-?shirt|coffret|bracelet cashless|upgrade|consigne)\b/i;
+const PARK = /disneyland|parc ast[ée]rix|futuroscope|puy du fou|zoo|aquarium|walibi|parc d'attractions|grand rex visite/i;
+
+const clean = (s) => String(s || '')
+  .replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, '\'')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&eacute;/g, 'é').replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à')
+  .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+const cut = (s, max) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')}…`);
+const isUrl = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const num = (v) => { const n = parseFloat(String(v || '').replace(',', '.').replace(/[^\d.]/g, '')); return Number.isFinite(n) ? n : null; };
+
+// Titres souvent en capitales dans le flux : « NINHO » → « Ninho », sauf sigles courts (« PNL », « AC/DC »).
+const SMALL = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'sur', 'pour', 'par', 'avec', 'd', 'l', 'un', 'une', 'vs']);
+function niceCase(s) {
+  s = clean(s).replace(/\s+/g, ' ');
+  const letters = s.replace(/[^\p{L}]/gu, '');
+  if (!letters || letters !== letters.toUpperCase()) return s;
+  return s.toLowerCase().split(/(\s+|-|')/).map((w, i) => {
+    if (!/\p{L}/u.test(w)) return w;
+    if (i > 0 && SMALL.has(w)) return w;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join('').replace(/\b(Dj|Mc|Ac\/dc|Pnl|Iam|Ntm|Psg|Om|Ol|Rc|Fc|Asm|Losc|Ufc|Nba|Nfl|Wwe|Ii|Iii|Iv)\b/g, (w) => w.toUpperCase());
+}
+
+// « PARIS 08 », « Paris 8e Arrondissement », « LYON CEDEX 03 » → « Paris », « Lyon ».
+function niceCity(s) {
+  let c = clean(s).replace(/\b(cedex|arr(ondissement)?\.?)\b.*$/i, '').replace(/\s+\d{1,2}(e|er|ème|eme)?$/i, '').replace(/^\d{5}\s+/, '').trim();
+  if (!c) return '';
+  c = c.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(Sur|Sous|Les|La|Le|De|Du|Des|En|Et|Lès|Lez)\b(?=[\s-])/g, (w) => w.toLowerCase())
+    .replace(/^(\p{L})/u, (m) => m.toUpperCase());
+  return c.replace(/^Saint /, 'Saint-').replace(/ Saint /, '-Saint-');
+}
+
+// Dates du flux : « 2027-03-14 20:00:00 », « 2027-03-14T20:00:00+01:00 », « 14/03/2027 20:00 »…
+function parseDate(v) {
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (m) return { day: `${m[1]}-${m[2]}-${m[3]}`, time: m[4] ? `${m[4]}:${m[5]}` : '' };
+  m = s.match(/^(\d{2})[/.-](\d{2})[/.-](\d{4})(?:[ T](\d{2})[:h](\d{2}))?/);
+  if (m) return { day: `${m[3]}-${m[2]}-${m[1]}`, time: m[4] ? `${m[4]}:${m[5]}` : '' };
+  return null;
+}
+const localDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
+const frDay = (day) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  .format(new Date(`${day}T12:00:00Z`)).replace(/^./, (c) => c.toUpperCase());
+
+// Lecteur CSV (RFC 4180) : guillemets, virgules et retours à la ligne dans les champs.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function toRecords(buf) {
+  const raw = buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf) : buf;
+  const rows = parseCsv(raw.toString('utf8').replace(/^﻿/, ''));
+  const head = (rows.shift() || []).map((h) => h.trim().replace(/^Tickets[:%3A]+/i, 'tk_').replace(/^tickets_/i, 'tk_'));
+  return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+}
+
+function category(r) {
+  const hay = [r.tk_genre, r.merchant_category, r.merchant_product_category_path, r.merchant_product_second_category, r.category_name, r.product_type].filter(Boolean).join(' | ');
+  for (const [re, cat] of CATS) if (re.test(hay)) return cat;
+  const title = `${r.tk_event_name || ''} ${r.product_name || ''}`;
+  for (const [re, cat] of CATS) if (re.test(title)) return cat;
+  return null;
+}
+
+function rowToShow(r, today, horizon) {
+  const cc = COUNTRIES[String(r.tk_event_location_country || 'France').trim().toLowerCase()];
+  if (!cc) return null;
+  const name = niceCase(r.tk_event_name || r.tk_primary_artist || r.product_name);
+  if (!name || SKIP.test(`${name} ${r.product_name}`) || PARK.test(name)) return null;
+  const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
+  if (!d || d.day < today || d.day > horizon) return null;
+  const city = niceCity(r.tk_event_location_city || '');
+  const venue = niceCase(r.tk_venue_name || '');
+  const link = r.aw_deep_link;
+  if (!city || !venue || !isUrl(link)) return null;
+  const cat = category(r);
+  if (!cat) return null;
+  const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder/i.test(u));
+  return {
+    key: `${slug(name)}|${slug(venue)}|${slug(city)}`,
+    name, venue, city, cat, cc, day: d.day, time: d.time, link, image,
+    artist: niceCase(r.tk_primary_artist || ''),
+    artist2: niceCase(r.tk_second_artist || ''),
+    address: clean(r.tk_event_location_address || r.tk_venue_address || ''),
+    zip: clean(r.tk_event_location_zipcode || ''),
+    lat: num(r.tk_latitude), lon: num(r.tk_longitude),
+    min: num(r.tk_min_price) ?? num(r.search_price) ?? num(r.display_price),
+    max: num(r.tk_max_price),
+    desc: clean(r.description || r.product_short_description || ''),
+    genre: clean(r.tk_genre || r.merchant_category || ''),
+    soldOut: /^(0|false|no|non|n|out of stock|épuisé)$/i.test(r.in_stock || '') || /^(0|false|no)$/i.test(r.is_for_sale || ''),
+    id: r.merchant_product_id || r.aw_product_id,
+  };
+}
+
+const VERB = { concerts: 'en concert', spectacles: 'sur scène', sport: '', festivals: '', expositions: '' };
+
+function toEvent(group) {
+  group.sort((a, b) => `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`));
+  const f = group[0];
+  const last = group[group.length - 1];
+  const days = [...new Set(group.map((s) => s.day))];
+  const [country, countryCode, timezone] = f.cc;
+  const vIn = slug(f.name).includes(slug(f.venue)) || slug(f.venue).includes(slug(f.name));
+  const title = vIn ? `${f.name} à ${f.city}` : `${f.name} — ${f.venue}`;
+  const mins = group.map((s) => s.min).filter((n) => n > 0);
+  const maxs = group.map((s) => s.max || s.min).filter((n) => n > 0);
+  const min = mins.length ? Math.min(...mins) : null;
+  const max = maxs.length ? Math.max(...maxs) : null;
+  const dates = days.length === 1
+    ? `le ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}`
+    : `${days.length} dates, du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(last.day).replace(/^./, (c) => c.toLowerCase())}`;
+  const desc = f.desc && f.desc.length >= 60 ? f.desc : '';
+  const lead = `${f.name}${VERB[f.cat] ? ` ${VERB[f.cat]}` : ''} à ${f.city} (${f.venue}) : ${dates}.${min ? ` Billets à partir de ${String(min).replace('.', ',')} € sur Fnac Spectacles.` : ''}`;
+  const paras = desc ? desc.split(/\n{2,}|\n/).map((p) => p.trim()).filter((p) => /\p{L}{3}/u.test(p)) : [];
+  const body = [];
+  let size = 0;
+  for (const p of paras) { if (size + p.length > 1500) break; body.push(p); size += p.length; }
+  const performers = [f.artist, f.artist2].filter((a) => a && a.length > 1 && !/^(divers|various|artistes? divers)/i.test(a));
+  const address = [f.address.replace(new RegExp(`,?\\s*${f.zip}.*$`), '').trim(), `${f.zip ? `${f.zip} ` : ''}${f.city}`].filter(Boolean).join(', ');
+  return {
+    source: 'fnac',
+    sourceId: slug(f.key).slice(0, 120),
+    title: cut(title, 110),
+    category: f.cat,
+    city: f.city, country, countryCode, timezone,
+    venue: cut(f.venue, 80),
+    address,
+    start: f.time ? `${f.day}T${f.time}:00` : f.day,
+    ...(days.length > 1 && { end: last.day }),
+    ...(min && { price: min, currency: 'EUR', priceText: max && max > min ? `De ${String(min).replace('.', ',')} € à ${String(max).replace('.', ',')} €` : `À partir de ${String(min).replace('.', ',')} €` }),
+    ticketUrl: f.link,
+    fnacUrl: f.link,
+    organizer: 'Fnac Spectacles',
+    description: cut(lead, 300),
+    body: body.length ? body : [lead],
+    ...(days.length > 1 && group.length <= 20 && { schedule: group.map((s) => `${frDay(s.day)}${s.time ? ` à ${s.time.replace(':', 'h')}` : ''}`) }),
+    ...(performers.length && { performers }),
+    ...(group.every((s) => s.soldOut) && { booking: 'Complet sur Fnac Spectacles' }),
+    ...(f.genre && { genre: cut(f.genre, 60) }),
+    ...(f.image && { image: f.image, imageCredit: `Visuel : ${f.name}, via Fnac Spectacles` }),
+    ...(f.lat && f.lon && Math.abs(f.lat) <= 90 && { lat: Math.round(f.lat * 1e5) / 1e5, lon: Math.round(f.lon * 1e5) / 1e5 }),
+    sourceUrl: f.link,
+    sourceName: 'Fnac Spectacles',
+    _score: (f.image ? 2 : 0) + (desc ? 1 : 0) + Math.min(group.length, 6) / 3,
+  };
+}
+
+// Événements déjà présents sur le site (saisis à la main ou importés ailleurs) : pas de doublon.
+function existingKeys() {
+  const keys = new Set();
+  for (const f of ['events.json', 'events.api.json', 'events.paris.json', 'events.openagenda.json', 'events.nantes.json']) {
+    const p = path.join(ROOT, 'data', f);
+    if (!fs.existsSync(p)) continue;
+    for (const e of JSON.parse(fs.readFileSync(p, 'utf8'))) {
+      if (!e || !e.title || !e.city || !e.start) continue;
+      const words = slug(e.title).split('-').filter((w) => w.length >= 4);
+      for (const w of words.slice(0, 3)) keys.add(`${slug(e.city)}|${e.start.slice(0, 10)}|${w}`);
+    }
+  }
+  return keys;
+}
+const isDuplicate = (e, keys) => slug(e.title).split('-').filter((w) => w.length >= 4).slice(0, 2)
+  .some((w) => keys.has(`${slug(e.city)}|${e.start.slice(0, 10)}|${w}`));
+
+function build(records, today = localDay(new Date())) {
+  const horizon = new Date(Date.parse(today) + HORIZON_DAYS * 864e5).toISOString().slice(0, 10);
+  const groups = new Map();
+  let rows = 0;
+  for (const r of records) {
+    const s = rowToShow(r, today, horizon);
+    if (!s) continue;
+    rows++;
+    if (!groups.has(s.key)) groups.set(s.key, []);
+    groups.get(s.key).push(s);
+  }
+  const keys = existingKeys();
+  let events = [...groups.values()].map(toEvent).filter((e) => !isDuplicate(e, keys));
+  const perCity = {};
+  events.forEach((e) => { perCity[e.city] = (perCity[e.city] || 0) + 1; });
+  events = events.filter((e) => perCity[e.city] >= MIN_CITY_EVENTS);
+  events.sort((a, b) => b._score - a._score || a.start.localeCompare(b.start));
+  const count = {};
+  const out = [];
+  for (const e of events) {
+    if (out.length >= MAX_EVENTS || (count[e.category] || 0) >= (CAPS[e.category] || 0)) continue;
+    count[e.category] = (count[e.category] || 0) + 1;
+    delete e._score;
+    out.push(e);
+  }
+  return { events: out.sort((a, b) => a.start.localeCompare(b.start)), rows, groups: groups.size, records: records.length };
+}
+
+async function download(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(180000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      if (attempt >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 3000 * attempt));
+    }
+  }
+}
+
+async function main() {
+  const file = process.argv[2]; // test local : node fetch-fnac.js flux.csv.gz
+  const url = process.env.FNAC_FEED_URL;
+  if (!file && !url) {
+    console.log('Fnac Spectacles : pas de variable FNAC_FEED_URL — le fichier existant est conservé.');
+    return;
+  }
+  try {
+    const buf = file ? fs.readFileSync(file) : await download(url);
+    const { events, rows, groups, records } = build(toRecords(buf));
+    if (!events.length) {
+      console.log(`Fnac Spectacles : aucune fiche retenue (${records} lignes, ${rows} séances utilisables) — le fichier existant est conservé.`);
+      return;
+    }
+    fs.writeFileSync(OUT, `${JSON.stringify(events, null, 1)}\n`);
+    const byCat = {};
+    events.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + 1; });
+    const cities = new Set(events.map((e) => e.city)).size;
+    console.log(`Fnac Spectacles : ${events.length} spectacles retenus dans ${cities} villes (${Object.entries(byCat).map(([c, n]) => `${c} ${n}`).join(', ')}) — ${records} lignes, ${rows} séances, ${groups} spectacles distincts.`);
+  } catch (err) {
+    // Le message d'erreur ne doit jamais contenir l'adresse du flux (elle contient la clé).
+    console.log(`Fnac Spectacles : échec du téléchargement (${String(err.message).replace(/https?:\S+/g, '[flux]')}) — le fichier existant est conservé.`);
+  }
+}
+
+if (require.main === module) main();
+module.exports = { parseCsv, toRecords, build, niceCase, niceCity, parseDate };

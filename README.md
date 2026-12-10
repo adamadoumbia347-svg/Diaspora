@@ -43,3 +43,10 @@ Les informations de l'éditeur se renseignent dans `site.config.json`, rubrique 
 ## Polices
 
 Les titres utilisent Fraunces (SIL Open Font License 1.1), servie depuis `src/fonts/`.
+
+## Catalogue Fnac Spectacles (Awin)
+
+`fetch-fnac.js` télécharge chaque nuit le flux produits Awin de Fnac Spectacles FR (programme 12494) et
+écrit `data/events.fnac.json` (jusqu'à 2 000 spectacles, regroupés par spectacle et par salle, villes d'au
+moins 3 spectacles). L'adresse du flux contient la clé Awin : elle est lue uniquement dans le secret
+Cloudflare `FNAC_FEED_URL` et n'est jamais écrite dans le dépôt. Test local : `node fetch-fnac.js flux.csv.gz`.
