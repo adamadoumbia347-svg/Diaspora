@@ -18,6 +18,17 @@ const apiFile = path.join(ROOT, 'data/events.api.json');
 const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join(ROOT, 'data/photos.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'data/photos.json'), 'utf8')) : {}) };
 // Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
 const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
+// Formateurs de dates et de prix mis en cache : en créer un par date affichée occupe plusieurs Go de
+// mémoire hors du tas JavaScript (ICU), que le ramasse-miettes ne libère pas à temps.
+const INTL = new Map();
+const intl = (Ctor, loc, opts = {}) => {
+  const key = `${Ctor.name}|${loc}|${JSON.stringify(opts)}`;
+  let f = INTL.get(key);
+  if (!f) { f = new Ctor(loc, opts); INTL.set(key, f); }
+  return f;
+};
+const DTF = (loc, opts) => intl(Intl.DateTimeFormat, loc, opts);
+const NF = (loc, opts) => intl(Intl.NumberFormat, loc, opts);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
 // Diagnostic de l'import Fnac (sans clé), publié pour le suivi : /assets/fnac-diag.json
 const FNAC_DIAG = path.join(ROOT, 'data/fnac-diag.json');
@@ -141,7 +152,7 @@ const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
 
 // ---------- Formatage ----------
 const fmtDate = (e, opts, d = e.startDate, iso = e.start) =>
-  new Intl.DateTimeFormat('fr-FR', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
+  DTF('fr-FR', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
 const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
 const timeOf = (e) => (e.allDay ? '' : fmtDate(e, { hour: '2-digit', minute: '2-digit' }));
 // Événement sur plusieurs jours (plus de 24 h) : « du 14 janvier au 6 février 2027 ».
@@ -161,7 +172,7 @@ const priceOf = (e) => {
   if (e.price === 0) return 'Gratuit';
   if (e.price == null && e.priceText) return e.priceText.length <= 28 ? e.priceText.replace(/\.$/, '') : '';
   if (e.price == null) return '';
-  const amount = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
+  const amount = NF('fr-FR', { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
   return e.priceText ? `Dès ${amount}` : amount;
 };
 
@@ -464,11 +475,11 @@ const hasReal = (list) => list.some((e) => !e.demo);
 const isoDay = (d) => d.toISOString().slice(0, 10);
 // ---------- Pages par date : « ce week-end » et agenda par mois ----------
 // Le jour de référence est celui de Paris ; chaque événement est daté dans son heure locale.
-const parisDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(NOW);
+const parisDay = DTF('en-CA', { timeZone: 'Europe/Paris' }).format(NOW);
 const addDays = (day, n) => isoDay(new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5));
 const startDay = (e) => e.start.slice(0, 10);
 const endDay = (e) => (e.end || e.start).slice(0, 10);
-const dayFmt = (day, opts) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
+const dayFmt = (day, opts) => DTF('fr-FR', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
 const overlaps = (e, from, to) => startDay(e) <= to && endDay(e) >= from;
 // Week-end en cours (du vendredi au dimanche) ou prochain week-end.
 const dow = new Date(`${parisDay}T12:00:00Z`).getUTCDay();
@@ -1397,7 +1408,7 @@ for (const e of events) {
     ['Ville', `<a href="/ville/${e.citySlug}/">${esc(e.city)}</a>, ${esc(e.country)}`],
     ['Tarif', esc(e.price === 0 ? 'Gratuit' : e.priceText || price) || 'Communiqué par la billetterie officielle'],
     ...(e.soldOut ? [['Disponibilité', 'Complet aux dernières nouvelles — revente uniquement via la bourse d\'échange officielle']] : []),
-    ...(e.priceSource ? [['Prix relevé le', `${esc(new Intl.DateTimeFormat('fr-FR', { ...DAY, timeZone: 'UTC' }).format(new Date(e.priceDate)))} (<a href="${esc(e.priceSource)}" target="_blank" rel="noopener nofollow">source</a>) — à confirmer sur la billetterie officielle`]] : []),
+    ...(e.priceSource ? [['Prix relevé le', `${esc(DTF('fr-FR', { ...DAY, timeZone: 'UTC' }).format(new Date(e.priceDate)))} (<a href="${esc(e.priceSource)}" target="_blank" rel="noopener nofollow">source</a>) — à confirmer sur la billetterie officielle`]] : []),
     ...(e.booking ? [['Réservation', esc(e.booking.replace(/^Réservation /, '').replace(/^./, (ch) => ch.toUpperCase()))]] : []),
     ...(e.audience ? [['Public', esc(e.audience)]] : []),
     ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
@@ -1687,7 +1698,7 @@ if (guides.length) {
 
 // Pages en anglais et en italien : accueil, ce week-end, villes. Les fiches événement restent en français.
 {
-  const fmtL = (lang, e, d, iso, opts) => new Intl.DateTimeFormat(UI[lang].tag, { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
+  const fmtL = (lang, e, d, iso, opts) => DTF(UI[lang].tag, { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
   const whenL = (e, lang) => {
     if (multiDay(e)) return `${fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short' })} – ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
     const d = fmtL(lang, e, e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -1696,7 +1707,7 @@ if (guides.length) {
   const priceL = (e, lang) => {
     if (e.price === 0) return UI[lang].free;
     if (e.price == null) return '';
-    const amount = new Intl.NumberFormat(UI[lang].tag, { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
+    const amount = NF(UI[lang].tag, { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
     return e.priceText ? `${UI[lang].from} ${amount}` : amount;
   };
   const cardL = (e, lang) => `<article class="card" data-until="${e.until}">
@@ -1718,7 +1729,7 @@ if (guides.length) {
   const real = upcoming.filter((e) => !e.demo)
     .sort((a, b) => (startDay(b) >= todayIso) - (startDay(a) >= todayIso) || a.startDate - b.startDate);
   const wk = weekendOf(real);
-  const monthYear = (lang) => new Intl.DateTimeFormat(UI[lang].tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(NOW);
+  const monthYear = (lang) => DTF(UI[lang].tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(NOW);
   const L = {
     en: {
       homeTitle: `What's on: concerts, shows, exhibitions & things to do | ${config.name}`,
@@ -1778,7 +1789,7 @@ if (guides.length) {
     },
   };
   function wkShortL(lang) {
-    const f = (d, o) => new Intl.DateTimeFormat(UI[lang].tag, { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
+    const f = (d, o) => DTF(UI[lang].tag, { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
     return `${f(wkFri, { day: 'numeric', month: 'short' })} – ${f(wkSun, { day: 'numeric', month: 'short' })}`;
   }
   const faqHtmlL = faqHtml;
@@ -1840,7 +1851,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
     const U = UI.it;
     const ital = (e) => cityName({ slug: e.citySlug, name: e.city }, 'it');
     const countryIt = (c) => U.countries[c] || c;
-    const fIt = (e, d, iso, o) => new Intl.DateTimeFormat('it-IT', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...o }).format(d);
+    const fIt = (e, d, iso, o) => DTF('it-IT', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...o }).format(d);
     const longIt = (e) => {
       const day = { day: 'numeric', month: 'long', year: 'numeric' };
       if (multiDay(e)) return `dal ${fIt(e, e.startDate, e.start, day)} al ${fIt(e, e.endDate, e.end, day)}`;
