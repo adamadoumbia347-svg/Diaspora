@@ -81,52 +81,76 @@ const localDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Par
 const frDay = (day) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   .format(new Date(`${day}T12:00:00Z`)).replace(/^./, (c) => c.toUpperCase());
 
-// Lecteur CSV (RFC 4180) : guillemets, virgules et retours à la ligne dans les champs.
-// Chaque ligne est passée à onRow dès qu'elle est lue, pour ne pas garder tout le flux en mémoire.
-function parseCsv(text, onRow) {
+// Lecteur CSV (RFC 4180) incrémental : guillemets, virgules et retours à la ligne dans les champs.
+// Le flux complet pèse plusieurs centaines de Mo : il est lu morceau par morceau, chaque ligne est
+// transmise à onRow dès qu'elle est complète, et rien d'autre n'est gardé en mémoire.
+function csvParser(onRow) {
   let row = [];
-  let start = 0;
   let field = '';
   let q = false;
-  const rows = onRow ? null : [];
-  const emit = (r) => { if (r.length > 1 || r[0] !== '') (onRow ? onRow(r) : rows.push(r)); };
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    if (q) {
-      if (c === 34) {
-        if (text.charCodeAt(i + 1) === 34) { field += text.slice(start, i + 1); i++; start = i + 1; } else { field += text.slice(start, i); q = false; start = i + 1; }
+  let pendingQuote = false; // guillemet en fin de morceau : fin de champ ou guillemet doublé ?
+  let skipLf = false;
+  const emit = () => { if (row.length > 1 || row[0] !== '') onRow(row); row = []; };
+  return {
+    push(text) {
+      let start = 0;
+      let i = 0;
+      if (skipLf && text.charCodeAt(0) === 10) { i = 1; start = 1; }
+      skipLf = false;
+      if (pendingQuote) {
+        pendingQuote = false;
+        if (text.charCodeAt(i) === 34) { field += '"'; i++; start = i; } else q = false;
       }
-    } else if (c === 34) { field += text.slice(start, i); q = true; start = i + 1; }
-    else if (c === 44) { row.push(field + text.slice(start, i)); field = ''; start = i + 1; }
-    else if (c === 10 || c === 13) {
-      row.push(field + text.slice(start, i)); field = '';
-      if (c === 13 && text.charCodeAt(i + 1) === 10) i++;
-      start = i + 1;
-      emit(row);
-      row = [];
-    }
-  }
-  if (start < text.length || field || row.length) { row.push(field + text.slice(start)); emit(row); }
-  return rows;
+      for (; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        if (q) {
+          if (c !== 34) continue;
+          field += text.slice(start, i);
+          if (i + 1 >= text.length) { pendingQuote = true; start = i + 1; break; }
+          if (text.charCodeAt(i + 1) === 34) { field += '"'; i++; } else q = false;
+          start = i + 1;
+        } else if (c === 34) { field += text.slice(start, i); q = true; start = i + 1; }
+        else if (c === 44) { row.push(field + text.slice(start, i)); field = ''; start = i + 1; }
+        else if (c === 10 || c === 13) {
+          row.push(field + text.slice(start, i)); field = '';
+          if (c === 13) { if (i + 1 >= text.length) skipLf = true; else if (text.charCodeAt(i + 1) === 10) i++; }
+          start = i + 1;
+          emit();
+        }
+      }
+      if (start < text.length) field += text.slice(start);
+    },
+    end() { if (field || row.length) { row.push(field); field = ''; emit(); } },
+  };
 }
+function parseCsv(text) { const rows = []; const p = csvParser((r) => rows.push(r)); p.push(text); p.end(); return rows; }
 
 const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|tk_.*)$/;
 
-function toRecords(buf) {
-  const raw = buf[0] === 0x1f && buf[1] === 0x8b ? zlib.gunzipSync(buf) : buf;
-  const text = raw.toString('utf8').replace(/^\uFEFF/, '');
-  const out = [];
+// Lit un flux d'octets (gzip ou non) et appelle onRecord pour chaque ligne, sous forme d'objet
+// limité aux colonnes utiles.
+async function readFeed(stream, onRecord) {
+  const { Readable } = require('stream');
   let idx = null;
-  parseCsv(text, (r) => {
+  const parser = csvParser((r) => {
     if (!idx) {
-      idx = r.map((h, i) => [h.trim().replace(/^Tickets(:|%3A)/i, 'tk_').replace(/^tickets_/i, 'tk_'), i]).filter(([h]) => KEEP.test(h));
+      idx = r.map((h, i) => [h.replace(/^\uFEFF/, '').trim().replace(/^Tickets(:|%3A)/i, 'tk_').replace(/^tickets_/i, 'tk_'), i]).filter(([h]) => KEEP.test(h));
       return;
     }
     const o = {};
     for (const [h, i] of idx) o[h] = (r[i] || '').trim();
-    out.push(o);
+    onRecord(o);
   });
-  return out;
+  const it = stream[Symbol.asyncIterator]();
+  const first = await it.next();
+  if (first.done) return;
+  const head = Buffer.from(first.value);
+  const rest = Readable.from((async function* () { yield head; for (let n = await it.next(); !n.done; n = await it.next()) yield n.value; })());
+  const src = head[0] === 0x1f && head[1] === 0x8b ? rest.pipe(zlib.createGunzip()) : rest;
+  const dec = new TextDecoder('utf-8');
+  for await (const chunk of src) parser.push(dec.decode(chunk, { stream: true }));
+  parser.push(dec.decode());
+  parser.end();
 }
 
 function category(r) {
@@ -136,6 +160,10 @@ function category(r) {
   for (const [re, cat] of CATS) if (re.test(title)) return cat;
   return null;
 }
+
+// Copie indépendante d'un texte : sans elle, V8 garde en mémoire tout le morceau de fichier
+// dont la chaîne est extraite (plusieurs Mo par fiche conservée).
+const own = (v) => (typeof v === 'string' ? Buffer.from(v, 'utf8').toString('utf8') : v);
 
 function rowToShow(r, today, horizon) {
   const cc = COUNTRIES[String(r.tk_event_location_country || 'France').trim().toLowerCase()];
@@ -167,11 +195,19 @@ function rowToShow(r, today, horizon) {
     id: r.merchant_product_id || r.aw_product_id,
   };
 }
+function rowToShowOwned(r, today, horizon) {
+  const s = rowToShow(r, today, horizon);
+  if (!s) return null;
+  if (s.desc.length > 1600) s.desc = s.desc.slice(0, 1600);
+  for (const k of Object.keys(s)) s[k] = own(s[k]);
+  return s;
+}
 
 const VERB = { concerts: 'en concert', spectacles: 'sur scène', sport: '', festivals: '', expositions: '' };
 
 function toEvent(group) {
   group.sort((a, b) => `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`));
+  const desc0 = (group.find((x) => x.desc) || {}).desc || '';
   const f = group[0];
   const last = group[group.length - 1];
   const days = [...new Set(group.map((s) => s.day))];
@@ -185,7 +221,7 @@ function toEvent(group) {
   const dates = days.length === 1
     ? `le ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}`
     : `${days.length} dates, du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(last.day).replace(/^./, (c) => c.toLowerCase())}`;
-  const desc = f.desc && f.desc.length >= 60 ? f.desc : '';
+  const desc = desc0.length >= 60 ? desc0 : '';
   const lead = `${f.name}${VERB[f.cat] ? ` ${VERB[f.cat]}` : ''} à ${f.city} (${f.venue}) : ${dates}.${min ? ` Billets à partir de ${String(min).replace('.', ',')} € sur Fnac Spectacles.` : ''}`;
   const paras = desc ? desc.split(/\n{2,}|\n/).map((p) => p.trim()).filter((p) => /\p{L}{3}/u.test(p)) : [];
   const body = [];
@@ -238,17 +274,23 @@ function existingKeys() {
 const isDuplicate = (e, keys) => slug(e.title).split('-').filter((w) => w.length >= 4).slice(0, 2)
   .some((w) => keys.has(`${slug(e.city)}|${e.start.slice(0, 10)}|${w}`));
 
-function build(records, today = localDay(new Date())) {
+function collector(today = localDay(new Date())) {
   const horizon = new Date(Date.parse(today) + HORIZON_DAYS * 864e5).toISOString().slice(0, 10);
   const groups = new Map();
-  let rows = 0;
-  for (const r of records) {
-    const s = rowToShow(r, today, horizon);
-    if (!s) continue;
-    rows++;
-    if (!groups.has(s.key)) groups.set(s.key, []);
-    groups.get(s.key).push(s);
-  }
+  const st = { rows: 0, records: 0, groups };
+  st.add = (r) => {
+    st.records++;
+    const s = rowToShowOwned(r, today, horizon);
+    if (!s) return;
+    st.rows++;
+    const g = groups.get(s.key);
+    if (g) { delete s.desc; g.push(s); } else groups.set(s.key, [s]); // la description n'est gardée qu'une fois
+  };
+  return st;
+}
+
+function build(st) {
+  const { groups, rows, records } = st;
   const keys = existingKeys();
   let events = [...groups.values()].map(toEvent).filter((e) => !isDuplicate(e, keys));
   const perCity = {};
@@ -263,20 +305,7 @@ function build(records, today = localDay(new Date())) {
     delete e._score;
     out.push(e);
   }
-  return { events: out.sort((a, b) => a.start.localeCompare(b.start)), rows, groups: groups.size, records: records.length };
-}
-
-async function download(url) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(180000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return Buffer.from(await res.arrayBuffer());
-    } catch (err) {
-      if (attempt >= 3) throw err;
-      await new Promise((r) => setTimeout(r, 3000 * attempt));
-    }
-  }
+  return { events: out.sort((a, b) => a.start.localeCompare(b.start)), rows, groups: groups.size, records };
 }
 
 async function main() {
@@ -287,8 +316,14 @@ async function main() {
     return;
   }
   try {
-    const buf = file ? fs.readFileSync(file) : await download(url);
-    const { events, rows, groups, records } = build(toRecords(buf));
+    const st = collector();
+    if (file) await readFeed(fs.createReadStream(file), st.add);
+    else {
+      const res = await fetch(url, { signal: AbortSignal.timeout(600000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await readFeed(res.body, st.add);
+    }
+    const { events, rows, groups, records } = build(st);
     if (!events.length) {
       console.log(`Fnac Spectacles : aucune fiche retenue (${records} lignes, ${rows} séances utilisables) — le fichier existant est conservé.`);
       return;
@@ -300,9 +335,9 @@ async function main() {
     console.log(`Fnac Spectacles : ${events.length} spectacles retenus dans ${cities} villes (${Object.entries(byCat).map(([c, n]) => `${c} ${n}`).join(', ')}) — ${records} lignes, ${rows} séances, ${groups} spectacles distincts.`);
   } catch (err) {
     // Le message d'erreur ne doit jamais contenir l'adresse du flux (elle contient la clé).
-    console.log(`Fnac Spectacles : échec du téléchargement (${String(err.message).replace(/https?:\S+/g, '[flux]')}) — le fichier existant est conservé.`);
+    console.log(`Fnac Spectacles : échec (${String(err.message).replace(/https?:\S+/g, '[flux]')}) — le fichier existant est conservé.`);
   }
 }
 
 if (require.main === module) main();
-module.exports = { parseCsv, toRecords, build, niceCase, niceCity, parseDate };
+module.exports = { parseCsv, csvParser, readFeed, collector, build, niceCase, niceCity, parseDate };
