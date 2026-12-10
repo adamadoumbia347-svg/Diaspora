@@ -127,6 +127,8 @@ function parseCsv(text) { const rows = []; const p = csvParser((r) => rows.push(
 
 const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|tk_.*)$/;
 
+const DIAG = { header: [], samples: [] };
+
 // Lit un flux d'octets (gzip ou non) et appelle onRecord pour chaque ligne, sous forme d'objet
 // limité aux colonnes utiles.
 async function readFeed(stream, onRecord) {
@@ -134,9 +136,11 @@ async function readFeed(stream, onRecord) {
   let idx = null;
   const parser = csvParser((r) => {
     if (!idx) {
+      DIAG.header = r.map((h) => h.replace(/^\uFEFF/, '').trim());
       idx = r.map((h, i) => [h.replace(/^\uFEFF/, '').trim().replace(/^Tickets(:|%3A)/i, 'tk_').replace(/^tickets_/i, 'tk_'), i]).filter(([h]) => KEEP.test(h));
       return;
     }
+    if (DIAG.samples.length < 3) DIAG.samples.push(DIAG.header.map((h, i) => [h, (r[i] || '').trim()]).filter(([, v]) => v));
     const o = {};
     for (const [h, i] of idx) o[h] = (r[i] || '').trim();
     onRecord(o);
@@ -165,19 +169,25 @@ function category(r) {
 // dont la chaîne est extraite (plusieurs Mo par fiche conservée).
 const own = (v) => (typeof v === 'string' ? Buffer.from(v, 'utf8').toString('utf8') : v);
 
+const REJECT = {};
+const rej = (why) => { REJECT[why] = (REJECT[why] || 0) + 1; return null; };
+
 function rowToShow(r, today, horizon) {
   const cc = COUNTRIES[String(r.tk_event_location_country || 'France').trim().toLowerCase()];
-  if (!cc) return null;
+  if (!cc) return rej('pays');
   const name = niceCase(r.tk_event_name || r.tk_primary_artist || r.product_name);
-  if (!name || SKIP.test(`${name} ${r.product_name}`) || PARK.test(name)) return null;
+  if (!name || SKIP.test(`${name} ${r.product_name}`) || PARK.test(name)) return rej('titre');
   const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
-  if (!d || d.day < today || d.day > horizon) return null;
+  if (!d) return rej('date absente');
+  if (d.day < today || d.day > horizon) return rej('date hors période');
   const city = niceCity(r.tk_event_location_city || '');
   const venue = niceCase(r.tk_venue_name || '');
   const link = r.aw_deep_link;
-  if (!city || !venue || !isUrl(link)) return null;
+  if (!city) return rej('ville absente');
+  if (!venue) return rej('salle absente');
+  if (!isUrl(link)) return rej('lien absent');
   const cat = category(r);
-  if (!cat) return null;
+  if (!cat) return rej('catégorie inconnue');
   const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder/i.test(u));
   return {
     key: `${slug(name)}|${slug(venue)}|${slug(city)}`,
@@ -324,7 +334,12 @@ async function main() {
       await readFeed(res.body, st.add);
     }
     const { events, rows, groups, records } = build(st);
+    console.log(`Fnac Spectacles : lignes écartées — ${Object.entries(REJECT).map(([k, n]) => `${k} ${n}`).join(', ') || 'aucune'}.`);
     if (!events.length) {
+      // Diagnostic (données publiques du catalogue, sans la clé) : colonnes et premières lignes.
+      const show = (v) => String(v).replace(/https?:\/\/\S+/g, (u) => (/productdata|apikey/i.test(u) ? '[flux]' : u.slice(0, 90))).slice(0, 140);
+      console.log(`Fnac Spectacles : colonnes du flux — ${DIAG.header.join(' | ')}`);
+      DIAG.samples.forEach((smp, k) => console.log(`Fnac Spectacles : exemple ${k + 1} — ${smp.map(([h, v]) => `${h}=${show(v)}`).join(' ; ')}`));
       console.log(`Fnac Spectacles : aucune fiche retenue (${records} lignes, ${rows} séances utilisables) — le fichier existant est conservé.`);
       return;
     }
