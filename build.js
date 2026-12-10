@@ -1436,13 +1436,18 @@ for (const e of events) {
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
   ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
+  ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
+    <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
+    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Voir les billets <small>Fnac Spectacles · lien partenaire</small></a>
+  </div>
+  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">Billets sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1894,7 +1899,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${e.ticketUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su Fnac Spectacles <small>link partner</small></a>` : ''}${e.ticketUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}

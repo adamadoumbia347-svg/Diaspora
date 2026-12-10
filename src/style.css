@@ -617,3 +617,20 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .btn-fnac{background:#f5a400;color:#14142e}
 .btn-fnac:hover{box-shadow:0 10px 24px rgba(245,164,0,.35)}
 .btn-fnac small{display:block;font-size:.68rem;font-weight:700;opacity:.7;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+/* Encart billets (lien partenaire) */
+.tixbox{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:6px 0 22px;padding:16px 18px;border-radius:20px;background:linear-gradient(120deg,#fff7e0,#fff);box-shadow:0 0 0 1.5px #f5c860,0 14px 34px rgba(245,164,0,.16)}
+.tix-k{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a06a00}
+.tix-v{margin:2px 0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.45rem;line-height:1.1}
+.tix-s{margin:0;color:var(--mute);font-size:.9rem}
+.tixbox .btn-fnac{padding:14px 26px;font-size:1.05rem}
+.actions .btn-fnac{order:-1}
+.btn-fnac{animation:fnacglow 2.8s ease-in-out infinite}
+@keyframes fnacglow{50%{box-shadow:0 0 0 6px rgba(245,164,0,.18)}}
+.buybar{position:fixed;left:10px;right:10px;bottom:10px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(7,7,26,.94);backdrop-filter:blur(10px);color:#fff;box-shadow:0 16px 40px rgba(7,7,26,.4);transform:translateY(140%);transition:transform .4s var(--ease)}
+.buybar.on{transform:none}
+.buybar span{display:grid;min-width:0}
+.buybar strong{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buybar small{opacity:.75;font-size:.8rem}
+.buybar .btn{padding:11px 18px;flex:none}
+@media (min-width:761px){.buybar{left:auto;right:20px;bottom:20px;max-width:420px}}
+@media (prefers-reduced-motion:reduce){.btn-fnac{animation:none}.buybar{transition:none}}

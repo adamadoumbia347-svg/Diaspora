@@ -707,3 +707,14 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     });
   }
 })();
+
+// Barre « Billets » : apparaît quand l'encart billets sort de l'écran.
+(function () {
+  var bar = document.querySelector('[data-buybar]');
+  var box = document.querySelector('[data-tixbox]');
+  if (!bar || !box || !('IntersectionObserver' in window)) return;
+  bar.hidden = false;
+  new IntersectionObserver(function (en) {
+    bar.classList.toggle('on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0);
+  }).observe(box);
+})();
