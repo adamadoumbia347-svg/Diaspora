@@ -201,7 +201,7 @@ const CP_ABROAD = {
     [/^5000$|^50(01|02|03|04|20|21|22|24)$/, 'Namur'], [/^1348$|^1340$/, 'Louvain-la-Neuve'], [/^7000$/, 'Mons'], [/^8000$/, 'Bruges']],
   CH: [[/^12(0[0-9]|1[0-9])$/, 'Genève'], [/^10(0[0-9]|1[0-8])$/, 'Lausanne'], [/^80[0-9]{2}$/, 'Zurich'], [/^40[0-5][0-9]$/, 'Bâle'],
     [/^30[0-2][0-9]$/, 'Berne'], [/^170[0-9]$/, 'Fribourg'], [/^20(00|06|07|08)$/, 'Neuchâtel'], [/^18(15|20)$/, 'Montreux'], [/^1950$/, 'Sion']],
-  LU: [[/^(L-)?[12][0-9]{3}$/, 'Luxembourg'], [/^(L-)?4[0-4][0-9]{2}$/, 'Esch-sur-Alzette']],
+  LU: [[/^[12][0-9]{3}$/, 'Luxembourg'], [/^4[0-4][0-9]{2}$/, 'Esch-sur-Alzette'], [/^56[0-9]{2}$/, 'Mondorf-les-Bains']],
 };
 const unslug = (s) => s.split('-').map((w) => (SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ').replace(/^./, (c) => c.toUpperCase()).replace(/\b([LDld]) (?=\p{L})/gu, "$1'");
 
@@ -216,18 +216,26 @@ function rowToShow(r, today, horizon) {
   let venue = '';
   let cityName = '';
   const m = tail.match(/^(.+),\s*([^,]+)$/);
-  if (m) { venue = m[1]; cityName = m[2]; } else if (tail && !/tourn[ée]e|^\d{4}$|saison|nouveau spectacle/i.test(tail)) name = full;
+  // Sans « , Ville », la suite est un sous-titre (« 30th Anniversary Tour », « Tournée ») : seul le nom est gardé.
+  if (m) { venue = m[1]; cityName = m[2]; } else if (name.length < 3) name = full;
   name = niceCase(r.tk_event_name || name);
   if (SKIP_CAT.test(`${r.merchant_category} | ${r.merchant_product_category_path} | ${r.merchant_product_second_category}`)) return rej('famille hors agenda');
   if (!name || SKIP.test(full) || PARK.test(full)) return rej('titre');
-  // Salle : nom du produit, sinon lien Fnac vers la salle (…/city/nantes-2034/venue/theatre-de-jeanne-nantes-78454/).
-  const vu = String(r.delivery_restrictions || '').match(/\/city\/([a-z0-9-]+?)-\d+\/venue\/([a-z0-9-]+?)-\d+\//);
-  if (!venue && vu) venue = unslug(vu[2].replace(new RegExp(`-${vu[1]}$`), ''));
+  // Salle : nom du produit, sinon lien Fnac vers la salle (…/city/nantes-2034/venue/theatre-de-jeanne-nantes-78454/
+  // ou …/venue/den-atelier-81127/).
+  const vu = String(r.delivery_restrictions || '').match(/(?:\/city\/([a-z0-9-]+?)-\d+)?\/venue\/([a-z0-9-]+?)-\d+\//);
+  const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim().replace(/^L-?(?=\d{4}$)/i, '');
+  const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
+  const city = (mapped && mapped[1]) || niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
+  if (!venue && vu) {
+    let vs = vu[2];
+    for (const c of [vu[1], slug(city), 'belgium', 'belgique', 'luxembourg', 'suisse', 'geneve', 'lausanne', 'bruxelles', 'paris']) {
+      if (c && vs.endsWith(`-${c}`) && vs.length > c.length + 3) vs = vs.slice(0, -c.length - 1);
+    }
+    venue = unslug(vs);
+  }
   if (!venue) venue = r.tk_venue_name || '';
   venue = niceCase(venue);
-  const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim();
-  const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
-  const city = (mapped && mapped[1]) || niceCity(cityName || (vu ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
   const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
   if (!d) return rej('date absente');
   const end = parseDate(r.valid_to);
