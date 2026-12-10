@@ -129,7 +129,8 @@ function parseCsv(text) { const rows = []; const p = csvParser((r) => rows.push(
 
 const KEEP = /^(aw_deep_link|product_name|aw_product_id|merchant_product_id|merchant_image_url|aw_image_url|large_image|alternate_image|description|product_short_description|merchant_category|merchant_product_category_path|merchant_product_second_category|category_name|product_type|search_price|display_price|in_stock|is_for_sale|valid_from|valid_to|merchant_deep_link|delivery_restrictions|parent_product_id|custom_[1-9]|tk_.*)$/;
 
-const DIAG = { header: [], samples: [] };
+const DIAG = { header: [], samples: [], abroad: [] };
+const ABROAD = {};
 
 // Lit un flux d'octets (gzip ou non) et appelle onRecord pour chaque ligne, sous forme d'objet
 // limité aux colonnes utiles.
@@ -176,7 +177,8 @@ function category(r) {
 const own = (v) => (typeof v === 'string' ? Buffer.from(v, 'utf8').toString('utf8') : v);
 
 const REJECT = {};
-const rej = (why) => { REJECT[why] = (REJECT[why] || 0) + 1; return null; };
+let LAST_REJECT = '';
+const rej = (why) => { REJECT[why] = (REJECT[why] || 0) + 1; LAST_REJECT = why; return null; };
 
 // Grandes villes et leurs communes de salles (Stade de France, La Défense Arena, LDLC Arena…) :
 // code postal → ville affichée. Les autres codes postaux passent par le nom de ville du produit.
@@ -345,7 +347,13 @@ function collector(today = localDay(new Date())) {
   const st = { rows: 0, records: 0, groups };
   st.add = (r) => {
     st.records++;
+    LAST_REJECT = '';
     const s = rowToShowOwned(r, today, horizon);
+    if (/^(BE|CH|LU)$/i.test(r.custom_5 || '')) {
+      ABROAD[r.custom_5] = ABROAD[r.custom_5] || { kept: 0, rejected: {} };
+      if (s) ABROAD[r.custom_5].kept++; else ABROAD[r.custom_5].rejected[LAST_REJECT] = (ABROAD[r.custom_5].rejected[LAST_REJECT] || 0) + 1;
+      if (!s && DIAG.abroad.length < 12) DIAG.abroad.push({ why: LAST_REJECT, product_name: r.product_name, cp: r.custom_3, street: r.custom_4, country: r.custom_5, venueLink: String(r.delivery_restrictions || '').slice(0, 140), cat: `${r.merchant_product_category_path} / ${r.merchant_product_second_category}`, from: r.valid_from, to: r.valid_to });
+    }
     if (!s) return;
     st.rows++;
     const g = groups.get(s.key);
@@ -394,7 +402,7 @@ async function main() {
     // du catalogue public, sans l'adresse du flux.
     const mask = (v) => String(v).replace(/https?:\/\/\S+/g, (u) => (/productdata|apikey/i.test(u) ? '[flux]' : u.slice(0, 120))).slice(0, 300);
     fs.writeFileSync(path.join(ROOT, 'data/fnac-diag.json'), JSON.stringify({
-      date: new Date().toISOString(), records, rows, groups, kept: events.length, rejected: REJECT,
+      date: new Date().toISOString(), records, rows, groups, kept: events.length, rejected: REJECT, abroad: ABROAD, abroadSamples: DIAG.abroad,
       columns: DIAG.header, samples: DIAG.samples.map((smp) => Object.fromEntries(smp.map(([h, v]) => [h, mask(v)]))),
     }, null, 1));
     console.log(`Fnac Spectacles : lignes écartées — ${Object.entries(REJECT).map(([k, n]) => `${k} ${n}`).join(', ') || 'aucune'}.`);
