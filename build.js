@@ -124,6 +124,14 @@ const venueOf = (e) => {
   return { name, slug: slugify(`${name} ${e.city}`), info: info || details.venues[name] || null };
 };
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
+// Lien partenaire Fnac Spectacles (programme Awin) : recherche de l'artiste ou du spectacle sur leur billetterie.
+const fnacUrl = (e) => {
+  const f = config.fnacSpectacles;
+  if (!f || e.past || e.stale || e.demo || e.price === 0 || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) return '';
+  const perf = performersOf(e)[0];
+  const q = (perf || e.title.split(/ [—–-] | : | au | à l['’]| à /)[0]).replace(/[«»"“”]/g, '').trim().slice(0, 60);
+  return q.length >= 2 ? `${f.awin}${encodeURIComponent(`${f.search}${encodeURIComponent(q)}`)}` : '';
+};
 const performersOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
 const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
@@ -1434,7 +1442,7 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${e.ticketUrl && !e.past ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie et infos officielles</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">Billets sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1599,6 +1607,7 @@ write('/confidentialite/', layout({
 <p>Quand vous cherchez un vol, le site vous propose l'aéroport de départ le plus proche. Il est déduit de la ville approximative de votre connexion internet, telle que la fournit notre hébergeur Cloudflare&nbsp;: cette indication sert uniquement à ce choix et n'est pas enregistrée. Si vous touchez le bouton 📍, votre navigateur vous demande l'autorisation d'utiliser votre position précise, qui reste dans votre navigateur. Vous pouvez toujours taper vous-même votre ville de départ.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
+<p>${esc(config.name)} participe au programme d'affiliation de Fnac Spectacles via la plateforme Awin&nbsp;: sur certaines fiches d'événements en France, le bouton «&nbsp;Billets sur Fnac Spectacles&nbsp;» est un lien partenaire. Si vous achetez des billets après l'avoir suivi, ${esc(config.name)} peut recevoir une commission, sans aucun surcoût pour vous&nbsp;; Awin et Fnac Spectacles utilisent alors leurs propres cookies pour attribuer la vente.</p>
 <p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Si vous l'acceptez dans le bandeau «&nbsp;Cookies partenaires&nbsp;», un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Si vous refusez, ce script n'est pas chargé et le site fonctionne de la même façon. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
 <h2>Cookies et choix</h2>
 <p>${esc(config.name)} ne dépose aucun cookie publicitaire sans votre accord. Votre choix est enregistré dans votre navigateur pendant 6 mois, puis la question vous est reposée. Vous pouvez le modifier à tout moment&nbsp;: <button type="button" class="linklike" data-consent-open>gérer les cookies</button>. Pour effacer les cookies déjà déposés, utilisez les réglages de votre navigateur.</p>

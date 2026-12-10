@@ -2,6 +2,12 @@
   "name": "Allonsy",
   "url": "https://allonsy.live",
   "publish": false,
+  "fnacSpectacles": {
+    "awin": "https://www.awin1.com/cread.php?awinmid=12494&awinaffid=3178087&ued=",
+    "search": "https://www.fnacspectacles.com/search/?searchterm=",
+    "countries": ["FR"],
+    "categories": ["concerts", "spectacles", "sport", "festivals"]
+  },
   "affiliates": {
     "tiqets": {
       "default": "https://tiqets.tpm.lv/cvXAHg79",

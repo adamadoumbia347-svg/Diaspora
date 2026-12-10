@@ -614,3 +614,6 @@ section>.eyebrow:first-child{margin-top:3.2em}
   .hx-grid,.reel-track,.kin-track,.hx-live .dot{animation:none}
   .hx-title .ln>span,.hx-sub,.hx .search,.hx .chips{animation:none}
 }
+.btn-fnac{background:#f5a400;color:#14142e}
+.btn-fnac:hover{box-shadow:0 10px 24px rgba(245,164,0,.35)}
+.btn-fnac small{display:block;font-size:.68rem;font-weight:700;opacity:.7;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
