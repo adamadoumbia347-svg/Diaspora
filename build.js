@@ -19,6 +19,8 @@ const PHOTOS = { events: {}, venues: {}, cities: {}, ...(fs.existsSync(path.join
 // Choix stable d'un élément d'une liste à partir d'un texte (même événement → même photo).
 const pickOne = (list, key) => (list && list.length ? list[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % list.length] : null);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
+// Diagnostic de l'import Fnac (sans clé), publié pour le suivi : /assets/fnac-diag.json
+const FNAC_DIAG = path.join(ROOT, 'data/fnac-diag.json');
 const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json')), ...readJson(path.join(ROOT, 'data/events.openagenda.json')), ...readJson(path.join(ROOT, 'data/events.fnac.json'))];
 // Archive : événements importés les jours précédents et absents de l'import du jour (terminés, ou retirés
 // par la source ou la sélection). Leur page est gardée : « Terminé » s'ils sont passés, sinon non indexée
@@ -2166,6 +2168,7 @@ async function trim(name, max) {
 // Archive publiée pour la construction suivante (lue par fetch-archive.js) : événements importés,
 // du jour et archivés, jusqu'à ARCHIVE_DAYS jours après leur fin.
 const slugOf = new Map(events.filter((e) => e.source).map((e) => [srcKey(e), e.slug]));
+if (fs.existsSync(FNAC_DIAG)) fs.copyFileSync(FNAC_DIAG, path.join(DIST, 'assets/fnac-diag.json'));
 fs.writeFileSync(path.join(DIST, 'assets/archive.json'), JSON.stringify(apiEvents
   .filter((e) => Date.now() - Date.parse((e.end || e.start).slice(0, 10)) <= ARCHIVE_DAYS * 864e5)
   .map(({ stale, ...e }) => ({ ...e, ...(slugOf.has(srcKey(e)) && { slug: slugOf.get(srcKey(e)) }) }))));

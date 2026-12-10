@@ -4,3 +4,4 @@ data/events.api.json
 .wrangler/
 .dev.vars
 data/archive.live.json
+data/fnac-diag.json

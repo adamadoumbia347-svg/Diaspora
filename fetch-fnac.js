@@ -334,6 +334,13 @@ async function main() {
       await readFeed(res.body, st.add);
     }
     const { events, rows, groups, records } = build(st);
+    // Diagnostic publié avec le site (dist/assets/fnac-diag.json) : compteurs, colonnes et 3 lignes d'exemple
+    // du catalogue public, sans l'adresse du flux.
+    const mask = (v) => String(v).replace(/https?:\/\/\S+/g, (u) => (/productdata|apikey/i.test(u) ? '[flux]' : u.slice(0, 120))).slice(0, 300);
+    fs.writeFileSync(path.join(ROOT, 'data/fnac-diag.json'), JSON.stringify({
+      date: new Date().toISOString(), records, rows, groups, kept: events.length, rejected: REJECT,
+      columns: DIAG.header, samples: DIAG.samples.map((smp) => Object.fromEntries(smp.map(([h, v]) => [h, mask(v)]))),
+    }, null, 1));
     console.log(`Fnac Spectacles : lignes écartées — ${Object.entries(REJECT).map(([k, n]) => `${k} ${n}`).join(', ') || 'aucune'}.`);
     if (!events.length) {
       // Diagnostic (données publiques du catalogue, sans la clé) : colonnes et premières lignes.
