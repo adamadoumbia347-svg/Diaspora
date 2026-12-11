@@ -80,7 +80,13 @@ const viaPartner = (e) => {
   const url = `${config[p[1]].awin}${encodeURIComponent(e.ticketUrl)}`;
   return { ...e, ticketUrl: url, officialHost: host.replace(/^www\./, ''), fnacUrl: url, partnerName: p[2] };
 };
+// Ordre des listes : une fiche « date à confirmer » est rangée à la fin de sa tournée.
+const sortKey = (e) => (e.tbc ? Date.parse(`${e.tourEnd}T23:00:00Z`) : e.startDate.getTime());
 // Heure locale sans fuseau (« 2027-03-12T20:00:00 », catalogues Fnac et TicketOne) : on ajoute le décalage du fuseau de l'événement.
+// Noms de salles sans accents dans le catalogue Fnac (« Zenith de Limoges Metropole ») : accents rétablis.
+const ACCENTS = [['Theatre', 'Théâtre'], ['Theatres', 'Théâtres'], ['Zenith', 'Zénith'], ['Metropole', 'Métropole'], ['Opera', 'Opéra'], ['Fetes', 'Fêtes'], ['Cite', 'Cité'], ['Eglise', 'Église'], ['Musee', 'Musée'], ['Arenes', 'Arènes'], ['Carre', 'Carré'], ['Congres', 'Congrès'], ['Ecole', 'École'], ['Defense', 'Défense'], ['Celestins', 'Célestins'], ['Comedie', 'Comédie'], ['Republique', 'République'], ['Elysee', 'Élysée'], ['Etoile', 'Étoile'], ['Scene', 'Scène'], ['Scenes', 'Scènes']]
+  .map(([a, b]) => [new RegExp(`\\b${a}\\b`, 'g'), b]);
+const accentFr = (t) => ACCENTS.reduce((x, [re, b]) => x.replace(re, b), String(t || ''));
 const NAIVE_TIME = /T\d{2}:\d{2}(:\d{2})?$/;
 const withOffset = (iso, tz) => {
   const full = iso.length === 16 ? `${iso}:00` : iso;
@@ -90,7 +96,29 @@ const withOffset = (iso, tz) => {
   const a = Math.abs(off);
   return `${full}${off < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
 };
+// Fnac Spectacles : pour beaucoup de tournées, le catalogue ne donne que la période de la tournée
+// (la même dans chaque ville), pas la date du spectacle. Ces fiches sont « date à confirmer » :
+// pas de fausse date affichée, ni dans les pages ce soir / week-end / mois, ni dans les données envoyées à Google.
+const TBC = new Set();
+{
+  const groups = new Map();
+  for (const e of apiEvents) {
+    if (e.source !== 'fnac' || !e.end || ['expositions', 'festivals'].includes(e.category)) continue;
+    const who = slugify((e.performers && e.performers[0]) || e.title.split(/ — | à /)[0]);
+    const k = `${who}|${e.start.slice(0, 10)}|${e.end.slice(0, 10)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+  for (const list of groups.values()) {
+    const multiCity = new Set(list.map((e) => e.city)).size >= 2;
+    for (const e of list) {
+      const span = (Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10))) / 864e5;
+      if (multiCity || (e.category === 'concerts' && span > 3)) TBC.add(e);
+    }
+  }
+}
 const events = [...manualEvents, ...apiEvents].map((e0) => {
+  const tbc = TBC.has(e0);
   const e = viaPartner(e0);
   if (e.timezone && NAIVE_TIME.test(e.start || '')) {
     e.start = withOffset(e.start, e.timezone);
@@ -98,6 +126,8 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
   }
   // Catalogues partenaires (Fnac Spectacles, TicketOne) : leur texte de présentation n'est jamais repris tel quel.
   if (e.source === 'fnac' || e.source === 'ticketone') delete e.body;
+  if (e.source === 'fnac' && ['FR', 'BE', 'CH', 'LU'].includes(e.countryCode)) { e.venue = accentFr(e.venue); e.title = accentFr(e.title); }
+  if ((e.source === 'fnac' || e.source === 'ticketone') && e.category === 'sport' && /teatr|th[ée][âa]tre|auditorium|cin[ée]ma|cabaret|com[ée]die/i.test(e.venue || '')) e.category = 'spectacles';
   if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
   // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
   if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
@@ -126,8 +156,12 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
     // Disparu de la source alors qu'il n'est pas terminé : page gardée, mais hors des listes.
     stale: !!e.stale && new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) >= NOW,
     url: `/evenement/${slug}/`,
+    ...(tbc && {
+      tbc: true, tourEnd: (e.end || e.start).slice(0, 10),
+      description: `${(e.performers && e.performers[0]) || e.title.split(' — ')[0]} à ${e.city} (${e.venue}) : date à confirmer sur ${e.partnerName || 'Fnac Spectacles'}, tournée jusqu'au ${DTF('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${(e.end || e.start).slice(0, 10)}T12:00:00Z`))}.${e.price > 0 ? ` Billets à partir de ${String(e.price).replace('.', ',')} €.` : ''}`,
+    }),
   };
-}).filter(Boolean).sort((a, b) => a.startDate - b.startDate);
+}).filter(Boolean).sort((a, b) => sortKey(a) - sortKey(b));
 
 const upcoming = events.filter((e) => !e.past && !e.stale);
 // Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
@@ -207,10 +241,12 @@ const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme d
 const fmtDate = (e, opts, d = e.startDate, iso = e.start) =>
   DTF('fr-FR', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
 const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
-const timeOf = (e) => (e.allDay ? '' : fmtDate(e, { hour: '2-digit', minute: '2-digit' }));
+const timeOf = (e) => (e.allDay || e.tbc ? '' : fmtDate(e, { hour: '2-digit', minute: '2-digit' }));
 // Événement sur plusieurs jours (plus de 24 h) : « du 14 janvier au 6 février 2027 ».
-const multiDay = (e) => e.endDate && e.endDate - e.startDate >= 864e5;
+const multiDay = (e) => !e.tbc && e.endDate && e.endDate - e.startDate >= 864e5;
+const tourEndDate = (e) => new Date(`${e.tourEnd}T12:00:00Z`);
 function when(e, long) {
+  if (e.tbc) return long ? `Date à confirmer (tournée jusqu'au ${fmtDate(e, DAY, tourEndDate(e), e.tourEnd)})` : `Date à confirmer · tournée jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, tourEndDate(e), e.tourEnd)}`;
   if (multiDay(e)) {
     const sameYear = fmtDate(e, { year: 'numeric' }) === fmtDate(e, { year: 'numeric' }, e.endDate, e.end);
     const o = long ? DAY : { day: 'numeric', month: 'short', year: 'numeric' };
@@ -475,6 +511,10 @@ const fitTitle = (t) => {
 // Titre d'une fiche : « Titre — Ville, date | Allonsy », raccourci par étapes pour rester sous 65 caractères.
 const eventTitle = (e) => {
   const place = e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : e.city;
+  if (e.tbc) {
+    const y = e.tourEnd.slice(0, 4);
+    return [`${e.title}${place ? ` — ${place}` : ''} : billets, tournée ${y}`, `${e.title}${place ? ` — ${place}` : ''} : billets`, `${clipText(e.title, 64 - (place ? place.length + 3 : 0))}${place ? ` — ${place}` : ''}`].find((t) => t.length <= 65) || e.title;
+  }
   // Plusieurs jours : « 18–21 mars 2027 » plutôt que la seule date de début.
   let date = fmtDate(e, DAY);
   if (multiDay(e) && e.end) {
@@ -496,7 +536,7 @@ const eventTitle = (e) => {
 const uniq = (list) => [...new Set(list)];
 const joinFr = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0] || '');
 // Phrase de date : « a lieu le samedi 3 juillet 2027 à 20:00 » ou « se déroule du 9 au 20 décembre 2026 ».
-const whenSentence = (e) => (e.past
+const whenSentence = (e) => (e.tbc ? `est programmé à une date à confirmer sur la billetterie, dans le cadre d'une tournée qui se poursuit jusqu'au ${fmtDate(e, DAY, tourEndDate(e), e.tourEnd)}` : e.past
   ? (multiDay(e) ? `s'est déroulé ${lower(when(e, true))}` : `a eu lieu le ${when(e, true)}`)
   : (multiDay(e) ? `se déroule ${lower(when(e, true))}` : `a lieu le ${when(e, true)}`));
 
@@ -517,6 +557,8 @@ const BUILD_DAY = new Date().toISOString().slice(0, 10);
 // Code postal lu dans l'adresse (« 10 rue Saint-Louis, 35000 Rennes », « L-1855 Luxembourg »).
 const postalOf = (e) => { const m = String(e.address || '').match(/\b(?:L-)?(\d{5}|\d{4})\b(?=[ ,]+\p{L})/u); return m ? m[1] : ''; };
 function eventLd(e, { context = true } = {}) {
+  // Date inconnue : pas de données « Event » (Google exige la vraie date de début).
+  if (e.tbc) return null;
   const perf = performersOf(e);
   const price = e.price != null ? e.price : priceFromText(e.priceText);
   const orgUrl = e.organizerUrl || e.sourceUrl || e.ticketUrl || abs(e.url);
@@ -572,7 +614,7 @@ const addDays = (day, n) => isoDay(new Date(Date.parse(`${day}T12:00:00Z`) + n *
 const startDay = (e) => e.start.slice(0, 10);
 const endDay = (e) => (e.end || e.start).slice(0, 10);
 const dayFmt = (day, opts) => DTF('fr-FR', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
-const overlaps = (e, from, to) => startDay(e) <= to && endDay(e) >= from;
+const overlaps = (e, from, to) => !e.tbc && startDay(e) <= to && endDay(e) >= from;
 // Week-end en cours (du vendredi au dimanche) ou prochain week-end.
 const dow = new Date(`${parisDay}T12:00:00Z`).getUTCDay();
 const wkFri = [5, 6, 0].includes(dow) ? addDays(parisDay, dow === 5 ? 0 : dow === 6 ? -1 : -2) : addDays(parisDay, 5 - dow);
@@ -593,8 +635,8 @@ const months = Array.from({ length: 6 }, (_, i) => {
   const label = dayFmt(first, { month: 'long', year: 'numeric' });
   return { first: i ? first : parisDay, last, label, name: dayFmt(first, { month: 'long' }), slug: slugify(label) };
 });
-const monthStarting = (list, m) => list.filter((e) => startDay(e) >= m.first && startDay(e) <= m.last);
-const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && endDay(e) >= m.first);
+const monthStarting = (list, m) => list.filter((e) => !e.tbc && startDay(e) >= m.first && startDay(e) <= m.last);
+const monthOngoing = (list, m) => list.filter((e) => !e.tbc && startDay(e) < m.first && endDay(e) >= m.first);
 // Pages créées : mois avec au moins un (agenda général) ou deux (ville) événements qui commencent.
 const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
 const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
@@ -842,7 +884,7 @@ fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true }
 const homeImg = (list) => list.filter((e) => e.image && !e.demo);
 // À l'affiche : les 30 prochains jours, en alternant les villes pour varier.
 const homePicks = (() => {
-  const soon = homeImg(upcoming).filter((e) => e.startDate - NOW < 30 * 864e5);
+  const soon = homeImg(upcoming).filter((e) => !e.tbc && e.startDate - NOW < 30 * 864e5);
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
   const out = [];
@@ -871,9 +913,10 @@ const nearData = cities.map((ci) => {
   const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo);
   const geo = list.filter((e) => e.lat && e.lon);
   if (list.length < 3 || geo.length < 2) return null;
-  const soon = list.filter((e) => e.startDate >= NOW && e.startDate - NOW < 21 * 864e5);
+  const dated = list.filter((e) => !e.tbc);
+  const soon = dated.filter((e) => e.startDate >= NOW && e.startDate - NOW < 21 * 864e5);
   const score = (e) => (e.image ? 2 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 2 : 0) + ((e.performers || []).length ? 1 : 0);
-  const pick = [...(soon.length >= 4 ? soon : list)].sort((x, y) => score(y) - score(x) || x.startDate - y.startDate).slice(0, 4)
+  const pick = [...(soon.length >= 4 ? soon : dated.length >= 4 ? dated : list)].sort((x, y) => score(y) - score(x) || x.startDate - y.startDate).slice(0, 4)
     .sort((x, y) => x.startDate - y.startDate);
   nearEvents.set(ci.slug, pick);
   return {
@@ -1094,7 +1137,7 @@ ${sameCountry.length ? `<section>
       breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }],
       jsonLd: [itemList(sub)],
       body: `<h1>${c.emoji} ${esc(c.name)} à ${esc(ci.name)}</h1>
-<p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${sub.length > 1 ? `du ${esc(fmtDate(sub[0], DAY))} au ${esc(fmtDate(sub[sub.length - 1], DAY))}` : `le ${esc(fmtDate(sub[0], DAY))}`}. </p>
+<p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${((ds) => (ds.length > 1 ? `du ${esc(fmtDate(ds[0], DAY))} au ${esc(fmtDate(ds[ds.length - 1], DAY))}` : ds.length ? `le ${esc(fmtDate(ds[0], DAY))}` : 'dates à confirmer sur la billetterie'))(sub.filter((x) => !x.tbc))}. </p>
 ${grid(sub, '')}
 <section class="prose">
   <h2>Où voir des ${esc(c.name.toLowerCase())} à ${esc(ci.name)}&nbsp;?</h2>
@@ -1193,7 +1236,7 @@ function hotelBlock(e, ci, lang = 'fr') {
     const start = (e.start || '').slice(0, 10);
     let from = null;
     let to = null;
-    if (start >= isoDay(NOW)) {
+    if (start >= isoDay(NOW) && !e.tbc) {
       from = start;
       const end = (e.end || '').slice(0, 10);
       const next = isoDay(new Date(Date.parse(`${start}T12:00:00Z`) + 864e5));
@@ -1345,7 +1388,7 @@ for (const ci of wkCities) {
       const list = todayOf(base.filter((e) => e.category === cat));
       const { starting, ongoing } = split(list, parisDay);
       const night = starting.filter(tonight);
-      const upcomingCat = base.filter((e) => e.category === cat && startDay(e) > parisDay).slice(0, 12);
+      const upcomingCat = base.filter((e) => !e.tbc && e.category === cat && startDay(e) > parisDay).slice(0, 12);
       const pathname = tonightCatUrl(ci, cat);
       datePage({
         pathname,
@@ -1521,7 +1564,7 @@ const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) 
   const where = [showVenue ? e.venue : '', showCity ? e.city : ''].filter(Boolean).join(' · ');
   const price = e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '';
   return `<li class="tix-row">
-  <time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtDate(e, { day: 'numeric' }))}</b><small>${esc(fmtDate(e, { month: 'short' }).replace('.', ''))} ${esc(fmtDate(e, { year: 'numeric' }))}</small></time>
+  ${e.tbc ? `<span class="tix-date"><b>?</b><small>à confirmer</small></span>` : `<time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtDate(e, { day: 'numeric' }))}</b><small>${esc(fmtDate(e, { month: 'short' }).replace('.', ''))} ${esc(fmtDate(e, { year: 'numeric' }))}</small></time>`}
   <div class="tix-info"><a href="${e.url}">${esc(e.title)}</a><small>${esc(when(e))}${where ? ` · ${esc(where)}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut || /complet/i.test(e.booking || '') ? ' · <b class="tix-out">Complet</b>' : ''}</small></div>
   ${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="Lien partenaire ${esc(partnerName(e))}">🎟️ Acheter</a>`
     : e.ticketUrl && !e.past ? `<a class="btn btn-ghost btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie</a>`
@@ -1553,13 +1596,13 @@ for (const [name, list] of artists) {
   write(artistUrl(name), layout({
     title: pageTitle(next.length ? `${name} en concert ${uniq(next.map((e) => e.startDate.getUTCFullYear())).slice(0, 2).join('-')} : dates et billets` : `${name} : concerts et dates`),
     description: next.length
-      ? `${name} en concert : ${next.map((e) => `${e.city} le ${fmtDate(e, DAY)}`).join(', ')}. Salles, horaires, prix des places et billetterie officielle.`
+      ? `${name} en concert : ${next.map((e) => (e.tbc ? `${e.city} (date à confirmer)` : `${e.city} le ${fmtDate(e, DAY)}`)).join(', ')}. Salles, horaires, prix des places et billetterie officielle.`
       : `${name} : les dernières dates de concert et les prochaines annonces.`,
     pathname: artistUrl(name),
     noindex: !next.length,
     breadcrumbs: [{ name: 'Artistes', url: '/artistes/' }, { name, url: artistUrl(name) }],
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { event: next.map((e) => eventLd(e, { context: false })) }) },
+      { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { event: next.map((e) => eventLd(e, { context: false })).filter(Boolean) }) },
       ...(next.length ? [itemList(next)] : []),
       faqLd(faq),
     ],
@@ -1573,7 +1616,7 @@ ${alertForm({ artist: name, title: `🔔 Nouvelles dates de ${esc(name)}`, text:
   <div><dt>Dates à venir</dt><dd>${next.length}</dd></div>
   <div><dt>Villes</dt><dd>${esc(joinFr(uniq(next.map((e) => e.city)).slice(0, 6)))}${uniq(next.map((e) => e.city)).length > 6 ? '…' : ''}</dd></div>
   ${next.some((e) => e.price > 0) ? `<div><dt>Billets</dt><dd>Dès ${esc(String(Math.min(...next.filter((e) => e.price > 0).map((e) => e.price))).replace('.', ','))}&nbsp;€</dd></div>` : ''}
-  <div><dt>Prochaine date</dt><dd><a href="${next[0].url}">${esc(fmtDate(next[0], DAY))}</a><br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
+  <div><dt>Prochaine date</dt><dd><a href="${next[0].url}">${esc(next[0].tbc ? 'Date à confirmer' : fmtDate(next[0], DAY))}</a><br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
 </dl>
 ${next.some((e) => e.image) ? `<section><h2>En images</h2>${grid(next.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}` : ''}
 ${!next.length ? alertForm({ artist: name, title: `🔔 Être prévenu des prochaines dates de ${esc(name)}`, text: `Aucune date à venir pour le moment. Laissez votre e-mail&nbsp;: nous vous prévenons dès qu'une date est annoncée.` }) : ''}
@@ -1708,7 +1751,7 @@ function nextEditionOf(e) {
 const aroundIdx = { day: new Map(), venue: new Map() };
 for (const o of upcoming) {
   if (o.demo) continue;
-  for (const [m, k] of [[aroundIdx.day, `${o.citySlug}|${o.start.slice(0, 10)}`], [aroundIdx.venue, venueKey(o)]]) {
+  for (const [m, k] of [[o.tbc ? new Map() : aroundIdx.day, `${o.citySlug}|${o.start.slice(0, 10)}`], [aroundIdx.venue, venueKey(o)]]) {
     if (!m.has(k)) m.set(k, []);
     m.get(k).push(o);
   }
@@ -1720,13 +1763,13 @@ const aroundOf = (e) => {
   const tour = performersOf(e).slice(0, 2).map((name) => ({ name, list: (artists.get(name) || []).filter((o) => o !== e && !o.past && !o.stale && !o.demo && o.slug !== e.slug) })).filter((t) => t.list.length);
   const v = venueOf(e);
   const atVenue = v ? (aroundIdx.venue.get(venueKey(e)) || []).filter((o) => o.slug !== e.slug && !performersOf(e).some((n) => performersOf(o).includes(n))) : [];
-  const sameDay = multiDay(e) ? [] : (aroundIdx.day.get(`${e.citySlug}|${e.start.slice(0, 10)}`) || []).filter((o) => o.slug !== e.slug && o.venue !== e.venue).slice(0, 3);
+  const sameDay = multiDay(e) || e.tbc ? [] : (aroundIdx.day.get(`${e.citySlug}|${e.start.slice(0, 10)}`) || []).filter((o) => o.slug !== e.slug && o.venue !== e.venue).slice(0, 3);
   const inCat = (cityCatCount.get(`${e.citySlug}/${e.category}`) || 0) - 1;
   return { tour, v, atVenue, sameDay, inCat };
 };
 const AROUND_T = {
   fr: {
-    h: 'Autour de l\'événement', loc: 'fr-FR',
+    h: 'Autour de l\'événement', loc: 'fr-FR', tbc: 'date à confirmer',
     tour: (a, n, l) => `${a} ${n > 1 ? `a ${n} autres dates à venir` : 'a une autre date à venir'}&nbsp;: ${l}.`,
     allDates: (n) => `Toutes les dates de ${n} →`,
     venue: (v, l, more) => `Également au programme de ${v}&nbsp;: ${l}${more ? ` et ${more} autre${more > 1 ? 's' : ''} événement${more > 1 ? 's' : ''}` : ''}.`,
@@ -1736,7 +1779,7 @@ const AROUND_T = {
     seeSel: 'voir la sélection',
   },
   it: {
-    h: 'Intorno all\'evento', loc: 'it-IT',
+    h: 'Intorno all\'evento', loc: 'it-IT', tbc: 'data da confermare',
     tour: (a, n, l) => `${a} ha ${n > 1 ? `altre ${n} date in programma` : 'un\'altra data in programma'}: ${l}.`,
     venue: (v, l, more) => `In programma anche a ${v}: ${l}${more ? ` e altri ${more} eventi` : ''}.`,
     day: (c, l) => `Lo stesso giorno a ${c}: ${l}.`,
@@ -1744,7 +1787,7 @@ const AROUND_T = {
     seeSel: 'vedi la selezione',
   },
   en: {
-    h: 'Around this event', loc: 'en-GB',
+    h: 'Around this event', loc: 'en-GB', tbc: 'date TBC',
     tour: (a, n, l) => `${a} has ${n > 1 ? `${n} other upcoming dates` : 'one other upcoming date'}: ${l}.`,
     venue: (v, l, more) => `Also on at ${v}: ${l}${more ? ` and ${more} more event${more > 1 ? 's' : ''}` : ''}.`,
     day: (c, l) => `The same day in ${c}: ${l}.`,
@@ -1757,7 +1800,7 @@ function aroundHtml(e, lang, L) {
   const a = aroundOf(e);
   if (!a) return '';
   const T = AROUND_T[lang];
-  const sd = (o) => DTF(T.loc, { day: 'numeric', month: 'long', ...(o.startDate.getFullYear() !== NOW.getFullYear() && { year: 'numeric' }), timeZone: o.allDay ? 'UTC' : o.timezone || 'UTC' }).format(o.startDate);
+  const sd = (o) => o.tbc ? T.tbc : DTF(T.loc, { day: 'numeric', month: 'long', ...(o.startDate.getFullYear() !== NOW.getFullYear() && { year: 'numeric' }), timeZone: o.allDay ? 'UTC' : o.timezone || 'UTC' }).format(o.startDate);
   const ev = (o, extra) => `<a href="${L.url(o)}">${esc(o.title)}</a> (${esc(extra)})`;
   const out = [];
   for (const t of a.tour) {
@@ -1790,7 +1833,7 @@ for (const e of events) {
     ['Catégorie', `<a href="/${c.slug}/">${esc(c.name)}</a>`],
     ...(performersOf(e).length ? [[performersOf(e).length > 1 ? 'Artistes' : 'Artiste', performersOf(e).map((n) => `<a href="${artistUrl(n)}">${esc(n)}</a>`).join(', ')]] : []),
     ['Date', esc(when(e, true))],
-    ...(e.allDay ? [] : [['Horaire', `${esc(timeOf(e))} (heure de ${esc(e.city)})`]]),
+    ...(e.allDay || e.tbc ? [] : [['Horaire', `${esc(timeOf(e))} (heure de ${esc(e.city)})`]]),
     ['Lieu', v ? `<a href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)],
     ['Adresse', esc(e.address)],
     ['Ville', `<a href="/ville/${e.citySlug}/">${esc(e.city)}</a>, ${esc(e.country)}`],
@@ -1817,9 +1860,9 @@ for (const e of events) {
     `DESCRIPTION:${icsText(`${e.description} ${abs(e.url)}`)}`, `URL:${abs(e.url)}`, 'END:VEVENT', 'END:VCALENDAR']
     .filter(Boolean).join('\r\n');
   fs.mkdirSync(path.join(DIST, e.url), { recursive: true });
-  fs.writeFileSync(path.join(DIST, e.url, 'agenda.ics'), ics + '\r\n');
+  if (!e.tbc) fs.writeFileSync(path.join(DIST, e.url, 'agenda.ics'), ics + '\r\n');
   const evFaq = e.demo || e.past ? [] : [
-    [`Quand a lieu ${e.title} ?`, `${e.title} ${whenSentence(e)}${e.allDay || multiDay(e) ? '' : ' (heure locale)'}${e.schedule ? `, en ${e.schedule.length} représentations` : ''}.`],
+    [`Quand a lieu ${e.title} ?`, `${e.title} ${whenSentence(e)}${e.allDay || e.tbc || multiDay(e) ? '' : ' (heure locale)'}${e.schedule ? `, en ${e.schedule.length} représentations` : ''}.`],
     [`Où se déroule ${e.title} ?`, `À ${e.venue}, ${e.address}${e.address.includes(e.city) ? '' : ` (${e.city})`}.${v && v.info && v.info.transit ? ` Accès : ${lower(v.info.transit)}` : ''}`],
     ...(e.price === 0 ? [[`L'entrée est-elle gratuite ?`, 'Oui, l\'entrée est gratuite (dans la limite des places disponibles).']]
       : e.priceText || e.price > 0 ? [[`Combien coûtent les billets pour ${e.title} ?`, `${(e.priceText || `À partir de ${priceOf(e)}`).replace(/\.$/, '')}, selon la catégorie de place. Les prix peuvent évoluer jusqu'au jour J.`]] : []),
@@ -1830,11 +1873,11 @@ for (const e of events) {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
     title: eventTitle(e),
-    description: `${e.title} à ${e.city} (${e.venue}). ${when(e, true).replace(/^./, (x) => x.toUpperCase())}. ${(e.description || '').length >= 40 ? e.description : (e.body || [])[0] || e.description || ''}`,
+    description: `${e.title}${e.title.includes(` à ${e.city}`) ? '' : ` à ${e.city}`}${e.title.includes(e.venue) ? '' : ` (${e.venue})`}. ${when(e, true).replace(/^./, (x) => x.toUpperCase())}. ${(e.description || '').length >= 40 ? e.description : (e.body || [])[0] || e.description || ''}`,
     pathname: e.url,
     noindex: !!e.demo || e.past || e.stale,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, ...(hasCityCat(e) ? [{ name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }] : []), { name: e.title, url: e.url }],
-    jsonLd: e.demo ? [] : [eventLd(e), ...(evFaq.length ? [faqLd(evFaq)] : [])],
+    jsonLd: e.demo ? [] : [eventLd(e), ...(evFaq.length ? [faqLd(evFaq)] : [])].filter(Boolean),
     image: e.image,
     body: `<article class="event">
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -1846,7 +1889,8 @@ for (const e of events) {
   </div>` : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
-  ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
+  ${e.past || e.tbc ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
+  ${e.tbc && !e.past ? `<p class="notice">📅 <strong>Date à confirmer.</strong> Le catalogue de ${esc(partnerName(e))} indique la période de la tournée (jusqu'au ${esc(fmtDate(e, DAY, tourEndDate(e), e.tourEnd))}) mais pas le jour du spectacle à ${esc(e.city)}&nbsp;: la date exacte et l'horaire figurent sur la page de réservation.</p>` : ''}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
     <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acheter les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>
@@ -1858,14 +1902,14 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}</p>
   ${shareBar(e, abs(e.url), 'fr')}
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
   ${e.body ? paras(e.body) : ''}
   <h2>En bref</h2>
-  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : e.priceText ? `Tarif : ${esc(e.priceText.replace(/\.$/, ''))}.` : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
+  <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || e.tbc || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : e.priceText ? `Tarif : ${esc(e.priceText.replace(/\.$/, ''))}.` : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
   ${e.schedule ? `<h2>Dates et horaires</h2>
   ${tipsHtml(e.schedule)}` : ''}
   ${aroundHtml(e, 'fr', { url: (o) => o.url, city: (o) => o.city, cat: (o) => catBySlug[o.category].name, catHref: (o) => (hasCityCat(o) ? cityCatHref(o) : null) })}
@@ -2152,6 +2196,7 @@ if (guides.length) {
 {
   const fmtL = (lang, e, d, iso, opts) => DTF(UI[lang].tag, { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
   const whenL = (e, lang) => {
+    if (e.tbc) return `${lang === 'it' ? 'Data da confermare · tour fino al' : 'Date TBC · tour until'} ${fmtL(lang, e, new Date(`${e.tourEnd}T12:00:00Z`), e.tourEnd, { day: 'numeric', month: 'short', year: 'numeric' })}`;
     if (multiDay(e)) return `${fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short' })} – ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
     const d = fmtL(lang, e, e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     return e.allDay ? d : `${d} · ${fmtL(lang, e, e.startDate, e.start, { hour: '2-digit', minute: '2-digit' })}`;
@@ -2179,7 +2224,7 @@ if (guides.length) {
     .sort((a, b) => b[1] - a[1]).map(([c, n]) => `${UI[lang].cats[c.slug].toLowerCase()} (${n})`);
   // Ce qui commence bientôt d'abord, les longues programmations ensuite.
   const real = upcoming.filter((e) => !e.demo)
-    .sort((a, b) => (startDay(b) >= todayIso) - (startDay(a) >= todayIso) || a.startDate - b.startDate);
+    .sort((a, b) => (!b.tbc && startDay(b) >= todayIso) - (!a.tbc && startDay(a) >= todayIso) || sortKey(a) - sortKey(b));
   const wk = weekendOf(real);
   const monthYear = (lang) => DTF(UI[lang].tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(NOW);
   const L = {
@@ -2397,6 +2442,7 @@ ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang
     const fIt = (e, d, iso, o) => DTF('it-IT', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...o }).format(d);
     const longIt = (e) => {
       const day = { day: 'numeric', month: 'long', year: 'numeric' };
+      if (e.tbc) return `data da confermare (tour fino al ${fIt(e, new Date(`${e.tourEnd}T12:00:00Z`), e.tourEnd, day)})`;
       if (multiDay(e)) return `dal ${fIt(e, e.startDate, e.start, day)} al ${fIt(e, e.endDate, e.end, day)}`;
       const d = fIt(e, e.startDate, e.start, { weekday: 'long', ...day });
       return e.allDay ? d : `${d}, ore ${fIt(e, e.startDate, e.start, { hour: '2-digit', minute: '2-digit' })}`;
@@ -2469,17 +2515,17 @@ ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang
         ['Prezzo', esc(e.price === 0 ? U.free : e.price > 0 ? priceL(e, 'it') : 'Indicato dalla biglietteria ufficiale')],
         ...(e.ticketUrl ? [['Sito ufficiale', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
       ];
-      const ld = { ...eventLd(e), url: abs(url), inLanguage: 'it' };
+      const ld = eventLd(e) && { ...eventLd(e), url: abs(url), inLanguage: 'it' };
       write(url, layout({
         lang, pathname: url,
-        title: ((full) => {
+        title: e.tbc ? pageTitle(`${e.title} – ${ital(e)}: biglietti, tour ${e.tourEnd.slice(0, 4)}`) : ((full) => {
           if (full.length <= 65) return full;
           const tail = ` – ${e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : `${ital(e)}, `}${fIt(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
           return `${clipText(e.title, 65 - tail.length)}${tail}`;
         })(pageTitle(`${e.title} – ${ital(e)}, ${multiDay(e) ? 'fino al ' : ''}${fIt(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Biglietti, orari e indirizzo su ${config.name}.`.slice(0, 300),
         image: e.image,
-        jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)],
+        jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)].filter(Boolean),
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
   <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -2487,7 +2533,8 @@ ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  ${e.tbc ? `<p class="notice">📅 <strong>Data da confermare.</strong> Il catalogo di ${esc(partnerName(e))} indica il periodo del tour ma non il giorno dello spettacolo a ${esc(ital(e))}: data e orario esatti sono sulla pagina di acquisto.</p>` : ''}
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
   ${shareBar(e, abs(url), 'it')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
@@ -2580,6 +2627,7 @@ ${gridL(itFree.slice(0, 60), lang)}`,
     const fEn = (e, d, iso, o) => DTF('en-GB', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...o }).format(d);
     const longEn = (e) => {
       const day = { day: 'numeric', month: 'long', year: 'numeric' };
+      if (e.tbc) return `date to be confirmed (tour until ${fEn(e, new Date(`${e.tourEnd}T12:00:00Z`), e.tourEnd, day)})`;
       if (multiDay(e)) return `from ${fEn(e, e.startDate, e.start, day)} to ${fEn(e, e.endDate, e.end, day)}`;
       const d = fEn(e, e.startDate, e.start, { weekday: 'long', ...day });
       return e.allDay ? d : `${d} at ${fEn(e, e.startDate, e.start, { hour: '2-digit', minute: '2-digit' })}`;
@@ -2650,17 +2698,17 @@ ${gridL(itFree.slice(0, 60), lang)}`,
         ['Price', esc(e.price === 0 ? U.free : e.price > 0 ? priceL(e, 'en') : 'Shown on the official box office')],
         ...(e.ticketUrl ? [['Official website', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
       ];
-      const ld = { ...eventLd(e), url: abs(url), inLanguage: 'en' };
+      const ld = eventLd(e) && { ...eventLd(e), url: abs(url), inLanguage: 'en' };
       write(url, layout({
         lang, pathname: url,
-        title: ((full) => {
+        title: e.tbc ? pageTitle(`${e.title} – ${cityEn(e)}: tickets, ${e.tourEnd.slice(0, 4)} tour`) : ((full) => {
           if (full.length <= 65) return full;
           const tail = ` – ${e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : `${cityEn(e)}, `}${fEn(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
           return `${clipText(e.title, 65 - tail.length)}${tail}`;
         })(pageTitle(`${e.title} – ${cityEn(e)}, ${multiDay(e) ? 'until ' : ''}${fEn(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Tickets, times and address on ${config.name}.`.slice(0, 300),
         image: e.image,
-        jsonLd: [ld, enCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)],
+        jsonLd: [ld, enCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)].filter(Boolean),
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
   <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -2668,7 +2716,8 @@ ${gridL(itFree.slice(0, 60), lang)}`,
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(cityEn(e))}</a>` : esc(cityEn(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a></p>
+  ${e.tbc ? `<p class="notice">📅 <strong>Date to be confirmed.</strong> The ${esc(partnerName(e))} catalogue gives the tour period but not the day of the show in ${esc(cityEn(e))}: the exact date and time are on the booking page.</p>` : ''}
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
   ${shareBar(e, abs(url), 'en')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">

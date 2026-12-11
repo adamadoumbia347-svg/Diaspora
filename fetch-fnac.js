@@ -44,7 +44,7 @@ const COUNTRIES = {
 // Genre / catégorie Fnac → catégorie du site (le premier motif reconnu l'emporte).
 const CATS = [
   [/festival/i, 'festivals'],
-  [/football|rugby|basket|handball|tennis|hockey|volley|boxe|catch|moto|auto|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl|calcio|pallavolo|pallacanestro|ciclismo|motori|equitazione|pugilato|atletica|wrestling/i, 'sport'],
+  [/football|rugby|basket|handball|tennis|hockey|volley|boxe|\bcatch\b|\bmoto(gp|cross)?\b|automobil|motorsport|\bauto\b|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl|calcio|pallavolo|pallacanestro|ciclismo|motori|equitazione|pugilato|atletica|wrestling/i, 'sport'],
   [/expo|mus[ée]e|mostr[ae]\b|museo|musei/i, 'expositions'],
   [/humour|one.(wo)?man|stand.?up|th[ée][âa]tre|com[ée]die|danse|ballet|cirque|magie|spectacle|op[ée]ra|op[ée]rette|cabaret|jeune public|enfant|famille|marionnette|revue|music.?hall|com[ée]die musicale|conte|show|teatro|commedia|cabaret|danza|balletto|circo|spettacol|musical|lirica|bambini|famiglia|prosa|comic/i, 'spectacles'],
   [/concert|musique|rap|hip.?hop|rock|pop|jazz|blues|soul|funk|r&b|reggae|electro|[ée]lectro|techno|house|dj|chanson|vari[ée]t[ée]|classique|symphon|orchestre|lyrique|m[ée]tal|metal|punk|folk|country|gospel|world|afro|latino|salsa|k-?pop|tribute|r[ée]cital|piano|chorale|zouk|kompa|ra[iï]\b|concerti|musica|cantautor|classica|sinfonic|indie|elettronica|leggera/i, 'concerts'],
@@ -296,8 +296,10 @@ function rowToShow(r, today, horizon) {
   if (!venue) return rej('salle absente');
   const link = r.aw_deep_link;
   if (!isUrl(link)) return rej('lien absent');
-  const cat = category(r);
+  let cat = category(r);
   if (!cat) return rej('catégorie inconnue');
+  // Un « sport » dans un théâtre ou un auditorium est en fait un spectacle (familles du catalogue parfois trompeuses).
+  if (cat === 'sport' && /teatr|th[ée][âa]tre|auditorium|cin[ée]ma|cabaret|com[ée]die/i.test(venue)) cat = 'spectacles';
   const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder|blank\.gif/i.test(u));
   const isArtist = cat === 'concerts' || /humour|one man|woman show/i.test(`${r.merchant_category} ${r.merchant_product_category_path}`);
   return {
