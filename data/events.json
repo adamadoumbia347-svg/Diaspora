@@ -1673,5 +1673,117 @@
       "AC Milan"
     ],
     "description": "L'AC Milan reçoit l'Ararat-Armenia à San Siro pour la 8e et dernière journée de la phase de ligue de la Ligue Europa. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Lazio – Roma, Serie A (Derby della Capitale)",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2026-12-13T12:30:00+01:00",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "Le derby de Rome : la Lazio reçoit l'AS Roma au Stadio Olimpico pour la 15e journée de Serie A. Coup d'envoi à 12 h 30."
+  },
+  {
+    "title": "Roma – Juventus, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2026-12-19T20:45:00+01:00",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit la Juventus au Stadio Olimpico pour la 16e journée de Serie A. Coup d'envoi à 20 h 45."
+  },
+  {
+    "title": "Lazio – Inter, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-06T20:45:00+01:00",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit l'Inter Milan au Stadio Olimpico pour la 18e journée de Serie A. Coup d'envoi à 20 h 45."
+  },
+  {
+    "title": "Roma – AC Milan, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-09T18:00:00+01:00",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit l'AC Milan au Stadio Olimpico pour la 19e journée de Serie A. Coup d'envoi à 18 h."
+  },
+  {
+    "title": "Roma – Hellas Verona, Coupe d'Italie",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-12T21:00:00+01:00",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit l'Hellas Vérone au Stadio Olimpico en huitièmes de finale de la Coupe d'Italie. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Roma – Lille, Ligue des champions",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-27T21:00:00+01:00",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit le LOSC Lille au Stadio Olimpico pour la 8e et dernière journée de la phase de ligue de la Ligue des champions. Coup d'envoi à 21 h."
+  },
+  {
+    "title": "Lazio – Napoli, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-02-20",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit le SSC Napoli au Stadio Olimpico pour la 25e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
   }
 ]
