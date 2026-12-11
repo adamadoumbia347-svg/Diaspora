@@ -895,8 +895,8 @@ write('/', layout({
 
 <section class="rub">
   ${rubric('01', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
-  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  <div class="cgroups">${cityGroups(homeCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(g.country)} <small>${plural(g.cities.length, 'ville')} · ${plural(g.n, 'sortie')}</small></summary>
+  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  <div class="cgroups">${cityGroups(homeCities.slice(9)).map((g) => `<details class="cgroup" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(g.country)} <small>${plural(g.cities.length, 'ville')} · ${plural(g.n, 'sortie')}</small></summary>
   ${chips(g.cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
 </section>
 
@@ -2196,8 +2196,8 @@ if (guides.length) {
 
 <section class="rub">
   ${rubric('01', H.r1[0], H.r1[1])}
-  <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${H.gN(g.cities.length)} · ${U.event(g.n)}</small></summary>
+  <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${H.gN(g.cities.length)} · ${U.event(g.n)}</small></summary>
   ${chips(g.cities.map((c) => ({ url: U.cityUrl(c.slug), label: `${esc(cname(c))} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
 </section>
 
