@@ -734,6 +734,11 @@ const GREETINGS = [
   ['Hello', 'bonjour en anglais · Londres'], ['Hallo', 'bonjour en allemand · Berlin'], ['Olá', 'bonjour en portugais · Lisbonne'],
   ['Hoi', 'bonjour en néerlandais · Amsterdam'], ['Servus', 'bonjour à Vienne · Autriche'], ['Hey', 'bonjour à New York · États-Unis'],
 ];
+const GREETINGS_IT = [
+  ['Ciao', 'in italiano · Roma'], ['Bonjour', 'ciao in francese · Parigi'], ['Hola', 'ciao in spagnolo · Madrid'],
+  ['Hello', 'ciao in inglese · Londra'], ['Hallo', 'ciao in tedesco · Berlino'], ['Olá', 'ciao in portoghese · Lisbona'],
+  ['Hoi', 'ciao in olandese · Amsterdam'], ['Servus', 'ciao a Vienna · Austria'], ['Hey', 'ciao a New York · Stati Uniti'],
+];
 const cutText = (t, max) => (t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')}…`);
 // L'événement du jour : choisi parmi les prochains événements illustrés, différent chaque jour.
 const dayPick = (() => {
@@ -2116,6 +2121,77 @@ if (guides.length) {
     const frBack = (url) => `<p class="muted">${esc(U.frNote)} <a href="${url}" hreflang="fr" lang="fr">${esc(T.frLink)}</a></p>`;
     // Accueil
     const homeFaq = T.faqHome(freeOf(real).length);
+    if (lang === 'it') {
+      // Accueil italien construit comme l'accueil français : bandeau animé, villes en photo, sélections, envies.
+      const okCity = new Set(intlCities.map((ci) => ci.slug));
+      const itCities = homeCities.filter((c) => okCity.has(c.slug)).sort((x, y) => (y.country === 'Italie') - (x.country === 'Italie') || y.n - x.n);
+      const cname = (c) => cityName(c, 'it');
+      const ctry = (c) => U.countries[c] || c;
+      write(U.home, layout({
+        lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home,
+        jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/it/'), inLanguage: 'it' }, faqLd(homeFaq)],
+        body: `<section class="hx" data-spot>
+  <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
+  <div class="hx-in">
+    <div class="hx-text">
+      <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS_IT))}'><span class="greet-w">${GREETINGS_IT[0][0]}</span> <span class="greet-l">${esc(GREETINGS_IT[0][1])}</span></p>
+      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${real.length} eventi in programma · ${itCities.length} città</p>
+      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>delle tue uscite</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Parigi', 'in famiglia', 'a Torino', 'gratis', 'a Napoli']))}'><b>a Milano</b></span></span></h1>
+      <p class="hx-sub">Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.</p>
+      <form class="search" role="search" action="/recherche/" method="get" data-suggest>
+        <label class="sr" for="q">Cerca un evento, una città, un luogo</label>
+        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Es.: concerti a Milano questo weekend" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
+        <label class="sr" for="f-city">Città</label>
+        <select id="f-city" name="ville"><option value="">Tutte le città</option>${itCities.map((c) => `<option value="${c.slug}">${esc(cname(c))}</option>`).join('')}</select>
+        <button type="submit" class="btn search-go">Cerca</button>
+        <div class="suggest" id="q-suggest" role="listbox" hidden></div>
+      </form>
+      ${chips([{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), { url: '/carte/', label: '🗺️ Mappa' }])}
+    </div>
+    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, 'it'))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
+  </div>
+  <ul class="hx-stats" aria-label="${esc(config.name)} in cifre">
+    <li><strong data-count="${real.length}">${real.length}</strong> eventi</li>
+    <li><strong data-count="${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}</strong> luoghi</li>
+    <li><strong data-count="${itCities.length}">${itCities.length}</strong> città</li>
+  </ul>
+</section>
+
+<section class="rub">
+  ${rubric('01', 'Per città', 'Dove uscire <em>questa stagione?</em>')}
+  <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${g.cities.length} città · ${U.event(g.n)}</small></summary>
+  ${chips(g.cities.map((c) => ({ url: U.cityUrl(c.slug), label: `${esc(cname(c))} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
+</section>
+
+<section class="rub">
+  ${rubric('02', 'In evidenza', 'I prossimi eventi <em>da non perdere</em>', { url: U.weekendUrl, label: 'Questo weekend' })}
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="Precedente">←</button>
+    <div class="rail-track">${homePicks.map((e) => cardL(e, lang)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="Successivo">→</button>
+  </div>
+</section>
+
+${wk.length ? `<section class="rub">
+  ${rubric('03', 'Quando uscire', 'Questo weekend <em>e oltre</em>', { url: U.weekendUrl, label: 'Tutto il weekend' })}
+  ${gridL(wk.slice(0, 8), lang)}
+</section>` : ''}
+
+<section class="rub">
+  ${rubric('04', 'Per passione', `${itCats.length} mondi, <em>un'uscita per ognuno</em>`)}
+  <div class="bento">${itCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${U.catUrl(c.slug)}"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(itEvents.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
+</section>
+
+${homeBig.length ? `<section class="rub">
+  ${rubric('05', 'I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', { url: U.catUrl('concerts'), label: 'Tutti i concerti' })}
+  ${gridL(homeBig, lang)}
+</section>` : ''}
+
+<section class="prose"><h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>${frBack('/')}</section>
+<section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
+      }));
+    } else
     write(U.home, layout({
       lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home, jsonLd: [faqLd(homeFaq)],
       body: `<p class="eyebrow">${esc(config.name)}</p>

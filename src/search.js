@@ -20,6 +20,9 @@
   var MONTHS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
   // Textes de l'interface selon la langue de la page (français par défaut).
   var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  // Version italienne : les fiches existent aussi en italien (/it/evento/…).
+  var IT_PAGES = { '/concerts/': '/it/concerti/', '/sport/': '/it/sport/', '/cinema/': '/it/cinema/', '/spectacles/': '/it/spettacoli/', '/festivals/': '/it/festival/', '/expositions/': '/it/mostre/', '/soirees/': '/it/serate/', '/gastronomie/': '/it/gastronomia/', '/conferences/': '/it/conferenze/', '/ce-week-end/': '/it/questo-weekend/', '/gratuit/': '/it/gratis/', '/': '/it/' };
+  var uL = function (u) { return LANG === 'it' ? (IT_PAGES[u] || String(u).replace(/^\/evenement\//, '/it/evento/')) : u; };
   var L = {
     fr: { when: { today: "Aujourd'hui", tonight: 'Ce soir', tomorrow: 'Demain', weekend: 'Ce week-end', week: '7 prochains jours', month: '30 prochains jours' },
       recent: 'Recherches récentes', ideas: 'Idées de recherche', cities: 'Villes', pages: 'Pages', events: 'Événements', free: 'Gratuit',
@@ -319,13 +322,13 @@
         var pgs = res.pg.slice(0, opts.pages || 3);
         if (pgs.length) {
           html += '<p class="s-head">' + T.pages + '</p>' + pgs.map(function (p) {
-            return '<a class="s-item s-page" role="option" data-i="' + (i++) + '" href="' + p.u + '"><span class="s-ico">' + p.e + '</span><span class="s-txt"><strong>' + mark(p.t, ws) + '</strong><small>' + esc(subL(p.s || '')) + '</small></span><span class="s-go" aria-hidden="true">→</span></a>';
+            return '<a class="s-item s-page" role="option" data-i="' + (i++) + '" href="' + uL(p.u) + '"><span class="s-ico">' + p.e + '</span><span class="s-txt"><strong>' + mark(p.t, ws) + '</strong><small>' + esc(subL(p.s || '')) + '</small></span><span class="s-go" aria-hidden="true">→</span></a>';
           }).join('');
         }
         var evs = res.ev.slice(0, opts.max || 8);
         if (evs.length) {
           html += '<p class="s-head">' + T.events + ' <span>' + res.ev.length + '</span></p>' + evs.map(function (e) {
-            return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + (e.f ? ' · <b class="s-free">' + T.free + '</b>' : '') + '</small></span></a>';
+            return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + uL(e.u) + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + (e.f ? ' · <b class="s-free">' + T.free + '</b>' : '') + '</small></span></a>';
           }).join('');
         }
         if (!evs.length) {
@@ -334,7 +337,7 @@
           if (loose && loose.ev.length) {
             html += '<div class="s-none"><p>' + T.nothing(res.when ? WHEN_LABEL[res.when] || '' : '', res.city ? esc(res.q.cityName || '') : '', res.free, esc(ws.join(' '))) + '</p><p>' + T.elsewhere + '</p></div>' +
               loose.ev.slice(0, 4).map(function (e) {
-                return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + '</small></span></a>';
+                return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + uL(e.u) + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + '</small></span></a>';
               }).join('');
             raw = ws.join(' '); extra = {};
           } else if (!pgs.length) {
@@ -406,7 +409,7 @@
   }
   function card(e, ws) {
     var fav = { s: e.sl, t: e.t, u: e.u, i: e.i || '', e: e.e, k: e.z, c: e.c, d: e.d, n: e.n };
-    return '<article class="card"><a href="' + e.u + '" class="card-link"><div class="card-top cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + e.e + '</span>') + '</div>' +
+    return '<article class="card"><a href="' + uL(e.u) + '" class="card-link"><div class="card-top cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + e.e + '</span>') + '</div>' +
       '<div class="card-body"><p class="card-meta">' + esc(e.k) + ' · ' + esc(e.c) + '</p><h3>' + mark(e.t, ws) + '</h3><p class="card-date">' + esc(dateL(e.d)) + '</p><p class="card-foot"><span>' + esc(e.v) + '</span><strong>' + esc(e.p || '') + '</strong></p></div></a>' +
       '<button type="button" class="fav" aria-pressed="false" aria-label="' + T.fav(esc(e.t)) + '" data-fav=\'' + esc(JSON.stringify(fav)) + '\'>' + HEART + '</button></article>';
   }
@@ -424,7 +427,7 @@
       empty.hidden = res.ev.length > 0;
       var n = res.ev.length;
       count.innerHTML = '<strong>' + n + '</strong> événement' + (n > 1 ? 's' : '') + (qi.value.trim() ? ' pour « ' + esc(qi.value.trim()) + ' »' : '') + (w ? ' · ' + esc(WHEN_LABEL[w] || '') : '');
-      pagesBox.innerHTML = res.pg.slice(0, 4).map(function (p) { return '<a class="chip" href="' + p.u + '">' + p.e + ' ' + esc(p.t) + '</a>'; }).join('');
+      pagesBox.innerHTML = res.pg.slice(0, 4).map(function (p) { return '<a class="chip" href="' + uL(p.u) + '">' + p.e + ' ' + esc(p.t) + '</a>'; }).join('');
       document.title = (qi.value.trim() ? qi.value.trim() + ' : ' : '') + 'recherche | Allonsy';
       sync();
       document.dispatchEvent(new CustomEvent('allonsy:cards'));
