@@ -162,7 +162,7 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
       description: `${(e.performers && e.performers[0]) || e.title.split(' — ')[0]} à ${e.city} (${e.venue}) : date à confirmer sur ${e.partnerName || 'Fnac Spectacles'}, tournée jusqu'au ${DTF('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${(e.end || e.start).slice(0, 10)}T12:00:00Z`))}.${e.price > 0 ? ` Billets à partir de ${String(e.price).replace('.', ',')} €.` : ''}`,
     }),
   };
-}).filter(Boolean).sort((a, b) => sortKey(a) - sortKey(b));
+}).filter((e) => e && !/^tourn[ée]e$/i.test(e.city)).sort((a, b) => sortKey(a) - sortKey(b));
 
 const upcoming = events.filter((e) => !e.past && !e.stale);
 // Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
