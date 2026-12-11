@@ -437,6 +437,8 @@ const tipsHtml = (items) => `<ul class="tips">${items.map((t) => `<li>${esc(t)}<
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 const lower = (str) => str.charAt(0).toLowerCase() + str.slice(1);
 // Titre de page : on retire la marque quand le titre dépasserait ~65 caractères.
+// Années couvertes par un programme : « 2026-2027 » ou « 2027 ».
+const venueYears = (list) => { const ys = uniq(list.map((e) => e.start.slice(0, 4))).sort(); return ys.length ? (ys.length > 1 ? `${ys[0]}-${ys[ys.length - 1]}` : ys[0]) : String(NOW.getFullYear()); };
 const pageTitle = (text) => (text.length + config.name.length + 3 <= 65 ? `${text} | ${config.name}` : text);
 // Coupe un texte à la limite affichée par Google (titre ~60 caractères, description ~155), sur un mot entier.
 const clipText = (text, max) => {
@@ -457,9 +459,19 @@ const fitTitle = (t) => {
 // Titre d'une fiche : « Titre — Ville, date | Allonsy », raccourci par étapes pour rester sous 65 caractères.
 const eventTitle = (e) => {
   const place = e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : e.city;
-  const date = fmtDate(e, DAY);
+  // Plusieurs jours : « 18–21 mars 2027 » plutôt que la seule date de début.
+  let date = fmtDate(e, DAY);
+  if (multiDay(e) && e.end) {
+    const end = fmtDate(e, DAY, e.endDate, e.end);
+    const [d1, m1, y1] = date.split(' '), [d2, m2, y2] = end.split(' ');
+    date = m1 === m2 && y1 === y2 ? `${d1}–${end}` : y1 === y2 ? `${d1} ${m1}–${end}` : `${date} – ${end}`;
+  }
+  // Mot-clé d'intention recherché sur Google (« billets », « programme »), seulement s'il tient.
+  const intent = fnacUrl(e) || (e.price > 0 && e.ticketUrl) ? ' : billets' : multiDay(e) ? ' : dates et programme' : '';
+  const base = `${e.title} — ${place ? `${place}, ` : ''}${date}`;
   const tries = [
-    pageTitle(`${e.title} — ${place ? `${place}, ` : ''}${date}`),
+    ...(intent ? [pageTitle(`${base}${intent}`), `${base}${intent}`] : []),
+    pageTitle(base),
     place ? `${e.title} — ${place}` : '',
     `${clipText(e.title, 64 - (place ? place.length + 3 : 0))}${place ? ` — ${place}` : ''}`,
   ].filter(Boolean);
@@ -1555,7 +1567,10 @@ for (const v of venuePages.values()) {
     ...(v.list.some((e) => e.price === 0) ? [[`Y a-t-il des événements gratuits à ${v.name} ?`, `Oui : ${joinFr(v.list.filter((e) => e.price === 0).slice(0, 3).map((e) => e.title))}.`]] : []),
   ];
   write(url, layout({
-    title: pageTitle(`${label} : programme${info.transit ? ' et accès' : ' et agenda'}`),
+    title: [
+      `${v.name}${v.name.includes(v.city) ? '' : ` ${v.city}`} : programme ${venueYears(v.list)}${catMix[0] && v.list.some((e) => e.price > 0) ? ', billets' : ''}`,
+      `${label} : programme${info.transit ? ' et accès' : ' et agenda'}`,
+    ].map(pageTitle).find((t) => t.length <= 65) || pageTitle(label),
     description: `${v.name} à ${v.city} : ${v.list.length ? `${plural(v.list.length, 'événement')} à venir${catMix.length ? ` (${joinFr(catMix.slice(0, 3).map((c) => lower(c.name)))})` : ''}, ` : ''}dates, prix, adresse${info.transit ? ' et accès en transports' : ' et plan'}.`,
     pathname: url,
     noindex: !real.length,
@@ -2040,7 +2055,7 @@ if (guides.length) {
       wkTitle: `What's on this weekend (${wkShortL('en')}) | ${config.name}`,
       wkDesc: (n) => `Things to do this weekend: ${n} events — concerts, shows, exhibitions and free activities, with dates, venues and prices.`,
       wkH1: 'What\'s on <em>this weekend</em>', wkLead: (n, c) => `${n} events from Friday to Sunday in ${c} cities.`,
-      cityTitle: (c) => `What's on in ${c}: events, concerts & things to do (${monthYear('en')})`,
+      cityTitle: (c) => `Events in ${c} this weekend & ${monthYear('en')}: what's on`,
       cityDesc: (c, n, l) => `Things to do in ${c}: ${n} upcoming events — ${l}. Dates, venues, prices and official tickets, updated daily.`,
       cityH1: (c) => `What's on in <em>${c}</em>`,
       cityLead: (c, n, free) => `${n} upcoming events in ${c}${free ? `, including ${free} free` : ''}. Updated every day.`,
