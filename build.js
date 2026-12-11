@@ -69,7 +69,19 @@ const catBySlug = Object.fromEntries(config.categories.map((c) => [c.slug, c]));
 const seen = new Set();
 const dayKeys = new Set(); // titre + ville + jour, pour écarter les doublons venus de l'API
 const dayKey = (e) => slugify(`${e.title} ${e.city} ${e.start.slice(0, 10)}`);
-const events = [...manualEvents, ...apiEvents].map((e) => {
+// Lien direct vers une billetterie partenaire (TicketOne, Fnac Spectacles) : passé par Awin pour être affilié.
+const PARTNER_HOSTS = [[/(^|\.)ticketone\.it$/, 'ticketOne', 'TicketOne'], [/(^|\.)fnacspectacles\.com$/, 'fnacSpectacles', 'Fnac Spectacles']];
+const viaPartner = (e) => {
+  if (e.fnacUrl || !e.ticketUrl) return e;
+  let host = '';
+  try { host = new URL(e.ticketUrl).hostname; } catch { return e; }
+  const p = PARTNER_HOSTS.find(([re, key]) => re.test(host) && config[key]);
+  if (!p) return e;
+  const url = `${config[p[1]].awin}${encodeURIComponent(e.ticketUrl)}`;
+  return { ...e, ticketUrl: url, fnacUrl: url, partnerName: p[2] };
+};
+const events = [...manualEvents, ...apiEvents].map((e0) => {
+  const e = viaPartner(e0);
   if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
   // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
   if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
