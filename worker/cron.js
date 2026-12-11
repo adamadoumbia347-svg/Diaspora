@@ -1,24 +1,270 @@
-// Worker Allonsy : sert le site statique (dist/) et relance chaque nuit la génération du site,
-// pour importer les nouveaux événements et retirer ceux qui sont passés.
+// Worker Allonsy : sert le site statique (dist/), relance chaque nuit la génération du site,
+// reçoit les événements proposés par les organisateurs et gère les alertes e-mail.
 //
-// Réglage (Cloudflare → Worker « diaspora » → Settings → Variables and secrets) :
-//   DEPLOY_HOOK_URL (secret)  URL du « Deploy Hook » créé dans Settings → Builds → Deploy Hooks,
-//                             pour la branche de production. Sans lui, la tâche de nuit ne fait rien.
+// Réglages (Cloudflare → Worker « diaspora » → Settings → Variables and secrets) :
+//   DEPLOY_HOOK_URL (secret)  URL du « Deploy Hook » (Settings → Builds → Deploy Hooks) : mise à jour de nuit.
+//   ADMIN_KEY (secret)        Mot de passe de la page de validation : https://allonsy.live/api/admin
+//   RESEND_API_KEY (secret)   Clé Resend pour envoyer les e-mails (confirmation, alertes, programme du jeudi).
+//   MAIL_FROM (texte)         Expéditeur, ex. « Allonsy <alertes@allonsy.live> » (domaine vérifié chez Resend).
+//   ADMIN_EMAIL (texte)       Adresse prévenue quand un organisateur propose un événement (facultatif).
+// Stockage : espace KV « allonsy » relié sous le nom KV (voir wrangler.jsonc).
+
+const SITE = 'https://allonsy.live';
+const WEEKLY_CRON = '7 15 * * 4'; // jeudi 15 h 07 UTC : programme du week-end
+
+const COUNTRIES = {
+  France: ['FR', 'Europe/Paris'], Belgique: ['BE', 'Europe/Brussels'], Suisse: ['CH', 'Europe/Zurich'], Luxembourg: ['LU', 'Europe/Luxembourg'],
+  Italie: ['IT', 'Europe/Rome'], Espagne: ['ES', 'Europe/Madrid'], Portugal: ['PT', 'Europe/Lisbon'], Allemagne: ['DE', 'Europe/Berlin'],
+  'Pays-Bas': ['NL', 'Europe/Amsterdam'], Autriche: ['AT', 'Europe/Vienna'], 'Royaume-Uni': ['GB', 'Europe/London'],
+  Canada: ['CA', 'America/Toronto'], 'États-Unis': ['US', 'America/New_York'],
+};
+const CATEGORIES = ['concerts', 'sport', 'cinema', 'spectacles', 'festivals', 'expositions', 'soirees', 'gastronomie', 'conferences'];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+const isUrl = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+const isEmail = (e) => /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i.test(e);
+const redirect = (path) => new Response(null, { status: 303, headers: { location: path } });
+const json = (data, extra = {}) => new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-robots-tag': 'noindex', ...extra } });
+const html = (body, status = 200) => new Response(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Allonsy — administration</title>
+<style>body{font:16px system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#12131f}article{border:1px solid #e7e8ef;border-radius:14px;padding:14px 18px;margin:14px 0}small{color:#5d6275}button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #12131f;background:#fff;cursor:pointer;margin-right:6px}button.ok{background:#12131f;color:#fff}</style></head><body>${body}</body></html>`,
+  { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+const notFound = () => new Response('Not found', { status: 404 });
+
+async function sha(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+function sameKey(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+// Limite simple : au plus `max` envois par adresse IP et par jour.
+async function limited(env, request, kind, max) {
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  const key = `rl:${kind}:${new Date().toISOString().slice(0, 10)}:${await sha(ip)}`;
+  const n = +(await env.KV.get(key)) || 0;
+  if (n >= max) return true;
+  await env.KV.put(key, String(n + 1), { expirationTtl: 90000 });
+  return false;
+}
+
+async function sendMail(env, messages) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM || !messages.length) return false;
+  for (let i = 0; i < messages.length; i += 100) {
+    const batch = messages.slice(i, i + 100).map((m) => ({ from: env.MAIL_FROM, ...m }));
+    const res = await fetch(batch.length === 1 ? 'https://api.resend.com/emails' : 'https://api.resend.com/emails/batch', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify(batch.length === 1 ? batch[0] : batch),
+    });
+    if (!res.ok) { console.log(`Envoi d'e-mails : HTTP ${res.status} ${(await res.text()).slice(0, 200)}`); return false; }
+  }
+  return true;
+}
+const mailShell = (title, inner, stopUrl) => `<!DOCTYPE html><html lang="fr"><body style="margin:0;background:#f6f6fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#12131f">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px"><p style="font-size:22px;font-weight:800;margin:0 0 16px">Allonsy<span style="color:#7c5cff">.</span></p>
+<div style="background:#fff;border-radius:16px;padding:22px">${title ? `<h1 style="font-size:20px;margin:0 0 14px">${title}</h1>` : ''}${inner}</div>
+<p style="font-size:12px;color:#5d6275;margin-top:18px">Vous recevez cet e-mail car vous vous êtes inscrit sur ${SITE.replace('https://', '')}.${stopUrl ? ` <a href="${stopUrl}" style="color:#5d6275">Se désabonner</a>` : ''}</p></div></body></html>`;
+
+// ---------- Événements proposés par les organisateurs ----------
+async function submitEvent(request, env) {
+  const f = await request.formData();
+  if (clean(f.get('site-web'), 10)) return redirect('/publier/merci/'); // robot
+  if (await limited(env, request, 'pub', 5)) return html('<p>Trop d\'envois aujourd\'hui. Réessayez demain.</p>', 429);
+  const country = clean(f.get('pays'), 40);
+  const [countryCode, timezone] = COUNTRIES[country] || [];
+  const category = clean(f.get('categorie'), 20);
+  const start = clean(f.get('debut'), 16);
+  const end = clean(f.get('fin'), 16);
+  const ticket = clean(f.get('billetterie'), 400);
+  const image = clean(f.get('image'), 400);
+  const email = clean(f.get('email'), 200);
+  const priceRaw = clean(f.get('prix'), 20).replace(',', '.');
+  const ev = {
+    title: clean(f.get('titre'), 120), category, city: clean(f.get('ville'), 60), country, countryCode, timezone,
+    venue: clean(f.get('lieu'), 100), address: clean(f.get('adresse'), 200),
+    start: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start) ? `${start}:00` : '',
+    ...(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(end) && end > start && { end: `${end}:00` }),
+    ...(priceRaw !== '' && !Number.isNaN(+priceRaw) && +priceRaw >= 0 && { price: +priceRaw, currency: clean(f.get('devise'), 3).toUpperCase() || 'EUR' }),
+    ...(isUrl(ticket) && { ticketUrl: ticket }),
+    ...(isUrl(image) && /^https:/.test(image) && { image }),
+    description: clean(f.get('description'), 2000),
+    organizer: clean(f.get('organisateur'), 100),
+  };
+  if (!ev.title || !CATEGORIES.includes(category) || !ev.city || !countryCode || !ev.venue || !ev.start || !ev.description || !isEmail(email)
+    || Date.parse(ev.start) < Date.now() - 864e5) {
+    return html('<h1>Formulaire incomplet</h1><p>Vérifiez les champs obligatoires et la date, puis réessayez. <a href="/publier/">Retour au formulaire</a></p>', 400);
+  }
+  const id = `${Date.now().toString(36)}${token().slice(0, 6)}`;
+  await env.KV.put(`pub:wait:${id}`, JSON.stringify({ id, ev, email, at: new Date().toISOString() }), { expirationTtl: 60 * 864e2 });
+  if (env.ADMIN_EMAIL) {
+    await sendMail(env, [{ to: env.ADMIN_EMAIL, subject: `Nouvel événement à valider : ${ev.title}`,
+      html: mailShell('Nouvel événement proposé', `<p><b>${esc(ev.title)}</b><br>${esc(ev.venue)}, ${esc(ev.city)} — ${esc(ev.start.replace('T', ' à ').slice(0, 19))}</p><p><a href="${SITE}/api/admin">Ouvrir la page de validation</a></p>`) }]);
+  }
+  return redirect('/publier/merci/');
+}
+
+async function list(env, prefix) {
+  const out = [];
+  let cursor;
+  do {
+    const r = await env.KV.list({ prefix, cursor });
+    out.push(...r.keys);
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return out;
+}
+
+async function admin(request, env) {
+  const url = new URL(request.url);
+  if (!env.ADMIN_KEY) return notFound();
+  let key = url.searchParams.get('k') || '';
+  let f = null;
+  if (request.method === 'POST') { f = await request.formData(); key = clean(f.get('k'), 200); }
+  if (!sameKey(key, env.ADMIN_KEY)) {
+    return html(`<h1>Validation des événements</h1><form method="get"><p><label>Mot de passe <input name="k" type="password" autocomplete="current-password"></label> <button class="ok">Entrer</button></p></form>`, key ? 403 : 200);
+  }
+  if (f) {
+    const id = clean(f.get('id'), 40);
+    const action = f.get('action');
+    if (action === 'ok') {
+      const v = await env.KV.get(`pub:wait:${id}`);
+      if (v) { await env.KV.put(`pub:ok:${id}`, v); await env.KV.delete(`pub:wait:${id}`); }
+    } else if (action === 'non') await env.KV.delete(`pub:wait:${id}`);
+    else if (action === 'retirer') await env.KV.delete(`pub:ok:${id}`);
+  }
+  const wait = await Promise.all((await list(env, 'pub:wait:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
+  const ok = await Promise.all((await list(env, 'pub:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
+  const subs = (await list(env, 'sub:')).length;
+  const card = (p, actions) => `<article><b>${esc(p.ev.title)}</b> <small>(${esc(p.ev.category)})</small><br>
+<small>${esc(p.ev.venue)}, ${esc(p.ev.address)} — ${esc(p.ev.city)}, ${esc(p.ev.country)}<br>Du ${esc(p.ev.start)}${p.ev.end ? ` au ${esc(p.ev.end)}` : ''} · ${p.ev.price != null ? `${esc(p.ev.price)} ${esc(p.ev.currency)}` : 'prix non indiqué'}${p.ev.ticketUrl ? ` · <a href="${esc(p.ev.ticketUrl)}" rel="noopener nofollow" target="_blank">billetterie</a>` : ''}<br>
+Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le ${esc(p.at.slice(0, 10))}</small>
+<p>${esc(p.ev.description).replace(/\n/g, '<br>')}</p>
+<form method="post">${actions.map(([a, label, cls]) => `<input type="hidden" name="k" value="${esc(key)}"><input type="hidden" name="id" value="${esc(p.id)}"><button name="action" value="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`).join('')}</form></article>`;
+  return html(`<h1>Validation des événements</h1>
+<p><small>${subs} abonné${subs > 1 ? 's' : ''} aux alertes. Les événements validés apparaissent sur le site à la prochaine mise à jour (chaque nuit).</small></p>
+<h2>À valider (${wait.filter(Boolean).length})</h2>${wait.filter(Boolean).map((p) => card(p, [['ok', 'Valider', 'ok'], ['non', 'Refuser']])).join('') || '<p>Rien à valider.</p>'}
+<h2>En ligne (${ok.filter(Boolean).length})</h2>${ok.filter(Boolean).map((p) => card(p, [['retirer', 'Retirer du site']])).join('') || '<p>Aucun.</p>'}`);
+}
+
+async function published(env) {
+  const ok = await Promise.all((await list(env, 'pub:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
+  const events = ok.filter(Boolean).map((p) => ({ ...p.ev, source: 'publie', sourceId: p.id, sourceName: p.ev.organizer }));
+  return json(events, { 'cache-control': 'public, max-age=300' });
+}
+
+// ---------- Alertes e-mail ----------
+// Abonné : clé sub:<empreinte de l'adresse>, données dans les métadonnées (lues sans requête supplémentaire).
+async function subscribe(request, env) {
+  const f = await request.formData();
+  const back = (q) => redirect(`/alertes/merci/?${q}`);
+  if (clean(f.get('site-web'), 10)) return back('ok=1');
+  if (await limited(env, request, 'sub', 10)) return html('<p>Trop d\'inscriptions aujourd\'hui depuis cette connexion. Réessayez demain.</p>', 429);
+  const email = clean(f.get('email'), 200).toLowerCase();
+  if (!isEmail(email)) return html('<p>Adresse e-mail invalide. <a href="javascript:history.back()">Retour</a></p>', 400);
+  const city = clean(f.get('ville'), 40).replace(/[^a-z0-9-]/g, '');
+  const artist = clean(f.get('artiste'), 80).replace(/[^a-z0-9-]/g, '');
+  const artistName = clean(f.get('artiste-nom'), 80);
+  const id = await sha(`allonsy:${email}`);
+  const cur = await env.KV.getWithMetadata(`sub:${id}`);
+  const m = cur.metadata || { e: email, c: [], a: [], ok: 0, t: token(), d: new Date().toISOString().slice(0, 10) };
+  if (city && !m.c.includes(city)) m.c = [...m.c, city].slice(-5);
+  if (artist && !m.a.includes(artist)) m.a = [...m.a, artist].slice(-15);
+  // Dates déjà annoncées de l'artiste : seules les nouvelles seront envoyées.
+  let seen = JSON.parse(cur.value || '[]');
+  if (artist) {
+    try {
+      const r = await env.ASSETS.fetch(new Request(`${SITE}/assets/newsletter.json`));
+      const ar = r.ok ? (await r.json()).artists[artist] : null;
+      if (ar) seen = [...new Set([...seen, ...ar.events.map((e) => e.u)])].slice(-300);
+    } catch { /* sans données, toutes les dates seront envoyées */ }
+  }
+  await env.KV.put(`sub:${id}`, JSON.stringify(seen), { metadata: m });
+  if (!m.ok) {
+    const link = `${SITE}/api/alerte/confirmer?id=${id}&t=${m.t}`;
+    await sendMail(env, [{ to: email, subject: 'Confirmez votre inscription aux alertes Allonsy',
+      html: mailShell('Une dernière étape', `<p>Touchez le bouton pour confirmer votre inscription${artistName ? ` aux nouvelles dates de <b>${esc(artistName)}</b>` : city ? ' au programme du week-end' : ''}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Confirmer mon inscription</a></p><p style="font-size:13px;color:#5d6275">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>`) }]);
+  }
+  return back(m.ok ? 'deja=1' : 'ok=1');
+}
+async function confirm(url, env, stop) {
+  const id = clean(url.searchParams.get('id'), 64);
+  const t = clean(url.searchParams.get('t'), 64);
+  const cur = await env.KV.getWithMetadata(`sub:${id}`);
+  if (!cur.metadata || !sameKey(t, cur.metadata.t)) return redirect('/alertes/');
+  if (stop) { await env.KV.delete(`sub:${id}`); return redirect('/alertes/desabonne/'); }
+  await env.KV.put(`sub:${id}`, cur.value || '[]', { metadata: { ...cur.metadata, ok: 1 } });
+  return redirect('/alertes/confirme/');
+}
+
+// Programme du jeudi : week-end de chaque ville suivie et nouvelles dates des artistes suivis.
+async function weekly(env) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) { console.log('Alertes : RESEND_API_KEY ou MAIL_FROM absent, rien à envoyer.'); return; }
+  const res = await env.ASSETS.fetch(new Request(`${SITE}/assets/newsletter.json`));
+  if (!res.ok) return;
+  const data = await res.json();
+  const subs = (await list(env, 'sub:')).filter((k) => k.metadata && k.metadata.ok);
+  const messages = [];
+  for (const k of subs) {
+    const m = k.metadata;
+    const stop = `${SITE}/api/alerte/stop?id=${k.name.slice(4)}&t=${m.t}`;
+    const blocks = [];
+    for (const c of m.c) {
+      const ci = data.cities[c];
+      if (!ci || !ci.events.length) continue;
+      blocks.push(`<h2 style="font-size:17px;margin:18px 0 8px">${esc(ci.name)} ce week-end</h2>${ci.events.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.v)}${e.p ? ` · ${esc(e.p)}` : ''}</span></p>`).join('')}<p><a href="${SITE}${ci.url}">Tout le programme du week-end →</a></p>`);
+    }
+    const seen = new Set(JSON.parse((await env.KV.get(k.name)) || '[]'));
+    const fresh = [];
+    for (const a of m.a) {
+      const ar = data.artists[a];
+      if (!ar) continue;
+      const nw = ar.events.filter((e) => !seen.has(e.u));
+      if (nw.length) fresh.push(`<h2 style="font-size:17px;margin:18px 0 8px">🔔 ${esc(ar.name)}</h2>${nw.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.c)}</span></p>`).join('')}`);
+      nw.forEach((e) => seen.add(e.u));
+    }
+    if (fresh.length) await env.KV.put(k.name, JSON.stringify([...seen].slice(-300)), { metadata: m });
+    if (!blocks.length && !fresh.length) continue;
+    messages.push({ to: m.e, subject: fresh.length && !blocks.length ? 'Nouvelles dates de vos artistes' : `Que faire ce week-end ? ${data.weekend}`,
+      html: mailShell('', [...fresh, ...blocks].join(''), stop), headers: { 'List-Unsubscribe': `<${stop}>` } });
+  }
+  await sendMail(env, messages);
+  console.log(`Alertes : ${messages.length} e-mails envoyés sur ${subs.length} abonnés confirmés.`);
+}
+
 export default {
-  // Les fichiers existants sont servis directement ; seules les adresses inconnues arrivent ici.
-  fetch(request, env) {
-    // Position approximative du visiteur (ville), déduite par Cloudflare de sa connexion :
-    // sert à proposer l'aéroport de départ le plus proche, sans rien enregistrer.
-    if (new URL(request.url).pathname === '/api/geo') {
+  // Les fichiers existants sont servis directement ; seules les adresses /api/ et inconnues arrivent ici.
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    // Position approximative du visiteur (ville), déduite par Cloudflare de sa connexion, sans rien enregistrer.
+    if (p === '/api/geo') {
       const cf = request.cf || {};
       const body = cf.latitude ? { lat: +cf.latitude, lon: +cf.longitude, city: cf.city || '', country: cf.country || '' } : {};
-      return new Response(JSON.stringify(body), {
-        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' },
-      });
+      return json(body, { 'cache-control': 'private, no-store' });
     }
+    if (p.startsWith('/api/') && !env.KV) return html('<p>Service momentanément indisponible.</p>', 503);
+    try {
+      if (p === '/api/publier' && request.method === 'POST') return await submitEvent(request, env);
+      if (p === '/api/admin') return await admin(request, env);
+      if (p === '/api/publies.json') return await published(env);
+      if (p === '/api/alerte' && request.method === 'POST') return await subscribe(request, env);
+      if (p === '/api/alerte/confirmer') return await confirm(url, env, false);
+      if (p === '/api/alerte/stop') return await confirm(url, env, true);
+    } catch (err) {
+      console.log(`Erreur ${p} : ${err.message}`);
+      return html('<p>Une erreur est survenue. Réessayez dans un instant.</p>', 500);
+    }
+    if (p.startsWith('/api/')) return notFound();
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
+    if (event.cron === WEEKLY_CRON) { ctx.waitUntil(weekly(env)); return; }
     if (!env.DEPLOY_HOOK_URL) {
       console.log('Mise à jour de nuit : secret DEPLOY_HOOK_URL absent, rien à faire.');
       return;

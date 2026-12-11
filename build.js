@@ -32,7 +32,7 @@ const NF = (loc, opts) => intl(Intl.NumberFormat, loc, opts);
 const readJson = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []);
 // Diagnostic de l'import Fnac (sans clé), publié pour le suivi : /assets/fnac-diag.json
 const FNAC_DIAG = path.join(ROOT, 'data/fnac-diag.json');
-const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json')), ...readJson(path.join(ROOT, 'data/events.openagenda.json')), ...readJson(path.join(ROOT, 'data/events.fnac.json')), ...readJson(path.join(ROOT, 'data/events.ticketone.json'))];
+const freshEvents = [...readJson(apiFile), ...readJson(path.join(ROOT, 'data/events.paris.json')), ...readJson(path.join(ROOT, 'data/events.madrid.json')), ...readJson(path.join(ROOT, 'data/events.bologna.json')), ...readJson(path.join(ROOT, 'data/events.nantes.json')), ...readJson(path.join(ROOT, 'data/events.openagenda.json')), ...readJson(path.join(ROOT, 'data/events.fnac.json')), ...readJson(path.join(ROOT, 'data/events.ticketone.json')), ...readJson(path.join(ROOT, 'data/events.publies.json'))];
 // Archive : événements importés les jours précédents et absents de l'import du jour (terminés, ou retirés
 // par la source ou la sélection). Leur page est gardée : « Terminé » s'ils sont passés, sinon non indexée
 // avec un avertissement. Sources : archive du dépôt et copie publiée par la construction précédente.
@@ -172,6 +172,20 @@ const partnerName = (e) => (partnerOf(e) || {}).name || 'Fnac Spectacles';
 const performersOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
 const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
+// Formulaire d'alerte e-mail (géré par le Worker : /api/alerte, confirmation par e-mail, désabonnement en un clic).
+const alertForm = ({ city, artist, title, text }) => `<section class="alert-box">
+  <h2>${title}</h2>
+  <p>${text}</p>
+  <form class="alert-form" method="POST" action="/api/alerte">
+    <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    ${city ? `<input type="hidden" name="ville" value="${esc(city)}">` : ''}${artist ? `<input type="hidden" name="artiste" value="${esc(slugify(artist))}"><input type="hidden" name="artiste-nom" value="${esc(artist)}">` : ''}
+    <input type="email" name="email" required placeholder="Votre adresse e-mail" autocomplete="email" aria-label="Votre adresse e-mail">
+    <button class="btn" type="submit">${artist ? 'M\'alerter' : 'Je m\'inscris'}</button>
+  </form>
+  <p class="alert-legal">Gratuit. Un e-mail de confirmation vous est envoyé. Désabonnement en un clic. <a href="/confidentialite/">Confidentialité</a></p>
+</section>`;
+const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme du week-end à ${esc(ci.name)}`, text: `Chaque jeudi, les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail.` });
+
 
 // ---------- Formatage ----------
 const fmtDate = (e, opts, d = e.startDate, iso = e.start) =>
@@ -309,7 +323,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -971,6 +985,7 @@ for (const ci of cities) {
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
 ${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}
+${cityAlert(ci)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
   ${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
@@ -1203,7 +1218,7 @@ for (const ci of wkCities) {
     startLabel: 'Ça commence ce week-end', ongoingLabel: 'Toujours à l\'affiche',
     empty: '',
     nav: '',
-    extra: `${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
+    extra: `${cityAlert(ci)}${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
   });
 }
 
@@ -1476,14 +1491,17 @@ for (const [name, list] of artists) {
     body: `<p class="eyebrow">Artiste</p>
 <h1>${esc(name)}&nbsp;: <em>concerts et dates</em></h1>
 <p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: <a href="${next[0].url}">${esc(next[0].title)}</a>, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
-${next.length ? `<dl class="facts">
+${next.length ? `<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
+${alertForm({ artist: name, title: `🔔 Nouvelles dates de ${esc(name)}`, text: `Recevez un e-mail dès qu'une nouvelle date de ${esc(name)} est annoncée.` })}
+<h2>En bref</h2>
+<dl class="facts">
   <div><dt>Dates à venir</dt><dd>${next.length}</dd></div>
   <div><dt>Villes</dt><dd>${esc(joinFr(uniq(next.map((e) => e.city)).slice(0, 6)))}${uniq(next.map((e) => e.city)).length > 6 ? '…' : ''}</dd></div>
   ${next.some((e) => e.price > 0) ? `<div><dt>Billets</dt><dd>Dès ${esc(String(Math.min(...next.filter((e) => e.price > 0).map((e) => e.price))).replace('.', ','))}&nbsp;€</dd></div>` : ''}
   <div><dt>Prochaine date</dt><dd><a href="${next[0].url}">${esc(fmtDate(next[0], DAY))}</a><br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
 </dl>
-<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
 ${next.some((e) => e.image) ? `<section><h2>En images</h2>${grid(next.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}` : ''}
+${!next.length ? alertForm({ artist: name, title: `🔔 Être prévenu des prochaines dates de ${esc(name)}`, text: `Aucune date à venir pour le moment. Laissez votre e-mail&nbsp;: nous vous prévenons dès qu'une date est annoncée.` }) : ''}
 ${past.length ? `<section class="prose"><h2>Dates passées</h2>${tipsHtml(past.map((e) => `${when(e, true)} — ${placeOf(e)}`))}</section>` : ''}
 <section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
 ${((rel) => (rel.length ? `<section><h2>Autres artistes à l'affiche ${next.length && uniq(next.map((e) => e.city)).length === 1 ? `à ${esc(next[0].city)}` : 'dans les mêmes villes'}</h2>${chips(rel.map((n) => ({ url: artistUrl(n), label: esc(n) })))}</section>` : ''))(
@@ -1710,6 +1728,7 @@ for (const e of events) {
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
   ${e.source === 'madrid' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la mairie de Madrid</a> — Ayuntamiento de Madrid, portail de données ouvertes datos.madrid.es. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
   ${e.source === 'nantes' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda des événements de Nantes Métropole</a> — Nantes Métropole, données ouvertes sous Licence Ouverte (Etalab).</p>` : ''}
+  ${e.source === 'publie' ? `<p class="muted">Événement proposé par l'organisateur${e.organizer ? ` (${esc(e.organizer)})` : ''} et relu par ${esc(config.name)}. <a href="/publier/">Publier le vôtre gratuitement</a></p>` : ''}
   ${e.source === 'fnac' || e.source === 'ticketone' ? `<p class="muted">Source&nbsp;: catalogue ${esc(e.sourceName || 'Fnac Spectacles')} (programme partenaire Awin). Dates, salles et prix peuvent évoluer&nbsp;: vérifiez-les sur la page de réservation.</p>` : ''}
   ${e.source === 'openagenda' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda «&nbsp;${esc(e.sourceName || e.city)}&nbsp;» sur OpenAgenda</a> — données ouvertes${e.sourceLicense ? ` sous ${esc(e.sourceLicense)}` : ''}.</p>` : ''}
   ${e.source === 'bologna' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la commune de Bologne</a> — Comune di Bologna, données ouvertes sous licence CC BY 4.0. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
@@ -1736,10 +1755,10 @@ write('/publier/', layout({
 <form class="form" name="evenement" method="POST" action="/api/publier">
   <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
   ${field('Nom de l\'événement', '<input name="titre" required maxlength="120">')}
-  ${field('Catégorie', `<select name="categorie" required>${config.categories.map((c) => `<option>${esc(c.name)}</option>`).join('')}</select>`)}
+  ${field('Catégorie', `<select name="categorie" required>${config.categories.map((c) => `<option value="${c.slug}">${c.emoji} ${esc(c.name)}</option>`).join('')}</select>`)}
   <div class="row">
     ${field('Ville', '<input name="ville" required>')}
-    ${field('Pays', '<input name="pays" required>')}
+    ${field('Pays', `<select name="pays" required>${['France', 'Belgique', 'Suisse', 'Luxembourg', 'Italie', 'Espagne', 'Portugal', 'Allemagne', 'Pays-Bas', 'Autriche', 'Royaume-Uni', 'Canada', 'États-Unis'].map((c) => `<option>${c}</option>`).join('')}</select>`)}
   </div>
   ${field('Lieu', '<input name="lieu" required placeholder="Nom de la salle, du stade…">')}
   ${field('Adresse', '<input name="adresse" required>')}
@@ -1749,20 +1768,68 @@ write('/publier/', layout({
   </div>
   <div class="row">
     ${field('Prix', '<input name="prix" placeholder="0 si gratuit">')}
-    ${field('Devise', '<input name="devise" placeholder="EUR, USD, CAD…">')}
+    ${field('Devise', '<input name="devise" placeholder="EUR" maxlength="3">')}
   </div>
   ${field('Lien de billetterie', '<input name="billetterie" type="url" placeholder="https://">', '(facultatif)')}
-  ${field('Description', '<textarea name="description" rows="5" required></textarea>')}
+  ${field('Image', '<input name="image" type="url" placeholder="https://… (affiche ou photo, lien direct)">', '(facultatif)')}
+  ${field('Description', '<textarea name="description" rows="5" required maxlength="2000"></textarea>')}
   ${field('Organisateur', '<input name="organisateur" required>')}
   ${field('Votre e-mail', '<input name="email" type="email" required>', '(non publié, pour vous recontacter)')}
+  <p class="muted">Chaque événement est relu avant sa mise en ligne (en général sous 48&nbsp;h). Votre e-mail sert uniquement à vous recontacter&nbsp;: il n'est jamais publié. <a href="/confidentialite/">Confidentialité</a></p>
   <button class="btn" type="submit">Envoyer mon événement</button>
-</form>`,
+</form>
+<section class="prose">
+  <h2>Pourquoi publier sur ${esc(config.name)}&nbsp;?</h2>
+  ${tipsHtml(['Gratuit, sans inscription ni abonnement.', 'Votre événement a sa propre page, avec la date, le lieu, le plan et le lien de billetterie.', 'Il apparaît dans l\'agenda de la ville, de sa catégorie et du mois, et dans la recherche du site.', 'Les fiches sont faites pour être bien comprises par Google (données structurées « Event »).'])}
+</section>`,
 }));
 
 write('/publier/merci/', layout({
   title: `Merci ! | ${config.name}`, description: 'Votre événement a bien été envoyé.', pathname: '/publier/merci/', noindex: true,
   body: `<h1>Merci&nbsp;!</h1><p class="lead">Votre événement a bien été reçu. Il sera mis en ligne après vérification.</p><p><a class="btn" href="/">Retour à l'accueil</a></p>`,
 }), { index: false });
+}
+
+// Alertes e-mail : page d'inscription, pages de retour, et données du programme du jeudi (lues par le Worker).
+{
+  const alertCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug).length >= 10);
+  write('/alertes/', layout({
+    title: pageTitle('Alertes e-mail : le programme du week-end dans votre ville'),
+    description: `Recevez chaque jeudi les meilleures sorties du week-end dans votre ville, et les nouvelles dates de vos artistes. Gratuit, désabonnement en un clic.`,
+    pathname: '/alertes/',
+    breadcrumbs: [{ name: 'Alertes e-mail', url: '/alertes/' }],
+    body: `<h1>Alertes <em>e-mail</em></h1>
+<p class="lead">Chaque jeudi, les meilleures sorties du week-end dans votre ville. Et un e-mail dès qu'un artiste que vous suivez annonce une nouvelle date (bouton «&nbsp;M'alerter&nbsp;» sur chaque page artiste).</p>
+<section class="alert-box">
+  <h2>📬 Le programme du week-end</h2>
+  <form class="alert-form" method="POST" action="/api/alerte">
+    <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    <select name="ville" required aria-label="Votre ville">${alertCities.map((ci) => `<option value="${ci.slug}">${esc(ci.name)}</option>`).join('')}</select>
+    <input type="email" name="email" required placeholder="Votre adresse e-mail" autocomplete="email" aria-label="Votre adresse e-mail">
+    <button class="btn" type="submit">Je m'inscris</button>
+  </form>
+  <p class="alert-legal">Gratuit. Un e-mail de confirmation vous est envoyé. Désabonnement en un clic. <a href="/confidentialite/">Confidentialité</a></p>
+</section>`,
+  }));
+  const simple = (url, h1, lead) => write(url, layout({ title: `${h1} | ${config.name}`, description: lead, pathname: url, noindex: true,
+    body: `<h1>${h1}</h1><p class="lead">${lead}</p><p><a class="btn" href="/">Retour à l'accueil</a> <a class="btn btn-ghost" href="/ce-week-end/">Que faire ce week-end&nbsp;?</a></p>` }), { index: false });
+  simple('/alertes/merci/', 'Presque fini&nbsp;!', 'Nous venons de vous envoyer un e-mail&nbsp;: touchez le lien qu\'il contient pour confirmer votre inscription. Pensez à regarder dans les courriers indésirables.');
+  simple('/alertes/confirme/', 'C\'est confirmé&nbsp;!', 'Votre inscription est active. Vous recevrez votre premier e-mail jeudi.');
+  simple('/alertes/desabonne/', 'Vous êtes désabonné', 'Votre adresse a été effacée&nbsp;: vous ne recevrez plus d\'e-mails de notre part.');
+  const nlScore = (e) => (e.image ? 2 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 2 : 0) + ((e.performers || []).length ? 1 : 0) + (e.price === 0 ? 1 : 0);
+  const nl = { weekend: wkShort, cities: {}, artists: {} };
+  for (const ci of alertCities) {
+    const wk = weekendOf(upcoming.filter((e) => e.citySlug === ci.slug && !e.demo));
+    nl.cities[ci.slug] = { name: ci.name, url: wkCities.includes(ci) ? `/ville/${ci.slug}/ce-week-end/` : `/ville/${ci.slug}/`,
+      events: [...wk].sort((x, y) => nlScore(y) - nlScore(x) || x.startDate - y.startDate).slice(0, 8)
+        .map((e) => ({ t: e.title, u: e.url, d: when(e), v: e.venue, p: e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '' })) };
+  }
+  for (const [name, list] of artists) {
+    const next = list.filter((e) => !e.past);
+    if (next.length) nl.artists[slugify(name)] = { name, events: next.map((e) => ({ u: e.url, t: e.title, d: when(e), c: e.city })) };
+  }
+  fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'assets/newsletter.json'), JSON.stringify(nl));
 }
 
 // Pages d'information
@@ -1851,6 +1918,9 @@ write('/confidentialite/', layout({
 <p>Le site ne vous demande aucune information personnelle. La recherche d'événements fonctionne entièrement dans votre navigateur&nbsp;: ce que vous tapez n'est pas transmis. Vos dernières recherches et votre dernière ville de départ sont gardées dans ce navigateur pour vous les reproposer.</p>
 <p>Quand vous cherchez un vol, le site vous propose l'aéroport de départ le plus proche. Il est déduit de la ville approximative de votre connexion internet, telle que la fournit notre hébergeur Cloudflare&nbsp;: cette indication sert uniquement à ce choix et n'est pas enregistrée. Si vous touchez le bouton 📍, votre navigateur vous demande l'autorisation d'utiliser votre position précise, qui reste dans votre navigateur. Vous pouvez toujours taper vous-même votre ville de départ.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
+<h2>Alertes e-mail et événements proposés</h2>
+<p>Si vous vous inscrivez aux alertes (programme du week-end d'une ville, nouvelles dates d'un artiste), nous conservons votre adresse e-mail et vos choix, uniquement pour vous envoyer ces e-mails. L'inscription est confirmée par un e-mail, et chaque envoi contient un lien de désabonnement qui efface immédiatement vos données. Les e-mails sont envoyés par notre prestataire Resend.</p>
+<p>Si vous proposez un événement, l'adresse e-mail indiquée sert uniquement à vous recontacter à son sujet&nbsp;: elle n'est jamais publiée. Les autres informations du formulaire sont publiées après relecture. Pour toute demande de suppression, écrivez-nous via la page <a href="/contact/">Contact</a>.</p>
 <h2>Liens d'affiliation</h2>
 <p>${esc(config.name)} participe aux programmes d'affiliation de Fnac Spectacles et de TicketOne via la plateforme Awin&nbsp;: sur certaines fiches d'événements (France, Belgique, Suisse et Luxembourg pour Fnac Spectacles, Italie pour TicketOne), le bouton «&nbsp;Billets sur Fnac Spectacles&nbsp;» ou «&nbsp;Billets sur TicketOne&nbsp;» est un lien partenaire. Si vous achetez des billets après l'avoir suivi, ${esc(config.name)} peut recevoir une commission, sans aucun surcoût pour vous&nbsp;; Awin et la billetterie concernée utilisent alors leurs propres cookies pour attribuer la vente.</p>
 <p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Si vous l'acceptez dans le bandeau «&nbsp;Cookies partenaires&nbsp;», un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Si vous refusez, ce script n'est pas chargé et le site fonctionne de la même façon. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>

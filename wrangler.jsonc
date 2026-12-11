@@ -2,16 +2,18 @@
 {
   "name": "diaspora",
   "compatibility_date": "2025-01-01",
-  // Petit Worker : sert le site et relance sa génération chaque nuit (voir worker/cron.js).
+  // Petit Worker : sert le site, relance sa génération chaque nuit et envoie le programme du jeudi (voir worker/cron.js).
   "main": "worker/cron.js",
-  "triggers": { "crons": ["17 3 * * *"] },
+  "triggers": { "crons": ["17 3 * * *", "7 15 * * 4"] },
+  // Stockage : événements proposés par les organisateurs et abonnés aux alertes e-mail.
+  "kv_namespaces": [{ "binding": "KV", "id": "8bcbb5679f2244e08afb9c2011c956e8" }],
   // Adresses du site : Cloudflare les relie au projet à chaque déploiement.
   "routes": [
     { "pattern": "allonsy.live", "custom_domain": true },
     { "pattern": "www.allonsy.live", "custom_domain": true }
   ],
   "build": {
-    "command": "node fetch-events.js && node fetch-paris.js && node fetch-madrid.js && node fetch-bologna.js && node fetch-nantes.js && node fetch-openagenda.js && node --max-old-space-size=3072 fetch-fnac.js && node --max-old-space-size=3072 fetch-fnac.js --ticketone && node fetch-archive.js && node build.js"
+    "command": "node fetch-events.js && node fetch-paris.js && node fetch-madrid.js && node fetch-bologna.js && node fetch-nantes.js && node fetch-openagenda.js && node fetch-publies.js && node --max-old-space-size=3072 fetch-fnac.js && node --max-old-space-size=3072 fetch-fnac.js --ticketone && node fetch-archive.js && node build.js"
   },
   "assets": {
     "directory": "./dist",
