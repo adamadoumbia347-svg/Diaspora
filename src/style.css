@@ -634,3 +634,18 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .buybar .btn{padding:11px 18px;flex:none}
 @media (min-width:761px){.buybar{left:auto;right:20px;bottom:20px;max-width:420px}}
 @media (prefers-reduced-motion:reduce){.btn-fnac{animation:none}.buybar{transition:none}}
+/* Bloc « Billets » (pages artistes et salles) */
+.tix-list{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;max-width:860px}
+.tix-row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.tix-date{text-align:center;line-height:1.1;background:var(--bg);border-radius:12px;padding:8px 4px}
+.tix-date b{display:block;font-size:1.45rem;font-family:Fraunces,Georgia,serif}
+.tix-date small{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700}
+.tix-info{min-width:0}
+.tix-info a{font-weight:700;color:var(--ink);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis}
+.tix-info a:hover{text-decoration:underline}
+.tix-info small{display:block;color:var(--mute);font-size:.86rem;margin-top:2px}
+.tix-info b{color:var(--ink)}
+.tix-info .tix-out{color:#b42318}
+.tix-row .btn{white-space:nowrap}
+.tix-note{font-size:.85rem}
+@media (max-width:560px){.tix-row{grid-template-columns:56px 1fr}.tix-row .btn{grid-column:1/-1;text-align:center}}

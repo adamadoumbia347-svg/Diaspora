@@ -1348,6 +1348,21 @@ ${datesNav()}
 <section><h2>Par ville</h2>${chips(cities.map((ci) => ({ url: `/ville/${ci.slug}/`, label: esc(ci.name) })))}</section>`,
 }));
 
+// Bloc « Billets » : une ligne par date (jour, salle, prix) avec le bouton d'achat de la billetterie partenaire,
+// sinon le lien de la billetterie officielle, sinon la fiche de l'événement.
+const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) => `<ol class="tix-list">${list.slice(0, max).map((e) => {
+  const buy = fnacUrl(e);
+  const where = [showVenue ? e.venue : '', showCity ? e.city : ''].filter(Boolean).join(' · ');
+  const price = e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '';
+  return `<li class="tix-row">
+  <time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtDate(e, { day: 'numeric' }))}</b><small>${esc(fmtDate(e, { month: 'short' }).replace('.', ''))} ${esc(fmtDate(e, { year: 'numeric' }))}</small></time>
+  <div class="tix-info"><a href="${e.url}">${esc(e.title)}</a><small>${esc(when(e))}${where ? ` · ${esc(where)}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut || /complet/i.test(e.booking || '') ? ' · <b class="tix-out">Complet</b>' : ''}</small></div>
+  ${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="Lien partenaire ${esc(partnerName(e))}">🎟️ Acheter</a>`
+    : e.ticketUrl && !e.past ? `<a class="btn btn-ghost btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie</a>`
+      : `<a class="btn btn-ghost btn-small" href="${e.url}">Infos</a>`}
+</li>`;
+}).join('\n')}</ol>${list.some((e) => fnacUrl(e)) ? '<p class="muted tix-note">🎟️ Acheter&nbsp;: lien partenaire (Fnac Spectacles ou TicketOne). Le prix ne change pas pour vous.</p>' : ''}`;
+
 // Pages artistes : toutes les dates, lieux et prix d'un artiste.
 const artists = new Map();
 for (const e of events.filter((x) => !x.stale)) {
@@ -1366,10 +1381,11 @@ for (const [name, list] of artists) {
       ? `${name} a ${plural(next.length, 'date')} à venir : ${next.map((e) => `${lower(when(e, true))} à ${placeOf(e)}`).join(' ; ')}.`
       : `Aucune date à venir n'est référencée pour le moment. Revenez bientôt : la page est mise à jour chaque jour.`],
     ...(next.length ? [[`Où voir ${name} en concert ?`, `${name} se produira ${joinFr(uniq(next.map(placeOf)).map((x) => `à ${x}`))}.`]] : []),
+    ...(next.some((e) => fnacUrl(e)) ? [[`Comment acheter des billets pour ${name} ?`, `Les billets sont en vente sur ${joinFr(uniq(next.filter((e) => fnacUrl(e)).map((e) => partnerName(e))))} : touchez « Acheter » à côté de la date choisie. Pour les autres dates, le lien mène à la billetterie officielle.`]] : []),
     ...(prices.length ? [[`Combien coûtent les places pour ${name} ?`, prices.map((e) => `${e.city} : ${e.priceText || priceOf(e)}`).join(' ; ') + '. Les prix peuvent évoluer : vérifiez-les sur la billetterie officielle.']] : []),
   ];
   write(artistUrl(name), layout({
-    title: pageTitle(`${name} : concerts ${next.length ? `${next[0].startDate.getUTCFullYear()}, dates et billets` : 'et dates'}`),
+    title: pageTitle(next.length ? `${name} en concert ${uniq(next.map((e) => e.startDate.getUTCFullYear())).slice(0, 2).join('-')} : dates et billets` : `${name} : concerts et dates`),
     description: next.length
       ? `${name} en concert : ${next.map((e) => `${e.city} le ${fmtDate(e, DAY)}`).join(', ')}. Salles, horaires, prix des places et billetterie officielle.`
       : `${name} : les dernières dates de concert et les prochaines annonces.`,
@@ -1384,9 +1400,19 @@ for (const [name, list] of artists) {
     body: `<p class="eyebrow">Artiste</p>
 <h1>${esc(name)}&nbsp;: <em>concerts et dates</em></h1>
 <p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: <a href="${next[0].url}">${esc(next[0].title)}</a>, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
-${next.length ? `<section><h2>Prochaines dates</h2>${grid(next, '')}</section>` : ''}
+${next.length ? `<dl class="facts">
+  <div><dt>Dates à venir</dt><dd>${next.length}</dd></div>
+  <div><dt>Villes</dt><dd>${esc(joinFr(uniq(next.map((e) => e.city)).slice(0, 6)))}${uniq(next.map((e) => e.city)).length > 6 ? '…' : ''}</dd></div>
+  ${next.some((e) => e.price > 0) ? `<div><dt>Billets</dt><dd>Dès ${esc(String(Math.min(...next.filter((e) => e.price > 0).map((e) => e.price))).replace('.', ','))}&nbsp;€</dd></div>` : ''}
+  <div><dt>Prochaine date</dt><dd><a href="${next[0].url}">${esc(fmtDate(next[0], DAY))}</a><br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
+</dl>
+<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
+${next.some((e) => e.image) ? `<section><h2>En images</h2>${grid(next.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}` : ''}
 ${past.length ? `<section class="prose"><h2>Dates passées</h2>${tipsHtml(past.map((e) => `${when(e, true)} — ${placeOf(e)}`))}</section>` : ''}
 <section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+${((rel) => (rel.length ? `<section><h2>Autres artistes à l'affiche ${next.length && uniq(next.map((e) => e.city)).length === 1 ? `à ${esc(next[0].city)}` : 'dans les mêmes villes'}</h2>${chips(rel.map((n) => ({ url: artistUrl(n), label: esc(n) })))}</section>` : ''))(
+  [...artists.entries()].filter(([n, l]) => n !== name && l.some((e) => !e.past && next.some((x) => x.citySlug === e.citySlug && x.category === e.category)))
+    .sort((x, y) => y[1].filter((e) => !e.past).length - x[1].filter((e) => !e.past).length).slice(0, 12).map(([n]) => n))}
 <section><h2>Voir aussi</h2>${chips([...uniq(next.map((e) => e.citySlug)).map((slug) => ({ url: `/ville/${slug}/concerts/`, label: `Concerts à ${esc(cities.find((c) => c.slug === slug).name)}` })), { url: '/artistes/', label: 'Tous les artistes' }])}</section>`,
   }), { index: next.length > 0 });
 }
@@ -1427,6 +1453,14 @@ for (const v of venuePages.values()) {
     ? joinFr(catMix.slice(0, 3).map((c) => lower(c.name))) : 'des événements'}. ${v.list.length
     ? `${plural(v.list.length, 'événement')} y ${v.list.length > 1 ? 'sont' : 'est'} au programme prochainement.` : ''}`.trim();
   const photo = PHOTOS.venues[`${v.city}|${v.name}`];
+  const priced = v.list.filter((e) => e.price > 0);
+  const vfaq = [
+    ...(v.list.length ? [[`Que voir prochainement à ${v.name} ?`, `${plural(v.list.length, 'événement')} à venir : ${v.list.slice(0, 5).map((e) => `${e.title} (${lower(when(e, true))})`).join(' ; ')}${v.list.length > 5 ? '…' : '.'}`]] : []),
+    [`Où se trouve ${v.name} ?`, `${v.name} se trouve ${v.address ? `à l'adresse suivante : ${v.address}` : `à ${v.city}`} (${v.country}).`],
+    ...(info.transit || cg ? [[`Comment venir à ${v.name} ?`, info.transit || cg.transport]] : []),
+    ...(priced.length ? [[`Combien coûtent les billets à ${v.name} ?`, `Les places sont annoncées à partir de ${String(Math.min(...priced.map((e) => e.price))).replace('.', ',')} € selon les événements. Les prix exacts figurent sur chaque fiche et sur la billetterie.`]] : []),
+    ...(v.list.some((e) => e.price === 0) ? [[`Y a-t-il des événements gratuits à ${v.name} ?`, `Oui : ${joinFr(v.list.filter((e) => e.price === 0).slice(0, 3).map((e) => e.title))}.`]] : []),
+  ];
   write(url, layout({
     title: pageTitle(`${label} : programme${info.transit ? ' et accès' : ' et agenda'}`),
     description: `${v.name} à ${v.city} : ${v.list.length ? `${plural(v.list.length, 'événement')} à venir${catMix.length ? ` (${joinFr(catMix.slice(0, 3).map((c) => lower(c.name)))})` : ''}, ` : ''}dates, prix, adresse${info.transit ? ' et accès en transports' : ' et plan'}.`,
@@ -1438,7 +1472,7 @@ for (const v of venuePages.values()) {
       '@context': 'https://schema.org', '@type': 'EventVenue', name: v.name, url: abs(url), description: about,
       address: { '@type': 'PostalAddress', streetAddress: v.address, addressLocality: v.city, addressCountry: v.countryCode },
       ...(geo && { geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon } }),
-    }, ...(v.list.length ? [itemList(v.list)] : [])],
+    }, ...(v.list.length ? [itemList(v.list)] : []), faqLd(vfaq)],
     body: `<h1>${esc(v.name)}${v.name.includes(v.city) ? '' : ` <small>${esc(v.city)}</small>`}</h1>
 <p class="lead">${esc(about)}${nextUp ? ` Prochain rendez-vous&nbsp;: <a href="${nextUp.url}">${esc(nextUp.title)}</a>, ${esc(lower(when(nextUp, true)))}.` : ''}</p>
 <dl class="facts">
@@ -1449,9 +1483,10 @@ for (const v of venuePages.values()) {
   <div><dt>À l'affiche</dt><dd>${plural(v.list.length, 'événement')}</dd></div>
 </dl>
 <section>
-  <h2>Programme de ${esc(v.name)}&nbsp;: prochains événements</h2>
-  ${grid(v.list, `Aucun événement à venir pour le moment à ${esc(v.name)}.`)}
+  <h2>${esc(v.name)}&nbsp;: programme et prochains événements</h2>
+  ${v.list.length ? ticketRows(v.list, { showVenue: false, showCity: false }) : `<p class="empty">Aucun événement à venir pour le moment à ${esc(v.name)}.</p>`}
 </section>
+${v.list.filter((e) => e.image).length >= 3 ? `<section><h2>À l'affiche</h2>${grid(v.list.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}
 ${cg ? `<section class="prose">
   <h2>Venir à ${esc(v.city)}</h2>
   <p>${esc(cg.transport)}</p>
@@ -1462,7 +1497,8 @@ ${cg ? `<section class="prose">
     .sort((x, y) => y.list.length - x.list.length).slice(0, 12)
     .map((o) => ({ url: `/lieu/${o.slug}/`, label: esc(o.name) })))}
   <p><a href="/ville/${v.citySlug}/">Tous les événements à ${esc(v.city)} →</a> · <a href="/lieux/">Toutes les salles et lieux →</a></p>
-</section>`,
+</section>
+<section><h2>Questions fréquentes</h2>${faqHtml(vfaq)}</section>`,
   }), { index: real.length > 0 });
 }
 
