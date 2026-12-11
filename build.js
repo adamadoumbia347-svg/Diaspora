@@ -557,6 +557,19 @@ const monthOngoing = (list, m) => list.filter((e) => startDay(e) < m.first && en
 // Pages créées : mois avec au moins un (agenda général) ou deux (ville) événements qui commencent.
 const monthPages = months.filter((m) => monthStarting(upcoming, m).length);
 const cityMonths = (slug) => months.filter((m) => monthStarting(upcoming.filter((e) => e.citySlug === slug), m).length >= 2);
+// Catégorie × mois (pages générées plus bas, avec les autres pages par date).
+const CAT_MONTH_MIN = 6;
+const catMonthPages = [];
+for (const c of config.categories) {
+  const cl = upcoming.filter((e) => e.category === c.slug && !e.demo);
+  for (const m of monthPages) if (monthStarting(cl, m).length >= CAT_MONTH_MIN) catMonthPages.push({ ci: null, c, m, url: `/${c.slug}/${m.slug}/` });
+  for (const ci of cities) {
+    const ccl = cl.filter((e) => e.citySlug === ci.slug);
+    for (const m of cityMonths(ci.slug)) if (monthStarting(ccl, m).length >= CAT_MONTH_MIN) catMonthPages.push({ ci, c, m, url: `/ville/${ci.slug}/${c.slug}/${m.slug}/` });
+  }
+}
+const catMonthChips = (ci, c) => catMonthPages.filter((x) => x.ci === ci && x.c === c)
+  .map((x) => ({ url: x.url, label: `${esc(x.c.name)} en ${esc(x.m.label)}` }));
 const wkCities = cities.filter((ci) => weekendOf(upcoming.filter((e) => e.citySlug === ci.slug)).length);
 // Ce soir / demain (jour de Paris au moment de la génération, refaite chaque nuit).
 const tmDay = addDays(parisDay, 1);
@@ -906,6 +919,7 @@ ${cc ? `<section class="prose">
   <h2>Questions fréquentes</h2>
   ${faqHtml(cc.faq)}
 </section>` : ''}
+${catMonthChips(null, c).length ? `<section><h2>${esc(c.name)} mois par mois</h2>${chips(catMonthChips(null, c))}</section>` : ''}
 <section>
   <h2>Autres catégories</h2>
   ${chips(config.categories.filter((o) => o.slug !== c.slug).map((o) => ({ url: `/${o.slug}/`, label: `${o.emoji} ${esc(o.name)}` })))}
@@ -983,6 +997,7 @@ ${content.categories[c.slug] ? `<section class="prose">
   ${tipsHtml(content.categories[c.slug].tips)}
   ${cg ? `<p>${esc(cg.transport)}</p>` : ''}
 </section>` : ''}
+${catMonthChips(ci, c).length ? `<section><h2>${esc(c.name)} à ${esc(ci.name)} mois par mois</h2>${chips(catMonthChips(ci, c))}</section>` : ''}
 <section>
   <h2>Voir aussi</h2>
   ${chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(ci, c.slug) ? [{ url: tonightCatUrl(ci, c.slug), label: `🌙 ${esc(c.name)} ce soir à ${esc(ci.name)}` }] : []), { url: `/ville/${ci.slug}/`, label: `Tous les événements à ${esc(ci.name)}` }, { url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} dans toutes les villes` }])}
@@ -1305,6 +1320,37 @@ for (const ci of cities) {
     });
   }
 }
+// Catégorie × mois : « Concerts en janvier 2027 » (toutes villes) et « Concerts à Paris en janvier 2027 ».
+for (const { ci, c, m, url } of catMonthPages) {
+  const cl = upcoming.filter((e) => e.category === c.slug && !e.demo && (!ci || e.citySlug === ci.slug));
+  const starting = monthStarting(cl, m);
+  const ongoing = monthOngoing(cl, m);
+  const at = ci ? ` à ${ci.name}` : '';
+  const cityList = uniq(starting.map((e) => e.city)).sort((x, y) => starting.filter((e) => e.city === y).length - starting.filter((e) => e.city === x).length);
+  const venuesN = uniq(starting.map((e) => e.venue)).length;
+  const Mon = m.label.charAt(0).toUpperCase() + m.label.slice(1);
+  datePage({
+    pathname: url,
+    title: pageTitle(`${c.name}${at} en ${m.label} : ${starting.length} dates et billets`),
+    description: `${c.name}${at} en ${m.label} : ${plural(starting.length, 'date')} (${starting.slice(0, 3).map((e) => e.title).join(', ')}…). Salles, horaires, prix et billets.`,
+    h1: `${c.emoji} ${esc(c.name)}${esc(at)} en ${esc(m.label)}`,
+    lead: `${plural(starting.length, 'date')} en ${esc(m.label)}${ci ? '' : ` dans ${plural(cityList.length, 'ville')} (${esc(joinFr(cityList.slice(0, 5)))}${cityList.length > 5 ? '…' : ''})`}, dans ${plural(venuesN, 'salle')}${ongoing.length ? `, plus ${plural(ongoing.length, 'événement')} déjà à l'affiche` : ''}. Page mise à jour chaque nuit.`,
+    crumbs: ci
+      ? [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }, { name: Mon, url }]
+      : [{ name: c.name, url: `/${c.slug}/` }, { name: Mon, url }],
+    starting, ongoing,
+    startLabel: `${esc(c.name)} en ${esc(m.name)}`, ongoingLabel: `Déjà à l'affiche et jusqu'en ${esc(m.name)}`,
+    empty: '',
+    nav: '',
+    extra: `<section><h2>Voir aussi</h2>${chips([
+      ...catMonthChips(ci, c).filter((x) => x.url !== url),
+      ...(ci ? [{ url: `/ville/${ci.slug}/${c.slug}/`, label: `Tous les ${esc(lower(c.name))} à ${esc(ci.name)}` }, { url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }]
+        : [{ url: `/${c.slug}/`, label: `Tous les ${esc(lower(c.name))}` }, { url: `/agenda/${m.slug}/`, label: `Agenda de ${esc(m.label)}` }]),
+      ...(ci ? [] : catMonthPages.filter((x) => x.ci && x.c === c && x.m === m).map((x) => ({ url: x.url, label: `${esc(c.name)} à ${esc(x.ci.name)}` }))),
+    ])}</section>`,
+  });
+}
+
 // Sorties gratuites : toutes les villes, puis chaque ville qui en compte au moins trois.
 const freeCities = cities.filter((ci) => freeOf(upcoming.filter((e) => e.citySlug === ci.slug)).length >= 3);
 function freePage(ci) {
