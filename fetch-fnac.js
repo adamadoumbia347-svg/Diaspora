@@ -254,7 +254,7 @@ function rowToShow(r, today, horizon) {
   const vu = String(r.delivery_restrictions || '').match(/(?:\/city\/([a-z0-9-]+?)-\d+)?\/venue\/([a-z0-9-]+?)-\d+\//);
   const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim().replace(/^(L|I|IT)-?(?=\d{4,5}$)/i, '');
   const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
-  const rawCity = niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
+  const rawCity = niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || String(r.tk_event_location_city || '').split('/').pop().trim());
   const city = (mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity;
   if (!venue && vu) {
     let vs = vu[2];
@@ -263,7 +263,11 @@ function rowToShow(r, today, horizon) {
     }
     venue = unslug(vs);
   }
-  if (!venue) venue = r.tk_venue_name || '';
+  // TicketOne met le nom de la salle dans « venue_address » (la rue est dans event_location_address).
+  const va = clean(r.tk_venue_address || '');
+  if (!venue) venue = r.tk_venue_name || (va && va !== clean(r.tk_event_location_address || '') && !/^\d|^(via|viale|piazza|piazzale|corso|largo|vicolo|strada|rue|avenue|boulevard)\b/i.test(va) ? va : '');
+  // Noms bilingues du Haut-Adige : « Stadttheater/Teatro Puccini » → « Teatro Puccini ».
+  if (/\S\/\S/.test(venue) && !/https?:/.test(venue)) venue = venue.split('/').pop().trim();
   venue = niceCase(venue);
   const d = parseDate(r.tk_event_date) || parseDate(r.valid_from);
   if (!d) return rej('date absente');
