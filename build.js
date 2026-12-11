@@ -78,7 +78,7 @@ const viaPartner = (e) => {
   const p = PARTNER_HOSTS.find(([re, key]) => re.test(host) && config[key]);
   if (!p) return e;
   const url = `${config[p[1]].awin}${encodeURIComponent(e.ticketUrl)}`;
-  return { ...e, ticketUrl: url, officialHost: host.replace(/^www\./, ''), ...(e.price > 0 && { fnacUrl: url, partnerName: p[2] }) };
+  return { ...e, ticketUrl: url, officialHost: host.replace(/^www\./, ''), fnacUrl: url, partnerName: p[2] };
 };
 const events = [...manualEvents, ...apiEvents].map((e0) => {
   const e = viaPartner(e0);
@@ -153,10 +153,11 @@ const venueOf = (e) => {
 // Fiche importée d'un catalogue : lien d'affiliation direct ; sinon recherche de l'artiste ou du spectacle.
 const TICKET_PARTNERS = [['fnacSpectacles', 'Fnac Spectacles'], ['ticketOne', 'TicketOne']];
 const partnerOf = (e) => {
-  // Bouton « Réserver sur Fnac Spectacles / TicketOne » seulement quand un prix est connu.
-  if (e.past || e.stale || !(e.price > 0)) return null;
+  if (e.past || e.stale) return null;
+  // Lien direct vers la page de l'événement chez la billetterie : bouton affiché, avec ou sans prix.
   if (e.fnacUrl) return { url: e.fnacUrl, name: e.partnerName || 'Fnac Spectacles' };
-  if (e.demo) return null;
+  // Simple recherche sur la billetterie : seulement quand un prix est connu.
+  if (e.demo || !(e.price > 0)) return null;
   for (const [key, name] of TICKET_PARTNERS) {
     const f = config[key];
     if (!f || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) continue;
@@ -1479,8 +1480,8 @@ for (const e of events) {
     ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
     ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
     ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
-    ...(e.fnacUrl && e.price > 0 ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.partnerName || 'Fnac Spectacles')}</a>`]] : []),
-    ...(e.ticketUrl && !(e.fnacUrl && e.price > 0) ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
+    ...(e.fnacUrl ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.partnerName || 'Fnac Spectacles')}</a>`]] : []),
+    ...(e.ticketUrl && !e.fnacUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
   ];
   // Fichier d'agenda (.ics) à télécharger.
   const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
