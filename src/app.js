@@ -847,7 +847,31 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     }
     if (groups) {
       var grp = groups.querySelector('[data-cc="' + cc + '"]');
-      if (grp) { groups.insertBefore(grp, groups.firstChild); grp.open = true; }
+      if (grp) { groups.insertBefore(grp, groups.firstChild); grp.classList.add('mine'); grp.open = true; }
     }
   }).catch(function () {});
+})();
+
+// Accueil : sommaire des rubriques collé sous l'en-tête, rubrique en cours surlignée.
+(function () {
+  var nav = document.querySelector('.rnav');
+  if (!nav) return;
+  var top = document.querySelector('.top');
+  function setH() { if (top) document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px'); }
+  setH();
+  window.addEventListener('resize', setH);
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + en.target.id;
+        a.classList.toggle('on', on);
+        var ul = nav.querySelector('ul');
+        if (on && ul.scrollWidth > ul.clientWidth && ul.scrollTo) ul.scrollTo({ left: a.offsetLeft - ul.offsetLeft - 16, behavior: 'smooth' });
+      });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
 })();

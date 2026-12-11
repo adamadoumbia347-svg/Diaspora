@@ -729,6 +729,7 @@ const intlCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === c
 // Pages qui existent en trois langues : URL française → { fr, en, it }.
 const ALTS = new Map([
   ['/', { fr: '/', en: '/en/', it: '/it/' }],
+  ['/villes/', { fr: '/villes/', en: '/en/city/', it: '/it/citta/' }],
   ...(weekendOf(upcoming).length ? [['/ce-week-end/', { fr: '/ce-week-end/', en: '/en/this-weekend/', it: '/it/questo-weekend/' }]] : []),
   ...intlCities.map((ci) => [`/ville/${ci.slug}/`, { fr: `/ville/${ci.slug}/`, en: UI.en.cityUrl(ci.slug), it: UI.it.cityUrl(ci.slug) }]),
 ]);
@@ -940,6 +941,28 @@ const nearData = cities.map((ci) => {
     e: pick.map((e) => ({ t: e.title, u: e.url, i: e.image || '', d: when(e), v: e.venue, k: catBySlug[e.category].emoji })),
   };
 }).filter(Boolean);
+// Volets par pays de l'accueil : 12 villes au plus par pays, le reste sur la page « Toutes les villes ».
+const CG_CAP = 12;
+const CG_SHOW = 6;
+const ccId = (country) => (countryCodeOf[country] || 'xx').toLowerCase();
+const cgroupsHtml = (list, o) => `<div class="cgroups">${cityGroups(list).map((g, gi) => {
+  const top = g.cities.slice(0, CG_CAP);
+  const rest = g.cities.length - top.length;
+  return `<details class="cgroup${gi >= CG_SHOW ? ' cg-extra' : ''}" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(o.ctry(g.country))} <small>${o.gN(g.cities.length)} · ${o.ev(g.n)}</small></summary>
+  ${chips(top.map((c) => ({ url: o.url(c.slug), label: `${esc(o.name(c))} <small>${c.n}</small>` })))}${rest ? `<p class="cg-more"><a href="${o.hub}#${ccId(g.country)}">${o.more(rest, o.ctry(g.country))} <span aria-hidden="true">→</span></a></p>` : ''}</details>`;
+}).join('\n')}</div>
+<p class="cg-all"><a class="btn btn-ghost" href="${o.hub}">${o.all} <span aria-hidden="true">→</span></a></p>`;
+// Page « Toutes les villes » : chaque pays, toutes ses villes.
+const cityHubBody = (list, o) => {
+  const groups = cityGroups(list);
+  return `<h1>${o.h1}</h1>
+<p class="lead">${o.lead(list.length, groups.length)}</p>
+${chips(groups.map((g) => ({ url: `#${ccId(g.country)}`, label: `${g.flag} ${esc(o.ctry(g.country))}` })))}
+${groups.map((g) => `<section class="hub-c" id="${ccId(g.country)}"><h2><span aria-hidden="true">${g.flag}</span> ${esc(o.ctry(g.country))} <small>${o.gN(g.cities.length)} · ${o.ev(g.n)}</small></h2>
+${chips(g.cities.map((c) => ({ url: o.url(c.slug), label: `${esc(o.name(c))} <small>${c.n}</small>` })))}</section>`).join('\n')}`;
+};
+// Sommaire des rubriques de l'accueil.
+const rubNav = (items, label) => `<nav class="rnav" aria-label="${label}"><ul>${items.filter(Boolean).map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>`;
 const rubric = (n, eyebrow, title, more) => `<header class="rh"><span class="rh-n" aria-hidden="true">${n}</span><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>${more ? `<a class="rh-more" href="${more.url}">${more.label} <span aria-hidden="true">→</span></a>` : ''}</header>`;
 
 // Accueil
@@ -981,6 +1004,8 @@ write('/', layout({
 </section>
 <div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
 
+${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBig.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+
 <section class="rub near" data-near hidden>
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
   <div class="near-grid" data-near-list></div>
@@ -988,15 +1013,8 @@ write('/', layout({
   <script type="application/json" id="near-data">${JSON.stringify(nearData).replace(/</g, '\\u003c')}</script>
 </section>
 
-<section class="rub">
-  ${rubric('01', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
-  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  <div class="cgroups">${cityGroups(homeCities.slice(9)).map((g) => `<details class="cgroup" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(g.country)} <small>${plural(g.cities.length, 'ville')} · ${plural(g.n, 'sortie')}</small></summary>
-  ${chips(g.cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
-</section>
-
-<section class="rub">
-  ${rubric('02', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
+<section class="rub" id="a-laffiche">
+  ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
     <div class="rail-track">${homePicks.map((e) => card(e)).join('\n')}</div>
@@ -1004,7 +1022,15 @@ write('/', layout({
   </div>
 </section>
 
-<section class="rub">
+<section class="rub" id="envies">
+  ${rubric('02', 'Par envie', `${config.categories.length} univers, <em>une sortie pour chacun</em>`)}
+  <div class="bento">${config.categories.map((c, i) => {
+    const n = upcoming.filter((e) => e.category === c.slug).length;
+    return `<a class="tile cat-${c.slug}" href="/${c.slug}/"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(n, 'événement')}</small><span class="tile-go" aria-hidden="true">→</span></a>`;
+  }).join('')}</div>
+</section>
+
+<section class="rub" id="quand">
   ${rubric('03', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`)}
   <div class="duo">
   ${dayPick ? `<a class="today" href="${dayPick.url}">
@@ -1027,16 +1053,13 @@ write('/', layout({
   ${datesNav()}
 </section>
 
-<section class="rub">
-  ${rubric('04', 'Par envie', `${config.categories.length} univers, <em>une sortie pour chacun</em>`)}
-  <div class="bento">${config.categories.map((c, i) => {
-    const n = upcoming.filter((e) => e.category === c.slug).length;
-    return `<a class="tile cat-${c.slug}" href="/${c.slug}/"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(n, 'événement')}</small><span class="tile-go" aria-hidden="true">→</span></a>`;
-  }).join('')}</div>
+<section class="rub" id="villes">
+  ${rubric('04', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
+  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  ${cgroupsHtml(homeCities.slice(9), { ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
 </section>
 
-
-${homeBig.length ? `<section class="rub">
+${homeBig.length ? `<section class="rub" id="grands-rendez-vous">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
   <div class="grid">${homeBig.map((e) => card(e)).join('\n')}</div>
 </section>` : ''}
@@ -1050,10 +1073,18 @@ ${bookingModule()}
   ${paras(content.home.about)}
   <p>En ce moment, ${esc(config.name)} référence ${plural(upcoming.length, 'événement')} à venir dans ${plural(cities.length, 'ville')}. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
 </section>
-<section>
+<section id="faq">
   <h2>Questions fréquentes</h2>
   ${faqHtml(content.home.faq)}
 </section>`,
+}));
+
+// Toutes les villes
+write('/villes/', layout({
+  title: pageTitle('Toutes les villes : agenda des sorties par ville'),
+  description: `Les ${homeCities.length} villes suivies par ${config.name} dans ${cityGroups(homeCities).length} pays : concerts, spectacles, expos, festivals et matchs, avec les dates et les billets officiels.`,
+  pathname: '/villes/',
+  body: cityHubBody(homeCities, { ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, h1: 'Toutes les villes', lead: (n, c) => `${config.name} suit les sorties de ${plural(n, 'ville')} dans ${c} pays. Choisissez une ville pour voir ses concerts, spectacles, expositions et matchs à venir.` }),
 }));
 
 // Pages catégorie
@@ -2399,6 +2430,9 @@ if (guides.length) {
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
         catUrl: (c) => U.catUrl(c), main: 'Italie',
+        hub: '/it/citta/', more: (n) => (n > 1 ? `Vedi le altre ${n} città` : "Vedi l'altra città"), all: (n) => `Tutte le città (${n})`,
+        nav: ['⭐ In evidenza', '🎭 Per passione', '📅 Questo weekend', '🏙️ Per città', '🏟️ Grandi appuntamenti', '❓ Domande'], navL: 'Sezioni della home',
+        hubTitle: 'Tutte le città: concerti, spettacoli ed eventi per città', hubH1: 'Tutte le città', hubLead: (n, c) => `${config.name} segue gli eventi di ${n} città in ${c} paesi. Scegli una città per vedere concerti, spettacoli, mostre e partite in programma.`, hubDesc: (n, c) => `Le ${n} città seguite da ${config.name} in ${c} paesi: concerti, spettacoli, mostre, festival e partite, con date e biglietti ufficiali.`,
         rotFirst: 'a Milano', webName: 'it' },
       en: { greet: GREETINGS_EN, live: (n, c) => `${n} upcoming events · ${c} cities`, l1: 'Your guide', l2: 'to going out', rot: ['in Paris', 'tonight', 'in London', 'this weekend', 'in Milan', 'in Madrid', 'with kids', 'in Rome', 'for free', 'in Berlin'],
         sub: 'Concerts, matches, shows, exhibitions and festivals: everything happening near you or where you are travelling, with dates, venues and official tickets.',
@@ -2407,7 +2441,10 @@ if (guides.length) {
         stats: 'in numbers', ev: 'events', places: 'venues', citiesW: 'cities', near: 'Near you', nearH: 'Going out in', nearAll: 'Full programme', nearPrecise: 'Not your city? Use my location', nearNone: 'No major city covered near you yet.', nearFoot: `<a href="${U.weekendUrl}">📅 This weekend</a> · {c} upcoming events`,
         r1: ['By city', 'Where to go out <em>this season?</em>'], gN: (n) => `${n} cit${n > 1 ? 'ies' : 'y'}`, r2: ['Highlights', 'Upcoming events <em>not to miss</em>', 'This weekend'], prev: 'Previous', next: 'Next',
         r3: ['When to go', 'This weekend <em>and beyond</em>', 'The whole weekend'], r4: ['By mood', (n) => `${n} worlds, <em>something for everyone</em>`], r5: ['The big dates', 'Stadiums, arenas <em>and festivals</em>', 'All concerts'],
-        catUrl: (c) => U.catUrl(c), main: '' },
+        catUrl: (c) => U.catUrl(c), main: '',
+        hub: '/en/city/', more: (n) => (n > 1 ? `See the other ${n} cities` : 'See the other city'), all: (n) => `All cities (${n})`,
+        nav: ['⭐ Highlights', '🎭 By mood', '📅 This weekend', '🏙️ By city', '🏟️ Big dates', '❓ FAQ'], navL: 'Homepage sections',
+        hubTitle: 'All cities: concerts, shows and events by city', hubH1: 'All cities', hubLead: (n, c) => `${config.name} lists events in ${n} cities across ${c} countries. Pick a city to see upcoming concerts, shows, exhibitions and matches.`, hubDesc: (n, c) => `The ${n} cities covered by ${config.name} in ${c} countries: concerts, shows, exhibitions, festivals and matches, with dates and official tickets.` },
     };
     if (HS[lang]) {
       const H = HS[lang];
@@ -2448,6 +2485,8 @@ if (guides.length) {
   </ul>
 </section>
 
+${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], ['faq', H.nav[5]]], H.navL)}
+
 <section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
   <div class="near-grid" data-near-list></div>
@@ -2455,15 +2494,8 @@ if (guides.length) {
   <script type="application/json" id="near-data">${JSON.stringify(nearL).replace(/</g, '\\u003c')}</script>
 </section>
 
-<section class="rub">
-  ${rubric('01', H.r1[0], H.r1[1])}
-  <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${H.gN(g.cities.length)} · ${U.event(g.n)}</small></summary>
-  ${chips(g.cities.map((c) => ({ url: U.cityUrl(c.slug), label: `${esc(cname(c))} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
-</section>
-
-<section class="rub">
-  ${rubric('02', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
+<section class="rub" id="top">
+  ${rubric('01', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
     <div class="rail-track">${homePicks.map((e) => cardL(e, lang)).join('\n')}</div>
@@ -2471,24 +2503,36 @@ if (guides.length) {
   </div>
 </section>
 
-${wk.length ? `<section class="rub">
+<section class="rub" id="cats">
+  ${rubric('02', H.r4[0], H.r4[1](homeCats.length))}
+  <div class="bento">${homeCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${H.catUrl(c.slug)}"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(real.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
+</section>
+
+${wk.length ? `<section class="rub" id="weekend">
   ${rubric('03', H.r3[0], H.r3[1], { url: U.weekendUrl, label: H.r3[2] })}
   ${gridL(wk.slice(0, 8), lang)}
 </section>` : ''}
 
-<section class="rub">
-  ${rubric('04', H.r4[0], H.r4[1](homeCats.length))}
-  <div class="bento">${homeCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${H.catUrl(c.slug)}"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(real.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
+<section class="rub" id="cities">
+  ${rubric('04', H.r1[0], H.r1[1])}
+  <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  ${cgroupsHtml(itCities.slice(9), { ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, hub: H.hub, more: H.more, all: H.all(itCities.length) })}
 </section>
 
-${homeBig.length ? `<section class="rub">
+${homeBig.length ? `<section class="rub" id="big">
   ${rubric('05', H.r5[0], H.r5[1], { url: H.catUrl('concerts'), label: H.r5[2] })}
   ${gridL(homeBig, lang)}
 </section>` : ''}
 
 ${bookingModule(null, lang)}
 <section class="prose"><h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>${frBack('/')}</section>
-<section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
+<section id="faq"><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
+      }));
+      // Toutes les villes
+      const hubCountries = cityGroups(itCities).length;
+      write(H.hub, layout({
+        lang, title: pageTitle(H.hubTitle), description: H.hubDesc(itCities.length, hubCountries), pathname: H.hub,
+        body: cityHubBody(itCities, { ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, h1: H.hubH1, lead: H.hubLead }),
       }));
     }
     // Ce week-end

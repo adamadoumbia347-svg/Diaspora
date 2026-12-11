@@ -699,3 +699,26 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .map-cats{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .map-cats::-webkit-scrollbar{display:none}
 .map-cats .map-chip{flex:0 0 auto}
+/* Accueil : sommaire des rubriques, volets pays plafonnés, page « Toutes les villes » */
+.hx-text{position:relative;z-index:3}
+.hx .search{position:relative;z-index:30}
+.hx-reel{position:relative;z-index:1}
+.rnav{position:sticky;top:var(--toph,64px);z-index:6;margin:18px calc(50% - 50vw) 0;padding:10px max(16px,calc(50vw - 580px));background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.rnav ul{display:flex;gap:8px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rnav ul::-webkit-scrollbar{display:none}
+.rnav a{display:block;white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.9rem;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.rnav a:hover,.rnav a.on{background:var(--night);border-color:var(--night);color:#fff}
+.rub[id],section[id]{scroll-margin-top:calc(var(--toph,64px) + 70px)}
+.cg-extra{display:none}
+.cgroups.all .cg-extra,.cg-extra.mine{display:block}
+.cg-more{margin:-6px 0 16px;font-weight:700}
+.cg-more a{color:var(--brand);text-decoration:none}
+.cg-all{margin:16px 0 0}
+.hub-c{margin-top:28px}
+.hub-c h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hub-c h2 small{font-size:.85rem;font-weight:500;color:var(--muted,#667)}
+@media (max-width:760px){
+  .rub{margin-top:44px}
+  .rh{margin-bottom:18px;padding-bottom:12px}
+  .suggest{max-height:min(52vh,420px)}
+}
