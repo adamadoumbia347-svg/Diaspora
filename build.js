@@ -1552,7 +1552,7 @@ for (const e of events) {
   ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
-    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Voir les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>
+    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acheter les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>
   </div>
   <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
   <dl class="facts">
