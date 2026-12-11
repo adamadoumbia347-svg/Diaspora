@@ -184,13 +184,14 @@ async function subscribe(request, env) {
       if (ar) seen = [...new Set([...seen, ...ar.events.map((e) => e.u)])].slice(-300);
     } catch { /* sans données, toutes les dates seront envoyées */ }
   }
+  if (!m.ok) m.cs = (await sendMail(env, [confirmMail(id, m, artistName ? ` aux nouvelles dates de <b>${esc(artistName)}</b>` : city ? ' au programme du week-end' : '')])) ? 1 : 0;
   await env.KV.put(`sub:${id}`, JSON.stringify(seen), { metadata: m });
-  if (!m.ok) {
-    const link = `${SITE}/api/alerte/confirmer?id=${id}&t=${m.t}`;
-    await sendMail(env, [{ to: email, subject: 'Confirmez votre inscription aux alertes Allonsy',
-      html: mailShell('Une dernière étape', `<p>Touchez le bouton pour confirmer votre inscription${artistName ? ` aux nouvelles dates de <b>${esc(artistName)}</b>` : city ? ' au programme du week-end' : ''}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Confirmer mon inscription</a></p><p style="font-size:13px;color:#5d6275">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>`) }]);
-  }
   return back(m.ok ? 'deja=1' : 'ok=1');
+}
+function confirmMail(id, m, what = '') {
+  const link = `${SITE}/api/alerte/confirmer?id=${id}&t=${m.t}`;
+  return { to: m.e, subject: 'Confirmez votre inscription aux alertes Allonsy',
+    html: mailShell('Une dernière étape', `<p>Touchez le bouton pour confirmer votre inscription${what}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Confirmer mon inscription</a></p><p style="font-size:13px;color:#5d6275">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>`) };
 }
 async function confirm(url, env, stop) {
   const id = clean(url.searchParams.get('id'), 64);
@@ -208,7 +209,13 @@ async function weekly(env) {
   const res = await env.ASSETS.fetch(new Request(`${SITE}/assets/newsletter.json`));
   if (!res.ok) return;
   const data = await res.json();
-  const subs = (await list(env, 'sub:')).filter((k) => k.metadata && k.metadata.ok);
+  const all = await list(env, 'sub:');
+  // Inscriptions faites avant que l'envoi d'e-mails soit configuré : la confirmation part maintenant.
+  const late = all.filter((k) => k.metadata && !k.metadata.ok && !k.metadata.cs).slice(0, 200);
+  if (late.length && await sendMail(env, late.map((k) => confirmMail(k.name.slice(4), k.metadata)))) {
+    for (const k of late) await env.KV.put(k.name, (await env.KV.get(k.name)) || '[]', { metadata: { ...k.metadata, cs: 1 } });
+  }
+  const subs = all.filter((k) => k.metadata && k.metadata.ok);
   const messages = [];
   for (const k of subs) {
     const m = k.metadata;
