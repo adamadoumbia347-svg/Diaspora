@@ -68,6 +68,22 @@ const num = (v) => { const n = parseFloat(String(v || '').replace(',', '.').repl
 // Titres souvent en capitales dans le flux : « NINHO » → « Ninho », sauf sigles courts (« PNL », « AC/DC »).
 const SMALL = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'sur', 'pour', 'par', 'avec', 'd', 'l', 'un', 'une', 'vs',
   ...(P.country === 'IT' ? ['di', 'del', 'della', 'dei', 'delle', 'degli', 'e', 'il', 'lo', 'gli', 'al', 'alla', 'ai', 'con', 'per', 'tra', 'da', 'nel', 'nella'] : [])]);
+// Segments majoritairement en capitales (« "MARADONA EL DIEGO" OPERA MUSICAL CON… ») : remis en casse normale,
+// en gardant les sigles isolés (« MIAC - Museo… », « JAGO. Corpi esposti »).
+const SMALL_IT = new Set(['con', 'e', 'di', 'del', 'della', 'dei', 'delle', 'il', 'la', 'le', 'lo', 'gli', 'a', 'al', 'alla', 'in', 'per', 'da', 'su', 'tra', 'the', 'of', 'and', 'in', 'on']);
+function smartCase(s) {
+  return String(s).split(/(\s+-\s+)/).map((seg) => {
+    const words = seg.split(/\s+/).filter((w) => /\p{L}/u.test(w));
+    const caps = words.filter((w) => /\p{Lu}{2}/u.test(w) && w === w.toUpperCase());
+    if (caps.length < 2 || caps.length / words.length < 0.5) return seg;
+    return seg.split(/(\s+)/).map((w, i) => {
+      if (!(/\p{Lu}/u.test(w) && w === w.toUpperCase())) return w;
+      const lw = w.toLowerCase();
+      if (i > 0 && SMALL_IT.has(lw)) return lw;
+      return lw.replace(/^([^\p{L}]*)(\p{L})/u, (m, a, b) => a + b.toUpperCase()).replace(/(['’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    }).join('');
+  }).join('');
+}
 function niceCase(s) {
   s = clean(s).replace(/\s+/g, ' ');
   const letters = s.replace(/[^\p{L}]/gu, '');
@@ -246,7 +262,8 @@ function rowToShow(r, today, horizon) {
   const m = tail.match(/^(.+),\s*([^,]+)$/);
   // Sans « , Ville », la suite est un sous-titre (« 30th Anniversary Tour », « Tournée ») : seul le nom est gardé.
   if (m) { venue = m[1]; cityName = m[2]; } else if (name.length < 3) name = full;
-  name = niceCase(r.tk_event_name || name);
+  name = smartCase(niceCase(r.tk_event_name || name))
+    .replace(/\s+-\s+(biglietto|biglietti|ingresso|open ticket|ticket|abbonamento)\b.*$/i, '').trim();
   if (SKIP_CAT.test(`${r.merchant_category} | ${r.merchant_product_category_path} | ${r.merchant_product_second_category}`)) return rej('famille hors agenda');
   if (!name || SKIP.test(full) || PARK.test(full)) return rej('titre');
   // Salle : nom du produit, sinon lien Fnac vers la salle (…/city/nantes-2034/venue/theatre-de-jeanne-nantes-78454/
@@ -287,6 +304,7 @@ function rowToShow(r, today, horizon) {
     key: `${r.parent_product_id || slug(name)}|${slug(venue)}|${slug(city)}`,
     name, venue, city, cat, cc, day: d.day < today ? today : d.day, time, link, image,
     ...(end && end.day > d.day && { endDay: end.day }),
+    ...(parseDate(r.tk_event_date) && { perfDate: true }),
     artist: niceCase(r.tk_primary_artist || (isArtist && name.length <= 40 && !/[:«»"]/.test(name) ? name.split(/ se | en | - /)[0] : '')),
     artist2: niceCase(r.tk_second_artist || ''),
     address: niceCase(clean(r.custom_4 || r.tk_event_location_address || r.tk_venue_address || '')),
@@ -316,10 +334,14 @@ function toEvent(group) {
   const f = group[0];
   const last = group[group.length - 1];
   const days = [...new Set(group.map((s) => s.day))];
-  const lastDay = group.reduce((m, s) => (s.endDay && s.endDay > m ? s.endDay : m), last.day);
+  // Hors expositions, « valid_to » peut être la fin de toute la tournée : on s'en tient alors aux dates des séances.
+  const perfDated = f.cat !== 'expositions' && group.some((s) => s.perfDate);
+  const lastDay = perfDated ? last.day : group.reduce((m, s) => (s.endDay && s.endDay > m ? s.endDay : m), last.day);
   const [country, countryCode, timezone] = f.cc;
-  const vIn = slug(f.name).includes(slug(f.venue)) || slug(f.venue).includes(slug(f.name));
-  const title = vIn ? `${f.name} à ${f.city}` : `${f.name} — ${f.venue}`;
+  // Titre court : sans le sous-titre d'un nom trop long, et sans la salle si l'ensemble dépasse 85 caractères.
+  const short = f.name.length > 60 && / - /.test(f.name) && f.name.split(' - ')[0].length >= 8 ? f.name.split(' - ')[0] : f.name;
+  const vIn = slug(short).includes(slug(f.venue)) || slug(f.venue).includes(slug(short));
+  const title = vIn || short.length + f.venue.length > 82 ? `${short} à ${f.city}` : `${short} — ${f.venue}`;
   const mins = group.map((s) => s.min).filter((n) => n > 0);
   const maxs = group.map((s) => s.max || s.min).filter((n) => n > 0);
   const min = mins.length ? Math.min(...mins) : null;
