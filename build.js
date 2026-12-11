@@ -80,8 +80,24 @@ const viaPartner = (e) => {
   const url = `${config[p[1]].awin}${encodeURIComponent(e.ticketUrl)}`;
   return { ...e, ticketUrl: url, officialHost: host.replace(/^www\./, ''), fnacUrl: url, partnerName: p[2] };
 };
+// Heure locale sans fuseau (« 2027-03-12T20:00:00 », catalogues Fnac et TicketOne) : on ajoute le décalage du fuseau de l'événement.
+const NAIVE_TIME = /T\d{2}:\d{2}(:\d{2})?$/;
+const withOffset = (iso, tz) => {
+  const full = iso.length === 16 ? `${iso}:00` : iso;
+  const guess = new Date(`${full}Z`);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(guess).map((x) => [x.type, x.value]));
+  const off = Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - guess.getTime()) / 6e4);
+  const a = Math.abs(off);
+  return `${full}${off < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+};
 const events = [...manualEvents, ...apiEvents].map((e0) => {
   const e = viaPartner(e0);
+  if (e.timezone && NAIVE_TIME.test(e.start || '')) {
+    e.start = withOffset(e.start, e.timezone);
+    if (e.end && NAIVE_TIME.test(e.end)) e.end = withOffset(e.end, e.timezone);
+  }
+  // Catalogues partenaires (Fnac Spectacles, TicketOne) : leur texte de présentation n'est jamais repris tel quel.
+  if (e.source === 'fnac' || e.source === 'ticketone') delete e.body;
   if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
   // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
   if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
@@ -662,8 +678,10 @@ const ALTS = new Map([
 // Pages en italien : fiches des événements à venir, catégories, ville × catégorie et sorties gratuites.
 const itEvents = upcoming.filter((e) => !e.demo);
 const itCats = config.categories.filter((c) => itEvents.some((e) => e.category === c.slug));
+const capF = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const itCityCats = intlCities.flatMap((ci) => itCats
   .filter((c) => itEvents.filter((e) => e.citySlug === ci.slug && e.category === c.slug).length >= 2).map((c) => ({ ci, c })));
+const itCityCatSet = new Set(itCityCats.map(({ ci, c }) => `${ci.slug}/${c.slug}`));
 const itFree = freeOf(itEvents);
 for (const e of itEvents) ALTS.set(e.url, { fr: e.url, en: UI.en.eventUrl(e.slug), it: UI.it.eventUrl(e.slug) });
 for (const c of itCats) ALTS.set(`/${c.slug}/`, { fr: `/${c.slug}/`, en: UI.en.catUrl(c.slug), it: UI.it.catUrl(c.slug) });
@@ -762,40 +780,56 @@ const announce = (() => {
   return n ? { key: wkFri, url: '/ce-week-end/', text: `que faire ce week-end&nbsp;? ${n} sorties ${esc(wkRange.replace(/ \d{4}$/, ''))}` } : null;
 })();
 // Module « Vols / Hôtels » (recherche sur escale.live, site partenaire).
-function bookingModule(ci) {
+const HOTEL_T = {
+  fr: { title: (v) => `Dormir près de ${v}`, text: (d) => `Comparez les hôtels autour du lieu${d ? `, dès le ${d}` : ''}&nbsp;: prix en direct sur une carte, pour rentrer à pied ou en quelques minutes après l'événement. Les dates se modifient en un clic.`, cityTitle: (c) => `Où dormir à ${c}&nbsp;?`, cityText: (c) => `Comparez les hôtels de ${c} par quartier, avec les prix en direct, pour loger au plus près des salles et des lieux d'événements.`, kick: 'Venir et dormir sur place', kick2: 'Dormir sur place', see: (n) => `Voir les hôtels sur ${n}`, plane: 'Venir en avion', fly: 'Chercher un vol', note: 'Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.', loc: 'fr-FR' },
+  it: { title: (v) => `Dormire vicino a ${v}`, text: (d) => `Confronta gli hotel intorno al luogo${d ? `, dal ${d}` : ''}: prezzi in tempo reale su una mappa, per tornare a piedi o in pochi minuti dopo l'evento. Le date si cambiano con un clic.`, cityTitle: (c) => `Dove dormire a ${c}?`, cityText: (c) => `Confronta gli hotel di ${c} per quartiere, con i prezzi in tempo reale, per alloggiare vicino ai locali e ai luoghi degli eventi.`, kick: 'Arrivare e dormire sul posto', kick2: 'Dormire sul posto', see: (n) => `Vedi gli hotel su ${n}`, plane: 'Arrivare in aereo', fly: 'Cerca un volo', note: 'Link partner: possono farci guadagnare una commissione, senza costi aggiuntivi per te.', loc: 'it-IT' },
+  en: { title: (v) => `Stay near ${v}`, text: (d) => `Compare hotels around the venue${d ? ` from ${d}` : ''}: live prices on a map, so you can walk back or be home in minutes after the show. Dates change in one click.`, cityTitle: (c) => `Where to stay in ${c}?`, cityText: (c) => `Compare hotels in ${c} by neighbourhood, with live prices, to stay close to the venues.`, kick: 'Getting there and staying', kick2: 'Where to stay', see: (n) => `See hotels on ${n}`, plane: 'Flying in', fly: 'Search flights', note: 'Partner links: we may earn a commission, at no extra cost to you.', loc: 'en-GB' },
+};
+const FLIGHT_T = {
+  fr: { pick: 'Choisissez votre ville de départ et vos dates : prix en direct', auto: (d) => `Votre ville de départ est trouvée automatiquement${d ? ', aux dates de l\'événement' : ''} ; dates et villes modifiables, prix en direct` },
+  it: { pick: 'Scegli città di partenza e date: prezzi in tempo reale', auto: (d) => `La città di partenza viene trovata automaticamente${d ? ', alle date dell\'evento' : ''}; date e città modificabili, prezzi in tempo reale` },
+  en: { pick: 'Choose your departure city and dates: live prices', auto: (d) => `Your departure airport is found automatically${d ? ', on the event dates' : ''}; dates and cities can be changed, live prices` },
+};
+const BOOK_T = {
+  fr: { eyebrow: 'Réserver', h: (n) => n ? `à ${n}` : 'près de l\'événement', vols: 'Vols', hotels: 'Hôtels', dep: 'Départ', depPh: 'Ville ou aéroport de départ', to: 'Destination', toPh: 'Où allez-vous ?', go: 'Aller', ret: 'Retour', seeF: 'Voir les vols', where: 'Ville ou salle', arr: 'Arrivée', out: 'Départ', seeH: 'Voir les hôtels', title: 'Venir et dormir', note: (a) => `Recherche sur ${a}, notre comparateur partenaire&nbsp;: prix en direct, sans surcoût. Tapez une ville ou un aéroport, partout dans le monde.`, home: 'Londres', homeCity: 'Paris' },
+  it: { eyebrow: 'Prenota', h: (n) => n ? `${/^[aeiouAEIOU]/.test(n) ? 'ad' : 'a'} ${n}` : 'vicino all\'evento', vols: 'Voli', hotels: 'Hotel', dep: 'Partenza', depPh: 'Città o aeroporto di partenza', to: 'Destinazione', toPh: 'Dove vai?', go: 'Andata', ret: 'Ritorno', seeF: 'Vedi i voli', where: 'Città o locale', arr: 'Arrivo', out: 'Partenza', seeH: 'Vedi gli hotel', title: 'Arrivare e dormire', note: (a) => `Ricerca su ${a}, il nostro comparatore partner: prezzi in tempo reale, senza costi aggiuntivi. Digita una città o un aeroporto, ovunque nel mondo.`, home: 'Londra', homeCity: 'Milano' },
+  en: { eyebrow: 'Book', h: (n) => n ? `in ${n}` : 'near the event', vols: 'Flights', hotels: 'Hotels', dep: 'From', depPh: 'Departure city or airport', to: 'To', toPh: 'Where to?', go: 'Depart', ret: 'Return', seeF: 'Search flights', where: 'City or venue', arr: 'Check-in', out: 'Check-out', seeH: 'Search hotels', title: 'Getting there and staying', note: (a) => `Search on ${a}, our partner comparison site: live prices, no extra fees. Type any city or airport worldwide.`, home: 'London', homeCity: 'London' },
+};
+function bookingModule(ci, lang = 'fr') {
+  const B = BOOK_T[lang] || BOOK_T.fr;
   const f = config.flights;
   const h = config.hotels;
   if (!f || !h) return '';
   const extra = { paris: 'PAR', lyon: 'LYS', marseille: 'MRS', bruxelles: 'BRU' };
   const toCode = ci ? f.iata[ci.slug] || extra[ci.slug] : 'LON';
-  const toName = ci ? ci.name : 'Londres';
-  const fromCode = toCode === 'PAR' ? '' : 'PAR';
+  const toName = ci ? ci.name : B.home;
+  const fromCode = lang === 'fr' ? (toCode === 'PAR' ? '' : 'PAR') : '';
   const fromName = fromCode ? 'Paris' : '';
   const d1 = addDays(parisDay, 21);
   const d2 = addDays(parisDay, 24);
   const place = (name, label, code, text, ph) => `<label class="ac">${label}<input type="text" name="${name}-q" value="${esc(text ? `${text}${code ? ` (${code})` : ''}` : '')}" placeholder="${ph}" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="${name}" value="${code}"><ul class="ac-list" role="listbox" hidden></ul></label>`;
   return `<section class="book" id="reserver">
   <div class="book-in">
-    <p class="eyebrow">Réserver</p>
-    <h2>Venir et dormir <em>${ci ? `à ${esc(ci.name)}` : 'près de l\'événement'}</em></h2>
+    <p class="eyebrow">${B.eyebrow}</p>
+    <h2>${B.title} <em>${esc(B.h(ci && ci.name))}</em></h2>
     <div class="book-tabs" role="tablist">
-      <button type="button" role="tab" aria-selected="true" data-tab="vols">✈️ Vols</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="hotels">🛏️ Hôtels</button>
+      <button type="button" role="tab" aria-selected="true" data-tab="vols">✈️ ${B.vols}</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="hotels">🛏️ ${B.hotels}</button>
     </div>
     <form class="book-form" data-pane="vols" data-site="${esc(h.site)}" data-search="${esc(f.search)}" target="_blank">
-      ${place('from', 'Départ', fromCode, fromName, 'Ville ou aéroport de départ')}
-      ${place('to', 'Destination', toCode || '', toCode ? toName : '', 'Où allez-vous ?')}
-      <label>Aller<input type="date" name="dep" value="${d1}" min="${parisDay}" required></label>
-      <label>Retour<input type="date" name="ret" value="${d2}" min="${parisDay}"></label>
-      <button class="btn" type="submit">Voir les vols</button>
+      ${place('from', B.dep, fromCode, fromName, B.depPh)}
+      ${place('to', B.to, toCode || '', toCode ? toName : '', B.toPh)}
+      <label>${B.go}<input type="date" name="dep" value="${d1}" min="${parisDay}" required></label>
+      <label>${B.ret}<input type="date" name="ret" value="${d2}" min="${parisDay}"></label>
+      <button class="btn" type="submit">${B.seeF}</button>
     </form>
-    <form class="book-form" data-pane="hotels" data-site="${esc(h.site)}" data-search="${esc(h.search)}" target="_blank" hidden>
-      <label class="wide">Ville ou salle<input type="text" name="ville" value="${esc(ci ? ci.name : 'Paris')}" required></label>
-      <label>Arrivée<input type="date" name="arrivee" value="${d1}" min="${parisDay}" required></label>
-      <label>Départ<input type="date" name="depart" value="${d2}" min="${parisDay}" required></label>
-      <button class="btn" type="submit">Voir les hôtels</button>
+    <form class="book-form" data-pane="hotels" data-lang="${lang}" data-site="${esc(h.site)}" data-search="${esc(h.search)}" target="_blank" hidden>
+      <label class="wide">${B.where}<input type="text" name="ville" value="${esc(ci ? ci.name : B.homeCity)}" required></label>
+      <label>${B.arr}<input type="date" name="arrivee" value="${d1}" min="${parisDay}" required></label>
+      <label>${B.out}<input type="date" name="depart" value="${d2}" min="${parisDay}" required></label>
+      <button class="btn" type="submit">${B.seeH}</button>
     </form>
-    <p class="book-note">Recherche sur <a href="${esc(h.site)}/" target="_blank" rel="noopener">${esc(h.name)}</a>, notre comparateur partenaire&nbsp;: prix en direct, sans surcoût. Tapez une ville ou un aéroport, partout dans le monde.</p>
+    <p class="book-note">${B.note(`<a href="${esc(h.site)}/" target="_blank" rel="noopener">${esc(h.name)}</a>`)}</p>
   </div>
 </section>`;
 }
@@ -1112,24 +1146,25 @@ function tiqetsBlock(citySlug, cityName) {
 }
 
 // Bloc « Dormir sur place » : hôtels sur escale.live (site partenaire), pré-remplis avec le lieu et les dates.
-function hotelUrl({ place, citySlug, from, to }) {
+function hotelUrl({ place, citySlug, from, to, lang = 'fr' }) {
   const h = config.hotels;
   if (!h) return null;
-  if (citySlug && h.cities[citySlug]) return h.site + h.cities[citySlug];
+  if (citySlug && h.cities[citySlug] && lang === 'fr') return h.site + h.cities[citySlug];
   const q = new URLSearchParams({ ville: place });
   if (from) {
     q.set('arrivee', from);
     q.set('depart', to);
   }
   q.set('adultes', '2');
-  q.set('lang', 'fr');
+  q.set('lang', lang);
   return `${h.site}${h.search}?${q}`;
 }
 // Lien « Venir en avion » vers la recherche de vols d'Escale (départ de Paris par défaut).
 function ddmm(day) { return day.slice(8, 10) + day.slice(5, 7); }
 // Codes des villes françaises et belges absentes de la liste des vols internationaux.
 const EXTRA_IATA = { paris: 'PAR', lyon: 'LYS', marseille: 'MRS', bruxelles: 'BRU', nantes: 'NTE', toulouse: 'TLS', bordeaux: 'BOD', nice: 'NCE', strasbourg: 'SXB', lille: 'LIL', montpellier: 'MPL', rennes: 'RNS' };
-function flightLink(citySlug, from, to, cityName) {
+function flightLink(citySlug, from, to, cityName, lang = 'fr') {
+  const FT = FLIGHT_T[lang] || FLIGHT_T.fr;
   const f = config.flights;
   if (!f || !config.hotels || f.skip.includes(citySlug)) return null;
   const site = config.hotels.site;
@@ -1140,14 +1175,15 @@ function flightLink(citySlug, from, to, cityName) {
   // Données de la fenêtre « Trouver un vol » (départ localisé dans le navigateur, dates modifiables).
   const box = iata ? { to: iata, toName: cityName || '', dep, ret, base: site + f.search } : null;
   if (citySlug === 'paris' || (!from && f.pages[citySlug])) {
-    return f.pages[citySlug] ? { url: site + f.pages[citySlug], box, label: `Choisissez votre ville de départ et vos dates : prix en direct` } : null;
+    return f.pages[citySlug] ? { url: site + f.pages[citySlug], box, label: FT.pick } : null;
   }
   if (!iata) return null;
-  return { url: `${site}${f.search}${f.origin}${ddmm(dep)}${iata}${ddmm(ret)}1`, box, label: `Votre ville de départ est trouvée automatiquement${from ? ', aux dates de l\'événement' : ''} ; dates et villes modifiables, prix en direct` };
+  return { url: `${site}${f.search}${f.origin}${ddmm(dep)}${iata}${ddmm(ret)}1`, box, label: FT.auto(!!from) };
 }
-function hotelBlock(e, ci) {
+function hotelBlock(e, ci, lang = 'fr') {
   const h = config.hotels;
   if (!h) return '';
+  const HT = HOTEL_T[lang] || HOTEL_T.fr;
   let url;
   let title;
   let text;
@@ -1165,29 +1201,31 @@ function hotelBlock(e, ci) {
       const stay = ['festivals', 'sport'].includes(e.category) && end > start && Date.parse(end) - Date.parse(start) <= 4 * 864e5;
       to = stay ? isoDay(new Date(Date.parse(`${end}T12:00:00Z`) + 864e5)) : next;
     }
-    url = hotelUrl({ place: `${e.venue}, ${e.city}`, from, to });
+    const cName = lang === 'fr' ? e.city : cityName({ slug: e.citySlug, name: e.city }, lang);
+    url = hotelUrl({ place: `${e.venue}, ${e.city}`, from, to, lang });
     // Avion : mêmes dates que l'hôtel (sauf événement de longue durée : dates libres).
     const longEvent = Date.parse((e.end || e.start).slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 4 * 864e5;
-    flight = flightLink(e.citySlug, longEvent ? null : from, longEvent ? null : to, e.city);
-    title = `Dormir près de ${esc(e.venue)}`;
-    text = `Comparez les hôtels autour du lieu${from ? `, dès le ${esc(fmtDate({ start: from, startDate: new Date(`${from}T12:00:00Z`) }, DAY))}` : ''}&nbsp;: prix en direct sur une carte, pour rentrer à pied ou en quelques minutes après l'événement. Les dates se modifient en un clic.`;
+    flight = flightLink(e.citySlug, longEvent ? null : from, longEvent ? null : to, cName, lang);
+    title = HT.title(esc(e.venue));
+    text = HT.text(from ? esc(DTF(HT.loc, { ...DAY, timeZone: 'UTC' }).format(new Date(`${from}T12:00:00Z`))) : '');
   } else {
-    url = hotelUrl({ citySlug: ci.slug, place: `${ci.name}, ${ci.country}` });
-    flight = flightLink(ci.slug, null, null, ci.name);
-    title = `Où dormir à ${esc(ci.name)}&nbsp;?`;
-    text = `Comparez les hôtels de ${esc(ci.name)} par quartier, avec les prix en direct, pour loger au plus près des salles et des lieux d'événements.`;
+    url = hotelUrl({ citySlug: ci.slug, place: `${ci.name}, ${ci.country}`, lang });
+    flight = flightLink(ci.slug, null, null, ci.name, lang);
+    title = HT.cityTitle(esc(ci.name));
+    text = HT.cityText(esc(ci.name));
   }
   return `<aside class="partner partner-hotel">
   <div>
-    <p class="partner-kicker">${flight ? 'Venir et dormir sur place' : 'Dormir sur place'}</p>
+    <p class="partner-kicker">${flight ? HT.kick : HT.kick2}</p>
     <h2>${title}</h2>
     <p>${text}</p>
   </div>
-  <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir les hôtels sur ${esc(h.name)}</a></div>
+  <div class="partner-links"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${HT.see(esc(h.name))}</a></div>
   ${flight ? `<div class="partner-transfer">
-    <p><strong>Venir en avion&nbsp;:</strong> ${esc(flight.label)}.</p>
-    <a class="btn btn-ghost" href="${esc(flight.url)}" target="_blank" rel="noopener"${flight.box ? ` data-flight='${esc(JSON.stringify({ ...flight.box, what: e ? e.title : '' }))}'` : ''}>✈️ Chercher un vol</a>
+    <p><strong>${HT.plane}&nbsp;:</strong> ${esc(flight.label)}.</p>
+    <a class="btn btn-ghost" href="${esc(flight.url)}" target="_blank" rel="noopener"${flight.box ? ` data-flight='${esc(JSON.stringify({ ...flight.box, what: e ? e.title : '' }))}'` : ''}>✈️ ${HT.fly}</a>
   </div>` : ''}
+  ${lang === 'fr' ? '' : `<p class="partner-note">${HT.note}</p>`}
 </aside>`;
 }
 
@@ -1666,6 +1704,76 @@ function nextEditionOf(e) {
     || later.find((o) => o.venue === e.venue && o.city === e.city && o.category === e.category)
     || null;
 }
+// « Autour de l'événement » : texte propre au site, tiré de nos données (tournée, salle, même soir, rubrique).
+const aroundIdx = { day: new Map(), venue: new Map() };
+for (const o of upcoming) {
+  if (o.demo) continue;
+  for (const [m, k] of [[aroundIdx.day, `${o.citySlug}|${o.start.slice(0, 10)}`], [aroundIdx.venue, venueKey(o)]]) {
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(o);
+  }
+}
+const cityCatCount = new Map();
+for (const o of upcoming) if (!o.demo) cityCatCount.set(`${o.citySlug}/${o.category}`, (cityCatCount.get(`${o.citySlug}/${o.category}`) || 0) + 1);
+const aroundOf = (e) => {
+  if (e.demo || e.past) return null;
+  const tour = performersOf(e).slice(0, 2).map((name) => ({ name, list: (artists.get(name) || []).filter((o) => o !== e && !o.past && !o.stale && !o.demo && o.slug !== e.slug) })).filter((t) => t.list.length);
+  const v = venueOf(e);
+  const atVenue = v ? (aroundIdx.venue.get(venueKey(e)) || []).filter((o) => o.slug !== e.slug && !performersOf(e).some((n) => performersOf(o).includes(n))) : [];
+  const sameDay = multiDay(e) ? [] : (aroundIdx.day.get(`${e.citySlug}|${e.start.slice(0, 10)}`) || []).filter((o) => o.slug !== e.slug && o.venue !== e.venue).slice(0, 3);
+  const inCat = (cityCatCount.get(`${e.citySlug}/${e.category}`) || 0) - 1;
+  return { tour, v, atVenue, sameDay, inCat };
+};
+const AROUND_T = {
+  fr: {
+    h: 'Autour de l\'événement', loc: 'fr-FR',
+    tour: (a, n, l) => `${a} ${n > 1 ? `a ${n} autres dates à venir` : 'a une autre date à venir'}&nbsp;: ${l}.`,
+    allDates: (n) => `Toutes les dates de ${n} →`,
+    venue: (v, l, more) => `Également au programme de ${v}&nbsp;: ${l}${more ? ` et ${more} autre${more > 1 ? 's' : ''} événement${more > 1 ? 's' : ''}` : ''}.`,
+    venueAll: 'Programme complet du lieu →',
+    day: (c, l) => `Le même jour à ${c}&nbsp;: ${l}.`,
+    cat: (n, cat, c, link) => `${n > 1 ? `${n} autres rendez-vous` : 'Un autre rendez-vous'} de la rubrique «&nbsp;${cat}&nbsp;» ${n > 1 ? 'sont' : 'est'} annoncé${n > 1 ? 's' : ''} à ${c}&nbsp;: ${link}.`,
+    seeSel: 'voir la sélection',
+  },
+  it: {
+    h: 'Intorno all\'evento', loc: 'it-IT',
+    tour: (a, n, l) => `${a} ha ${n > 1 ? `altre ${n} date in programma` : 'un\'altra data in programma'}: ${l}.`,
+    venue: (v, l, more) => `In programma anche a ${v}: ${l}${more ? ` e altri ${more} eventi` : ''}.`,
+    day: (c, l) => `Lo stesso giorno a ${c}: ${l}.`,
+    cat: (n, cat, c, link) => `${n > 1 ? `Altri ${n} eventi` : 'Un altro evento'} della categoria «${cat}» ${n > 1 ? 'sono in programma' : 'è in programma'} a ${c}: ${link}.`,
+    seeSel: 'vedi la selezione',
+  },
+  en: {
+    h: 'Around this event', loc: 'en-GB',
+    tour: (a, n, l) => `${a} has ${n > 1 ? `${n} other upcoming dates` : 'one other upcoming date'}: ${l}.`,
+    venue: (v, l, more) => `Also on at ${v}: ${l}${more ? ` and ${more} more event${more > 1 ? 's' : ''}` : ''}.`,
+    day: (c, l) => `The same day in ${c}: ${l}.`,
+    cat: (n, cat, c, link) => `${n > 1 ? `${n} other events` : 'One other event'} in “${cat}” ${n > 1 ? 'are' : 'is'} coming up in ${c}: ${link}.`,
+    seeSel: 'see the selection',
+  },
+};
+// lang : fr, it ou en ; o.url / city / cat / venue fournis par la langue de la page.
+function aroundHtml(e, lang, L) {
+  const a = aroundOf(e);
+  if (!a) return '';
+  const T = AROUND_T[lang];
+  const sd = (o) => DTF(T.loc, { day: 'numeric', month: 'long', ...(o.startDate.getFullYear() !== NOW.getFullYear() && { year: 'numeric' }), timeZone: o.allDay ? 'UTC' : o.timezone || 'UTC' }).format(o.startDate);
+  const ev = (o, extra) => `<a href="${L.url(o)}">${esc(o.title)}</a> (${esc(extra)})`;
+  const out = [];
+  for (const t of a.tour) {
+    const items = t.list.slice(0, 5).map((o) => `<a href="${L.url(o)}">${esc(L.city(o))}</a> (${esc(sd(o))}, ${esc(o.venue)})`);
+    out.push(`<p>${T.tour(lang === 'fr' ? `<a href="${artistUrl(t.name)}">${esc(t.name)}</a>` : `<strong>${esc(t.name)}</strong>`, t.list.length, items.join(', ') + (t.list.length > 5 ? '…' : ''))}</p>`);
+  }
+  if (a.atVenue.length) {
+    const vn = lang === 'fr' && a.v ? `<a href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue);
+    out.push(`<p>${T.venue(vn, a.atVenue.slice(0, 3).map((o) => ev(o, sd(o))).join(', '), a.atVenue.length - Math.min(3, a.atVenue.length))}</p>`);
+  }
+  if (a.sameDay.length) out.push(`<p>${T.day(esc(L.city(e)), a.sameDay.map((o) => ev(o, o.venue)).join(', '))}</p>`);
+  const catHref = L.catHref && L.catHref(e);
+  if (a.inCat > 0 && catHref) out.push(`<p>${T.cat(a.inCat, esc(L.cat(e)), esc(L.city(e)), `<a href="${catHref}">${T.seeSel}</a>`)}</p>`);
+  return out.length ? `<h2>${T.h}</h2>\n  ${out.join('\n  ')}` : '';
+}
+
 // Pages événement
 for (const e of events) {
   if (e.past && NOW - e.until > KEEP_PAST_MS) continue;
@@ -1710,6 +1818,14 @@ for (const e of events) {
     .filter(Boolean).join('\r\n');
   fs.mkdirSync(path.join(DIST, e.url), { recursive: true });
   fs.writeFileSync(path.join(DIST, e.url, 'agenda.ics'), ics + '\r\n');
+  const evFaq = e.demo || e.past ? [] : [
+    [`Quand a lieu ${e.title} ?`, `${e.title} ${whenSentence(e)}${e.allDay || multiDay(e) ? '' : ' (heure locale)'}${e.schedule ? `, en ${e.schedule.length} représentations` : ''}.`],
+    [`Où se déroule ${e.title} ?`, `À ${e.venue}, ${e.address}${e.address.includes(e.city) ? '' : ` (${e.city})`}.${v && v.info && v.info.transit ? ` Accès : ${lower(v.info.transit)}` : ''}`],
+    ...(e.price === 0 ? [[`L'entrée est-elle gratuite ?`, 'Oui, l\'entrée est gratuite (dans la limite des places disponibles).']]
+      : e.priceText || e.price > 0 ? [[`Combien coûtent les billets pour ${e.title} ?`, `${(e.priceText || `À partir de ${priceOf(e)}`).replace(/\.$/, '')}, selon la catégorie de place. Les prix peuvent évoluer jusqu'au jour J.`]] : []),
+    ...(fnacUrl(e) ? [[`Où acheter les billets ?`, `Sur ${partnerName(e)}, billetterie officielle, via le bouton « Acheter les billets » de cette page (lien partenaire, sans surcoût).`]]
+      : e.ticketUrl ? [[`Où acheter les billets ?`, `Sur la billetterie officielle de l'événement (${e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, '')}), accessible depuis cette page.`]] : []),
+  ];
   const shareText = encodeURIComponent(`${e.title} — ${abs(e.url)}`);
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
   write(e.url, layout({
@@ -1718,7 +1834,7 @@ for (const e of events) {
     pathname: e.url,
     noindex: !!e.demo || e.past || e.stale,
     breadcrumbs: [{ name: e.city, url: `/ville/${e.citySlug}/` }, ...(hasCityCat(e) ? [{ name: c.name, url: `/ville/${e.citySlug}/${c.slug}/` }] : []), { name: e.title, url: e.url }],
-    jsonLd: e.demo ? [] : [eventLd(e)],
+    jsonLd: e.demo ? [] : [eventLd(e), ...(evFaq.length ? [faqLd(evFaq)] : [])],
     image: e.image,
     body: `<article class="event">
   <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -1752,6 +1868,7 @@ for (const e of events) {
   <p>${esc(e.title)} ${esc(whenSentence(e))}${e.allDay || multiDay(e) ? '' : ' (heure locale)'} à <a href="/ville/${e.citySlug}/">${esc(e.city)}</a> (${esc(e.country)}). Lieu&nbsp;: ${esc(e.venue)}, ${esc(e.address)}. ${price === 'Gratuit' ? 'L\'entrée est gratuite.' : e.priceText ? `Tarif : ${esc(e.priceText.replace(/\.$/, ''))}.` : price ? `Les places sont proposées à partir de ${esc(price)}.` : 'Les tarifs sont communiqués par l\'organisateur sur la billetterie officielle.'}${e.organizer ? ` Organisation : ${esc(e.organizer)}.` : ''}</p>
   ${e.schedule ? `<h2>Dates et horaires</h2>
   ${tipsHtml(e.schedule)}` : ''}
+  ${aroundHtml(e, 'fr', { url: (o) => o.url, city: (o) => o.city, cat: (o) => catBySlug[o.category].name, catHref: (o) => (hasCityCat(o) ? cityCatHref(o) : null) })}
   <h2>Fiche détaillée</h2>
   <table class="sheet"><tbody>${sheet.map(([k, val]) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`).join('')}</tbody></table>
   ${v && v.info ? `<h2>Le lieu&nbsp;: ${esc(e.venue)}</h2>
@@ -1761,6 +1878,8 @@ for (const e of events) {
   ${e.transport ? `<h2>Accès</h2>
   ${tipsHtml(e.transport)}
   <p><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Itinéraire vers ${esc(e.venue)}</a></p>` : ''}
+  ${evFaq.length ? `<h2>Questions fréquentes</h2>
+  ${faqHtml(evFaq)}` : ''}
   ${ec ? `<h2>Infos pratiques</h2>
   ${tipsHtml(ec.tips)}
   ${eg ? `<p><strong>Se déplacer à ${esc(e.city)}&nbsp;:</strong> ${esc(lower(eg.transport))}</p>` : ''}
@@ -2229,6 +2348,7 @@ ${homeBig.length ? `<section class="rub">
   ${gridL(homeBig, lang)}
 </section>` : ''}
 
+${bookingModule(null, lang)}
 <section class="prose"><h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>${frBack('/')}</section>
 <section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
       }));
@@ -2260,6 +2380,7 @@ ${frBack('/ce-week-end/')}`,
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
 ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLink(name))}</a></p>` : ''}
 <section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
+${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang)}
 <section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(list, lang), lang)))}</p>${frBack(`/ville/${ci.slug}/`)}</section>
 <section><h2>${T.faqH}</h2>${faqHtmlL(faq)}</section>
 <section><h2>${T.otherCities}</h2>${cityChips}</section>`,
@@ -2326,10 +2447,19 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
       const perf = performersOf(e);
       const quoted = /[«"“]/.test(e.title) ? e.title : `«${e.title}»`;
       const intro = `${U.catOne[e.category]} a ${ital(e)} (${countryIt(e.country)}): ${quoted}, ${longIt(e)}, presso ${venueIt(e.venue)}. ${priceSentence(e)}`;
-      const frText = [e.description, ...(d.about ? [].concat(d.about) : []), ...(e.body || [])].filter(Boolean);
+      const partnerFeed = e.source === 'fnac' || e.source === 'ticketone';
+      const frText = partnerFeed ? [] : [e.description, ...(d.about ? [].concat(d.about) : []), ...(e.body || [])].filter(Boolean);
       const inCity = itEvents.filter((o) => o !== e && o.citySlug === e.citySlug).slice(0, 4);
       const sameCat = itEvents.filter((o) => o !== e && o.category === e.category && !inCity.includes(o)).slice(0, 4);
       const ci = intlCities.find((x) => x.slug === e.citySlug);
+      const evFaq = [
+        [`Quando si svolge ${quoted}?`, `${capF(longIt(e))}${e.schedule ? `, con ${e.schedule.length} repliche` : ''}.`],
+        [`Dove si svolge ${quoted}?`, `Presso ${venueIt(e.venue)}, ${e.address}${e.address.includes(e.city) ? '' : ` (${ital(e)})`}.`],
+        ...(e.price === 0 ? [['L\'ingresso è gratuito?', 'Sì, l\'ingresso è gratuito (fino a esaurimento posti).']]
+          : e.price > 0 ? [[`Quanto costano i biglietti per ${quoted}?`, `${capF(priceL(e, 'it'))}, a seconda del settore. I prezzi possono cambiare fino al giorno dell'evento.`]] : []),
+        ...(fnacUrl(e) ? [['Dove comprare i biglietti?', `Su ${partnerName(e)}, biglietteria ufficiale, con il pulsante «Acquista i biglietti» di questa pagina (link partner, senza costi aggiuntivi).`]]
+          : e.ticketUrl ? [['Dove comprare i biglietti?', `Sulla biglietteria ufficiale dell'evento (${e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, '')}), raggiungibile da questa pagina.`]] : []),
+      ];
       const facts = [
         ['Categoria', `<a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a>`],
         ...(perf.length ? [[perf.length > 1 ? 'Artisti' : 'Artista', esc(perf.join(', '))]] : []),
@@ -2349,7 +2479,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
         })(pageTitle(`${e.title} – ${ital(e)}, ${multiDay(e) ? 'fino al ' : ''}${fIt(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Biglietti, orari e indirizzo su ${config.name}.`.slice(0, 300),
         image: e.image,
-        jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }])],
+        jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)],
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
   <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -2364,8 +2494,12 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}
   ${frText.length && !e.textIt ? `<details open><summary>${e.textIt ? 'Dettagli in francese' : 'Presentazione dell\'organizzatore (in francese)'}</summary><div lang="fr">${frText.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
+  ${aroundHtml(e, 'it', { url: (o) => U.eventUrl(o.slug), city: ital, cat: (o) => U.cats[o.category], catHref: (o) => (itCityCatSet.has(`${o.citySlug}/${o.category}`) ? U.cityCatUrl(o.citySlug, o.category) : null) })}
+  <h2>Domande frequenti</h2>
+  ${faqHtml(evFaq)}
   <p class="muted">Orari, prezzi e condizioni possono cambiare: verificali sempre sul sito ufficiale prima di muoverti. <a href="${e.url}" hreflang="fr" lang="fr">Version française</a></p>
   </section>
+  ${hotelBlock(e, null, 'it')}
 </article>
 ${inCity.length ? `<section><h2>Altri eventi a ${esc(ital(e))}</h2>${gridL(inCity, lang)}${ci ? `<p><a href="${U.cityUrl(ci.slug)}">Tutti gli eventi a ${esc(ital(e))} →</a></p>` : ''}</section>` : ''}
 ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gridL(sameCat, lang)}<p><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}: tutto il programma →</a></p></section>` : ''}`,
@@ -2494,10 +2628,19 @@ ${gridL(itFree.slice(0, 60), lang)}`,
       const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
       const perf = performersOf(e);
       const intro = `${U.catOne[e.category]} in ${cityEn(e)} (${countryEn(e.country)}): “${e.title}”, ${longEn(e)}, at ${venueEn(e.venue)}. ${priceSentence(e)}`;
-      const frText = [e.description, ...(d.about ? [].concat(d.about) : []), ...(e.body || [])].filter(Boolean);
+      const partnerFeed = e.source === 'fnac' || e.source === 'ticketone';
+      const frText = partnerFeed ? [] : [e.description, ...(d.about ? [].concat(d.about) : []), ...(e.body || [])].filter(Boolean);
       const inCity = itEvents.filter((o) => o !== e && o.citySlug === e.citySlug).slice(0, 4);
       const sameCat = itEvents.filter((o) => o !== e && o.category === e.category && !inCity.includes(o)).slice(0, 4);
       const ci = intlCities.find((x) => x.slug === e.citySlug);
+      const evFaq = [
+        [`When is ${e.title}?`, `${capF(longEn(e))}${e.schedule ? `, with ${e.schedule.length} performances` : ''}.`],
+        [`Where is ${e.title}?`, `At ${venueEn(e.venue)}, ${e.address}${e.address.includes(e.city) ? '' : ` (${cityEn(e)})`}.`],
+        ...(e.price === 0 ? [['Is admission free?', 'Yes, admission is free (while places last).']]
+          : e.price > 0 ? [[`How much are tickets for ${e.title}?`, `${capF(priceL(e, 'en'))}, depending on the seating category. Prices may change up to the day of the event.`]] : []),
+        ...(fnacUrl(e) ? [['Where can I buy tickets?', `On ${partnerName(e)}, the official box office, with the “Buy tickets” button on this page (partner link, no extra cost).`]]
+          : e.ticketUrl ? [['Where can I buy tickets?', `On the event's official box office (${e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, '')}), linked from this page.`]] : []),
+      ];
       const facts = [
         ['Category', `<a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a>`],
         ...(perf.length ? [[perf.length > 1 ? 'Artists' : 'Artist', esc(perf.join(', '))]] : []),
@@ -2517,7 +2660,7 @@ ${gridL(itFree.slice(0, 60), lang)}`,
         })(pageTitle(`${e.title} – ${cityEn(e)}, ${multiDay(e) ? 'until ' : ''}${fEn(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Tickets, times and address on ${config.name}.`.slice(0, 300),
         image: e.image,
-        jsonLd: [ld, enCrumbLd([...cityCrumb(e), { name: e.title, url }])],
+        jsonLd: [ld, enCrumbLd([...cityCrumb(e), { name: e.title, url }]), faqLd(evFaq)],
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
   <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
@@ -2531,8 +2674,12 @@ ${gridL(itFree.slice(0, 60), lang)}`,
   <section class="prose">
   ${e.schedule ? `<h2>Dates and times</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleEn(t))}</li>`).join('')}</ul>` : ''}
   ${frText.length ? `<details open><summary>Organiser's description (in French)</summary><div lang="fr">${frText.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
+  ${aroundHtml(e, 'en', { url: (o) => U.eventUrl(o.slug), city: cityEn, cat: (o) => U.cats[o.category], catHref: (o) => (itCityCatSet.has(`${o.citySlug}/${o.category}`) ? U.cityCatUrl(o.citySlug, o.category) : null) })}
+  <h2>Frequently asked questions</h2>
+  ${faqHtml(evFaq)}
   <p class="muted">Times, prices and conditions may change: always check the official website before you go. <a href="${e.url}" hreflang="fr" lang="fr">Version française</a></p>
   </section>
+  ${hotelBlock(e, null, 'en')}
 </article>
 ${inCity.length ? `<section><h2>More events in ${esc(cityEn(e))}</h2>${gridL(inCity, lang)}${ci ? `<p><a href="${U.cityUrl(ci.slug)}">All events in ${esc(cityEn(e))} →</a></p>` : ''}</section>` : ''}
 ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: more dates</h2>${gridL(sameCat, lang)}<p><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}: full programme →</a></p></section>` : ''}`,

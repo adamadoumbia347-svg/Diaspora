@@ -247,7 +247,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       if (f.getAttribute('data-pane') === 'vols') {
         url += v('from') + ddmm(v('dep')) + v('to') + (v('ret') ? ddmm(v('ret')) : '') + '1';
       } else {
-        url += '?' + new URLSearchParams({ ville: v('ville'), arrivee: v('arrivee'), depart: v('depart'), adultes: '2', lang: 'fr' });
+        url += '?' + new URLSearchParams({ ville: v('ville'), arrivee: v('arrivee'), depart: v('depart'), adultes: '2', lang: f.getAttribute('data-lang') || 'fr' });
       }
       window.open(url, '_blank', 'noopener');
     });
@@ -298,7 +298,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
         hits = find(input.value);
         on = 0;
         list.innerHTML = hits.map(function (a, i) {
-          return '<li role="option" data-i="' + i + '"' + (i ? '' : ' class="on"') + '><strong>' + esc(a.city) + ' <span>' + a.code + '</span></strong><small>' + esc(a.all ? 'Tous les aéroports' : a.name) + ' · ' + a.cc + '</small></li>';
+          return '<li role="option" data-i="' + i + '"' + (i ? '' : ' class="on"') + '><strong>' + esc(a.city) + ' <span>' + a.code + '</span></strong><small>' + esc(a.all ? ({ it: 'Tutti gli aeroporti', en: 'All airports' }[(document.documentElement.lang || '').slice(0, 2)] || 'Tous les aéroports') : a.name) + ' · ' + a.cc + '</small></li>';
         }).join('');
         list.hidden = !hits.length;
         input.setAttribute('aria-expanded', hits.length ? 'true' : 'false');
@@ -473,6 +473,13 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   var ac = window.AllonsyAc;
   if (!ac) return;
   var FROM = 'allonsy.from';
+  var LG = (document.documentElement.lang || 'fr').slice(0, 2);
+  var TX = {
+    fr: { noGeo: 'La localisation n\'est pas disponible sur ce navigateur : tapez votre ville.', searching: '📍 Recherche de votre position…', noAir: 'Aucun aéroport trouvé près de vous : tapez votre ville.', near: function (c, k) { return '📍 Départ le plus proche de vous : ' + c + ' (' + k + '). Modifiable.'; }, denied: 'Localisation refusée : tapez votre ville de départ.', lost: 'Position introuvable : tapez votre ville de départ.', guess: function (c, k) { return '📍 Départ proposé près de chez vous : ' + c + ' (' + k + '). Pas le bon ? Tapez votre ville ou touchez 📍.'; }, me: 'Me localiser', title: '✈️ Chercher un vol', close: 'Fermer', from: 'Départ', fromPh: 'Votre ville ou aéroport', swap: 'Inverser départ et arrivée', to: 'Arrivée', toPh: 'Ville ou aéroport d\'arrivée', go: 'Aller', ret: 'Retour', oneway: 'Aller simple', pax: 'Voyageurs', see: 'Voir les vols et les prix', note: 'Prix en direct sur Escale, notre comparateur partenaire. L\'aéroport proposé est déduit de votre connexion (ou de votre position si vous touchez 📍), uniquement pour ce choix : rien n\'est enregistré.', pickFrom: 'Choisissez une ville de départ dans la liste.', pickTo: 'Choisissez une ville d\'arrivée dans la liste.', same: 'Le départ et l\'arrivée sont identiques.', forW: function (w, c) { return 'Pour « ' + w + ' » · ' + c; }, toW: function (c) { return 'Vers ' + c; }, last: '📍 Votre dernier départ. Touchez 📍 pour vous localiser.', finding: '📍 Recherche de l\'aéroport le plus proche…', type: 'Tapez votre ville de départ, ou touchez 📍 pour vous localiser.' },
+    it: { noGeo: 'La localizzazione non è disponibile su questo browser: digita la tua città.', searching: '📍 Ricerca della tua posizione…', noAir: 'Nessun aeroporto trovato vicino a te: digita la tua città.', near: function (c, k) { return '📍 Partenza più vicina a te: ' + c + ' (' + k + '). Modificabile.'; }, denied: 'Localizzazione rifiutata: digita la città di partenza.', lost: 'Posizione non trovata: digita la città di partenza.', guess: function (c, k) { return '📍 Partenza proposta vicino a te: ' + c + ' (' + k + '). Non è giusta? Digita la tua città o tocca 📍.'; }, me: 'Localizzami', title: '✈️ Cerca un volo', close: 'Chiudi', from: 'Partenza', fromPh: 'La tua città o aeroporto', swap: 'Inverti partenza e arrivo', to: 'Arrivo', toPh: 'Città o aeroporto di arrivo', go: 'Andata', ret: 'Ritorno', oneway: 'Solo andata', pax: 'Passeggeri', see: 'Vedi voli e prezzi', note: 'Prezzi in tempo reale su Escale, il nostro comparatore partner. L\'aeroporto proposto è dedotto dalla tua connessione (o dalla tua posizione se tocchi 📍), solo per questa scelta: nulla viene salvato.', pickFrom: 'Scegli una città di partenza dalla lista.', pickTo: 'Scegli una città di arrivo dalla lista.', same: 'Partenza e arrivo coincidono.', forW: function (w, c) { return 'Per «' + w + '» · ' + c; }, toW: function (c) { return 'Verso ' + c; }, last: '📍 La tua ultima partenza. Tocca 📍 per localizzarti.', finding: '📍 Ricerca dell\'aeroporto più vicino…', type: 'Digita la città di partenza, o tocca 📍 per localizzarti.' },
+    en: { noGeo: 'Location is not available in this browser: type your city.', searching: '📍 Finding your location…', noAir: 'No airport found near you: type your city.', near: function (c, k) { return '📍 Nearest departure: ' + c + ' (' + k + '). You can change it.'; }, denied: 'Location refused: type your departure city.', lost: 'Location not found: type your departure city.', guess: function (c, k) { return '📍 Suggested departure near you: ' + c + ' (' + k + '). Not right? Type your city or tap 📍.'; }, me: 'Locate me', title: '✈️ Search flights', close: 'Close', from: 'From', fromPh: 'Your city or airport', swap: 'Swap departure and arrival', to: 'To', toPh: 'Arrival city or airport', go: 'Depart', ret: 'Return', oneway: 'One way', pax: 'Travellers', see: 'See flights and prices', note: 'Live prices on Escale, our partner comparison site. The suggested airport is based on your connection (or your location if you tap 📍), only for this choice: nothing is stored.', pickFrom: 'Choose a departure city from the list.', pickTo: 'Choose an arrival city from the list.', same: 'Departure and arrival are the same.', forW: function (w, c) { return 'For “' + w + '” · ' + c; }, toW: function (c) { return 'To ' + c; }, last: '📍 Your last departure. Tap 📍 to locate yourself.', finding: '📍 Finding the nearest airport…', type: 'Type your departure city, or tap 📍 to locate yourself.' }
+  };
+  var X = TX[LG] || TX.fr;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var saved = function () { try { return JSON.parse(localStorage.getItem(FROM)) || null; } catch (e) { return null; } };
   var save = function (code, text) { try { localStorage.setItem(FROM, JSON.stringify({ code: code, text: text })); } catch (e) {} };
@@ -501,16 +508,16 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   }
   // Bouton « Me localiser » sur un champ Départ.
   function locate(label, status, auto) {
-    if (!navigator.geolocation) { if (!auto) say(status, 'La localisation n\'est pas disponible sur ce navigateur : tapez votre ville.'); return; }
-    say(status, '📍 Recherche de votre position…');
+    if (!navigator.geolocation) { if (!auto) say(status, X.noGeo); return; }
+    say(status, X.searching);
     navigator.geolocation.getCurrentPosition(function (pos) {
       nearest(pos.coords.latitude, pos.coords.longitude, function (a) {
-        if (!a) { say(status, 'Aucun aéroport trouvé près de vous : tapez votre ville.'); return; }
+        if (!a) { say(status, X.noAir); return; }
         label.acChoose(a);
-        say(status, '📍 Départ le plus proche de vous : ' + a.city + ' (' + a.code + '). Modifiable.');
+        say(status, X.near(a.city, a.code));
       });
     }, function (err) {
-      say(status, err.code === 1 ? 'Localisation refusée : tapez votre ville de départ.' : 'Position introuvable : tapez votre ville de départ.');
+      say(status, err.code === 1 ? X.denied : X.lost);
       if (auto) label.querySelector('input[type=text]').focus();
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 6 * 36e5 });
   }
@@ -525,7 +532,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
           nearest(g.lat, g.lon, function (a) {
             if (!a) { done && done(false); return; }
             label.acChoose(a);
-            say(status, '📍 Départ proposé près de chez vous : ' + a.city + ' (' + a.code + '). Pas le bon ? Tapez votre ville ou touchez 📍.');
+            say(status, X.guess(a.city, a.code));
             done && done(true);
           });
         });
@@ -540,8 +547,8 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'ac-locate';
-    b.setAttribute('aria-label', 'Me localiser');
-    b.title = 'Me localiser';
+    b.setAttribute('aria-label', X.me);
+    b.title = X.me;
     b.textContent = '📍';
     b.addEventListener('click', function () { locate(label, status, false); });
     label.appendChild(b);
@@ -584,17 +591,17 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   dlg.setAttribute('aria-modal', 'true');
   dlg.setAttribute('aria-labelledby', 'fdlg-t');
   dlg.innerHTML = '<div class="fdlg-box">' +
-    '<div class="fdlg-head"><h2 id="fdlg-t">✈️ Chercher un vol</h2><button type="button" class="fdlg-x" aria-label="Fermer">✕</button></div>' +
+    '<div class="fdlg-head"><h2 id="fdlg-t">' + X.title + '</h2><button type="button" class="fdlg-x" aria-label="' + X.close + '">✕</button></div>' +
     '<p class="fdlg-sub"></p>' +
     '<form class="fdlg-form" novalidate>' +
-    '<label class="ac">Départ<input type="text" name="from-q" placeholder="Votre ville ou aéroport" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="from"><ul class="ac-list" role="listbox" hidden></ul></label>' +
+    '<label class="ac">' + X.from + '<input type="text" name="from-q" placeholder="' + X.fromPh + '" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="from"><ul class="ac-list" role="listbox" hidden></ul></label>' +
     '<p class="ac-status" aria-live="polite" hidden></p>' +
-    '<button type="button" class="fdlg-swap" aria-label="Inverser départ et arrivée">⇅</button>' +
-    '<label class="ac">Arrivée<input type="text" name="to-q" placeholder="Ville ou aéroport d\'arrivée" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="to"><ul class="ac-list" role="listbox" hidden></ul></label>' +
-    '<div class="fdlg-row"><label>Aller<input type="date" name="dep" required></label><label>Retour<input type="date" name="ret"></label></div>' +
-    '<div class="fdlg-row"><label class="fdlg-check"><input type="checkbox" name="oneway"> Aller simple</label><label>Voyageurs<select name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>' +
-    '<button class="btn fdlg-go" type="submit">Voir les vols et les prix</button>' +
-    '<p class="fdlg-note">Prix en direct sur Escale, notre comparateur partenaire. L\'aéroport proposé est déduit de votre connexion (ou de votre position si vous touchez 📍), uniquement pour ce choix : rien n\'est enregistré.</p>' +
+    '<button type="button" class="fdlg-swap" aria-label="' + X.swap + '">⇅</button>' +
+    '<label class="ac">' + X.to + '<input type="text" name="to-q" placeholder="' + X.toPh + '" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false"><input type="hidden" name="to"><ul class="ac-list" role="listbox" hidden></ul></label>' +
+    '<div class="fdlg-row"><label>' + X.go + '<input type="date" name="dep" required></label><label>' + X.ret + '<input type="date" name="ret"></label></div>' +
+    '<div class="fdlg-row"><label class="fdlg-check"><input type="checkbox" name="oneway"> ' + X.oneway + '</label><label>' + X.pax + '<select name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label></div>' +
+    '<button class="btn fdlg-go" type="submit">' + X.see + '</button>' +
+    '<p class="fdlg-note">' + X.note + '</p>' +
     '</form></div>';
   document.body.appendChild(dlg);
   var form = dlg.querySelector('form');
@@ -621,10 +628,10 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var e = form.elements;
-    if (!e.from.value) { e['from-q'].setCustomValidity('Choisissez une ville de départ dans la liste.'); e['from-q'].reportValidity(); return; }
-    if (!e.to.value) { e['to-q'].setCustomValidity('Choisissez une ville d\'arrivée dans la liste.'); e['to-q'].reportValidity(); return; }
+    if (!e.from.value) { e['from-q'].setCustomValidity(X.pickFrom); e['from-q'].reportValidity(); return; }
+    if (!e.to.value) { e['to-q'].setCustomValidity(X.pickTo); e['to-q'].reportValidity(); return; }
     if (!e.dep.value) { e.dep.reportValidity(); return; }
-    if (e.from.value === e.to.value) { e['to-q'].setCustomValidity('Le départ et l\'arrivée sont identiques.'); e['to-q'].reportValidity(); return; }
+    if (e.from.value === e.to.value) { e['to-q'].setCustomValidity(X.same); e['to-q'].reportValidity(); return; }
     save(e.from.value, e['from-q'].value);
     var ret = e.oneway.checked || !e.ret.value ? '' : ddmm(e.ret.value);
     window.open(base + e.from.value + ddmm(e.dep.value) + e.to.value + ret + e.pax.value, '_blank', 'noopener');
@@ -638,7 +645,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       var e = form.elements;
       base = d.base;
       last = t;
-      dlg.querySelector('.fdlg-sub').textContent = d.what ? 'Pour « ' + d.what + ' » · ' + d.toName : 'Vers ' + d.toName;
+      dlg.querySelector('.fdlg-sub').textContent = d.what ? X.forW(d.what, d.toName) : X.toW(d.toName);
       e.dep.min = day(0); e.ret.min = d.dep || day(0);
       e.dep.value = d.dep && d.dep >= day(0) ? d.dep : day(30);
       e.ret.value = d.ret && d.ret > e.dep.value ? d.ret : '';
@@ -651,13 +658,13 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       var s = saved();
       if (s && s.code !== d.to) {
         e['from-q'].value = s.text; e.from.value = s.code;
-        say(status, '📍 Votre dernier départ. Touchez 📍 pour vous localiser.');
+        say(status, X.last);
         setTimeout(function () { form.querySelector('.fdlg-go').focus(); }, 30);
       } else if (!e.from.value) {
-        say(status, '📍 Recherche de l\'aéroport le plus proche…');
+        say(status, X.finding);
         quietLocate(fromL, status, function (ok) {
           if (ok && e.from.value === d.to) { e['from-q'].value = ''; e.from.value = ''; ok = false; }
-          if (!ok) { say(status, 'Tapez votre ville de départ, ou touchez 📍 pour vous localiser.'); e['from-q'].focus(); }
+          if (!ok) { say(status, X.type); e['from-q'].focus(); }
         });
       }
     });

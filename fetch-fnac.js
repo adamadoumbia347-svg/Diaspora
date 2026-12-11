@@ -330,7 +330,6 @@ const VERB = { concerts: 'en concert', spectacles: 'sur scène', sport: '', fest
 
 function toEvent(group) {
   group.sort((a, b) => `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`));
-  const desc0 = (group.find((x) => x.desc) || {}).desc || '';
   const f = group[0];
   const last = group[group.length - 1];
   const days = [...new Set(group.map((s) => s.day))];
@@ -351,12 +350,8 @@ function toEvent(group) {
     : days.length === 1
     ? `le ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}`
     : `${days.length} dates, du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(last.day).replace(/^./, (c) => c.toLowerCase())}`;
-  const desc = desc0.length >= 60 ? desc0 : '';
+  // Le texte de présentation du catalogue n'est pas repris : la fiche est rédigée par build.js à partir des données.
   const lead = `${f.name}${VERB[f.cat] ? ` ${VERB[f.cat]}` : ''} à ${f.city} (${f.venue}) : ${dates}.${min ? ` Billets à partir de ${String(min).replace('.', ',')} € sur ${P.name}.` : ''}`;
-  const paras = desc ? desc.split(/\n{2,}|\n/).map((p) => p.trim()).filter((p) => /\p{L}{3}/u.test(p)) : [];
-  const body = [];
-  let size = 0;
-  for (const p of paras) { if (size + p.length > 1500) break; body.push(p); size += p.length; }
   const performers = [f.artist, f.artist2].filter((a) => a && a.length > 1 && !/^(divers|various|artistes? divers)/i.test(a));
   const address = [f.address.replace(new RegExp(`,?\\s*${f.zip}.*$`), '').trim(), `${f.zip ? `${f.zip} ` : ''}${f.city}`].filter(Boolean).join(', ');
   return {
@@ -375,7 +370,6 @@ function toEvent(group) {
     ...(P.source !== 'fnac' && { partnerName: P.name }),
     organizer: P.name,
     description: cut(lead, 300),
-    body: body.length ? body : [lead],
     ...(days.length > 1 && group.length <= 20 && { schedule: group.map((s) => `${frDay(s.day)}${s.time ? ` à ${s.time.replace(':', 'h')}` : ''}`) }),
     ...(performers.length && { performers }),
     ...(group.every((s) => s.soldOut) && { booking: `Complet sur ${P.name}` }),
