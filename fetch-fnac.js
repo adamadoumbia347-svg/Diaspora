@@ -272,7 +272,9 @@ function rowToShow(r, today, horizon) {
   const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim().replace(/^(L|I|IT)-?(?=\d{4,5}$)/i, '');
   const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
   const rawCity = niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || String(r.tk_event_location_city || '').split('/').pop().trim());
-  const city = (mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity;
+  // TicketOne écrit les accents finaux avec une apostrophe : « Cantu' » → « Cantù », « Forli' » → « Forlì ».
+  const GRAVE = { a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' };
+  const city = ((mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity).replace(/([aeiou])'(?=\s|$)/g, (_, v) => GRAVE[v]);
   if (!venue && vu) {
     let vs = vu[2];
     for (const c of [vu[1], slug(city), slug(rawCity), 'belgium', 'belgique', 'luxembourg', 'suisse', 'geneve', 'lausanne', 'bruxelles', 'paris', 'milano', 'roma', 'bologna', 'torino', 'napoli', 'firenze', 'assago']) {
@@ -292,7 +294,7 @@ function rowToShow(r, today, horizon) {
   if ((end ? end.day : d.day) < today || d.day > horizon) return rej('date hors période');
   if (end && (Date.parse(end.day) - Date.parse(d.day)) / 864e5 > 400) return rej('période trop longue');
   const time = /^\d{2}:\d{2}$/.test(r.custom_7 || '') && r.custom_7 !== '00:00' ? r.custom_7 : d.time;
-  if (!city) return rej('ville absente');
+  if (!city || /^(tourn[ée]e|tour|tournee)$/i.test(city)) return rej('ville absente');
   if (!venue) return rej('salle absente');
   const link = r.aw_deep_link;
   if (!isUrl(link)) return rej('lien absent');
