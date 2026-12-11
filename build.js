@@ -2454,14 +2454,15 @@ if (mapped.length) {
 <h1>La carte des <em>sorties</em></h1>
 <p class="lead">${mapped.length} événements à venir placés sur la carte. Touchez un point pour voir la date, le lieu et ouvrir la fiche.</p>
 <div class="map-tools">
-  <div class="map-cities" role="group" aria-label="Ville">${mapCities.map((c, i) => `<button type="button" class="map-chip${i ? '' : ' on'}" data-city="${c.slug}" aria-pressed="${i ? 'false' : 'true'}">${esc(c.name)} <small>${c.n}</small></button>`).join('')}</div>
+  <label class="map-city"><span>📍 Ville</span><select data-city-select aria-label="Ville">${cityGroups(mapCities.map((c) => ({ ...c, country: (cities.find((x) => x.slug === c.slug) || {}).country || '' }))).map((g) => `<optgroup label="${esc(`${g.flag} ${g.country}`)}">${g.cities.map((c) => `<option value="${c.slug}">${esc(c.name)} (${c.n})</option>`).join('')}</optgroup>`).join('')}</select></label>
   <div class="map-cats" role="group" aria-label="Catégories">${mapCats.map((c) => `<button type="button" class="map-chip on" data-cat="${c.slug}" aria-pressed="true">${c.emoji} ${esc(c.name)}</button>`).join('')}<button type="button" class="map-chip" data-free aria-pressed="false">Gratuit seulement</button></div>
 </div>
 <div id="map" class="map" data-cities='${esc(JSON.stringify(Object.fromEntries(mapCities.map((c) => [c.slug, 1]))))}'><noscript><p>La carte a besoin de JavaScript. <a href="/agenda/">Voir l'agenda</a>.</p></noscript></div>
 <p class="muted map-note">Fonds de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>. Positions fournies par les organisateurs et les portails de données ouvertes.</p>
-<section class="prose">
+<section>
   <h2>Les sorties par ville</h2>
-  ${mapCities.map((c) => `<p><a href="/ville/${c.slug}/">Tout l'agenda de ${esc(c.name)}</a> — ${c.n} événements à venir sur la carte.${freeCities.some((f) => f.slug === c.slug) ? ` <a href="/ville/${c.slug}/gratuit/">Sorties gratuites à ${esc(c.name)}</a>.` : ''}</p>`).join('\n  ')}
+  <div class="cgroups">${cityGroups(mapCities.map((c) => ({ ...c, country: (cities.find((x) => x.slug === c.slug) || {}).country || '' }))).map((g) => `<details class="cgroup" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(g.country)} <small>${plural(g.cities.length, 'ville')} · ${plural(g.n, 'sortie')}</small></summary>
+  ${chips(g.cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
 </section>
 <script src="/assets/vendor/leaflet/leaflet.js" defer></script>
 <script src="/assets/map.js" defer></script>`,

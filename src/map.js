@@ -12,8 +12,9 @@
   var layer = L.layerGroup().addTo(map);
   var cities = JSON.parse(el.getAttribute('data-cities') || '{}');
   var params = new URLSearchParams(location.search);
-  var first = document.querySelector('[data-city]');
-  var city = cities[params.get('ville')] ? params.get('ville') : first && first.getAttribute('data-city');
+  var sel = document.querySelector('[data-city-select]');
+  var fromUrl = cities[params.get('ville')] ? params.get('ville') : null;
+  var city = fromUrl || (sel && sel.value);
   var cats = {};
   document.querySelectorAll('[data-cat]').forEach(function (b) { cats[b.getAttribute('data-cat')] = true; });
   var freeOnly = false;
@@ -33,20 +34,40 @@
     });
     if (fit && pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
   }
-  document.querySelectorAll('[data-city]').forEach(function (b) {
-    press(b, b.getAttribute('data-city') === city);
-    b.addEventListener('click', function () {
-      city = b.getAttribute('data-city');
-      document.querySelectorAll('[data-city]').forEach(function (x) { press(x, x === b); });
-      history.replaceState(null, '', '?ville=' + city);
-      draw(true);
-    });
-  });
+  function pick(c, save) {
+    city = c;
+    if (sel) sel.value = c;
+    if (save) history.replaceState(null, '', '?ville=' + c);
+    draw(true);
+  }
+  if (sel) {
+    sel.value = city;
+    sel.addEventListener('change', function () { pick(sel.value, true); });
+  }
   document.querySelectorAll('[data-cat]').forEach(function (b) {
     b.addEventListener('click', function () { var k = b.getAttribute('data-cat'); cats[k] = !cats[k]; press(b, cats[k]); draw(false); });
   });
   var fb = document.querySelector('[data-free]');
   if (fb) fb.addEventListener('click', function () { freeOnly = !freeOnly; press(fb, freeOnly); draw(false); });
   map.setView([48.8566, 2.3522], 12);
-  fetch('/assets/map.json').then(function (r) { return r.json(); }).then(function (d) { data = d; draw(true); });
+  fetch('/assets/map.json').then(function (r) { return r.json(); }).then(function (d) {
+    data = d;
+    draw(true);
+    if (fromUrl) return;
+    // Sans ville demandée : la ville couverte la plus proche du visiteur (position approximative).
+    fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (g) {
+      if (!g.lat) return;
+      var mid = {};
+      data.forEach(function (e) { var m = mid[e.c] || (mid[e.c] = { a: 0, o: 0, n: 0 }); m.a += e.a; m.o += e.o; m.n++; });
+      var best = null, dist = 150;
+      Object.keys(mid).forEach(function (c) {
+        if (!cities[c]) return;
+        var m = mid[c], la = m.a / m.n, lo = m.o / m.n, r = Math.PI / 180;
+        var x = Math.sin((la - g.lat) * r / 2), y = Math.sin((lo - g.lon) * r / 2);
+        var k = 12742 * Math.asin(Math.sqrt(x * x + Math.cos(g.lat * r) * Math.cos(la * r) * y * y));
+        if (k < dist) { dist = k; best = c; }
+      });
+      if (best && best !== city) pick(best, false);
+    }).catch(function () {});
+  });
 })();

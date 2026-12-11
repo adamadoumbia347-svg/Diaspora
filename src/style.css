@@ -692,3 +692,10 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .langbar-go{font-weight:700;color:var(--brand-d,#4b2fd9);text-decoration:none}
 .langbar-x{background:none;border:0;color:var(--muted,#667);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .langbar-hx{margin:0 0 18px;color:var(--ink,#111)}
+
+/* Carte : ville en menu déroulant, catégories sur une ligne qui défile */
+.map-city{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:700}
+.map-city select{flex:1;max-width:360px;font:inherit;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.map-cats{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.map-cats::-webkit-scrollbar{display:none}
+.map-cats .map-chip{flex:0 0 auto}
