@@ -812,7 +812,13 @@ write('/', layout({
 <div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
 
 <section class="rub">
-  ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
+  ${rubric('01', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
+  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  ${chips(homeCities.slice(9).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}
+</section>
+
+<section class="rub">
+  ${rubric('02', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
     <div class="rail-track">${homePicks.map((e) => card(e)).join('\n')}</div>
@@ -821,7 +827,7 @@ write('/', layout({
 </section>
 
 <section class="rub">
-  ${rubric('02', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`)}
+  ${rubric('03', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`)}
   <div class="duo">
   ${dayPick ? `<a class="today" href="${dayPick.url}">
     <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="${esc(dayPick.title)}" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
@@ -844,18 +850,13 @@ write('/', layout({
 </section>
 
 <section class="rub">
-  ${rubric('03', 'Par envie', `${config.categories.length} univers, <em>une sortie pour chacun</em>`)}
+  ${rubric('04', 'Par envie', `${config.categories.length} univers, <em>une sortie pour chacun</em>`)}
   <div class="bento">${config.categories.map((c, i) => {
     const n = upcoming.filter((e) => e.category === c.slug).length;
     return `<a class="tile cat-${c.slug}" href="/${c.slug}/"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(c.name)}</strong><small>${plural(n, 'événement')}</small><span class="tile-go" aria-hidden="true">→</span></a>`;
   }).join('')}</div>
 </section>
 
-<section class="rub">
-  ${rubric('04', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
-  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  ${chips(homeCities.slice(9).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}
-</section>
 
 ${homeBig.length ? `<section class="rub">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
@@ -929,9 +930,12 @@ for (const ci of cities) {
 <p class="lead">${list.length
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
-${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
-${datesNav(ci)}
 ${grid(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`)}
+<section>
+  <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
+  ${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
+  ${datesNav(ci)}
+</section>
 ${cg ? `<section class="prose">
   <h2>Sortir à ${esc(ci.name)}</h2>
   <p>${esc(cg.guide)}</p>
