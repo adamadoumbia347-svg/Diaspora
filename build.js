@@ -509,8 +509,11 @@ const fitTitle = (t) => {
   return clipText(out, 65);
 };
 // Titre d'une fiche : « Titre — Ville, date | Allonsy », raccourci par étapes pour rester sous 65 caractères.
+// Titre sans « à Ville » final : la ville est remise à part, pour qu'un titre raccourci la garde toujours.
+const coreTitle = (e) => e.title.replace(new RegExp(`\\s+(?:à|a|in|—|–|-)\\s+${e.city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '');
 const eventTitle = (e) => {
   const place = e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : e.city;
+  const core = coreTitle(e);
   if (e.tbc) {
     const y = e.tourEnd.slice(0, 4);
     return [`${e.title}${place ? ` — ${place}` : ''} : billets, tournée ${y}`, `${e.title}${place ? ` — ${place}` : ''} : billets`, `${clipText(e.title, 64 - (place ? place.length + 3 : 0))}${place ? ` — ${place}` : ''}`].find((t) => t.length <= 65) || e.title;
@@ -528,8 +531,11 @@ const eventTitle = (e) => {
   const tries = [
     ...(intent ? [pageTitle(`${base}${intent}`), `${base}${intent}`] : []),
     pageTitle(base),
+    `${e.title} — ${place ? `${place}, ` : ''}${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')}`,
     place ? `${e.title} — ${place}` : '',
-    `${clipText(e.title, 64 - (place ? place.length + 3 : 0))}${place ? ` — ${place}` : ''}`,
+    // Raccourci : toujours la ville et le jour, pour que deux fiches ne partagent jamais le même titre.
+    ((tail) => `${clipText(core, Math.max(24, 65 - tail.length))}${tail}`)(` — ${e.city}, ${fmtDate(e, { day: 'numeric', month: 'short' }).replace('.', '')}`),
+    `${clipText(core, 64 - e.city.length - 3)} — ${e.city}`,
   ].filter(Boolean);
   return tries.find((t) => t.length <= 65) || tries[tries.length - 1];
 };
@@ -1043,19 +1049,25 @@ ${bookingModule()}
 }));
 
 // Pages catégorie
+const CAT_CAP = 60;
 for (const c of config.categories) {
   const list = upcoming.filter((e) => e.category === c.slug);
   const inCities = cities.filter((ci) => list.some((e) => e.citySlug === ci.slug));
   const cc = content.categories[c.slug];
+  // Page légère (Core Web Vitals) : les prochaines dates seulement ; le reste par ville et par mois.
+  const shown = list.filter((e) => !e.tbc).slice(0, CAT_CAP);
+  const topCities = inCities.map((ci) => [ci, list.filter((e) => e.citySlug === ci.slug).length]).sort((a, b) => b[1] - a[1]);
   write(`/${c.slug}/`, layout({
-    title: `${c.name} : agenda et prochaines dates | ${config.name}`,
+    title: [`${c.name} : agenda ${months[0].label}, prochaines dates et billets`, `${c.name} : agenda ${months[0].label} et billets`, `${c.name} : agenda et prochaines dates`].map(pageTitle).find((t) => t.length <= 65) || `${c.name} : agenda`,
     description: `${c.intro} Dates, lieux et prix des prochains événements sur ${config.name}.`,
     pathname: `/${c.slug}/`,
     breadcrumbs: [{ name: c.name, url: `/${c.slug}/` }],
-    jsonLd: [...(list.length ? [itemList(list)] : []), ...(cc ? [faqLd(cc.faq)] : [])],
+    jsonLd: [...(shown.length ? [itemList(shown)] : []), ...(cc ? [faqLd(cc.faq)] : [])],
     body: `<h1>${c.emoji} ${esc(c.name)}</h1>
-<p class="lead">${esc(c.intro)}${list.length ? ` ${plural(list.length, 'événement')} à venir dans ${plural(inCities.length, 'ville')}.` : ''}</p>
-${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
+<p class="lead">${esc(c.intro)}${list.length ? ` ${plural(list.length, 'événement')} à venir dans ${plural(inCities.length, 'ville')}${topCities.length > 1 ? `, surtout à ${esc(joinFr(topCities.slice(0, 3).map(([ci, n]) => `${ci.name} (${n})`)))}` : ''}.` : ''}</p>
+${list.length ? `<h2>Les prochaines dates</h2>` : ''}
+${grid(shown.length ? shown : list.slice(0, CAT_CAP), `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
+${list.length > shown.length ? `<p class="muted">Et ${plural(list.length - shown.length, 'autre date')}&nbsp;: choisissez une ville ou un mois ci-dessous pour tout voir.</p>` : ''}
 ${inCities.length || TONIGHT_CATS.includes(c.slug) ? `<section>
   <h2>${esc(c.name)} par ville</h2>
   ${inCities.length || TONIGHT_CATS.includes(c.slug) ? chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(null, c.slug) ? [{ url: tonightCatUrl(null, c.slug), label: `🌙 ${esc(c.name)} ce soir` }] : []), ...inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))]) : ''}
@@ -1307,16 +1319,18 @@ function datePage({ pathname, title, description, h1, lead, crumbs, starting, on
   const free = all.filter((e) => e.price === 0).length;
   const catsIn = config.categories.filter((c) => all.some((e) => e.category === c.slug));
   const shownOngoing = ongoing.slice(0, cap);
+  // Au plus 120 événements qui commencent : au-delà, la page devient trop lourde (Core Web Vitals).
+  const shownStarting = starting.slice(0, 120);
   write(pathname, layout({
     title, description, pathname,
     noindex: !indexable,
     breadcrumbs: crumbs,
-    jsonLd: all.length ? [itemList(all)] : [],
+    jsonLd: all.length ? [itemList([...shownStarting, ...shownOngoing])] : [],
     body: `<h1>${h1}</h1>
 <p class="lead">${lead}</p>
 ${nav}
 ${before}
-${starting.length ? `<section><h2>${startLabel}</h2>${grid(starting, '')}</section>` : ''}
+${starting.length ? `<section><h2>${startLabel}</h2>${grid(shownStarting, '')}${starting.length > shownStarting.length ? `<p class="muted">Et ${plural(starting.length - shownStarting.length, 'autre événement')}&nbsp;: choisissez une ville ci-dessus pour tout voir.</p>` : ''}</section>` : ''}
 ${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
 ${all.length ? '' : `<p class="empty">${empty}</p>`}
 ${all.length ? `<section class="prose">
@@ -2591,8 +2605,8 @@ ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang
         lang, pathname: url,
         title: e.tbc ? pageTitle(`${e.title} – ${ital(e)}: biglietti, tour ${e.tourEnd.slice(0, 4)}`) : ((full) => {
           if (full.length <= 65) return full;
-          const tail = ` – ${e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : `${ital(e)}, `}${fIt(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
-          return `${clipText(e.title, 65 - tail.length)}${tail}`;
+          const tail = ` – ${ital(e)}, ${fIt(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
+          return `${clipText(coreTitle(e), Math.max(24, 65 - tail.length))}${tail}`;
         })(pageTitle(`${e.title} – ${ital(e)}, ${multiDay(e) ? 'fino al ' : ''}${fIt(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Biglietti, orari e indirizzo su ${config.name}.`.slice(0, 300),
         image: e.image,
@@ -2774,8 +2788,8 @@ ${gridL(itFree.slice(0, 60), lang)}`,
         lang, pathname: url,
         title: e.tbc ? pageTitle(`${e.title} – ${cityEn(e)}: tickets, ${e.tourEnd.slice(0, 4)} tour`) : ((full) => {
           if (full.length <= 65) return full;
-          const tail = ` – ${e.title.toLowerCase().includes(e.city.toLowerCase()) ? '' : `${cityEn(e)}, `}${fEn(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
-          return `${clipText(e.title, 65 - tail.length)}${tail}`;
+          const tail = ` – ${cityEn(e)}, ${fEn(e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`;
+          return `${clipText(coreTitle(e), Math.max(24, 65 - tail.length))}${tail}`;
         })(pageTitle(`${e.title} – ${cityEn(e)}, ${multiDay(e) ? 'until ' : ''}${fEn(e, multiDay(e) ? e.endDate : e.startDate, multiDay(e) ? e.end : e.start, { day: 'numeric', month: 'long', year: 'numeric' })}`)),
         description: `${intro} Tickets, times and address on ${config.name}.`.slice(0, 300),
         image: e.image,
