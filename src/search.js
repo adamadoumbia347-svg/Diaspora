@@ -22,7 +22,12 @@
   var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
   // Version italienne : les fiches existent aussi en italien (/it/evento/…).
   var IT_PAGES = { '/concerts/': '/it/concerti/', '/sport/': '/it/sport/', '/cinema/': '/it/cinema/', '/spectacles/': '/it/spettacoli/', '/festivals/': '/it/festival/', '/expositions/': '/it/mostre/', '/soirees/': '/it/serate/', '/gastronomie/': '/it/gastronomia/', '/conferences/': '/it/conferenze/', '/ce-week-end/': '/it/questo-weekend/', '/gratuit/': '/it/gratis/', '/': '/it/' };
-  var uL = function (u) { return LANG === 'it' ? (IT_PAGES[u] || String(u).replace(/^\/evenement\//, '/it/evento/')) : u; };
+  var EN_PAGES = { '/concerts/': '/en/concerts/', '/sport/': '/en/sport/', '/cinema/': '/en/cinema/', '/spectacles/': '/en/shows/', '/festivals/': '/en/festivals/', '/expositions/': '/en/exhibitions/', '/soirees/': '/en/nightlife/', '/gastronomie/': '/en/food-and-drink/', '/conferences/': '/en/talks/', '/ce-week-end/': '/en/this-weekend/', '/gratuit/': '/en/free/', '/': '/en/' };
+  var uL = function (u) {
+    if (LANG === 'it') return IT_PAGES[u] || String(u).replace(/^\/evenement\//, '/it/evento/');
+    if (LANG === 'en') return EN_PAGES[u] || String(u).replace(/^\/evenement\//, '/en/event/');
+    return u;
+  };
   var L = {
     fr: { when: { today: "Aujourd'hui", tonight: 'Ce soir', tomorrow: 'Demain', weekend: 'Ce week-end', week: '7 prochains jours', month: '30 prochains jours' },
       recent: 'Recherches récentes', ideas: 'Idées de recherche', cities: 'Villes', pages: 'Pages', events: 'Événements', free: 'Gratuit',
