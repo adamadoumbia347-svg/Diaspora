@@ -78,7 +78,7 @@ const viaPartner = (e) => {
   const p = PARTNER_HOSTS.find(([re, key]) => re.test(host) && config[key]);
   if (!p) return e;
   const url = `${config[p[1]].awin}${encodeURIComponent(e.ticketUrl)}`;
-  return { ...e, ticketUrl: url, fnacUrl: url, partnerName: p[2] };
+  return { ...e, ticketUrl: url, officialHost: host.replace(/^www\./, ''), ...(e.price > 0 && { fnacUrl: url, partnerName: p[2] }) };
 };
 const events = [...manualEvents, ...apiEvents].map((e0) => {
   const e = viaPartner(e0);
@@ -153,9 +153,10 @@ const venueOf = (e) => {
 // Fiche importée d'un catalogue : lien d'affiliation direct ; sinon recherche de l'artiste ou du spectacle.
 const TICKET_PARTNERS = [['fnacSpectacles', 'Fnac Spectacles'], ['ticketOne', 'TicketOne']];
 const partnerOf = (e) => {
-  if (e.past || e.stale) return null;
+  // Bouton « Réserver sur Fnac Spectacles / TicketOne » seulement quand un prix est connu.
+  if (e.past || e.stale || !(e.price > 0)) return null;
   if (e.fnacUrl) return { url: e.fnacUrl, name: e.partnerName || 'Fnac Spectacles' };
-  if (e.demo || e.price === 0) return null;
+  if (e.demo) return null;
   for (const [key, name] of TICKET_PARTNERS) {
     const f = config[key];
     if (!f || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) continue;
@@ -1478,8 +1479,8 @@ for (const e of events) {
     ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
     ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
     ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
-    ...(e.fnacUrl ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.partnerName || 'Fnac Spectacles')}</a>`]] : []),
-    ...(e.ticketUrl && !e.fnacUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
+    ...(e.fnacUrl && e.price > 0 ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.partnerName || 'Fnac Spectacles')}</a>`]] : []),
+    ...(e.ticketUrl && !(e.fnacUrl && e.price > 0) ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
   ];
   // Fichier d'agenda (.ics) à télécharger.
   const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -1526,7 +1527,7 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== e.fnacUrl ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1960,7 +1961,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
         ['Luogo', `${esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Vedi sulla mappa</a>`],
         ['Città', `${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}, ${esc(countryIt(e.country))}`],
         ['Prezzo', esc(e.price === 0 ? U.free : e.price > 0 ? priceL(e, 'it') : 'Indicato dalla biglietteria ufficiale')],
-        ...(e.ticketUrl ? [['Sito ufficiale', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
+        ...(e.ticketUrl ? [['Sito ufficiale', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
       ];
       const ld = { ...eventLd(e), url: abs(url), inLanguage: 'it' };
       write(url, layout({
@@ -1980,7 +1981,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su ${esc(partnerName(e))} <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== e.fnacUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su ${esc(partnerName(e))} <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}
