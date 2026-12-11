@@ -320,6 +320,8 @@ function rowToShow(r, today, horizon) {
     genre: clean(r.merchant_product_second_category || r.tk_genre || r.merchant_category || ''),
     soldOut: /^(0|false|no|non|n|out of stock|épuisé)$/i.test(r.in_stock || '') || /^(0|false|no)$/i.test(r.is_for_sale || ''),
     id: r.merchant_product_id || r.aw_product_id,
+    // Rayon « jeune public / famille » du catalogue : repris tel quel pour les pages « en famille ».
+    kids: /jeune public|enfant|famille|kids|bambini|famiglia|ragazzi/i.test(`${r.merchant_category} | ${r.merchant_product_category_path} | ${r.merchant_product_second_category} | ${r.tk_genre || ''}`),
   };
 }
 function rowToShowOwned(r, today, horizon) {
@@ -378,6 +380,7 @@ function toEvent(group) {
     ...(performers.length && { performers }),
     ...(group.every((s) => s.soldOut) && { booking: `Complet sur ${P.name}` }),
     ...(f.genre && { genre: cut(f.genre, 60) }),
+    ...(group.some((s) => s.kids) && { audience: 'Jeune public et familles' }),
     ...(f.image && { image: f.image, imageCredit: `Visuel : ${f.name}, via ${P.name}` }),
     ...(f.lat && f.lon && Math.abs(f.lat) <= 90 && { lat: Math.round(f.lat * 1e5) / 1e5, lon: Math.round(f.lon * 1e5) / 1e5 }),
     sourceUrl: f.link,

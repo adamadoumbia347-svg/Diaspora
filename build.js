@@ -753,6 +753,30 @@ for (const v of [...ALTS.values()]) for (const u of Object.values(v)) if (u !== 
 const isoAdd = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const todayIso = isoDay(NOW);
 const textOf = (e) => `${e.title} ${e.description || ''} ${e.audience || ''}`;
+// Pages « intention de recherche » (en famille, petits prix, gratuit par catégorie) : critères communs.
+const FAMILY_RE = /\benfants?\b|en famille|\bfamilia(l|le|les|ux)\b|jeune public|marionnet|\bcontes?\b|t[ií]teres|cuentacuentos|\bniñ[oa]s\b|\bcirque\b|\bbambini\b|\bfamiglie\b/i;
+// « Public enfants, jeunes et adultes », « à partir de 0 ans » ou « tarif enfant » ne disent pas qu'une sortie vise les enfants ;
+// un âge minimum de 1 à 8 ans, si.
+const FAMILY_NOISE = /public\s*:?\s*enfants?,\s*jeunes et adultes|tarifs?\s+(r[ée]duits?\s*\(?)?enfants?|gratuit (pour les|aux) enfants?[^.]*|enfants? de moins de \d+ ans[^.]*/gi;
+const isFamily = (e) => {
+  if (['soirees', 'conferences', 'sport'].includes(e.category)) return false;
+  const t = textOf(e).replace(FAMILY_NOISE, ' ');
+  const age = t.match(/(?:à partir de|a partir de|dès|des)\s*(\d{1,2})\s*ans/i);
+  if (age && +age[1] >= 10) return false;
+  return FAMILY_RE.test(t) || !!(age && +age[1] >= 1 && +age[1] <= 8);
+};
+const CHEAP_MAX = 15;
+const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX;
+const LONG_RUN = (e) => e.endDate && e.endDate - e.startDate > 7 * 864e5;
+const FREE_CAT = { concerts: 'Concerts gratuits', spectacles: 'Spectacles gratuits', expositions: 'Expositions gratuites', festivals: 'Festivals gratuits', conferences: 'Conférences gratuites', cinema: 'Cinéma gratuit', soirees: 'Soirées gratuites', gastronomie: 'Marchés et dégustations gratuits', sport: 'Sport gratuit' };
+const INTENT_MIN = { city: 4, all: 8 };
+const pool = (ci) => upcoming.filter((e) => !e.demo && !e.tbc && (!ci || e.citySlug === ci.slug));
+const famList = (ci) => pool(ci).filter(isFamily);
+const cheapList = (ci) => pool(ci).filter(isCheap).sort((a, b) => sortKey(a) - sortKey(b));
+const freeCatList = (ci, c) => freeOf(pool(ci)).filter((e) => e.category === c.slug);
+const famOK = (ci) => famList(ci).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
+const cheapOK = (ci) => cheapList(ci).length >= (ci ? INTENT_MIN.city + 2 : INTENT_MIN.all);
+const freeCatOK = (ci, c) => freeCatList(ci, c).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
 const GUIDE_DEFS = (y) => [
   {
     slug: `noel-${y}`, from: `${y}-12-01`, to: `${y + 1}-01-06`, min: 6, maxSpan: 120,
@@ -803,9 +827,11 @@ function datesNav(ci) {
     ? [...(dayCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-soir/`, label: `🌙 Ce soir` }, { url: `/ville/${ci.slug}/demain/`, label: 'Demain' }] : []),
       ...(wkCities.includes(ci) ? [{ url: `/ville/${ci.slug}/ce-week-end/`, label: `📅 Ce week-end à ${esc(ci.name)}` }] : []),
       ...(freeOf(upcoming.filter((e) => e.citySlug === ci.slug)).length >= 3 ? [{ url: `/ville/${ci.slug}/gratuit/`, label: `🎁 Gratuit à ${esc(ci.name)}` }] : []),
+      ...(famOK(ci) ? [{ url: `/ville/${ci.slug}/en-famille/`, label: '👨‍👩‍👧 Avec des enfants' }] : []),
+      ...(cheapOK(ci) ? [{ url: `/ville/${ci.slug}/petits-prix/`, label: '💶 Petits prix' }] : []),
       ...(upcoming.some((e) => e.citySlug === ci.slug && e.lat) ? [{ url: `/carte/?ville=${ci.slug}`, label: `🗺️ Carte de ${esc(ci.name)}` }] : []),
       ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
-    : [{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: 'Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+    : [{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: 'Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, ...(famOK(null) ? [{ url: '/en-famille/', label: '👨‍👩‍👧 En famille' }] : []), ...(cheapOK(null) ? [{ url: '/petits-prix/', label: '💶 Petits prix' }] : []), { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
   return items.length ? chips(items) : '';
 }
 
@@ -1354,7 +1380,7 @@ function hotelBlock(e, ci, lang = 'fr') {
 }
 
 // Contenu commun aux pages par date.
-function datePage({ pathname, title, description, h1, lead, crumbs, starting, ongoing, startLabel, ongoingLabel, empty, nav, extra = '', cap = 48, minIndex = 1, before = '' }) {
+function datePage({ pathname, title, description, h1, lead, crumbs, starting, ongoing, startLabel, ongoingLabel, empty, nav, extra = '', cap = 48, minIndex = 1, before = '', ld = [], summary = true }) {
   const all = [...starting, ...ongoing];
   const indexable = hasReal(all) && all.filter((e) => !e.demo).length >= minIndex;
   const free = all.filter((e) => e.price === 0).length;
@@ -1366,7 +1392,7 @@ function datePage({ pathname, title, description, h1, lead, crumbs, starting, on
     title, description, pathname,
     noindex: !indexable,
     breadcrumbs: crumbs,
-    jsonLd: all.length ? [itemList([...shownStarting, ...shownOngoing])] : [],
+    jsonLd: all.length ? [itemList([...shownStarting, ...shownOngoing]), ...ld] : [],
     body: `<h1>${h1}</h1>
 <p class="lead">${lead}</p>
 ${nav}
@@ -1374,7 +1400,7 @@ ${before}
 ${starting.length ? `<section><h2>${startLabel}</h2>${grid(shownStarting, '')}${starting.length > shownStarting.length ? `<p class="muted">Et ${plural(starting.length - shownStarting.length, 'autre événement')}&nbsp;: choisissez une ville ci-dessus pour tout voir.</p>` : ''}</section>` : ''}
 ${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
 ${all.length ? '' : `<p class="empty">${empty}</p>`}
-${all.length ? `<section class="prose">
+${all.length && summary ? `<section class="prose">
   <h2>En résumé</h2>
   <p>${plural(all.length, 'événement')} au programme${catsIn.length ? `, dans ${plural(catsIn.length, 'catégorie')}&nbsp;: ${esc(joinFr(catsIn.map((c) => lower(c.name))))}` : ''}.${free ? ` Dont ${plural(free, 'sortie')} ${free > 1 ? 'gratuites' : 'gratuite'}.` : ''} Les horaires, tarifs et conditions d'accès figurent sur chaque fiche, avec le lien vers la billetterie officielle.</p>
   <p>Bon à savoir&nbsp;: les places des grands concerts et des matchs partent souvent plusieurs semaines à l'avance, alors que les expositions et les spectacles à l'affiche longtemps se réservent plus facilement à la dernière minute. Vérifiez toujours les horaires sur le site de l'organisateur avant de vous déplacer.</p>
@@ -1607,7 +1633,8 @@ function freePage(ci) {
     starting: wk, ongoing: rest,
     startLabel: 'Gratuit ce week-end', ongoingLabel: wk.length ? 'Et aussi, prochainement' : 'Toutes les sorties gratuites à venir',
     empty: 'Aucune sortie gratuite référencée pour le moment.',
-    nav: !ci && freeCities.length ? chips(freeCities.map((c) => ({ url: `/ville/${c.slug}/gratuit/`, label: `Gratuit à ${esc(c.name)}` }))) : '',
+    nav: chips(config.categories.filter((c) => freeCatOK(ci, c)).map((c) => ({ url: ci ? `/ville/${ci.slug}/gratuit/${c.slug}/` : `/gratuit/${c.slug}/`, label: `${c.emoji} ${esc(FREE_CAT[c.slug])}` })))
+      + (!ci && freeCities.length ? chips(freeCities.map((c) => ({ url: `/ville/${c.slug}/gratuit/`, label: `Gratuit à ${esc(c.name)}` }))) : ''),
     cap: 200,
     extra: `<section class="prose"><h2>Sortir sans dépenser&nbsp;: nos conseils</h2>${tipsHtml([
       'Réservez quand c\'est demandé : beaucoup d\'événements gratuits ont un nombre de places limité.',
@@ -1619,6 +1646,128 @@ function freePage(ci) {
 }
 freePage(null);
 freeCities.forEach(freePage);
+
+// ---------- Pages « intention de recherche » ----------
+// « Que faire à Lyon avec des enfants », « sorties pas chères à Lille », « concerts gratuits à Paris » :
+// uniquement à partir des événements réellement au programme, créées seulement quand il y en a assez.
+// Titre entre guillemets, sans doubler ceux qu'il contient déjà.
+const qt = (t) => (/^\s*[«"“]/.test(t) ? t.trim().replace(/^"(.*)"$/, '« $1 »').replace(/^“(.*)”$/, '« $1 »') : `« ${t} »`);
+const eurFr = (n) => `${String(n).replace('.', ',')} €`;
+const topVenues = (list, n = 4) => Object.entries(list.reduce((m, e) => ((m[e.venue] = (m[e.venue] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, n).map(([v]) => v);
+const intentPages = [];
+const intentQueue = [];
+const intentUrls = new Set();
+// Deux temps : on recense d'abord toutes les pages, pour que les liens « Voir aussi » pointent vers des pages qui existent.
+function intentPage(def) { intentQueue.push(def); intentUrls.add(def.url); }
+function renderIntent({ kind, ci, c, list, url, crumb, title, description, h1, lead, startLabel, ongoingLabel, faq, tips, see, nav = '' }) {
+  const starting = list.filter((e) => !LONG_RUN(e));
+  const ongoing = list.filter(LONG_RUN);
+  intentPages.push({ kind, ci, c, url, n: list.length });
+  datePage({
+    pathname: url, title: pageTitle(title), description: description.slice(0, 300), h1, lead,
+    crumbs: ci ? [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: crumb, url }] : [{ name: crumb, url }],
+    starting, ongoing, startLabel, ongoingLabel, empty: '', nav, cap: ci ? 36 : 60, summary: false,
+    ld: [faqLd(faq)],
+    extra: `${tips ? `<section class="prose"><h2>${tips[0]}</h2>${tipsHtml(tips[1])}</section>` : ''}
+<section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+<section><h2>Voir aussi</h2>${chips(see.filter((x) => x && (pages.includes(x.url) || intentUrls.has(x.url)) && x.url !== url))}</section>`,
+  });
+}
+const whereOf = (ci) => (ci ? ` à ${ci.name}` : '');
+const nextOf = (list) => list.filter((e) => !LONG_RUN(e))[0] || list[0];
+// En famille
+for (const ci of [null, ...cities]) {
+  if (!famOK(ci)) continue;
+  const list = famList(ci);
+  const at = whereOf(ci);
+  const wk = weekendOf(list).length;
+  const free = freeOf(list).length;
+  const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug));
+  const venues = topVenues(list);
+  const nx = nextOf(list);
+  const url = ci ? `/ville/${ci.slug}/en-famille/` : '/en-famille/';
+  intentPage({
+    kind: 'famille', ci, list, url, crumb: 'En famille',
+    title: `Que faire${at} avec des enfants ? ${list.length} sorties en famille`,
+    description: `Que faire${at} avec des enfants ? ${plural(list.length, 'sortie')} en famille${wk ? `, dont ${wk} ce week-end` : ''} : ${list.slice(0, 3).map((e) => e.title).join(', ')}… Spectacles jeune public, contes, cirque et expositions.`,
+    h1: `Que faire${esc(at)} avec des enfants&nbsp;?`,
+    lead: `${plural(list.length, 'sortie')} à partager en famille${esc(at)}&nbsp;: ${esc(joinFr(cats.map((c) => lower(c.name))))}.${wk ? ` ${wk} ont lieu ce week-end.` : ''}${free ? ` ${plural(free, 'sortie')} ${free > 1 ? 'sont gratuites' : 'est gratuite'}.` : ''} Sélection mise à jour chaque nuit à partir des fiches qui mentionnent le jeune public, les enfants ou les familles.`,
+    startLabel: 'Les prochaines sorties en famille', ongoingLabel: 'Expositions et spectacles à l\'affiche',
+    tips: ['Sortir avec des enfants : nos conseils', [
+      'Regardez l\'âge conseillé sur chaque fiche : « dès 3 ans » ou « à partir de 6 ans » change tout pour un spectacle.',
+      'Les séances jeune public du mercredi et du week-end partent vite pendant les vacances scolaires : réservez tôt.',
+      'Pour les tout-petits, privilégiez les formats courts (moins d\'une heure) et les séances du matin ou du début d\'après-midi.',
+      'Beaucoup de lieux accueillent les poussettes, mais pas tous : vérifiez l\'accès sur le site de l\'organisateur.',
+    ]],
+    faq: [
+      [`Que faire${at} avec des enfants en ce moment ?`, `${config.name} recense ${plural(list.length, 'sortie')} adaptées aux familles${at}, par exemple ${list.slice(0, 3).map((e) => qt(e.title)).join(', ')}.`],
+      ...(nx ? [[`Quelle est la prochaine sortie en famille${at} ?`, `${qt(nx.title)} ${whenSentence(nx)} (${nx.venue}${ci ? '' : `, ${nx.city}`}).`]] : []),
+      ...(venues.length > 1 ? [[`Où emmener les enfants${at} ?`, `Les lieux les plus actifs pour le jeune public en ce moment : ${joinFr(venues)}.`]] : []),
+      [`Y a-t-il des sorties gratuites pour les enfants${at} ?`, free ? `Oui : ${plural(free, 'sortie')} en famille ${free > 1 ? 'sont gratuites' : 'est gratuite'}, comme ${qt(freeOf(list)[0].title)}.` : `Pas pour le moment parmi les sorties en famille référencées${at}. Consultez aussi nos sorties gratuites, mises à jour chaque nuit.`],
+    ],
+    see: [ci ? { url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` } : null, { url: ci ? `/ville/${ci.slug}/gratuit/` : '/gratuit/', label: '🎁 Sorties gratuites' }, { url: ci ? `/ville/${ci.slug}/petits-prix/` : '/petits-prix/', label: '💶 Petits prix' }, { url: ci ? `/ville/${ci.slug}/ce-week-end/` : '/ce-week-end/', label: '📅 Ce week-end' }, { url: ci ? `/ville/${ci.slug}/spectacles/` : '/spectacles/', label: '🎭 Spectacles' }, ci ? null : null],
+  });
+}
+// Petits prix (15 € ou moins)
+for (const ci of [null, ...cities]) {
+  if (!cheapOK(ci)) continue;
+  const list = cheapList(ci);
+  const at = whereOf(ci);
+  const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug)).sort((x, y) => list.filter((e) => e.category === y.slug).length - list.filter((e) => e.category === x.slug).length);
+  const cheapest = [...list].sort((a, b) => a.price - b.price)[0];
+  const under10 = list.filter((e) => e.price <= 10).length;
+  const wk = weekendOf(list).length;
+  const url = ci ? `/ville/${ci.slug}/petits-prix/` : '/petits-prix/';
+  intentPage({
+    kind: 'petits-prix', ci, list, url, crumb: 'Petits prix',
+    title: `Sorties pas chères${at} : ${list.length} idées à ${CHEAP_MAX} € ou moins`,
+    description: `Sortir${at} sans se ruiner : ${plural(list.length, 'événement')} à ${CHEAP_MAX} € ou moins (${list.slice(0, 3).map((e) => e.title).join(', ')}…). ${cats.slice(0, 3).map((c) => lower(c.name)).join(', ')}, avec les prix et les billets officiels.`,
+    h1: `Sorties pas chères${esc(at)}&nbsp;: <em>${CHEAP_MAX}&nbsp;€ ou moins</em>`,
+    lead: `${plural(list.length, 'événement')}${esc(at)} avec des billets à ${CHEAP_MAX}&nbsp;€ ou moins${under10 ? `, dont ${under10} à 10&nbsp;€ ou moins` : ''}&nbsp;: ${esc(joinFr(cats.map((c) => lower(c.name))))}.${wk ? ` ${wk} ce week-end.` : ''} Le prix indiqué est le tarif d'entrée le plus bas connu&nbsp;; il peut changer selon la catégorie de place.`,
+    startLabel: 'Les prochaines sorties à petit prix', ongoingLabel: 'À l\'affiche pour plusieurs semaines',
+    tips: ['Payer moins cher : nos conseils', [
+      'Le prix affiché est le tarif de base : les tarifs réduits (étudiants, moins de 26 ans, demandeurs d\'emploi) sont souvent encore plus bas.',
+      'Pour les concerts et les spectacles, les premières catégories de places partent en premier : achetez tôt pour avoir le meilleur prix.',
+      'Comparez avec les sorties gratuites : expositions, concerts en plein air et festivals ont souvent une entrée libre.',
+    ]],
+    faq: [
+      [`Que faire${at} pour pas cher ?`, `${config.name} recense ${plural(list.length, 'événement')}${at} à ${CHEAP_MAX} € ou moins, surtout : ${joinFr(cats.slice(0, 3).map((c) => lower(c.name)))}.`],
+      [`Quelle est la sortie la moins chère${at} ?`, `${qt(cheapest.title)} ${whenSentence(cheapest)} (${cheapest.venue}${ci ? '' : `, ${cheapest.city}`}), avec des billets à partir de ${eurFr(cheapest.price)}.`],
+      [`Les prix sont-ils à jour ?`, 'Ils proviennent des billetteries officielles et sont mis à jour chaque nuit. Le prix final dépend de la catégorie de place et des frais de la billetterie.'],
+    ],
+    see: [ci ? { url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` } : null, { url: ci ? `/ville/${ci.slug}/gratuit/` : '/gratuit/', label: '🎁 Sorties gratuites' }, { url: ci ? `/ville/${ci.slug}/en-famille/` : '/en-famille/', label: '👨‍👩‍👧 En famille' }, { url: ci ? `/ville/${ci.slug}/ce-week-end/` : '/ce-week-end/', label: '📅 Ce week-end' }],
+  });
+}
+// Gratuit par catégorie : « Concerts gratuits à Paris », « Expositions gratuites ».
+for (const ci of [null, ...cities]) {
+  for (const c of config.categories) {
+    if (!freeCatOK(ci, c)) continue;
+    const list = freeCatList(ci, c);
+    const at = whereOf(ci);
+    const name = FREE_CAT[c.slug] || `${c.name} gratuits`;
+    const venues = topVenues(list);
+    const wk = weekendOf(list).length;
+    const nx = nextOf(list);
+    const url = ci ? `/ville/${ci.slug}/gratuit/${c.slug}/` : `/gratuit/${c.slug}/`;
+    intentPage({
+      kind: 'gratuit', ci, c, list, url, crumb: name,
+      title: `${name}${at} : ${list.length} dates à venir`,
+      description: `${name}${at} : ${plural(list.length, 'événement')} à entrée libre${wk ? `, dont ${wk} ce week-end` : ''}. ${list.slice(0, 3).map((e) => e.title).join(', ')}… Dates, lieux et conditions d'accès.`,
+      h1: `${c.emoji} ${esc(name)}${esc(at)}`,
+      lead: `${plural(list.length, 'événement')} gratuit${list.length > 1 ? 's' : ''}${esc(at)}${venues.length ? ` (${esc(joinFr(venues.slice(0, 3)))}…)` : ''}.${wk ? ` ${wk} ce week-end.` : ''} Certains demandent une réservation (gratuite)&nbsp;: le détail figure sur chaque fiche.`,
+      startLabel: `Prochaines dates`, ongoingLabel: 'À l\'affiche pour plusieurs semaines',
+      faq: [
+        [`Où trouver des ${lower(name)}${at} ?`, `${config.name} en recense ${list.length}${at}${venues.length ? `, en particulier dans ces lieux : ${joinFr(venues)}` : ''}. La liste est mise à jour chaque nuit.`],
+        ...(nx ? [[`Quel est le prochain rendez-vous gratuit ?`, `${qt(nx.title)} ${whenSentence(nx)} (${nx.venue}${ci ? '' : `, ${nx.city}`}).`]] : []),
+        ['Faut-il réserver ?', 'Souvent non, mais certains événements gratuits ont des places limitées et demandent une inscription : vérifiez sur la fiche et sur le site de l\'organisateur.'],
+      ],
+      see: [{ url: ci ? `/ville/${ci.slug}/gratuit/` : '/gratuit/', label: `🎁 Toutes les sorties gratuites${esc(at)}` }, { url: ci ? `/ville/${ci.slug}/${c.slug}/` : `/${c.slug}/`, label: `${c.emoji} Tous les ${esc(lower(c.name))}${esc(at)}` }, ci ? { url: `/gratuit/${c.slug}/`, label: `${esc(name)} partout` } : null,
+        ...(ci ? [] : cities.filter((x) => freeCatOK(x, c)).map((x) => ({ url: `/ville/${x.slug}/gratuit/${c.slug}/`, label: `${esc(name)} à ${esc(x.name)}` })))],
+    });
+  }
+}
+intentQueue.forEach(renderIntent);
+console.log(`Pages d'intention : ${intentPages.filter((p) => p.kind === 'famille').length} « en famille », ${intentPages.filter((p) => p.kind === 'petits-prix').length} « petits prix », ${intentPages.filter((p) => p.kind === 'gratuit').length} « gratuit par catégorie ».`);
 
 // Sommaire de l'agenda.
 write('/agenda/', layout({
@@ -3030,6 +3179,9 @@ write('/favoris/', layout({
   const nCity = (slug) => upcoming.filter((e) => e.citySlug === slug && !e.demo).length;
   add('Ce week-end', '/ce-week-end/', '📅', 'Toutes les sorties du week-end', 'weekend we samedi dimanche', 5);
   add('Sorties gratuites', '/gratuit/', '🎁', 'Événements gratuits', 'gratuit free', 5);
+  add('Sorties en famille', '/en-famille/', '👨‍👩‍👧', 'Avec des enfants', 'famille enfants enfant kids jeune public', 4);
+  add('Sorties pas chères', '/petits-prix/', '💶', `${CHEAP_MAX} € ou moins`, 'pas cher petit prix budget', 4);
+  for (const c of config.categories) add(FREE_CAT[c.slug], `/gratuit/${c.slug}/`, c.emoji, 'Gratuit', `gratuit free ${c.slug}`, 2);
   add('Carte des sorties', '/carte/', '🗺️', 'Autour de vous, sur la carte', 'carte map plan autour', 2);
   add('Que faire ce soir', '/ce-soir/', '🌙', 'Les sorties de ce soir', 'ce soir aujourd hui tonight', 4);
   add('Que faire demain', '/demain/', '📅', 'Les sorties de demain', 'demain tomorrow', 3);
@@ -3041,6 +3193,9 @@ write('/favoris/', layout({
     add(`Que faire à ${ci.name}`, `/ville/${ci.slug}/`, '📍', `${n} événement${n > 1 ? 's' : ''} · ${ci.country}`, `${ci.name} ${ci.country}`, 4 + Math.min(3, n / 100), ci.slug);
     add(`${ci.name} ce week-end`, `/ville/${ci.slug}/ce-week-end/`, '📅', 'Sorties du week-end', `${ci.name} weekend we`, 3, ci.slug);
     add(`Sorties gratuites à ${ci.name}`, `/ville/${ci.slug}/gratuit/`, '🎁', 'Événements gratuits', `${ci.name} gratuit free`, 3, ci.slug);
+    add(`${ci.name} avec des enfants`, `/ville/${ci.slug}/en-famille/`, '👨‍👩‍👧', 'Sorties en famille', `${ci.name} famille enfants enfant kids`, 3, ci.slug);
+    add(`Sorties pas chères à ${ci.name}`, `/ville/${ci.slug}/petits-prix/`, '💶', `${CHEAP_MAX} € ou moins`, `${ci.name} pas cher petit prix`, 2, ci.slug);
+    for (const c of config.categories) add(`${FREE_CAT[c.slug]} à ${ci.name}`, `/ville/${ci.slug}/gratuit/${c.slug}/`, c.emoji, 'Gratuit', `${ci.name} gratuit ${c.slug}`, 2, ci.slug);
     for (const c of config.categories) add(`${c.name} à ${ci.name}`, `/ville/${ci.slug}/${c.slug}/`, c.emoji, ci.name, `${ci.name} ${c.slug}`, 2, ci.slug);
     add(`${ci.name} ce soir`, `/ville/${ci.slug}/ce-soir/`, '🌙', 'Sorties de ce soir', `${ci.name} ce soir aujourd hui`, 3, ci.slug);
     add(`${ci.name} demain`, `/ville/${ci.slug}/demain/`, '📅', 'Sorties de demain', `${ci.name} demain`, 2, ci.slug);
