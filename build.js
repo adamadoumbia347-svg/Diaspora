@@ -137,15 +137,24 @@ const venueOf = (e) => {
   return { name, slug: slugify(`${name} ${e.city}`), info: info || details.venues[name] || null };
 };
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
-// Lien partenaire Fnac Spectacles (programme Awin) : recherche de l'artiste ou du spectacle sur leur billetterie.
-const fnacUrl = (e) => {
-  const f = config.fnacSpectacles;
-  if (e.fnacUrl && !e.past && !e.stale) return e.fnacUrl; // fiche importée du catalogue Fnac : lien d'affiliation direct
-  if (!f || e.past || e.stale || e.demo || e.price === 0 || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) return '';
-  const perf = performersOf(e)[0];
-  const q = (perf || e.title.split(/ [—–-] | : | au | à l['’]| à /)[0]).replace(/[«»"“”]/g, '').trim().slice(0, 60);
-  return q.length >= 2 ? `${f.awin}${encodeURIComponent(`${f.search}${encodeURIComponent(q)}`)}` : '';
+// Billetteries partenaires (programme Awin) : Fnac Spectacles (FR, BE, CH, LU) et TicketOne (IT).
+// Fiche importée d'un catalogue : lien d'affiliation direct ; sinon recherche de l'artiste ou du spectacle.
+const TICKET_PARTNERS = [['fnacSpectacles', 'Fnac Spectacles'], ['ticketOne', 'TicketOne']];
+const partnerOf = (e) => {
+  if (e.past || e.stale) return null;
+  if (e.fnacUrl) return { url: e.fnacUrl, name: e.partnerName || 'Fnac Spectacles' };
+  if (e.demo || e.price === 0) return null;
+  for (const [key, name] of TICKET_PARTNERS) {
+    const f = config[key];
+    if (!f || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) continue;
+    const perf = performersOf(e)[0];
+    const q = (perf || e.title.split(/ [—–-] | : | au | à l['’]| à | a /)[0]).replace(/[«»"“”]/g, '').trim().slice(0, 60);
+    return q.length >= 2 ? { url: `${f.awin}${encodeURIComponent(`${f.search}${encodeURIComponent(q)}`)}`, name } : null;
+  }
+  return null;
 };
+const fnacUrl = (e) => (partnerOf(e) || {}).url || '';
+const partnerName = (e) => (partnerOf(e) || {}).name || 'Fnac Spectacles';
 const performersOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
 const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
@@ -1457,7 +1466,7 @@ for (const e of events) {
     ...(e.accessibility ? [['Accessibilité', esc(e.accessibility.join(' · '))]] : []),
     ...(e.organizer ? [['Organisateur', esc(e.organizer)]] : []),
     ...(d.facts || []).map(([k, val]) => [esc(k), esc(val)]),
-    ...(e.fnacUrl ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">Fnac Spectacles</a>`]] : []),
+    ...(e.fnacUrl ? [['Billetterie', `<a href="${esc(e.fnacUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.partnerName || 'Fnac Spectacles')}</a>`]] : []),
     ...(e.ticketUrl && !e.fnacUrl ? [['Site officiel', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
   ];
   // Fichier d'agenda (.ics) à télécharger.
@@ -1496,7 +1505,7 @@ for (const e of events) {
   ${e.past ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
-    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Voir les billets <small>Fnac Spectacles · lien partenaire</small></a>
+    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Voir les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>
   </div>
   <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
   <dl class="facts">
@@ -1505,7 +1514,7 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur Fnac Spectacles <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== e.fnacUrl ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== e.fnacUrl ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -1672,7 +1681,7 @@ write('/confidentialite/', layout({
 <p>Quand vous cherchez un vol, le site vous propose l'aéroport de départ le plus proche. Il est déduit de la ville approximative de votre connexion internet, telle que la fournit notre hébergeur Cloudflare&nbsp;: cette indication sert uniquement à ce choix et n'est pas enregistrée. Si vous touchez le bouton 📍, votre navigateur vous demande l'autorisation d'utiliser votre position précise, qui reste dans votre navigateur. Vous pouvez toujours taper vous-même votre ville de départ.</p>
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Liens d'affiliation</h2>
-<p>${esc(config.name)} participe au programme d'affiliation de Fnac Spectacles via la plateforme Awin&nbsp;: sur certaines fiches d'événements en France, le bouton «&nbsp;Billets sur Fnac Spectacles&nbsp;» est un lien partenaire. Si vous achetez des billets après l'avoir suivi, ${esc(config.name)} peut recevoir une commission, sans aucun surcoût pour vous&nbsp;; Awin et Fnac Spectacles utilisent alors leurs propres cookies pour attribuer la vente.</p>
+<p>${esc(config.name)} participe aux programmes d'affiliation de Fnac Spectacles et de TicketOne via la plateforme Awin&nbsp;: sur certaines fiches d'événements (France, Belgique, Suisse et Luxembourg pour Fnac Spectacles, Italie pour TicketOne), le bouton «&nbsp;Billets sur Fnac Spectacles&nbsp;» ou «&nbsp;Billets sur TicketOne&nbsp;» est un lien partenaire. Si vous achetez des billets après l'avoir suivi, ${esc(config.name)} peut recevoir une commission, sans aucun surcoût pour vous&nbsp;; Awin et la billetterie concernée utilisent alors leurs propres cookies pour attribuer la vente.</p>
 <p>${esc(config.name)} participe au programme d'affiliation Travelpayouts. Si vous l'acceptez dans le bandeau «&nbsp;Cookies partenaires&nbsp;», un script de ce partenaire est chargé sur les pages afin d'identifier les réservations faites après un clic sur un lien partenaire (par exemple Tiqets ou Klook pour les activités, Kiwitaxi pour les transferts). Il peut à ce titre déposer des cookies ou utiliser des identifiants techniques. Si vous refusez, ce script n'est pas chargé et le site fonctionne de la même façon. Ces liens peuvent nous valoir une commission, sans surcoût pour vous.</p>
 <h2>Cookies et choix</h2>
 <p>${esc(config.name)} ne dépose aucun cookie publicitaire sans votre accord. Votre choix est enregistré dans votre navigateur pendant 6 mois, puis la question vous est reposée. Vous pouvez le modifier à tout moment&nbsp;: <button type="button" class="linklike" data-consent-open>gérer les cookies</button>. Pour effacer les cookies déjà déposés, utilisez les réglages de votre navigateur.</p>
@@ -1959,7 +1968,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su Fnac Spectacles <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== e.fnacUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su ${esc(partnerName(e))} <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== e.fnacUrl ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}

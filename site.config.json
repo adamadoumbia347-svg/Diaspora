@@ -8,6 +8,12 @@
     "countries": ["FR", "BE", "CH", "LU"],
     "categories": ["concerts", "spectacles", "sport", "festivals"]
   },
+  "ticketOne": {
+    "awin": "https://www.awin1.com/cread.php?awinmid=9567&awinaffid=3178087&ued=",
+    "search": "https://www.ticketone.it/search/?searchterm=",
+    "countries": ["IT"],
+    "categories": ["concerts", "spectacles", "sport", "festivals"]
+  },
   "affiliates": {
     "tiqets": {
       "default": "https://tiqets.tpm.lv/cvXAHg79",
