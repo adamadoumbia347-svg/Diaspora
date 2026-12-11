@@ -601,7 +601,8 @@ function write(pathname, html, { index = true } = {}) {
   const file = path.join(DIST, pathname, pathname.endsWith('/') ? 'index.html' : '');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
-  if (index) pages.push(pathname);
+  // Une page marquée noindex ne va jamais dans le sitemap (sinon : « URL envoyée marquée noindex » dans la Search Console).
+  if (index && !html.includes('<meta name="robots" content="noindex')) pages.push(pathname);
 }
 // Une liste composée uniquement d'exemples ne doit pas être indexée par Google.
 const hasReal = (list) => list.some((e) => !e.demo);
@@ -1078,13 +1079,14 @@ ${catMonthChips(null, c).length ? `<section><h2>${esc(c.name)} mois par mois</h2
 }
 
 // Pages ville, et ville + catégorie
+const CITY_CAT_MIN = 3;
 for (const ci of cities) {
   const list = upcoming.filter((e) => e.citySlug === ci.slug);
   const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug));
   const cg = content.cities[ci.slug];
   const venues = uniq(list.map((e) => e.venue));
   // « Prochain rendez-vous » : le premier qui commence à partir d'aujourd'hui (pas une exposition déjà ouverte).
-  const next = list.find((e) => e.startDate >= NOW) || list[0];
+  const next = list.find((e) => !e.tbc && e.startDate >= NOW) || list[0];
   const sameCountry = cities.filter((o) => o.country === ci.country && o.slug !== ci.slug);
   write(`/ville/${ci.slug}/`, layout({
     title: `Que faire à ${ci.name} ? Agenda des événements et sorties | ${config.name}`,
@@ -1129,20 +1131,42 @@ ${sameCountry.length ? `<section>
 
   for (const c of cats) {
     const sub = list.filter((e) => e.category === c.slug);
+    const real = sub.filter((e) => !e.demo);
+    const lc = c.name.toLowerCase();
+    // Données propres à la page : salles, prix, week-end, prochain rendez-vous.
+    const byVenue = [...real.reduce((m, e) => m.set(e.venue, [...(m.get(e.venue) || []), e]), new Map())].sort((a, b) => b[1].length - a[1].length);
+    const priced = real.filter((e) => e.price > 0);
+    const pMin = priced.length ? Math.min(...priced.map((e) => e.price)) : null;
+    const pMax = priced.length ? Math.max(...priced.map((e) => e.price)) : null;
+    const eur = (n) => NF('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+    const freeN = real.filter((e) => e.price === 0).length;
+    const wkN = weekendOf(real);
+    const nextUp = real.find((e) => !e.tbc && e.startDate >= NOW);
+    const partners = uniq(real.filter((e) => fnacUrl(e)).map((e) => partnerName(e)));
+    const ccFaq = real.length ? [
+      ...(nextUp ? [[`Quel est le prochain rendez-vous « ${c.name} » à ${ci.name} ?`, `${nextUp.title}, ${lower(when(nextUp, true))}, à ${nextUp.venue}.`]] : []),
+      [`Que voir à ${ci.name} ce week-end (${lc}) ?`, wkN.length ? `${wkN.slice(0, 4).map((e) => e.title).join(', ')}${wkN.length > 4 ? ` et ${wkN.length - 4} autres` : ''}.` : `Rien d'annoncé ce week-end dans cette rubrique. Prochaine date : ${nextUp ? `${nextUp.title}, ${lower(when(nextUp, true))}` : 'voir la liste ci-dessus'}.`],
+      [`Où voir des ${lc} à ${ci.name} ?`, `${byVenue.slice(0, 5).map(([v, l]) => `${v} (${plural(l.length, 'date')})`).join(', ')}${byVenue.length > 5 ? `, et ${byVenue.length - 5} autres lieux` : ''}.`],
+      ...(pMin != null ? [[`Combien coûte une place ?`, `${pMin === pMax ? `Le prix relevé est de ${eur(pMin)}` : `Les prix relevés vont de ${eur(pMin)} à ${eur(pMax)} selon l'événement`}${freeN ? ` ; ${freeN} rendez-vous ${freeN > 1 ? 'sont gratuits' : 'est gratuit'}` : ''}.`]] : []),
+      ...(partners.length ? [[`Où acheter les billets ?`, `Sur la billetterie officielle de chaque événement ; pour ${plural(real.filter((e) => fnacUrl(e)).length, 'date')}, directement sur ${joinFr(partners)} via le bouton « Billets » (lien partenaire, sans surcoût).`]] : []),
+    ] : [];
     write(`/ville/${ci.slug}/${c.slug}/`, layout({
-      title: `${c.name} à ${ci.name} : prochaines dates | ${config.name}`,
+      title: [`${c.name} à ${ci.name} en ${months[0].name} et ${months[1].name} : agenda, billets`, `${c.name} à ${ci.name} : agenda ${months[0].label}, billets`, `${c.name} à ${ci.name} : prochaines dates`].map(pageTitle).find((t) => t.length <= 65) || `${c.name} à ${ci.name} : prochaines dates`,
       description: `${c.name} à ${ci.name} : ${sub.length} événement${sub.length > 1 ? 's' : ''} à venir (${sub.slice(0, 3).map((e) => e.title).join(', ')}). Dates, lieux, accès et billetterie officielle.`,
       pathname: `/ville/${ci.slug}/${c.slug}/`,
-      noindex: !hasReal(sub),
+      // Une ou deux dates seulement : page utile pour naviguer, mais trop mince pour Google.
+      noindex: real.length < CITY_CAT_MIN,
       breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }],
-      jsonLd: [itemList(sub)],
+      jsonLd: [itemList(sub), ...(ccFaq.length ? [faqLd(ccFaq)] : [])],
       body: `<h1>${c.emoji} ${esc(c.name)} à ${esc(ci.name)}</h1>
 <p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${((ds) => (ds.length > 1 ? `du ${esc(fmtDate(ds[0], DAY))} au ${esc(fmtDate(ds[ds.length - 1], DAY))}` : ds.length ? `le ${esc(fmtDate(ds[0], DAY))}` : 'dates à confirmer sur la billetterie'))(sub.filter((x) => !x.tbc))}. </p>
 ${grid(sub, '')}
 <section class="prose">
-  <h2>Où voir des ${esc(c.name.toLowerCase())} à ${esc(ci.name)}&nbsp;?</h2>
-  <p>Lieu${uniq(sub.map((e) => e.venue)).length > 1 ? 'x' : ''}&nbsp;: ${esc(joinFr(uniq(sub.map((e) => e.venue))))}.</p>
+  <h2>Où voir des ${esc(lc)} à ${esc(ci.name)}&nbsp;?</h2>
+  <p>${byVenue.length > 1 ? `${byVenue.length} lieux accueillent les prochaines dates. Les plus actifs&nbsp;: ` : 'Lieu&nbsp;: '}${byVenue.slice(0, 8).map(([v, l]) => `${venueOf(l[0]) ? `<a href="${venueUrl(l[0])}">${esc(v)}</a>` : esc(v)} (${plural(l.length, 'date')})`).join(', ')}${byVenue.length > 8 ? `, et ${byVenue.length - 8} autres` : ''}.</p>
+  ${pMin != null ? `<p>Prix des places&nbsp;: ${pMin === pMax ? esc(eur(pMin)) : `de ${esc(eur(pMin))} à ${esc(eur(pMax))} selon l'événement`}${freeN ? `, et ${plural(freeN, 'rendez-vous gratuit')}` : ''}. ${wkN.length ? `Ce week-end, ${plural(wkN.length, 'date')} au programme.` : ''}</p>` : wkN.length ? `<p>Ce week-end, ${plural(wkN.length, 'date')} au programme.</p>` : ''}
 </section>
+${ccFaq.length ? `<section class="prose"><h2>Questions fréquentes</h2>${faqHtml(ccFaq)}</section>` : ''}
 ${content.categories[c.slug] ? `<section class="prose">
   <h2>${esc(c.name)} à ${esc(ci.name)}&nbsp;: nos conseils</h2>
   ${tipsHtml(content.categories[c.slug].tips)}
@@ -1153,7 +1177,7 @@ ${catMonthChips(ci, c).length ? `<section><h2>${esc(c.name)} à ${esc(ci.name)} 
   <h2>Voir aussi</h2>
   ${chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(ci, c.slug) ? [{ url: tonightCatUrl(ci, c.slug), label: `🌙 ${esc(c.name)} ce soir à ${esc(ci.name)}` }] : []), { url: `/ville/${ci.slug}/`, label: `Tous les événements à ${esc(ci.name)}` }, { url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} dans toutes les villes` }])}
 </section>`,
-    }), { index: hasReal(sub) });
+    }), { index: real.length >= CITY_CAT_MIN });
   }
 }
 
@@ -1656,7 +1680,7 @@ for (const v of venuePages.values()) {
   const info = v.info || {};
   const real = v.list.filter((e) => !e.demo);
   const geo = v.list.find((e) => e.lat);
-  const nextUp = v.list.find((e) => e.startDate >= NOW) || v.list[0];
+  const nextUp = v.list.find((e) => !e.tbc && e.startDate >= NOW) || v.list[0];
   const catMix = Object.entries(v.list.reduce((m, e) => ({ ...m, [e.category]: (m[e.category] || 0) + 1 }), {}))
     .sort((x, y) => y[1] - x[1]).map(([c]) => catBySlug[c]).filter(Boolean);
   const label = `${v.name}${v.name.includes(v.city) ? '' : ` (${v.city})`}`;
@@ -2592,7 +2616,7 @@ ${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.m
       const url = U.cityCatUrl(ci.slug, c.slug);
       write(url, layout({
         lang, pathname: url,
-        title: pageTitle(`${name} a ${city}: prossime date`),
+        title: pageTitle(`${name} a ${city}: prossime date`), noindex: list.length < 3,
         description: `${name} a ${city}: ${list.length} eventi in arrivo (${list.slice(0, 3).map((e) => e.title).join(', ')}). Date, luoghi, prezzi e biglietteria ufficiale.`.slice(0, 300),
         jsonLd: [itemList(list), itCrumbLd([{ name: city, url: U.cityUrl(ci.slug) }, { name, url }])],
         body: `${crumbNav([{ name: city, url: U.cityUrl(ci.slug) }, { name, url }])}
@@ -2774,7 +2798,7 @@ ${inCities.length ? `<section><h2>${esc(name)} by city</h2>${chips(inCities.map(
       const url = U.cityCatUrl(ci.slug, c.slug);
       write(url, layout({
         lang, pathname: url,
-        title: pageTitle(`${name} in ${city}: upcoming dates`),
+        title: pageTitle(`${name} in ${city}: upcoming dates`), noindex: list.length < 3,
         description: `${name} in ${city}: ${list.length} upcoming events (${list.slice(0, 3).map((e) => e.title).join(', ')}). Dates, venues, prices and official tickets.`.slice(0, 300),
         jsonLd: [itemList(list), enCrumbLd([{ name: city, url: U.cityUrl(ci.slug) }, { name, url }])],
         body: `${crumbNav([{ name: city, url: U.cityUrl(ci.slug) }, { name, url }])}
