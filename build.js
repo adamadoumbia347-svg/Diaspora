@@ -618,6 +618,7 @@ const UI = {
     consentT: 'Partner cookies', consentP: `With your consent, our partner Travelpayouts uses cookies to know you came from ${esc(config.name)} when you book an activity or a transfer. This keeps the site free. Declining changes nothing to your visit.`, consentMore: 'Learn more (in French)', yes: 'Accept', no: 'Decline', home: '/en/', navHome: 'Home', weekend: 'This weekend', weekendUrl: '/en/this-weekend/', map: 'Map', cityUrl: (c) => `/en/city/${c}/`,
     free: 'Free', from: 'From', cats: { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinema', spectacles: 'Shows', festivals: 'Festivals', expositions: 'Exhibitions', soirees: 'Nightlife', gastronomie: 'Food & drink', conferences: 'Talks' },
     cities: { bologne: 'Bologna', londres: 'London', barcelone: 'Barcelona', bruxelles: 'Brussels', lisbonne: 'Lisbon', vienne: 'Vienna', montreal: 'Montreal' },
+    countries: { France: 'France', Espagne: 'Spain', Italie: 'Italy', 'Royaume-Uni': 'United Kingdom', Belgique: 'Belgium', Portugal: 'Portugal', Autriche: 'Austria', Allemagne: 'Germany', 'Pays-Bas': 'Netherlands', 'États-Unis': 'United States', Canada: 'Canada', Suisse: 'Switzerland', Luxembourg: 'Luxembourg' },
     ch: {
       crumbHome: 'Home', crumbAria: 'Breadcrumb', navAria: 'Sections', logoAria: 'home', fav: 'My favourites',
       finderAria: 'Search for an event', placeholder: 'Artist, city, “free this weekend”…', close: 'Close', esc: 'Esc',
@@ -635,7 +636,7 @@ const UI = {
     and: 'e', more: (n) => `e altri ${n}`, event: (n) => `${n} event${n > 1 ? 'i' : 'o'}`, frNote: 'Le presentazioni degli eventi provengono dagli organizzatori, spesso in francese: date, luogo, prezzi e biglietteria sono tradotti.',
     catSlug: { concerts: 'concerti', sport: 'sport', cinema: 'cinema', spectacles: 'spettacoli', festivals: 'festival', expositions: 'mostre', soirees: 'serate', gastronomie: 'gastronomia', conferences: 'conferenze' },
     catOne: { concerts: 'Concerto', sport: 'Evento sportivo', cinema: 'Proiezione', spectacles: 'Spettacolo', festivals: 'Festival', expositions: 'Mostra', soirees: 'Serata', gastronomie: 'Evento gastronomico', conferences: 'Incontro' },
-    countries: { France: 'Francia', Espagne: 'Spagna', Italie: 'Italia', 'Royaume-Uni': 'Regno Unito', Belgique: 'Belgio', Portugal: 'Portogallo', Autriche: 'Austria', Allemagne: 'Germania', 'Pays-Bas': 'Paesi Bassi', 'États-Unis': 'Stati Uniti', Canada: 'Canada' },
+    countries: { France: 'Francia', Espagne: 'Spagna', Italie: 'Italia', 'Royaume-Uni': 'Regno Unito', Belgique: 'Belgio', Portugal: 'Portogallo', Autriche: 'Austria', Allemagne: 'Germania', 'Pays-Bas': 'Paesi Bassi', 'États-Unis': 'Stati Uniti', Canada: 'Canada', Suisse: 'Svizzera', Luxembourg: 'Lussemburgo' },
     eventUrl: (slug) => `/it/evento/${slug}/`, catUrl: (c) => `/it/${UI.it.catSlug[c]}/`, cityCatUrl: (ci, c) => `/it/citta/${ci}/${UI.it.catSlug[c]}/`, freeUrl: '/it/gratis/',
     ch: {
       crumbHome: 'Home', crumbAria: 'Percorso', navAria: 'Sezioni', logoAria: 'home', fav: 'I miei preferiti',
@@ -739,6 +740,11 @@ const GREETINGS_IT = [
   ['Hello', 'ciao in inglese · Londra'], ['Hallo', 'ciao in tedesco · Berlino'], ['Olá', 'ciao in portoghese · Lisbona'],
   ['Hoi', 'ciao in olandese · Amsterdam'], ['Servus', 'ciao a Vienna · Austria'], ['Hey', 'ciao a New York · Stati Uniti'],
 ];
+const GREETINGS_EN = [
+  ['Hello', 'in English · London'], ['Bonjour', 'hello in French · Paris'], ['Ciao', 'hello in Italian · Rome'],
+  ['Hola', 'hello in Spanish · Madrid'], ['Hallo', 'hello in German · Berlin'], ['Olá', 'hello in Portuguese · Lisbon'],
+  ['Hoi', 'hello in Dutch · Amsterdam'], ['Servus', 'hello in Vienna · Austria'], ['Hey', 'hello in New York · United States'],
+];
 const cutText = (t, max) => (t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')}…`);
 // L'événement du jour : choisi parmi les prochains événements illustrés, différent chaque jour.
 const dayPick = (() => {
@@ -823,6 +829,7 @@ const homeCities = cities.map((ci) => {
 }).filter((c) => c.n).sort((x, y) => y.n - x.n);
 // « Près de chez vous » : coordonnées de chaque ville (médiane des événements géolocalisés) et prochaines sorties.
 const median = (xs) => { const v = [...xs].sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
+const nearEvents = new Map();
 const nearData = cities.map((ci) => {
   const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo);
   const geo = list.filter((e) => e.lat && e.lon);
@@ -831,6 +838,7 @@ const nearData = cities.map((ci) => {
   const score = (e) => (e.image ? 2 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 2 : 0) + ((e.performers || []).length ? 1 : 0);
   const pick = [...(soon.length >= 4 ? soon : list)].sort((x, y) => score(y) - score(x) || x.startDate - y.startDate).slice(0, 4)
     .sort((x, y) => x.startDate - y.startDate);
+  nearEvents.set(ci.slug, pick);
   return {
     s: ci.slug, n: ci.name, c: list.length, la: +median(geo.map((e) => e.lat)).toFixed(3), lo: +median(geo.map((e) => e.lon)).toFixed(3),
     w: weekendOf(list).length,
@@ -2121,88 +2129,106 @@ if (guides.length) {
     const frBack = (url) => `<p class="muted">${esc(U.frNote)} <a href="${url}" hreflang="fr" lang="fr">${esc(T.frLink)}</a></p>`;
     // Accueil
     const homeFaq = T.faqHome(freeOf(real).length);
-    if (lang === 'it') {
+    const HS = {
+      it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Parigi', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
+        sub: 'Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.',
+        srLabel: 'Cerca un evento, una città, un luogo', ph: 'Es.: concerti a Milano questo weekend', cityL: 'Città', allCities: 'Tutte le città', go: 'Cerca',
+        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
+        stats: 'in cifre', ev: 'eventi', places: 'luoghi', citiesW: 'città', near: 'Vicino a te', nearH: 'Uscire a', nearAll: 'Tutto il programma', nearPrecise: 'Non è la tua città? Usa la mia posizione', nearNone: 'Nessuna grande città coperta vicino a te per ora.', nearFoot: `<a href="${U.weekendUrl}">📅 Questo weekend</a> · {c} eventi in programma`,
+        r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
+        r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
+        catUrl: (c) => U.catUrl(c), main: 'Italie',
+        rotFirst: 'a Milano', webName: 'it' },
+      en: { greet: GREETINGS_EN, live: (n, c) => `${n} upcoming events · ${c} cities`, l1: 'Your guide', l2: 'to going out', rot: ['in Paris', 'tonight', 'in London', 'this weekend', 'in Milan', 'in Madrid', 'with kids', 'in Rome', 'for free', 'in Berlin'],
+        sub: 'Concerts, matches, shows, exhibitions and festivals: everything happening near you or where you are travelling, with dates, venues and official tickets.',
+        srLabel: 'Search for an event, a city, a venue', ph: 'E.g. jazz in Paris this weekend', cityL: 'City', allCities: 'All cities', go: 'Search',
+        quick: [{ url: U.weekendUrl, label: '📅 This weekend' }, { url: '/gratuit/', label: '🎁 Free' }, { url: '/carte/', label: '🗺️ Map' }],
+        stats: 'in numbers', ev: 'events', places: 'venues', citiesW: 'cities', near: 'Near you', nearH: 'Going out in', nearAll: 'Full programme', nearPrecise: 'Not your city? Use my location', nearNone: 'No major city covered near you yet.', nearFoot: `<a href="${U.weekendUrl}">📅 This weekend</a> · {c} upcoming events`,
+        r1: ['By city', 'Where to go out <em>this season?</em>'], gN: (n) => `${n} cit${n > 1 ? 'ies' : 'y'}`, r2: ['Highlights', 'Upcoming events <em>not to miss</em>', 'This weekend'], prev: 'Previous', next: 'Next',
+        r3: ['When to go', 'This weekend <em>and beyond</em>', 'The whole weekend'], r4: ['By mood', (n) => `${n} worlds, <em>something for everyone</em>`], r5: ['The big dates', 'Stadiums, arenas <em>and festivals</em>', 'All concerts'],
+        catUrl: (c) => `/${c}/`, main: '' },
+    };
+    if (HS[lang]) {
+      const H = HS[lang];
       // Accueil italien construit comme l'accueil français : bandeau animé, villes en photo, sélections, envies.
       const okCity = new Set(intlCities.map((ci) => ci.slug));
-      const itCities = homeCities.filter((c) => okCity.has(c.slug)).sort((x, y) => (y.country === 'Italie') - (x.country === 'Italie') || y.n - x.n);
-      const cname = (c) => cityName(c, 'it');
+      const itCities = homeCities.filter((c) => okCity.has(c.slug)).sort((x, y) => (H.main ? (y.country === H.main) - (x.country === H.main) : 0) || y.n - x.n);
+      const cname = (c) => cityName(c, lang);
       const ctry = (c) => U.countries[c] || c;
+      const homeCats = config.categories.filter((c) => real.some((e) => e.category === c.slug));
+      const nearL = nearData.filter((c) => okCity.has(c.s)).map((c) => ({ ...c, n: cityName({ slug: c.s, name: c.n }, lang), e: nearEvents.get(c.s).map((e) => ({ t: e.title, u: lang === 'it' ? U.eventUrl(e.slug) : e.url, i: e.image || '', d: whenL(e, lang), v: e.venue, k: catBySlug[e.category].emoji })) }));
       write(U.home, layout({
         lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home,
-        jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/it/'), inLanguage: 'it' }, faqLd(homeFaq)],
+        jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs(U.home), inLanguage: lang }, faqLd(homeFaq)],
         body: `<section class="hx" data-spot>
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS_IT))}'><span class="greet-w">${GREETINGS_IT[0][0]}</span> <span class="greet-l">${esc(GREETINGS_IT[0][1])}</span></p>
-      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${real.length} eventi in programma · ${itCities.length} città</p>
-      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>delle tue uscite</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Parigi', 'in famiglia', 'a Torino', 'gratis', 'a Napoli']))}'><b>a Milano</b></span></span></h1>
-      <p class="hx-sub">Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.</p>
+      <p class="greet" data-greet='${esc(JSON.stringify(H.greet))}'><span class="greet-w">${H.greet[0][0]}</span> <span class="greet-l">${esc(H.greet[0][1])}</span></p>
+      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
+      <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
+      <p class="hx-sub">${H.sub}</p>
       <form class="search" role="search" action="/recherche/" method="get" data-suggest>
-        <label class="sr" for="q">Cerca un evento, una città, un luogo</label>
-        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Es.: concerti a Milano questo weekend" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
-        <label class="sr" for="f-city">Città</label>
-        <select id="f-city" name="ville"><option value="">Tutte le città</option>${itCities.map((c) => `<option value="${c.slug}">${esc(cname(c))}</option>`).join('')}</select>
-        <button type="submit" class="btn search-go">Cerca</button>
+        <label class="sr" for="q">${H.srLabel}</label>
+        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="${H.ph}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
+        <label class="sr" for="f-city">${H.cityL}</label>
+        <select id="f-city" name="ville"><option value="">${H.allCities}</option>${itCities.map((c) => `<option value="${c.slug}">${esc(cname(c))}</option>`).join('')}</select>
+        <button type="submit" class="btn search-go">${H.go}</button>
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
-      ${chips([{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), { url: '/carte/', label: '🗺️ Mappa' }])}
+      ${chips(H.quick)}
     </div>
-    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, 'it'))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
+    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
-  <ul class="hx-stats" aria-label="${esc(config.name)} in cifre">
-    <li><strong data-count="${real.length}">${real.length}</strong> eventi</li>
-    <li><strong data-count="${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}</strong> luoghi</li>
-    <li><strong data-count="${itCities.length}">${itCities.length}</strong> città</li>
+  <ul class="hx-stats" aria-label="${esc(config.name)} ${H.stats}">
+    <li><strong data-count="${real.length}">${real.length}</strong> ${H.ev}</li>
+    <li><strong data-count="${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}</strong> ${H.places}</li>
+    <li><strong data-count="${itCities.length}">${itCities.length}</strong> ${H.citiesW}</li>
   </ul>
 </section>
 
+<section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
+  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
+  <div class="near-grid" data-near-list></div>
+  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>${H.nearPrecise}</button></p>
+  <script type="application/json" id="near-data">${JSON.stringify(nearL).replace(/</g, '\\u003c')}</script>
+</section>
+
 <section class="rub">
-  ${rubric('01', 'Per città', 'Dove uscire <em>questa stagione?</em>')}
+  ${rubric('01', H.r1[0], H.r1[1])}
   <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${g.cities.length} città · ${U.event(g.n)}</small></summary>
+  <div class="cgroups">${cityGroups(itCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(ctry(g.country))} <small>${H.gN(g.cities.length)} · ${U.event(g.n)}</small></summary>
   ${chips(g.cities.map((c) => ({ url: U.cityUrl(c.slug), label: `${esc(cname(c))} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
 </section>
 
 <section class="rub">
-  ${rubric('02', 'In evidenza', 'I prossimi eventi <em>da non perdere</em>', { url: U.weekendUrl, label: 'Questo weekend' })}
+  ${rubric('02', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
   <div class="rail" data-rail>
-    <button class="rail-btn prev" type="button" aria-label="Precedente">←</button>
+    <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
     <div class="rail-track">${homePicks.map((e) => cardL(e, lang)).join('\n')}</div>
-    <button class="rail-btn next" type="button" aria-label="Successivo">→</button>
+    <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
   </div>
 </section>
 
 ${wk.length ? `<section class="rub">
-  ${rubric('03', 'Quando uscire', 'Questo weekend <em>e oltre</em>', { url: U.weekendUrl, label: 'Tutto il weekend' })}
+  ${rubric('03', H.r3[0], H.r3[1], { url: U.weekendUrl, label: H.r3[2] })}
   ${gridL(wk.slice(0, 8), lang)}
 </section>` : ''}
 
 <section class="rub">
-  ${rubric('04', 'Per passione', `${itCats.length} mondi, <em>un'uscita per ognuno</em>`)}
-  <div class="bento">${itCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${U.catUrl(c.slug)}"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(itEvents.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
+  ${rubric('04', H.r4[0], H.r4[1](homeCats.length))}
+  <div class="bento">${homeCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${H.catUrl(c.slug)}"${lang === 'it' ? '' : ' hreflang="fr"'}><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(real.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
 </section>
 
 ${homeBig.length ? `<section class="rub">
-  ${rubric('05', 'I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', { url: U.catUrl('concerts'), label: 'Tutti i concerti' })}
+  ${rubric('05', H.r5[0], H.r5[1], { url: H.catUrl('concerts'), label: H.r5[2] })}
   ${gridL(homeBig, lang)}
 </section>` : ''}
 
 <section class="prose"><h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>${frBack('/')}</section>
 <section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
       }));
-    } else
-    write(U.home, layout({
-      lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home, jsonLd: [faqLd(homeFaq)],
-      body: `<p class="eyebrow">${esc(config.name)}</p>
-<h1>${T.homeH1}</h1>
-<p class="lead">${T.homeLead}</p>
-${wk.length ? `<section><h2>${T.wkH}</h2>${gridL(wk.slice(0, 8), lang)}<p><a href="${U.weekendUrl}">${T.allWk}</a></p></section>` : ''}
-<section><h2>${T.citiesH}</h2>${cityChips}</section>
-<section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(real, lang), lang)))}</p>
-<h2>${esc(T.aboutH)}</h2><p>${esc(T.aboutP)}</p>${frBack('/')}</section>
-<section><h2>${T.faqH}</h2>${faqHtmlL(homeFaq)}</section>`,
-    }));
+    }
     // Ce week-end
     if (wk.length) {
       write(U.weekendUrl, layout({

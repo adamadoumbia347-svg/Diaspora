@@ -753,11 +753,13 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     cities.forEach(function (c) { var k = km(lat, lon, c.la, c.lo); if (k < dist) { dist = k; best = c; } });
     if (!best || dist > (max || 150)) return false;
     box.querySelector('[data-near-city]').textContent = best.n;
-    box.querySelector('[data-near-link]').href = '/ville/' + best.s + '/';
+    var cu = box.getAttribute('data-city-url');
+    box.querySelector('[data-near-link]').href = cu ? cu.replace('{s}', best.s) : '/ville/' + best.s + '/';
     box.querySelector('[data-near-list]').innerHTML = best.e.map(function (e) {
       return '<a class="near-item" href="' + e.u + '"><span class="near-img">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.k) + '</span><span><strong>' + esc(e.t) + '</strong><small>' + esc(e.d) + ' · ' + esc(e.v) + '</small></span></a>';
     }).join('');
-    box.querySelector('[data-near-chips]').innerHTML = '<a href="/ville/' + best.s + '/ce-soir/">🌙 Ce soir</a> · <a href="/ville/' + best.s + '/ce-week-end/">📅 Ce week-end' + (best.w ? ' (' + best.w + ')' : '') + '</a> · <a href="/ville/' + best.s + '/gratuit/">🎁 Gratuit</a> · ' + best.c + ' événements à venir';
+    var foot = box.getAttribute('data-foot');
+    box.querySelector('[data-near-chips]').innerHTML = foot ? foot.replace('{c}', best.c) : '<a href="/ville/' + best.s + '/ce-soir/">🌙 Ce soir</a> · <a href="/ville/' + best.s + '/ce-week-end/">📅 Ce week-end' + (best.w ? ' (' + best.w + ')' : '') + '</a> · <a href="/ville/' + best.s + '/gratuit/">🎁 Gratuit</a> · ' + best.c + ' événements à venir';
     box.hidden = false;
     try { localStorage.setItem('allonsy.near', JSON.stringify({ la: lat, lo: lon, t: Date.now() })); } catch (e) {}
     return true;
@@ -770,7 +772,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   if (precise) precise.addEventListener('click', function () {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (p) {
-      if (!show(p.coords.latitude, p.coords.longitude, 400)) { precise.textContent = 'Aucune grande ville couverte près de vous pour le moment.'; }
+      if (!show(p.coords.latitude, p.coords.longitude, 400)) { precise.textContent = box.getAttribute('data-none') || 'Aucune grande ville couverte près de vous pour le moment.'; }
     }, function () {}, { maximumAge: 6e5, timeout: 10000 });
   });
 })();
