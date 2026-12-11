@@ -735,3 +735,42 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     } else copy(b, url);
   });
 })();
+
+// Accueil : « Près de chez vous » (ville approximative donnée par Cloudflare, ou position précise sur demande).
+(function () {
+  var box = document.querySelector('[data-near]');
+  var raw = document.getElementById('near-data');
+  if (!box || !raw) return;
+  var cities = [];
+  try { cities = JSON.parse(raw.textContent); } catch (e) { return; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function km(a, b, c, d) {
+    var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
+    return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y));
+  }
+  function show(lat, lon, max) {
+    var best = null, dist = 1e9;
+    cities.forEach(function (c) { var k = km(lat, lon, c.la, c.lo); if (k < dist) { dist = k; best = c; } });
+    if (!best || dist > (max || 150)) return false;
+    box.querySelector('[data-near-city]').textContent = best.n;
+    box.querySelector('[data-near-link]').href = '/ville/' + best.s + '/';
+    box.querySelector('[data-near-list]').innerHTML = best.e.map(function (e) {
+      return '<a class="near-item" href="' + e.u + '"><span class="near-img">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.k) + '</span><span><strong>' + esc(e.t) + '</strong><small>' + esc(e.d) + ' · ' + esc(e.v) + '</small></span></a>';
+    }).join('');
+    box.querySelector('[data-near-chips]').innerHTML = '<a href="/ville/' + best.s + '/ce-soir/">🌙 Ce soir</a> · <a href="/ville/' + best.s + '/ce-week-end/">📅 Ce week-end' + (best.w ? ' (' + best.w + ')' : '') + '</a> · <a href="/ville/' + best.s + '/gratuit/">🎁 Gratuit</a> · ' + best.c + ' événements à venir';
+    box.hidden = false;
+    try { localStorage.setItem('allonsy.near', JSON.stringify({ la: lat, lo: lon, t: Date.now() })); } catch (e) {}
+    return true;
+  }
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('allonsy.near') || 'null'); } catch (e) {}
+  if (saved && Date.now() - saved.t < 30 * 864e5 && show(saved.la, saved.lo, 300)) {}
+  else fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (g) { if (g.lat) show(g.lat, g.lon); }).catch(function () {});
+  var precise = box.querySelector('[data-near-precise]');
+  if (precise) precise.addEventListener('click', function () {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (!show(p.coords.latitude, p.coords.longitude, 400)) { precise.textContent = 'Aucune grande ville couverte près de vous pour le moment.'; }
+    }, function () {}, { maximumAge: 6e5, timeout: 10000 });
+  });
+})();

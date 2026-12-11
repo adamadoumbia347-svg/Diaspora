@@ -783,6 +783,22 @@ const homeCities = cities.map((ci) => {
   const pic = homeImg(list).find((e) => !e.source) || homeImg(list)[0];
   return { ...ci, n: list.length, img: pic && pic.image };
 }).filter((c) => c.n).sort((x, y) => y.n - x.n);
+// « Près de chez vous » : coordonnées de chaque ville (médiane des événements géolocalisés) et prochaines sorties.
+const median = (xs) => { const v = [...xs].sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
+const nearData = cities.map((ci) => {
+  const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo);
+  const geo = list.filter((e) => e.lat && e.lon);
+  if (list.length < 3 || geo.length < 2) return null;
+  const soon = list.filter((e) => e.startDate >= NOW && e.startDate - NOW < 21 * 864e5);
+  const score = (e) => (e.image ? 2 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 2 : 0) + ((e.performers || []).length ? 1 : 0);
+  const pick = [...(soon.length >= 4 ? soon : list)].sort((x, y) => score(y) - score(x) || x.startDate - y.startDate).slice(0, 4)
+    .sort((x, y) => x.startDate - y.startDate);
+  return {
+    s: ci.slug, n: ci.name, c: list.length, la: +median(geo.map((e) => e.lat)).toFixed(3), lo: +median(geo.map((e) => e.lon)).toFixed(3),
+    w: weekendOf(list).length,
+    e: pick.map((e) => ({ t: e.title, u: e.url, i: e.image || '', d: when(e), v: e.venue, k: catBySlug[e.category].emoji })),
+  };
+}).filter(Boolean);
 const rubric = (n, eyebrow, title, more) => `<header class="rh"><span class="rh-n" aria-hidden="true">${n}</span><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>${more ? `<a class="rh-more" href="${more.url}">${more.label} <span aria-hidden="true">→</span></a>` : ''}</header>`;
 
 // Accueil
@@ -823,6 +839,13 @@ write('/', layout({
   </ul>
 </section>
 <div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
+
+<section class="rub near" data-near hidden>
+  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
+  <div class="near-grid" data-near-list></div>
+  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>Pas votre ville&nbsp;? Utiliser ma position</button></p>
+  <script type="application/json" id="near-data">${JSON.stringify(nearData).replace(/</g, '\\u003c')}</script>
+</section>
 
 <section class="rub">
   ${rubric('01', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}

@@ -656,3 +656,13 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .share-b:hover{box-shadow:0 0 0 1px var(--ink)}
 .share-wa{background:#25d366;color:#fff;box-shadow:none}
 .share-wa:hover{box-shadow:0 0 0 2px #128c4a}
+/* Près de chez vous (accueil) */
+.near-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.near-item{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:#fff;border-radius:var(--r);padding:10px;box-shadow:0 0 0 1px var(--line);text-decoration:none;color:var(--ink);transition:transform .25s var(--ease),box-shadow .25s}
+.near-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(18,19,31,.08),0 0 0 1px var(--line)}
+.near-img{width:72px;height:72px;border-radius:12px;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-size:1.8rem}
+.near-img img{width:100%;height:100%;object-fit:cover}
+.near-item strong{display:block;line-height:1.3;font-size:.95rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.near-item small{display:block;color:var(--mute);font-size:.82rem;margin-top:3px}
+.near-foot{margin-top:12px;color:var(--mute);font-size:.92rem}
+.near-foot a{font-weight:650}
