@@ -13,17 +13,17 @@ const zlib = require('zlib');
 
 const ROOT = __dirname;
 const ARGS = process.argv.slice(2);
-// Plafonds : le site doit rester sous la limite de fichiers de Cloudflare (20 000).
+// Plafonds : le site doit rester sous la limite de fichiers de Cloudflare (100 000 avec Workers Paid).
 const PROFILES = {
   fnac: {
     name: 'Fnac Spectacles', source: 'fnac', env: 'FNAC_FEED_URL', out: 'events.fnac.json', diag: 'fnac-diag.json',
-    country: 'FR', countries: ['FR', 'BE', 'CH', 'LU'], max: 2000,
-    caps: { concerts: 850, spectacles: 850, sport: 150, festivals: 100, expositions: 80 },
+    country: 'FR', countries: ['FR', 'BE', 'CH', 'LU'], max: 6000,
+    caps: { concerts: 2600, spectacles: 2600, sport: 400, festivals: 250, expositions: 150 },
   },
   ticketone: {
     name: 'TicketOne', source: 'ticketone', env: 'TICKETONE_FEED_URL', out: 'events.ticketone.json', diag: 'ticketone-diag.json',
-    country: 'IT', countries: ['IT'], max: 700,
-    caps: { concerts: 330, spectacles: 220, sport: 80, festivals: 50, expositions: 40 },
+    country: 'IT', countries: ['IT'], max: 3000,
+    caps: { concerts: 1400, spectacles: 1000, sport: 300, festivals: 150, expositions: 150 },
   },
 };
 const P = PROFILES[ARGS.includes('--ticketone') ? 'ticketone' : 'fnac'];
