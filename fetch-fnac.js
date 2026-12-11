@@ -375,12 +375,19 @@ function existingKeys() {
       if (!e || !e.title || !e.city || !e.start) continue;
       const words = slug(e.title).split('-').filter((w) => w.length >= 4);
       for (const w of words.slice(0, 3)) keys.add(`${slug(e.city)}|${e.start.slice(0, 10)}|${w}`);
+      // Expositions et événements sur plusieurs jours : doublon si la date importée tombe pendant la période.
+      if (e.end && e.end.slice(0, 10) > e.start.slice(0, 10)) for (const w of words.slice(0, 3)) keys.add(`${slug(e.city)}|run|${w}|${e.start.slice(0, 10)}|${e.end.slice(0, 10)}`);
     }
   }
   return keys;
 }
-const isDuplicate = (e, keys) => slug(e.title).split('-').filter((w) => w.length >= 4).slice(0, 2)
-  .some((w) => keys.has(`${slug(e.city)}|${e.start.slice(0, 10)}|${w}`));
+const isDuplicate = (e, keys) => {
+  const words = slug(e.title).split('-').filter((w) => w.length >= 4).slice(0, 2);
+  const day = e.start.slice(0, 10);
+  if (words.some((w) => keys.has(`${slug(e.city)}|${day}|${w}`))) return true;
+  if (!keys.runs) keys.runs = [...keys].filter((k) => k.includes('|run|')).map((k) => k.split('|'));
+  return keys.runs.some(([c, , w, from, to]) => c === slug(e.city) && words.includes(w) && day >= from && day <= to);
+};
 
 function collector(today = localDay(new Date())) {
   const horizon = new Date(Date.parse(today) + HORIZON_DAYS * 864e5).toISOString().slice(0, 10);
