@@ -2,6 +2,7 @@
 // Générateur du site Allonsy : lit data/events.json et produit un site statique dans dist/.
 // Aucune dépendance : `node build.js`.
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 
 const ROOT = __dirname;
@@ -608,8 +609,15 @@ function write(pathname, html, { index = true } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
   // Une page marquée noindex ne va jamais dans le sitemap (sinon : « URL envoyée marquée noindex » dans la Search Console).
-  if (index && !html.includes('<meta name="robots" content="noindex')) pages.push(pathname);
+  if (index && !html.includes('<meta name="robots" content="noindex')) {
+    pages.push(pathname);
+    // Empreinte du contenu principal : la date de modification du sitemap ne change que si la page change.
+    const a = html.indexOf('<main');
+    const main = a >= 0 ? html.slice(a, html.lastIndexOf('</main>')) : html;
+    pageHash.set(pathname, crypto.createHash('sha1').update(main).digest('base64').slice(0, 12));
+  }
 }
+const pageHash = new Map();
 // Une liste composée uniquement d'exemples ne doit pas être indexée par Google.
 const hasReal = (list) => list.some((e) => !e.demo);
 
@@ -3081,11 +3089,20 @@ fs.writeFileSync(path.join(DIST, 'assets/archive.json'), JSON.stringify(apiEvent
 
 // sitemap.xml et robots.txt
 const today = NOW.toISOString().slice(0, 10);
+// Dates de modification gardées d'une construction à l'autre (copie publiée, récupérée par fetch-archive.js).
+const prevMod = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lastmod.live.json'), 'utf8')); } catch { return {}; } })();
+const lastmod = Object.fromEntries(pages.map((p) => {
+  const h = pageHash.get(p);
+  const prev = prevMod[p];
+  return [p, [h, prev && prev[0] === h ? prev[1] : today]];
+}));
+fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod));
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${pages.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${lastmod[p][1]}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pages inchangées depuis la construction précédente.`);
 // Redirections (fichier _redirects lu par Cloudflare) : une fiche importée déjà publiée dont la page
 // n'est plus générée (doublon écarté, catégorie ou durée hors critères) renvoie vers l'événement gardé
 // le même jour, sinon vers sa ville. Plus de page introuvable pour une adresse que Google connaît.

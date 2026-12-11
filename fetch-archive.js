@@ -22,6 +22,17 @@ async function main() {
   } catch (err) {
     console.log(`Archive : récupération impossible (${err.message}) — archive du dépôt seule.`);
   }
+  // Dates de modification des pages (pour le sitemap) : seulement si la copie publiée est lisible.
+  try {
+    const res = await fetch(`${SITE}/assets/lastmod.json`, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const map = await res.json();
+    if (!map || typeof map !== 'object' || Array.isArray(map)) throw new Error('format inattendu');
+    fs.writeFileSync(path.join(__dirname, 'data/lastmod.live.json'), JSON.stringify(map));
+    console.log(`Sitemap : dates de modification de ${Object.keys(map).length} pages récupérées.`);
+  } catch (err) {
+    console.log(`Sitemap : dates précédentes indisponibles (${err.message}) — date du jour partout.`);
+  }
 }
 
 main();
