@@ -380,7 +380,7 @@ function toEvent(group) {
     ...(f.lat && f.lon && Math.abs(f.lat) <= 90 && { lat: Math.round(f.lat * 1e5) / 1e5, lon: Math.round(f.lon * 1e5) / 1e5 }),
     sourceUrl: f.link,
     sourceName: P.name,
-    _score: (f.image ? 2 : 0) + (desc ? 1 : 0) + Math.min(group.length, 6) / 3,
+    _score: (f.image ? 2 : 0) + (group.some((x) => (x.desc || '').length >= 60) ? 1 : 0) + Math.min(group.length, 6) / 3,
   };
 }
 
