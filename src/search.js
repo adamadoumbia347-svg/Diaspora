@@ -4,7 +4,7 @@
   var data = null;
   var waiting = [];
 
-  var STOP = ' a au aux de des du d l le la les en et ou pour sur dans un une ce cet cette ces quoi que qui faire sortie sorties sortir evenement evenements agenda programme the in at of to on et ';
+  var STOP = ' a au aux de des du d l le la les en et ou pour sur dans un une ce cet cette ces quoi que qui faire sortie sorties sortir evenement evenements agenda programme the in at of to on et this questo questa il lo gli di del della nel ';
   // Mots courants → mots présents dans l'index.
   var SYN = {
     expo: ['exposition'], expos: ['exposition'], musee: ['exposition', 'musee'], theatre: ['theatre', 'spectacle'], humour: ['humour', 'spectacle'],
@@ -18,7 +18,49 @@
     kids: ['enfant', 'famille'], famille: ['famille', 'enfant'], noel: ['noel'], xmas: ['noel'], christmas: ['noel'],
   };
   var MONTHS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
-  var WHEN_LABEL = { today: "Aujourd'hui", tonight: 'Ce soir', tomorrow: 'Demain', weekend: 'Ce week-end', week: '7 prochains jours', month: '30 prochains jours' };
+  // Textes de l'interface selon la langue de la page (français par défaut).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  var L = {
+    fr: { when: { today: "Aujourd'hui", tonight: 'Ce soir', tomorrow: 'Demain', weekend: 'Ce week-end', week: '7 prochains jours', month: '30 prochains jours' },
+      recent: 'Recherches récentes', ideas: 'Idées de recherche', cities: 'Villes', pages: 'Pages', events: 'Événements', free: 'Gratuit',
+      chips: [['📅 Ce week-end', 'ce week-end'], ['🌙 Ce soir', 'ce soir'], ['🎁 Gratuit', 'gratuit'], ['🎤 Concerts', 'concerts'], ['🖼️ Expos', 'expos'], ['🎭 Spectacles', 'spectacles']],
+      nothing: function (w, c, f, q) { return 'Rien ' + (w ? w.toLowerCase() + ' ' : '') + (c ? 'à ' + c + ' ' : '') + (f ? 'en gratuit ' : '') + 'pour « ' + q + ' ».'; },
+      elsewhere: 'À d\'autres dates ou ailleurs :', none: function (q) { return 'Aucun résultat pour « ' + q + ' ».'; }, tryOther: 'Essayez un autre mot, une ville ou retirez un filtre.',
+      seeAll: function (n) { return 'Voir les ' + n + ' résultats'; }, openAll: 'Ouvrir la page de résultats', fav: function (t) { return 'Ajouter « ' + t + ' » à mes favoris'; } },
+    en: { when: { today: 'Today', tonight: 'Tonight', tomorrow: 'Tomorrow', weekend: 'This weekend', week: 'Next 7 days', month: 'Next 30 days' },
+      recent: 'Recent searches', ideas: 'Search ideas', cities: 'Cities', pages: 'Pages', events: 'Events', free: 'Free',
+      chips: [['📅 This weekend', 'this weekend'], ['🌙 Tonight', 'tonight'], ['🎁 Free', 'free'], ['🎤 Concerts', 'concerts'], ['🖼️ Exhibitions', 'expos'], ['🎭 Shows', 'spectacles']],
+      nothing: function (w, c, f, q) { return 'Nothing ' + (f ? 'free ' : '') + (w ? w.toLowerCase() + ' ' : '') + (c ? 'in ' + c + ' ' : '') + 'for “' + q + '”.'; },
+      elsewhere: 'On other dates or elsewhere:', none: function (q) { return 'No results for “' + q + '”.'; }, tryOther: 'Try another word, a city, or remove a filter.',
+      seeAll: function (n) { return 'See all ' + n + ' results'; }, openAll: 'Open the results page', fav: function (t) { return 'Add “' + t + '” to my favourites'; } },
+    it: { when: { today: 'Oggi', tonight: 'Stasera', tomorrow: 'Domani', weekend: 'Questo weekend', week: 'Prossimi 7 giorni', month: 'Prossimi 30 giorni' },
+      recent: 'Ricerche recenti', ideas: 'Idee di ricerca', cities: 'Città', pages: 'Pagine', events: 'Eventi', free: 'Gratis',
+      chips: [['📅 Questo weekend', 'questo weekend'], ['🌙 Stasera', 'stasera'], ['🎁 Gratis', 'gratis'], ['🎤 Concerti', 'concerts'], ['🖼️ Mostre', 'expos'], ['🎭 Spettacoli', 'spectacles']],
+      nothing: function (w, c, f, q) { return 'Nessun risultato ' + (f ? 'gratuito ' : '') + (w ? '(' + w.toLowerCase() + ') ' : '') + (c ? 'a ' + c + ' ' : '') + 'per «' + q + '».'; },
+      elsewhere: 'In altre date o altrove:', none: function (q) { return 'Nessun risultato per «' + q + '».'; }, tryOther: 'Prova un\'altra parola, una città o togli un filtro.',
+      seeAll: function (n) { return 'Vedi tutti i ' + n + ' risultati'; }, openAll: 'Apri la pagina dei risultati', fav: function (t) { return 'Aggiungi «' + t + '» ai preferiti'; } },
+  };
+  var T = L[LANG] || L.fr;
+  // Dates de l'index (en français) → langue de la page.
+  var DATE_MAP = {
+    it: [[/^Du /, 'Dal '], [/ au /, ' al '], [/\blun\./g, 'lun'], [/\bmar\./g, 'mar'], [/\bmer\./g, 'mer'], [/\bjeu\./g, 'gio'], [/\bven\./g, 'ven'], [/\bsam\./g, 'sab'], [/\bdim\./g, 'dom'],
+      [/\bjanv\./g, 'gen'], [/\bfévr\./g, 'feb'], [/\bmars\b/g, 'mar'], [/\bavr\./g, 'apr'], [/\bmai\b/g, 'mag'], [/\bjuin\b/g, 'giu'], [/\bjuil\./g, 'lug'], [/\baoût\b/g, 'ago'],
+      [/\bsept\./g, 'set'], [/\boct\./g, 'ott'], [/\bnov\./g, 'nov'], [/\bdéc\./g, 'dic']],
+    en: [[/^Du /, 'From '], [/ au /, ' to '], [/\blun\./g, 'Mon'], [/\bmar\./g, 'Tue'], [/\bmer\./g, 'Wed'], [/\bjeu\./g, 'Thu'], [/\bven\./g, 'Fri'], [/\bsam\./g, 'Sat'], [/\bdim\./g, 'Sun'],
+      [/\bjanv\./g, 'Jan'], [/\bfévr\./g, 'Feb'], [/\bmars\b/g, 'Mar'], [/\bavr\./g, 'Apr'], [/\bmai\b/g, 'May'], [/\bjuin\b/g, 'Jun'], [/\bjuil\./g, 'Jul'], [/\baoût\b/g, 'Aug'],
+      [/\bsept\./g, 'Sep'], [/\boct\./g, 'Oct'], [/\bnov\./g, 'Nov'], [/\bdéc\./g, 'Dec']],
+  };
+  var SUB_MAP = {
+    it: [[/^Lieu · /, 'Luogo · '], [/ événements?\b/, ' eventi'], [/^Artiste · (\d+) dates?/, 'Artista · $1 date'], [/^Sorties du week-end$/, 'Eventi del weekend'], [/^Catégorie$/, 'Categoria'],
+      [/^Sorties de ce soir$/, 'Eventi di stasera'], [/^Sorties de demain$/, 'Eventi di domani'], [/^Concerts du jour$/, 'Concerti del giorno'], [/^Spectacles du jour$/, 'Spettacoli del giorno'],
+      [/^Événements gratuits$/, 'Eventi gratuiti'], [/· France$/, '· Francia'], [/· Espagne$/, '· Spagna'], [/· Italie$/, '· Italia']],
+    en: [[/^Lieu · /, 'Venue · '], [/ événements?\b/, ' events'], [/^Artiste · (\d+) dates?/, 'Artist · $1 dates'], [/^Sorties du week-end$/, 'Weekend events'], [/^Catégorie$/, 'Category'],
+      [/^Sorties de ce soir$/, 'Tonight'], [/^Sorties de demain$/, 'Tomorrow'], [/^Concerts du jour$/, 'Concerts of the day'], [/^Spectacles du jour$/, 'Shows of the day'],
+      [/^Événements gratuits$/, 'Free events'], [/· France$/, '· France'], [/· Espagne$/, '· Spain'], [/· Italie$/, '· Italy']],
+  };
+  function subL(t) { var m = SUB_MAP[LANG]; if (!m) return t; t = String(t || ''); for (var k = 0; k < m.length; k++) t = t.replace(m[k][0], m[k][1]); return t; }
+  function dateL(d) { var m = DATE_MAP[LANG]; if (!m) return d; d = String(d || ''); for (var k = 0; k < m.length; k++) d = d.replace(m[k][0], m[k][1]); return d; }
+  var WHEN_LABEL = T.when;
 
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -260,46 +302,46 @@
           if (opts.dropdown) { show(false); return; }
           var rec = recent();
           var top = d.cities.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
-          box.innerHTML = (rec.length ? '<p class="s-head">Recherches récentes</p><div class="s-chips">' + rec.map(function (r) { return chip('🕘 ' + esc(r), r); }).join('') + '</div>' : '') +
-            '<p class="s-head">Idées de recherche</p><div class="s-chips">' +
-            chip('📅 Ce week-end', 'ce week-end') + chip('🌙 Ce soir', 'ce soir') + chip('🎁 Gratuit', 'gratuit') + chip('🎤 Concerts', 'concerts') + chip('🖼️ Expos', 'expos') + chip('🎭 Spectacles', 'spectacles') + '</div>' +
-            '<p class="s-head">Villes</p><div class="s-chips">' + top.map(function (c) { return chip('📍 ' + esc(c.name), c.name); }).join('') + '</div>';
+          box.innerHTML = (rec.length ? '<p class="s-head">' + T.recent + '</p><div class="s-chips">' + rec.map(function (r) { return chip('🕘 ' + esc(r), r); }).join('') + '</div>' : '') +
+            '<p class="s-head">' + T.ideas + '</p><div class="s-chips">' +
+            T.chips.map(function (c) { return chip(c[0], c[1]); }).join('') + '</div>' +
+            '<p class="s-head">' + T.cities + '</p><div class="s-chips">' + top.map(function (c) { return chip('📍 ' + esc(c.name), c.name); }).join('') + '</div>';
           return;
         }
         var res = search(raw, extra);
         var ws = res.q.words;
         var tags = [];
         if (res.when) tags.push('📅 ' + (WHEN_LABEL[res.when] || ''));
-        if (res.free) tags.push('🎁 Gratuit');
+        if (res.free) tags.push('🎁 ' + T.free);
         if (res.q.city) tags.push('📍 ' + esc(res.q.cityName));
         var html = tags.length ? '<p class="s-tags" aria-live="polite">' + tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p>' : '';
         var i = 0;
         var pgs = res.pg.slice(0, opts.pages || 3);
         if (pgs.length) {
-          html += '<p class="s-head">Pages</p>' + pgs.map(function (p) {
-            return '<a class="s-item s-page" role="option" data-i="' + (i++) + '" href="' + p.u + '"><span class="s-ico">' + p.e + '</span><span class="s-txt"><strong>' + mark(p.t, ws) + '</strong><small>' + esc(p.s || '') + '</small></span><span class="s-go" aria-hidden="true">→</span></a>';
+          html += '<p class="s-head">' + T.pages + '</p>' + pgs.map(function (p) {
+            return '<a class="s-item s-page" role="option" data-i="' + (i++) + '" href="' + p.u + '"><span class="s-ico">' + p.e + '</span><span class="s-txt"><strong>' + mark(p.t, ws) + '</strong><small>' + esc(subL(p.s || '')) + '</small></span><span class="s-go" aria-hidden="true">→</span></a>';
           }).join('');
         }
         var evs = res.ev.slice(0, opts.max || 8);
         if (evs.length) {
-          html += '<p class="s-head">Événements <span>' + res.ev.length + '</span></p>' + evs.map(function (e) {
-            return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(e.d) + ' · ' + esc(e.c) + (e.f ? ' · <b class="s-free">Gratuit</b>' : '') + '</small></span></a>';
+          html += '<p class="s-head">' + T.events + ' <span>' + res.ev.length + '</span></p>' + evs.map(function (e) {
+            return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + (e.f ? ' · <b class="s-free">' + T.free + '</b>' : '') + '</small></span></a>';
           }).join('');
         }
         if (!evs.length) {
           // Rien avec les filtres : on propose la même recherche sans date, sans « gratuit » ni ville.
           var loose = ws.length && (res.when || res.free || res.city) ? search(ws.join(' '), {}) : null;
           if (loose && loose.ev.length) {
-            html += '<div class="s-none"><p>Rien ' + (res.when ? (WHEN_LABEL[res.when] || '').toLowerCase() + ' ' : '') + (res.city ? 'à ' + esc(res.q.cityName || '') + ' ' : '') + (res.free ? 'en gratuit ' : '') + 'pour « ' + esc(ws.join(' ')) + ' ».</p><p>À d\'autres dates ou ailleurs :</p></div>' +
+            html += '<div class="s-none"><p>' + T.nothing(res.when ? WHEN_LABEL[res.when] || '' : '', res.city ? esc(res.q.cityName || '') : '', res.free, esc(ws.join(' '))) + '</p><p>' + T.elsewhere + '</p></div>' +
               loose.ev.slice(0, 4).map(function (e) {
-                return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(e.d) + ' · ' + esc(e.c) + '</small></span></a>';
+                return '<a class="s-item" role="option" data-i="' + (i++) + '" href="' + e.u + '"><span class="s-ico s-img cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy">' : e.e) + '</span><span class="s-txt"><strong>' + mark(e.t, ws) + '</strong><small>' + esc(dateL(e.d)) + ' · ' + esc(e.c) + '</small></span></a>';
               }).join('');
             raw = ws.join(' '); extra = {};
           } else if (!pgs.length) {
-            html += '<div class="s-none"><p>Aucun résultat pour « ' + esc(raw) + ' ».</p><p>Essayez un autre mot, une ville ou retirez un filtre.</p></div>';
+            html += '<div class="s-none"><p>' + T.none(esc(raw)) + '</p><p>' + T.tryOther + '</p></div>';
           }
         }
-        html += '<a class="s-all" data-i="' + (i++) + '" href="' + resultsUrl(raw, extra) + '">' + (res.ev.length > evs.length ? 'Voir les ' + res.ev.length + ' résultats' : 'Ouvrir la page de résultats') + ' →</a>';
+        html += '<a class="s-all" data-i="' + (i++) + '" href="' + resultsUrl(raw, extra) + '">' + (res.ev.length > evs.length ? T.seeAll(res.ev.length) : T.openAll) + ' →</a>';
         box.innerHTML = html;
         show(true);
       });
@@ -365,8 +407,8 @@
   function card(e, ws) {
     var fav = { s: e.sl, t: e.t, u: e.u, i: e.i || '', e: e.e, k: e.z, c: e.c, d: e.d, n: e.n };
     return '<article class="card"><a href="' + e.u + '" class="card-link"><div class="card-top cat-' + e.z + '">' + (e.i ? '<img src="' + esc(e.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + e.e + '</span>') + '</div>' +
-      '<div class="card-body"><p class="card-meta">' + esc(e.k) + ' · ' + esc(e.c) + '</p><h3>' + mark(e.t, ws) + '</h3><p class="card-date">' + esc(e.d) + '</p><p class="card-foot"><span>' + esc(e.v) + '</span><strong>' + esc(e.p || '') + '</strong></p></div></a>' +
-      '<button type="button" class="fav" aria-pressed="false" aria-label="Ajouter « ' + esc(e.t) + ' » à mes favoris" data-fav=\'' + esc(JSON.stringify(fav)) + '\'>' + HEART + '</button></article>';
+      '<div class="card-body"><p class="card-meta">' + esc(e.k) + ' · ' + esc(e.c) + '</p><h3>' + mark(e.t, ws) + '</h3><p class="card-date">' + esc(dateL(e.d)) + '</p><p class="card-foot"><span>' + esc(e.v) + '</span><strong>' + esc(e.p || '') + '</strong></p></div></a>' +
+      '<button type="button" class="fav" aria-pressed="false" aria-label="' + T.fav(esc(e.t)) + '" data-fav=\'' + esc(JSON.stringify(fav)) + '\'>' + HEART + '</button></article>';
   }
   function run() {
     load(function () {

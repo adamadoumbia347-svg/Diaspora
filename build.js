@@ -203,7 +203,7 @@ const priceOf = (e) => {
 function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
   const alts = !noindex && ALTS.get(pathname);
   const T = UI[lang];
-  const C = T.ch; // textes de l'interface traduits (italien) ; sinon français
+  const C = T.ch; // textes de l'interface traduits (anglais, italien) ; sinon français
   const ogImage = abs(image && image.startsWith('/') ? image : '/assets/logo-512.png');
   const crumbs = breadcrumbs.length
     ? [{
@@ -271,7 +271,7 @@ ${announce && lang === 'fr' ? `<div class="announce" data-announce="${esc(announ
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="${C ? C.navAria : 'Rubriques'}">
-      ${C ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
+      ${lang === 'it' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
     </nav>
     <div class="top-tools">
       ${alts ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(alts).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
@@ -292,7 +292,7 @@ ${announce && lang === 'fr' ? `<div class="announce" data-announce="${esc(announ
 ${crumbHtml}
 ${body}
 </main>
-${C ? footerIt(T) : `<footer class="foot">
+${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="foot">
   <div class="wrap foot-in">
     <div>
       <strong class="foot-logo"><img src="/assets/logo.svg" alt="" width="28" height="28" loading="lazy">${esc(config.name)}</strong>
@@ -333,6 +333,32 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
 }
 
 // Pied de page en italien : liens vers les pages italiennes quand elles existent, sinon pages françaises.
+function footerEn(T) {
+  const C = T.ch;
+  const cityLink = (ci) => (intlCities.includes(ci) ? `<a href="${T.cityUrl(ci.slug)}">` : `<a href="/ville/${ci.slug}/" hreflang="fr">`) + `${esc(cityName(ci, 'en'))}</a>`;
+  return `<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <strong class="foot-logo"><img src="/assets/logo.svg" alt="" width="28" height="28" loading="lazy">${esc(config.name)}</strong>
+      <p>${esc(C.tagline)}.</p>
+      ${config.travelpayoutsScript ? `<p class="foot-note">${esc(C.affil)}</p>` : ''}
+    </div>
+    <div>
+      <strong>${C.catsH}</strong>
+      <ul>${config.categories.map((c) => `<li><a href="/${c.slug}/" hreflang="fr">${esc(T.cats[c.slug] || c.name)}</a></li>`).join('')}</ul>
+    </div>
+    <div>
+      <strong>${C.citiesH}</strong>
+      <ul>${cities.map((ci) => `<li>${cityLink(ci)}</li>`).join('')}</ul>
+    </div>
+    <div>
+      <strong>${esc(config.name)}</strong>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li><li><a href="/gratuit/" hreflang="fr">Free events (in French)</a></li><li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
+    </div>
+  </div>
+</footer>`;
+}
+
 function footerIt(T) {
   const C = T.ch;
   const cityLink = (ci) => (intlCities.includes(ci) ? `<a href="${T.cityUrl(ci.slug)}">` : `<a href="/ville/${ci.slug}/" hreflang="fr">`) + `${esc(cityName(ci, 'it'))}</a>`;
@@ -554,6 +580,13 @@ const UI = {
     consentT: 'Partner cookies', consentP: `With your consent, our partner Travelpayouts uses cookies to know you came from ${esc(config.name)} when you book an activity or a transfer. This keeps the site free. Declining changes nothing to your visit.`, consentMore: 'Learn more (in French)', yes: 'Accept', no: 'Decline', home: '/en/', navHome: 'Home', weekend: 'This weekend', weekendUrl: '/en/this-weekend/', map: 'Map', cityUrl: (c) => `/en/city/${c}/`,
     free: 'Free', from: 'From', cats: { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinema', spectacles: 'Shows', festivals: 'Festivals', expositions: 'Exhibitions', soirees: 'Nightlife', gastronomie: 'Food & drink', conferences: 'Talks' },
     cities: { bologne: 'Bologna', londres: 'London', barcelone: 'Barcelona', bruxelles: 'Brussels', lisbonne: 'Lisbon', vienne: 'Vienna', montreal: 'Montreal' },
+    ch: {
+      crumbHome: 'Home', crumbAria: 'Breadcrumb', navAria: 'Sections', logoAria: 'home', fav: 'My favourites',
+      finderAria: 'Search for an event', placeholder: 'Artist, city, “free this weekend”…', close: 'Close', esc: 'Esc',
+      hint1: '↑ ↓ to choose · Enter to open', hint2: 'Type «&nbsp;/&nbsp;» on any page to search.',
+      tagline: 'All the events near you', affil: 'Some links on this site are affiliate links: we may earn a commission, at no extra cost to you.',
+      catsH: 'Categories', citiesH: 'Cities', install: 'Install the app', cookies: 'Manage cookies',
+    },
     and: 'and', more: (n) => `and ${n} more`, event: (n) => `${n} event${n > 1 ? 's' : ''}`, frNote: 'Event pages are in French: dates, venue, prices and the official ticket link are easy to spot.',
   },
   it: {
@@ -1783,7 +1816,7 @@ if (guides.length) {
       <p class="card-meta">${esc(UI[lang].cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</p>
       <h3>${esc(e.title)}</h3>
       <p class="card-date"><time datetime="${esc(e.start)}">${esc(whenL(e, lang))}</time></p>
-      <p class="card-foot"><span>${esc(e.venue)}</span><strong>${esc(priceL(e, lang))}</strong></p>
+      <p class="card-foot"><span>${esc(e.venue === 'Multi-lieux' ? (lang === 'it' ? 'Più luoghi' : 'Various venues') : e.venue)}</span><strong>${esc(priceL(e, lang))}</strong></p>
     </div>
   </a>
 </article>`;
@@ -1930,7 +1963,26 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
     const creditIt = (e) => e.imageCredit
       .replace(/^Photo d'illustration \(([^)]+)\)/, (m, c) => `Foto illustrativa (${cityName({ slug: slugify(c), name: c }, 'it')})`)
       .replace(/^Photo du lieu/, 'Foto del luogo').replace(/Photo : /g, 'Foto: ').replace(/, via l'agenda de /, ", dall'agenda di ")
-      .replace(/organisateur/g, 'organizzatore');
+      .replace(/organisateur/g, 'organizzatore').replace(/voir la page Wikimedia Commons/g, 'vedi la pagina Wikimedia Commons')
+      .replace(/Droits réservés/g, 'Diritti riservati').replace(/^Visuel : /, 'Immagine: ');
+    // Dates et horaires (rédigés en français par les imports) → italien.
+    const DAY_IT = { lundi: 'lunedì', mardi: 'martedì', mercredi: 'mercoledì', jeudi: 'giovedì', vendredi: 'venerdì', samedi: 'sabato', dimanche: 'domenica' };
+    const MONTH_IT = { janvier: 'gennaio', 'février': 'febbraio', mars: 'marzo', avril: 'aprile', mai: 'maggio', juin: 'giugno', juillet: 'luglio', 'août': 'agosto', septembre: 'settembre', octobre: 'ottobre', novembre: 'novembre', 'décembre': 'dicembre' };
+    const DAYS_RE = '(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)';
+    const keepCase = (src, out) => (/^[A-ZÀ-Ü]/.test(src) ? out.charAt(0).toUpperCase() + out.slice(1) : out);
+    const scheduleIt = (t) => String(t)
+      .replace(/^Certains jours sont sans séance : consultez le calendrier sur la page officielle\.?$/i, 'In alcuni giorni non ci sono spettacoli: consulta il calendario sulla pagina ufficiale')
+      .replace(/^Dates\s*:\s*/i, 'Date: ').replace(/^Horaires?\s*:\s*/i, 'Orario: ').replace(/^Pas de séance /i, 'Nessuno spettacolo ')
+      .replace(/(\d{1,2})\s*h\s*(\d{2})/g, '$1:$2').replace(/\b(\d{1,2})\s*h\b/g, '$1:00').replace(/\b1er\b/g, '1')
+      .replace(/(^|\s)de (\d{1,2}:\d{2}) à (?=\d)/g, '$1dalle $2 alle ').replace(/(^|\s)à (?=\d)/g, '$1alle ').replace(/\btous les jours\b/gi, 'tutti i giorni')
+      .replace(new RegExp(`^Le (?=${DAYS_RE}\\b)`, 'i'), '')
+      .replace(new RegExp(`\\bdu ${DAYS_RE} au ${DAYS_RE}\\b`, 'gi'), 'dal $1 al $2')
+      .replace(/\ble dimanche\b/gi, 'la domenica').replace(new RegExp(`\\ble ${DAYS_RE}\\b`, 'gi'), 'il $1')
+      .replace(/\b([Dd])u (?=\d)/g, (m, d) => (d === 'D' ? 'Dal ' : 'dal ')).replace(/ au (?=\d)/g, ' al ').replace(new RegExp(`(^|\\s)([Dd])u (?=${DAYS_RE} \\d)`, 'gi'), (m, sp, d) => `${sp}${d === 'D' ? 'Dal' : 'dal'} `).replace(new RegExp(` au (?=${DAYS_RE} \\d)`, 'gi'), ' al ').replace(/\b([Ll])e (?=\d)/g, (m, l) => (l === 'L' ? 'Il ' : 'il '))
+      .replace(/ et (?=(il|la) )/g, ' e ')
+      .replace(new RegExp(`\\b${DAYS_RE}\\b`, 'gi'), (m) => keepCase(m, DAY_IT[m.toLowerCase()]))
+      .replace(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b/gi, (m) => keepCase(m, MONTH_IT[m.toLowerCase()]));
+    const venueIt = (v) => (v === 'Multi-lieux' ? 'Più luoghi' : v);
     const crumbsIt = (extra) => [{ name: 'Home', url: U.home }, ...extra];
     const itCrumbLd = (extra) => ({
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -1950,7 +2002,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
       const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
       const perf = performersOf(e);
       const quoted = /[«"“]/.test(e.title) ? e.title : `«${e.title}»`;
-      const intro = `${U.catOne[e.category]} a ${ital(e)} (${countryIt(e.country)}): ${quoted}, ${longIt(e)}, presso ${e.venue}. ${priceSentence(e)}`;
+      const intro = `${U.catOne[e.category]} a ${ital(e)} (${countryIt(e.country)}): ${quoted}, ${longIt(e)}, presso ${venueIt(e.venue)}. ${priceSentence(e)}`;
       const frText = [e.description, ...(d.about ? [].concat(d.about) : []), ...(e.body || [])].filter(Boolean);
       const inCity = itEvents.filter((o) => o !== e && o.citySlug === e.citySlug).slice(0, 4);
       const sameCat = itEvents.filter((o) => o !== e && o.category === e.category && !inCity.includes(o)).slice(0, 4);
@@ -1959,7 +2011,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
         ['Categoria', `<a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a>`],
         ...(perf.length ? [[perf.length > 1 ? 'Artisti' : 'Artista', esc(perf.join(', '))]] : []),
         ['Data', `<time datetime="${esc(e.start)}">${esc(longIt(e))}</time>`],
-        ['Luogo', `${esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Vedi sulla mappa</a>`],
+        ['Luogo', `${esc(venueIt(e.venue))}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Vedi sulla mappa</a>`],
         ['Città', `${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}, ${esc(countryIt(e.country))}`],
         ['Prezzo', esc(e.price === 0 ? U.free : e.price > 0 ? priceL(e, 'it') : 'Indicato dalla biglietteria ufficiale')],
         ...(e.ticketUrl ? [['Sito ufficiale', `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${esc(e.officialHost || new URL(e.ticketUrl).hostname.replace(/^www\./, ''))}</a>`]] : []),
@@ -1985,8 +2037,9 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su ${esc(partnerName(e))} <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
+  ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}
-  ${frText.length && !e.textIt ? `<details open><summary>${e.textIt ? 'Dettagli in francese' : 'Presentazione dell\'organizzatore (in francese)'}</summary><div lang="fr">${frText.map((t) => `<p>${esc(t)}</p>`).join('')}${e.schedule ? `<ul>${e.schedule.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}
+  ${frText.length && !e.textIt ? `<details open><summary>${e.textIt ? 'Dettagli in francese' : 'Presentazione dell\'organizzatore (in francese)'}</summary><div lang="fr">${frText.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
   <p class="muted">Orari, prezzi e condizioni possono cambiare: verificali sempre sul sito ufficiale prima di muoverti. <a href="${e.url}" hreflang="fr" lang="fr">Version française</a></p>
   </section>
 </article>
