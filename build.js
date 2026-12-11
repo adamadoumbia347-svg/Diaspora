@@ -1394,6 +1394,13 @@ ${datesNav()}
 <section><h2>Par ville</h2>${chips(cities.map((ci) => ({ url: `/ville/${ci.slug}/`, label: esc(ci.name) })))}</section>`,
 }));
 
+// Partage : WhatsApp, menu de partage du téléphone (Instagram, Messenger, SMS…) ou copie du lien.
+const shareBar = (e, link, lang = 'fr') => {
+  const L = lang === 'it' ? { t: 'Condividi', wa: 'WhatsApp', copy: 'Copia il link', done: 'Link copiato', msg: `${e.title} – ${link}` }
+    : { t: 'Partager', wa: 'WhatsApp', copy: 'Copier le lien', done: 'Lien copié', msg: `${e.title} — ${link}` };
+  return `<div class="share" aria-label="${L.t}"><span class="share-k">${L.t}</span><a class="share-b share-wa" href="https://wa.me/?text=${encodeURIComponent(L.msg)}" target="_blank" rel="noopener nofollow">${L.wa}</a><button type="button" class="share-b" data-share="${esc(link)}" data-share-title="${esc(e.title)}" data-done="${L.done}">${L.t}…</button><button type="button" class="share-b" data-copy="${esc(link)}" data-done="${L.done}">${L.copy}</button></div>`;
+};
+
 // Bloc « Billets » : une ligne par date (jour, salle, prix) avec le bouton d'achat de la billetterie partenaire,
 // sinon le lien de la billetterie officielle, sinon la fiche de l'événement.
 const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) => `<ol class="tix-list">${list.slice(0, max).map((e) => {
@@ -1655,6 +1662,7 @@ for (const e of events) {
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
   <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>${favBtn(e, true)}`}</p>
+  ${shareBar(e, abs(e.url), 'fr')}
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}
@@ -2128,6 +2136,7 @@ ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLi
   <h1>${esc(e.title)}</h1>
   <p class="lead">${esc(intro)}</p>
   <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti su ${esc(partnerName(e))} <small>link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a></p>
+  ${shareBar(e, abs(url), 'it')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}

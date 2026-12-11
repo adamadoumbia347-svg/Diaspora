@@ -718,3 +718,20 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     bar.classList.toggle('on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0);
   }).observe(box);
 })();
+
+// Partage d'une fiche : menu de partage du téléphone, sinon copie du lien.
+(function () {
+  function copy(btn, url) {
+    var done = function () { var t = btn.textContent; btn.textContent = btn.getAttribute('data-done') || 'OK'; setTimeout(function () { btn.textContent = t; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('', url); });
+    else window.prompt('', url);
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-share],[data-copy]');
+    if (!b) return;
+    var url = b.getAttribute('data-share') || b.getAttribute('data-copy');
+    if (b.hasAttribute('data-share') && navigator.share) {
+      navigator.share({ title: b.getAttribute('data-share-title') || document.title, url: url }).catch(function () {});
+    } else copy(b, url);
+  });
+})();

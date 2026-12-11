@@ -649,3 +649,10 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .tix-row .btn{white-space:nowrap}
 .tix-note{font-size:.85rem}
 @media (max-width:560px){.tix-row{grid-template-columns:56px 1fr}.tix-row .btn{grid-column:1/-1;text-align:center}}
+/* Partage */
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px}
+.share-k{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800;margin-right:4px}
+.share-b{font:inherit;font-size:.88rem;font-weight:650;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:8px 14px;box-shadow:0 0 0 1px var(--line);cursor:pointer;text-decoration:none}
+.share-b:hover{box-shadow:0 0 0 1px var(--ink)}
+.share-wa{background:#25d366;color:#fff;box-shadow:none}
+.share-wa:hover{box-shadow:0 0 0 2px #128c4a}
