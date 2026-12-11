@@ -803,6 +803,14 @@ const homePicks = (() => {
 })();
 const homeBig = homeImg(upcoming).filter((e) => !e.source && !homePicks.includes(e)).slice(0, 8);
 const homeReel = homeImg(upcoming).filter((e) => !e.source).slice(0, 14);
+// Villes regroupées par pays (le plus fourni d'abord), avec le drapeau tiré du code pays.
+const countryCodeOf = Object.fromEntries(events.map((e) => [e.country, e.countryCode]));
+const flagOf = (cc) => (/^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '🌍');
+const cityGroups = (list) => Object.values(list.reduce((m, c) => {
+  (m[c.country] = m[c.country] || { country: c.country, flag: flagOf(countryCodeOf[c.country]), cities: [], n: 0 }).cities.push(c);
+  m[c.country].n += c.n;
+  return m;
+}, {})).sort((a, b) => b.n - a.n);
 const homeCities = cities.map((ci) => {
   const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo);
   const pic = homeImg(list).find((e) => !e.source) || homeImg(list)[0];
@@ -875,7 +883,8 @@ write('/', layout({
 <section class="rub">
   ${rubric('01', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
   <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  ${chips(homeCities.slice(9).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}
+  <div class="cgroups">${cityGroups(homeCities.slice(9)).map((g) => `<details class="cgroup"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(g.country)} <small>${plural(g.cities.length, 'ville')} · ${plural(g.n, 'sortie')}</small></summary>
+  ${chips(g.cities.map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })))}</details>`).join('\n')}</div>
 </section>
 
 <section class="rub">

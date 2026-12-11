@@ -674,3 +674,14 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .alert-form input[type=email],.alert-form select{font:inherit;flex:1 1 220px;padding:12px 16px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink)}
 .alert-legal{font-size:.82rem;color:var(--mute);margin:10px 0 0!important}
 @media (max-width:700px){.top-in>.btn-small[href="/publier/"]{display:none}}
+
+/* Villes regroupées par pays (accueil) */
+.cgroups{display:grid;gap:10px;margin-top:18px}
+.cgroup{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0 18px}
+.cgroup summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 0;font-weight:700;font-size:1.05rem}
+.cgroup summary::-webkit-details-marker{display:none}
+.cgroup summary small{color:var(--muted,#667);font-weight:500;font-size:.85rem;margin-left:auto}
+.cgroup summary::after{content:"+";font-weight:700;color:var(--brand);margin-left:8px;font-size:1.2rem}
+.cgroup[open] summary::after{content:"−"}
+.cg-flag{font-size:1.3rem}
+.cgroup .chips{margin:4px 0 16px}
