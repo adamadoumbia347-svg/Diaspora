@@ -57,3 +57,5 @@ Cloudflare `FNAC_FEED_URL` et n'est jamais écrite dans le dépôt. Test local :
 dans `data/events.ticketone.json` (jusqu'à 700 spectacles en Italie). L'adresse du flux est lue uniquement
 dans la variable de build Cloudflare `TICKETONE_FEED_URL`. Diagnostic publié : `/assets/ticketone-diag.json`.
 Test local : `node fetch-fnac.js --ticketone flux.csv.gz`.
+Le flux doit inclure les colonnes « Tickets » (event_name, venue_name, event_location_city, event_date…) :
+sans elles, les lignes n'ont ni ville ni salle et sont écartées.
