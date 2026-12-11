@@ -280,7 +280,6 @@ ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflar
 ${head}
 </head>
 <body>
-${announce && lang === 'fr' ? `<div class="announce" data-announce="${esc(announce.key)}" hidden><div class="wrap announce-in"><a href="${announce.url}"><strong>Nouveau&nbsp;:</strong> ${announce.text} <span aria-hidden="true">→</span></a><button type="button" class="announce-x" aria-label="Fermer">×</button></div></div>` : ''}
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
