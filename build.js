@@ -891,8 +891,11 @@ for (const c of config.categories) {
     jsonLd: [...(list.length ? [itemList(list)] : []), ...(cc ? [faqLd(cc.faq)] : [])],
     body: `<h1>${c.emoji} ${esc(c.name)}</h1>
 <p class="lead">${esc(c.intro)}${list.length ? ` ${plural(list.length, 'événement')} à venir dans ${plural(inCities.length, 'ville')}.` : ''}</p>
-${inCities.length || TONIGHT_CATS.includes(c.slug) ? chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(null, c.slug) ? [{ url: tonightCatUrl(null, c.slug), label: `🌙 ${esc(c.name)} ce soir` }] : []), ...inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))]) : ''}
 ${grid(list, `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
+${inCities.length || TONIGHT_CATS.includes(c.slug) ? `<section>
+  <h2>${esc(c.name)} par ville</h2>
+  ${inCities.length || TONIGHT_CATS.includes(c.slug) ? chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(null, c.slug) ? [{ url: tonightCatUrl(null, c.slug), label: `🌙 ${esc(c.name)} ce soir` }] : []), ...inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))]) : ''}
+</section>` : ''}
 ${cc ? `<section class="prose">
   <h2>${esc(c.name)} : bien préparer sa sortie</h2>
   ${paras(cc.guide)}
@@ -969,8 +972,12 @@ ${sameCountry.length ? `<section>
       breadcrumbs: [{ name: ci.name, url: `/ville/${ci.slug}/` }, { name: c.name, url: `/ville/${ci.slug}/${c.slug}/` }],
       jsonLd: [itemList(sub)],
       body: `<h1>${c.emoji} ${esc(c.name)} à ${esc(ci.name)}</h1>
-<p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${sub.length > 1 ? `du ${esc(fmtDate(sub[0], DAY))} au ${esc(fmtDate(sub[sub.length - 1], DAY))}` : `le ${esc(fmtDate(sub[0], DAY))}`}. Lieu${uniq(sub.map((e) => e.venue)).length > 1 ? 'x' : ''}&nbsp;: ${esc(joinFr(uniq(sub.map((e) => e.venue))))}.</p>
+<p class="lead">${plural(sub.length, 'événement')} à venir à ${esc(ci.name)} dans la catégorie ${esc(c.name)}, ${sub.length > 1 ? `du ${esc(fmtDate(sub[0], DAY))} au ${esc(fmtDate(sub[sub.length - 1], DAY))}` : `le ${esc(fmtDate(sub[0], DAY))}`}. </p>
 ${grid(sub, '')}
+<section class="prose">
+  <h2>Où voir des ${esc(c.name.toLowerCase())} à ${esc(ci.name)}&nbsp;?</h2>
+  <p>Lieu${uniq(sub.map((e) => e.venue)).length > 1 ? 'x' : ''}&nbsp;: ${esc(joinFr(uniq(sub.map((e) => e.venue))))}.</p>
+</section>
 ${content.categories[c.slug] ? `<section class="prose">
   <h2>${esc(c.name)} à ${esc(ci.name)}&nbsp;: nos conseils</h2>
   ${tipsHtml(content.categories[c.slug].tips)}
@@ -2077,8 +2084,8 @@ ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gr
         body: `${crumbNav([{ name, url }])}
 <h1>${c.emoji} ${esc(name)}</h1>
 <p class="lead">${esc(catText[c.slug])}: ${list.length} eventi in programma, aggiornati ogni giorno.</p>
-${chips(inCities.map((ci) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${esc(name)} a ${esc(cityName(ci, 'it'))}` })))}
 ${gridL(list.slice(0, 60), lang)}
+${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.map((ci) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${esc(name)} a ${esc(cityName(ci, 'it'))}` })))}</section>` : ''}
 <section><h2>Altre categorie</h2>${chips(itCats.filter((x) => x !== c).map((x) => ({ url: U.catUrl(x.slug), label: `${x.emoji} ${esc(U.cats[x.slug])}` })))}</section>`,
       }));
     }
