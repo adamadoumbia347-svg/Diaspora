@@ -50,3 +50,10 @@ Les titres utilisent Fraunces (SIL Open Font License 1.1), servie depuis `src/fo
 écrit `data/events.fnac.json` (jusqu'à 2 000 spectacles, regroupés par spectacle et par salle, villes d'au
 moins 3 spectacles). L'adresse du flux contient la clé Awin : elle est lue uniquement dans le secret
 Cloudflare `FNAC_FEED_URL` et n'est jamais écrite dans le dépôt. Test local : `node fetch-fnac.js flux.csv.gz`.
+
+## Catalogue TicketOne (Awin, Italie)
+
+`node fetch-fnac.js --ticketone` importe de la même façon le flux produits Awin de TicketOne (programme 9567)
+dans `data/events.ticketone.json` (jusqu'à 700 spectacles en Italie). L'adresse du flux est lue uniquement
+dans la variable de build Cloudflare `TICKETONE_FEED_URL`. Diagnostic publié : `/assets/ticketone-diag.json`.
+Test local : `node fetch-fnac.js --ticketone flux.csv.gz`.

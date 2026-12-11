@@ -1,39 +1,57 @@
 #!/usr/bin/env node
-// Import du catalogue Fnac Spectacles (France) depuis le flux produits Awin (programme 12494).
-// L'adresse du flux contient la clé Awin : elle est lue uniquement dans la variable secrète
-// FNAC_FEED_URL (Cloudflare → Variables and secrets), jamais écrite dans le dépôt.
+// Import des catalogues de billetterie diffusés par Awin (flux produits, même format CTS Eventim) :
+//   node fetch-fnac.js             → Fnac Spectacles (FR, BE, CH, LU), programme 12494, variable FNAC_FEED_URL
+//   node fetch-fnac.js --ticketone → TicketOne (Italie), programme 9567, variable TICKETONE_FEED_URL
+// L'adresse d'un flux contient la clé Awin : elle est lue uniquement dans la variable secrète
+// (Cloudflare → Build variables), jamais écrite dans le dépôt.
 // Chaque ligne du flux est une séance ; les séances d'un même spectacle dans une même salle sont
 // regroupées en une fiche. Le lien de réservation est le lien d'affiliation Awin du flux.
-// Écrit data/events.fnac.json. Sans variable ou en cas d'échec, le fichier existant est conservé.
+// Écrit data/events.fnac.json (ou events.ticketone.json). Sans variable ou en cas d'échec, le fichier existant est conservé.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
 const ROOT = __dirname;
-const OUT = path.join(ROOT, 'data/events.fnac.json');
+const ARGS = process.argv.slice(2);
+// Plafonds : le site doit rester sous la limite de fichiers de Cloudflare (20 000).
+const PROFILES = {
+  fnac: {
+    name: 'Fnac Spectacles', source: 'fnac', env: 'FNAC_FEED_URL', out: 'events.fnac.json', diag: 'fnac-diag.json',
+    country: 'FR', countries: ['FR', 'BE', 'CH', 'LU'], max: 2000,
+    caps: { concerts: 850, spectacles: 850, sport: 150, festivals: 100, expositions: 80 },
+  },
+  ticketone: {
+    name: 'TicketOne', source: 'ticketone', env: 'TICKETONE_FEED_URL', out: 'events.ticketone.json', diag: 'ticketone-diag.json',
+    country: 'IT', countries: ['IT'], max: 700,
+    caps: { concerts: 330, spectacles: 220, sport: 80, festivals: 50, expositions: 40 },
+  },
+};
+const P = PROFILES[ARGS.includes('--ticketone') ? 'ticketone' : 'fnac'];
+const OUT = path.join(ROOT, 'data', P.out);
 const HORIZON_DAYS = 300;
-const MAX_EVENTS = 2000; // plafond total : le site reste sous la limite de fichiers de Cloudflare (20 000)
+const MAX_EVENTS = P.max;
 const MIN_CITY_EVENTS = 3; // une ville n'est gardée que si elle a assez de spectacles
-const CAPS = { concerts: 850, spectacles: 850, sport: 150, festivals: 100, expositions: 80 };
+const CAPS = P.caps;
 
 const COUNTRIES = {
   france: ['France', 'FR', 'Europe/Paris'], fr: ['France', 'FR', 'Europe/Paris'],
   belgique: ['Belgique', 'BE', 'Europe/Brussels'], be: ['Belgique', 'BE', 'Europe/Brussels'], belgium: ['Belgique', 'BE', 'Europe/Brussels'],
   suisse: ['Suisse', 'CH', 'Europe/Zurich'], ch: ['Suisse', 'CH', 'Europe/Zurich'], switzerland: ['Suisse', 'CH', 'Europe/Zurich'],
   luxembourg: ['Luxembourg', 'LU', 'Europe/Luxembourg'], lu: ['Luxembourg', 'LU', 'Europe/Luxembourg'],
+  italia: ['Italie', 'IT', 'Europe/Rome'], italy: ['Italie', 'IT', 'Europe/Rome'], italie: ['Italie', 'IT', 'Europe/Rome'], it: ['Italie', 'IT', 'Europe/Rome'],
 };
 
 // Genre / catégorie Fnac → catégorie du site (le premier motif reconnu l'emporte).
 const CATS = [
   [/festival/i, 'festivals'],
-  [/football|rugby|basket|handball|tennis|hockey|volley|boxe|catch|moto|auto|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl/i, 'sport'],
-  [/expo|mus[ée]e/i, 'expositions'],
-  [/humour|one.(wo)?man|stand.?up|th[ée][âa]tre|com[ée]die|danse|ballet|cirque|magie|spectacle|op[ée]ra|op[ée]rette|cabaret|jeune public|enfant|famille|marionnette|revue|music.?hall|com[ée]die musicale|conte|show/i, 'spectacles'],
-  [/concert|musique|rap|hip.?hop|rock|pop|jazz|blues|soul|funk|r&b|reggae|electro|[ée]lectro|techno|house|dj|chanson|vari[ée]t[ée]|classique|symphon|orchestre|lyrique|m[ée]tal|metal|punk|folk|country|gospel|world|afro|latino|salsa|k-?pop|tribute|r[ée]cital|piano|chorale|zouk|kompa|ra[iï]\b/i, 'concerts'],
+  [/football|rugby|basket|handball|tennis|hockey|volley|boxe|catch|moto|auto|cyclis|athl[ée]tisme|sport|match|equitation|équitation|golf|ufc|mma|natation|ski\b|patinage|nba|nfl|calcio|pallavolo|pallacanestro|ciclismo|motori|equitazione|pugilato|atletica|wrestling/i, 'sport'],
+  [/expo|mus[ée]e|mostr[ae]\b|museo|musei/i, 'expositions'],
+  [/humour|one.(wo)?man|stand.?up|th[ée][âa]tre|com[ée]die|danse|ballet|cirque|magie|spectacle|op[ée]ra|op[ée]rette|cabaret|jeune public|enfant|famille|marionnette|revue|music.?hall|com[ée]die musicale|conte|show|teatro|commedia|cabaret|danza|balletto|circo|spettacol|musical|lirica|bambini|famiglia|prosa|comic/i, 'spectacles'],
+  [/concert|musique|rap|hip.?hop|rock|pop|jazz|blues|soul|funk|r&b|reggae|electro|[ée]lectro|techno|house|dj|chanson|vari[ée]t[ée]|classique|symphon|orchestre|lyrique|m[ée]tal|metal|punk|folk|country|gospel|world|afro|latino|salsa|k-?pop|tribute|r[ée]cital|piano|chorale|zouk|kompa|ra[iï]\b|concerti|musica|cantautor|classica|sinfonic|indie|elettronica|leggera/i, 'concerts'],
 ];
 // Produits qui ne sont pas des sorties : bons cadeaux, parkings, pass, visites de parcs, hôtels…
 // Familles Fnac hors agenda de sorties (visites guidées, parcs, croisières…), testées sur la catégorie seule.
-const SKIP_CAT = /visite|tour guid|croisi[èe]re|parc|attraction|loisir|escape|mus[ée]es?, monuments|h[ôo]tel|transport/i;
+const SKIP_CAT = /visite|tour guid|croisi[èe]re|parc|attraction|loisir|escape|mus[ée]es?, monuments|h[ôo]tel|transport|visit[ae] guidat|crocier|tempo libero|trasport|musei e monumenti/i;
 const SKIP = /\b(tour guid[ée]|parking|carte cadeau|e-?carte|bon cadeau|ch[èe]que cadeau|pass annuel|abonnement|h[ôo]tel|navette|vestiaire|merch|t-?shirt|coffret|bracelet cashless|upgrade|consigne)\b/i;
 const PARK = /disneyland|parc ast[ée]rix|futuroscope|puy du fou|zoo|aquarium|walibi|parc d'attractions|grand rex visite/i;
 
@@ -48,7 +66,8 @@ const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const num = (v) => { const n = parseFloat(String(v || '').replace(',', '.').replace(/[^\d.]/g, '')); return Number.isFinite(n) ? n : null; };
 
 // Titres souvent en capitales dans le flux : « NINHO » → « Ninho », sauf sigles courts (« PNL », « AC/DC »).
-const SMALL = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'sur', 'pour', 'par', 'avec', 'd', 'l', 'un', 'une', 'vs']);
+const SMALL = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'à', 'au', 'aux', 'en', 'sur', 'pour', 'par', 'avec', 'd', 'l', 'un', 'une', 'vs',
+  ...(P.country === 'IT' ? ['di', 'del', 'della', 'dei', 'delle', 'degli', 'e', 'il', 'lo', 'gli', 'al', 'alla', 'ai', 'con', 'per', 'tra', 'da', 'nel', 'nella'] : [])]);
 function niceCase(s) {
   s = clean(s).replace(/\s+/g, ' ');
   const letters = s.replace(/[^\p{L}]/gu, '');
@@ -202,12 +221,21 @@ const CP_ABROAD = {
   CH: [[/^12(0[0-9]|1[0-9])$/, 'Genève'], [/^10(0[0-9]|1[0-8])$/, 'Lausanne'], [/^80[0-9]{2}$/, 'Zurich'], [/^40[0-5][0-9]$/, 'Bâle'],
     [/^30[0-2][0-9]$/, 'Berne'], [/^170[0-9]$/, 'Fribourg'], [/^20(00|06|07|08)$/, 'Neuchâtel'], [/^18(15|20)$/, 'Montreux'], [/^1950$/, 'Sion']],
   LU: [[/^[12][0-9]{3}$/, 'Luxembourg'], [/^4[0-4][0-9]{2}$/, 'Esch-sur-Alzette'], [/^56[0-9]{2}$/, 'Mondorf-les-Bains']],
+  // Italie (CAP) : grandes villes et communes de leurs salles (Unipol Forum à Assago, Unipol Arena à Casalecchio…).
+  IT: [[/^201[0-9]{2}$|^20(057|090|017|099)$/, 'Milan'], [/^001[0-9]{2}$/, 'Rome'], [/^401[0-9]{2}$|^40033$/, 'Bologne'],
+    [/^101[0-9]{2}$/, 'Turin'], [/^801[0-9]{2}$/, 'Naples'], [/^501[0-9]{2}$/, 'Florence'], [/^371[0-9]{2}$/, 'Vérone'],
+    [/^161[0-9]{2}$/, 'Gênes'], [/^351[0-9]{2}$/, 'Padoue'], [/^701[0-9]{2}$/, 'Bari'], [/^901[0-9]{2}$/, 'Palerme'],
+    [/^301[0-9]{2}$/, 'Venise'], [/^951[0-9]{2}$/, 'Catane'], [/^341[0-9]{2}$/, 'Trieste'], [/^251[0-9]{2}$/, 'Brescia']],
 };
+// Noms italiens → noms français du site (quand le code postal ne suffit pas).
+const CITY_FR = { milano: 'Milan', roma: 'Rome', bologna: 'Bologne', torino: 'Turin', napoli: 'Naples', firenze: 'Florence', verona: 'Vérone',
+  genova: 'Gênes', padova: 'Padoue', palermo: 'Palerme', venezia: 'Venise', catania: 'Catane', assago: 'Milan', 'casalecchio-di-reno': 'Bologne',
+  mantova: 'Mantoue', 'reggio-emilia': 'Reggio d\'Émilie', 'la-spezia': 'La Spezia', siracusa: 'Syracuse' };
 const unslug = (s) => s.split('-').map((w) => (SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ').replace(/^./, (c) => c.toUpperCase()).replace(/\b([LDld]) (?=\p{L})/gu, "$1'");
 
 function rowToShow(r, today, horizon) {
-  const cc = COUNTRIES[String(r.custom_5 || r.tk_event_location_country || 'FR').trim().toLowerCase()];
-  if (!cc) return rej('pays non couvert');
+  const cc = COUNTRIES[String(r.custom_5 || r.tk_event_location_country || P.country).trim().toLowerCase()];
+  if (!cc || !P.countries.includes(cc[1])) return rej('pays non couvert');
   const full = clean(r.product_name || '');
   // « Titre - Salle, Ville » / « Titre - Tournée » / « Titre »
   const dash = full.indexOf(' - ');
@@ -224,12 +252,13 @@ function rowToShow(r, today, horizon) {
   // Salle : nom du produit, sinon lien Fnac vers la salle (…/city/nantes-2034/venue/theatre-de-jeanne-nantes-78454/
   // ou …/venue/den-atelier-81127/).
   const vu = String(r.delivery_restrictions || '').match(/(?:\/city\/([a-z0-9-]+?)-\d+)?\/venue\/([a-z0-9-]+?)-\d+\//);
-  const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim().replace(/^L-?(?=\d{4}$)/i, '');
+  const cp = String(r.custom_3 || r.tk_event_location_zipcode || '').trim().replace(/^(L|I|IT)-?(?=\d{4,5}$)/i, '');
   const mapped = (cc[1] === 'FR' ? CP_CITY : CP_ABROAD[cc[1]] || []).find(([re]) => re.test(cp));
-  const city = (mapped && mapped[1]) || niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
+  const rawCity = niceCity(cityName || (vu && vu[1] ? unslug(vu[1]) : '') || r.tk_event_location_city || '');
+  const city = (mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity;
   if (!venue && vu) {
     let vs = vu[2];
-    for (const c of [vu[1], slug(city), 'belgium', 'belgique', 'luxembourg', 'suisse', 'geneve', 'lausanne', 'bruxelles', 'paris']) {
+    for (const c of [vu[1], slug(city), slug(rawCity), 'belgium', 'belgique', 'luxembourg', 'suisse', 'geneve', 'lausanne', 'bruxelles', 'paris', 'milano', 'roma', 'bologna', 'torino', 'napoli', 'firenze', 'assago']) {
       if (c && vs.endsWith(`-${c}`) && vs.length > c.length + 3) vs = vs.slice(0, -c.length - 1);
     }
     venue = unslug(vs);
@@ -297,7 +326,7 @@ function toEvent(group) {
     ? `le ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}`
     : `${days.length} dates, du ${frDay(f.day).replace(/^./, (c) => c.toLowerCase())} au ${frDay(last.day).replace(/^./, (c) => c.toLowerCase())}`;
   const desc = desc0.length >= 60 ? desc0 : '';
-  const lead = `${f.name}${VERB[f.cat] ? ` ${VERB[f.cat]}` : ''} à ${f.city} (${f.venue}) : ${dates}.${min ? ` Billets à partir de ${String(min).replace('.', ',')} € sur Fnac Spectacles.` : ''}`;
+  const lead = `${f.name}${VERB[f.cat] ? ` ${VERB[f.cat]}` : ''} à ${f.city} (${f.venue}) : ${dates}.${min ? ` Billets à partir de ${String(min).replace('.', ',')} € sur ${P.name}.` : ''}`;
   const paras = desc ? desc.split(/\n{2,}|\n/).map((p) => p.trim()).filter((p) => /\p{L}{3}/u.test(p)) : [];
   const body = [];
   let size = 0;
@@ -305,7 +334,7 @@ function toEvent(group) {
   const performers = [f.artist, f.artist2].filter((a) => a && a.length > 1 && !/^(divers|various|artistes? divers)/i.test(a));
   const address = [f.address.replace(new RegExp(`,?\\s*${f.zip}.*$`), '').trim(), `${f.zip ? `${f.zip} ` : ''}${f.city}`].filter(Boolean).join(', ');
   return {
-    source: 'fnac',
+    source: P.source,
     sourceId: slug(f.key).slice(0, 120),
     title: cut(title, 110),
     category: f.cat,
@@ -317,17 +346,18 @@ function toEvent(group) {
     ...(min && { price: min, currency: 'EUR', priceText: max && max > min ? `De ${String(min).replace('.', ',')} € à ${String(max).replace('.', ',')} €` : `À partir de ${String(min).replace('.', ',')} €` }),
     ticketUrl: f.link,
     fnacUrl: f.link,
-    organizer: 'Fnac Spectacles',
+    ...(P.source !== 'fnac' && { partnerName: P.name }),
+    organizer: P.name,
     description: cut(lead, 300),
     body: body.length ? body : [lead],
     ...(days.length > 1 && group.length <= 20 && { schedule: group.map((s) => `${frDay(s.day)}${s.time ? ` à ${s.time.replace(':', 'h')}` : ''}`) }),
     ...(performers.length && { performers }),
-    ...(group.every((s) => s.soldOut) && { booking: 'Complet sur Fnac Spectacles' }),
+    ...(group.every((s) => s.soldOut) && { booking: `Complet sur ${P.name}` }),
     ...(f.genre && { genre: cut(f.genre, 60) }),
-    ...(f.image && { image: f.image, imageCredit: `Visuel : ${f.name}, via Fnac Spectacles` }),
+    ...(f.image && { image: f.image, imageCredit: `Visuel : ${f.name}, via ${P.name}` }),
     ...(f.lat && f.lon && Math.abs(f.lat) <= 90 && { lat: Math.round(f.lat * 1e5) / 1e5, lon: Math.round(f.lon * 1e5) / 1e5 }),
     sourceUrl: f.link,
-    sourceName: 'Fnac Spectacles',
+    sourceName: P.name,
     _score: (f.image ? 2 : 0) + (desc ? 1 : 0) + Math.min(group.length, 6) / 3,
   };
 }
@@ -335,9 +365,8 @@ function toEvent(group) {
 // Événements déjà présents sur le site (saisis à la main ou importés ailleurs) : pas de doublon.
 function existingKeys() {
   const keys = new Set();
-  for (const f of ['events.json', 'events.api.json', 'events.paris.json', 'events.openagenda.json', 'events.nantes.json']) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'data')).filter((n) => /^events(\.[a-z]+)?\.json$/.test(n) && n !== P.out)) {
     const p = path.join(ROOT, 'data', f);
-    if (!fs.existsSync(p)) continue;
     for (const e of JSON.parse(fs.readFileSync(p, 'utf8'))) {
       if (!e || !e.title || !e.city || !e.start) continue;
       const words = slug(e.title).split('-').filter((w) => w.length >= 4);
@@ -357,10 +386,11 @@ function collector(today = localDay(new Date())) {
     st.records++;
     LAST_REJECT = '';
     const s = rowToShowOwned(r, today, horizon);
-    if (/^(BE|CH|LU)$/i.test(r.custom_5 || '')) {
-      ABROAD[r.custom_5] = ABROAD[r.custom_5] || { kept: 0, rejected: {} };
-      if (s) ABROAD[r.custom_5].kept++; else ABROAD[r.custom_5].rejected[LAST_REJECT] = (ABROAD[r.custom_5].rejected[LAST_REJECT] || 0) + 1;
-      if (!s && DIAG.abroad.length < 12) DIAG.abroad.push({ why: LAST_REJECT, product_name: r.product_name, cp: r.custom_3, street: r.custom_4, country: r.custom_5, venueLink: String(r.delivery_restrictions || '').slice(0, 140), cat: `${r.merchant_product_category_path} / ${r.merchant_product_second_category}`, from: r.valid_from, to: r.valid_to });
+    const ccode = String(r.custom_5 || '').trim().toUpperCase().slice(0, 12);
+    if (ccode !== 'FR' || P.country !== 'FR') {
+      ABROAD[ccode] = ABROAD[ccode] || { kept: 0, rejected: {} };
+      if (s) ABROAD[ccode].kept++; else ABROAD[ccode].rejected[LAST_REJECT] = (ABROAD[ccode].rejected[LAST_REJECT] || 0) + 1;
+      if (!s && LAST_REJECT !== 'date hors période' && DIAG.abroad.length < 12) DIAG.abroad.push({ why: LAST_REJECT, product_name: r.product_name, cp: r.custom_3, street: r.custom_4, country: r.custom_5, venueLink: String(r.delivery_restrictions || '').slice(0, 140), cat: `${r.merchant_product_category_path} / ${r.merchant_product_second_category}`, from: r.valid_from, to: r.valid_to });
     }
     if (!s) return;
     st.rows++;
@@ -382,7 +412,7 @@ function build(st) {
   const out = [];
   for (const e of events) {
     // Belgique, Suisse, Luxembourg : peu nombreux, gardés hors des plafonds par catégorie.
-    if (out.length >= MAX_EVENTS || (e.countryCode === 'FR' && (count[e.category] || 0) >= (CAPS[e.category] || 0))) continue;
+    if (out.length >= MAX_EVENTS || (e.countryCode === P.country && (count[e.category] || 0) >= (CAPS[e.category] || 0))) continue;
     count[e.category] = (count[e.category] || 0) + 1;
     delete e._score;
     out.push(e);
@@ -391,10 +421,10 @@ function build(st) {
 }
 
 async function main() {
-  const file = process.argv[2]; // test local : node fetch-fnac.js flux.csv.gz
-  const url = process.env.FNAC_FEED_URL;
+  const file = ARGS.find((a) => !a.startsWith('--')); // test local : node fetch-fnac.js [--ticketone] flux.csv.gz
+  const url = process.env[P.env];
   if (!file && !url) {
-    console.log('Fnac Spectacles : pas de variable FNAC_FEED_URL — le fichier existant est conservé.');
+    console.log(`${P.name} : pas de variable ${P.env} — le fichier existant est conservé.`);
     return;
   }
   try {
@@ -409,27 +439,27 @@ async function main() {
     // Diagnostic publié avec le site (dist/assets/fnac-diag.json) : compteurs, colonnes et 3 lignes d'exemple
     // du catalogue public, sans l'adresse du flux.
     const mask = (v) => String(v).replace(/https?:\/\/\S+/g, (u) => (/productdata|apikey/i.test(u) ? '[flux]' : u.slice(0, 120))).slice(0, 300);
-    fs.writeFileSync(path.join(ROOT, 'data/fnac-diag.json'), JSON.stringify({
+    fs.writeFileSync(path.join(ROOT, 'data', P.diag), JSON.stringify({
       date: new Date().toISOString(), records, rows, groups, kept: events.length, rejected: REJECT, abroad: ABROAD, abroadSamples: DIAG.abroad,
       columns: DIAG.header, samples: DIAG.samples.map((smp) => Object.fromEntries(smp.map(([h, v]) => [h, mask(v)]))),
     }, null, 1));
-    console.log(`Fnac Spectacles : lignes écartées — ${Object.entries(REJECT).map(([k, n]) => `${k} ${n}`).join(', ') || 'aucune'}.`);
+    console.log(`${P.name} : lignes écartées — ${Object.entries(REJECT).map(([k, n]) => `${k} ${n}`).join(', ') || 'aucune'}.`);
     if (!events.length) {
       // Diagnostic (données publiques du catalogue, sans la clé) : colonnes et premières lignes.
       const show = (v) => String(v).replace(/https?:\/\/\S+/g, (u) => (/productdata|apikey/i.test(u) ? '[flux]' : u.slice(0, 90))).slice(0, 140);
-      console.log(`Fnac Spectacles : colonnes du flux — ${DIAG.header.join(' | ')}`);
-      DIAG.samples.forEach((smp, k) => console.log(`Fnac Spectacles : exemple ${k + 1} — ${smp.map(([h, v]) => `${h}=${show(v)}`).join(' ; ')}`));
-      console.log(`Fnac Spectacles : aucune fiche retenue (${records} lignes, ${rows} séances utilisables) — le fichier existant est conservé.`);
+      console.log(`${P.name} : colonnes du flux — ${DIAG.header.join(' | ')}`);
+      DIAG.samples.forEach((smp, k) => console.log(`${P.name} : exemple ${k + 1} — ${smp.map(([h, v]) => `${h}=${show(v)}`).join(' ; ')}`));
+      console.log(`${P.name} : aucune fiche retenue (${records} lignes, ${rows} séances utilisables) — le fichier existant est conservé.`);
       return;
     }
     fs.writeFileSync(OUT, `${JSON.stringify(events, null, 1)}\n`);
     const byCat = {};
     events.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + 1; });
     const cities = new Set(events.map((e) => e.city)).size;
-    console.log(`Fnac Spectacles : ${events.length} spectacles retenus dans ${cities} villes (${Object.entries(byCat).map(([c, n]) => `${c} ${n}`).join(', ')}) — ${records} lignes, ${rows} séances, ${groups} spectacles distincts.`);
+    console.log(`${P.name} : ${events.length} spectacles retenus dans ${cities} villes (${Object.entries(byCat).map(([c, n]) => `${c} ${n}`).join(', ')}) — ${records} lignes, ${rows} séances, ${groups} spectacles distincts.`);
   } catch (err) {
     // Le message d'erreur ne doit jamais contenir l'adresse du flux (elle contient la clé).
-    console.log(`Fnac Spectacles : échec (${String(err.message).replace(/https?:\S+/g, '[flux]')}) — le fichier existant est conservé.`);
+    console.log(`${P.name} : échec (${String(err.message).replace(/https?:\S+/g, '[flux]')}) — le fichier existant est conservé.`);
   }
 }
 

@@ -5,3 +5,5 @@ data/events.api.json
 .dev.vars
 data/archive.live.json
 data/fnac-diag.json
+data/ticketone-diag.json
+data/events.ticketone.json
