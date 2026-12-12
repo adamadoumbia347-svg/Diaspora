@@ -245,6 +245,24 @@ async function weekly(env) {
 }
 
 // Ancienne adresse italienne → page française équivalente.
+let goneMap = null;
+async function goneTarget(env, url, slug, i) {
+  if (!goneMap) {
+    const r = await env.ASSETS.fetch(new Request(new URL('/assets/gone.json', url.origin)));
+    goneMap = r.ok ? await r.json() : {};
+  }
+  const t = goneMap[slug];
+  return t ? t[i] || t[0] : null;
+}
+// IndexNow : la liste des pages nouvelles ou modifiées par la dernière construction (déjà en ligne) est envoyée à Bing & co.
+async function indexNow(env) {
+  const r = await env.ASSETS.fetch(new Request('https://allonsy.live/assets/indexnow.json'));
+  if (!r.ok) return;
+  const body = await r.json();
+  if (!body.urlList || !body.urlList.length) return;
+  const res = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
+  console.log(`IndexNow : ${body.urlList.length} adresses, HTTP ${res.status}`);
+}
 // Clubs passés des pages artiste aux pages squadra.
 const TEAM_MOVED = { 'inter-milan': 'inter', 'ac-milan': 'milan', 'as-roma': 'roma', 'ss-lazio': 'lazio', 'ssc-napoli': 'napoli' };
 function itParents(p) {
@@ -295,6 +313,12 @@ export default {
     if (p.startsWith('/api/')) return notFound();
     const res = await env.ASSETS.fetch(request);
     // Partie italienne limitée à l'Italie : une ancienne page retirée renvoie (301) vers sa version française, si elle existe.
+    // Événement terminé depuis plus de 14 jours : redirection vers la prochaine édition, l'artiste, la salle ou la ville (assets/gone.json).
+    const ev = res.status === 404 && /^\/(evenement|en\/event|it\/evento)\/([^/]+)\//.exec(p);
+    if (ev) {
+      const to = await goneTarget(env, url, ev[2], ev[1] === 'it/evento' ? 1 : ev[1] === 'en/event' ? 2 : 0);
+      if (to) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
+    }
     // Une page italienne expirée (mois passé, guide terminé, ville trop peu fournie) renvoie d'abord vers sa page parente en italien.
     if (res.status === 404 && p.startsWith('/it/')) {
       for (const to of [...itParents(p), itToFr(p)].filter(Boolean)) {
@@ -306,6 +330,7 @@ export default {
   },
   async scheduled(event, env, ctx) {
     if (event.cron === WEEKLY_CRON) { ctx.waitUntil(weekly(env)); return; }
+    ctx.waitUntil(indexNow(env).catch((err) => console.log(`IndexNow : ${err.message}`)));
     if (!env.DEPLOY_HOOK_URL) {
       console.log('Mise à jour de nuit : secret DEPLOY_HOOK_URL absent, rien à faire.');
       return;

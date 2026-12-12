@@ -21,7 +21,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     // Adresses /api/ : traitées par le Worker (ex. /api/geo, ville approximative du visiteur).
+    // Adresses /evenement/ et /en/event/ : un événement terminé depuis plus de 14 jours est redirigé (assets/gone.json).
     // Adresses /it/ : le Worker redirige vers la page française les anciennes pages italiennes hors d'Italie.
-    "run_worker_first": ["/api/*", "/it/*"]
+    "run_worker_first": ["/api/*", "/it/*", "/evenement/*", "/en/event/*"]
   }
 }
