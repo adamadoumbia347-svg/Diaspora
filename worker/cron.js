@@ -245,6 +245,20 @@ async function weekly(env) {
 }
 
 // Ancienne adresse italienne → page française équivalente.
+// Clubs passés des pages artiste aux pages squadra.
+const TEAM_MOVED = { 'inter-milan': 'inter', 'ac-milan': 'milan', 'as-roma': 'roma', 'ss-lazio': 'lazio', 'ssc-napoli': 'napoli' };
+function itParents(p) {
+  const seg = p.split('/').filter(Boolean);
+  if (seg[1] === 'artista' && TEAM_MOVED[seg[2]]) return [`/it/squadra/${TEAM_MOVED[seg[2]]}/`];
+  if (['evento', 'luogo', 'artista', 'squadra'].includes(seg[1])) return [];
+  const out = [];
+  for (let n = seg.length - 1; n >= 2; n--) {
+    const c = `/${seg.slice(0, n).join('/')}/`;
+    if (c === '/it/citta/') break;
+    out.push(c);
+  }
+  return out;
+}
 function itToFr(p) {
   let m;
   if ((m = p.match(/^\/it\/evento\/([a-z0-9-]+)\/?$/))) return `/evenement/${m[1]}/`;
@@ -281,11 +295,11 @@ export default {
     if (p.startsWith('/api/')) return notFound();
     const res = await env.ASSETS.fetch(request);
     // Partie italienne limitée à l'Italie : une ancienne page retirée renvoie (301) vers sa version française, si elle existe.
+    // Une page italienne expirée (mois passé, guide terminé, ville trop peu fournie) renvoie d'abord vers sa page parente en italien.
     if (res.status === 404 && p.startsWith('/it/')) {
-      const fr = itToFr(p);
-      if (fr) {
-        const chk = await env.ASSETS.fetch(new Request(new URL(fr, url.origin), { method: 'GET' }));
-        if (chk.ok) return new Response(null, { status: 301, headers: { location: fr, 'cache-control': 'public, max-age=86400' } });
+      for (const to of [...itParents(p), itToFr(p)].filter(Boolean)) {
+        const chk = await env.ASSETS.fetch(new Request(new URL(to, url.origin), { method: 'GET' }));
+        if (chk.ok) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
       }
     }
     return res;
