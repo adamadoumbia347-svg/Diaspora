@@ -751,3 +751,7 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .mini li span{display:inline-block;min-width:92px;font-size:.82rem;opacity:.7;text-transform:capitalize}
 .mini li small{display:block;opacity:.65;font-size:.8rem;margin-left:96px}
 .mini a{font-weight:600}
+/* Mesure de vitesse (LCP) : le haut de page s'affiche tout de suite, sans animation d'entrée. */
+.hx-title .ln>span,.hx-sub,.hx .search,.hx .chips,.hero h1,.hero>p:not(.kicker),.hero .eyebrow,.kicker,.greet{animation:none}
+/* Carrousels : la position d'accroche correspond à la position de départ (sinon le navigateur défile tout seul au chargement, ce qui bloque la mesure LCP). */
+.rail-track{scroll-padding-inline:4px}

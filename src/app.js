@@ -17,6 +17,9 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js');
     var items = $('main h2:not(.hx h2), .card:not(.rail .card), .rh, .tile, .ctile, .universe, .stats li, .today, .surprise, .chips li, .facts div, .form, .event > p, .lead, .faq details, .steps li, .prose > p, .tips');
+    // Ce qui est déjà visible au chargement s'affiche tout de suite (pas d'animation : meilleure mesure de vitesse).
+    var vh = window.innerHeight;
+    items = items.filter(function (el) { return el.getBoundingClientRect().top > vh; });
     items.forEach(function (el) { el.classList.add('reveal'); });
     var io = new IntersectionObserver(function (entries) {
       var n = 0;
