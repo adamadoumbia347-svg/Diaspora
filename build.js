@@ -1116,6 +1116,81 @@ for (const x of itYearPages) {
 }
 const yearChips = (ci, c) => yearPages.filter((x) => x.ci === ci && x.c === c).map((x) => ({ url: x.url, label: `${esc(c.name)} ${x.y}` }));
 const itYearChips = (ci, c) => itYearPages.filter((x) => x.ci === ci && x.c === c).map((x) => ({ url: x.url, label: `${esc(UI.it.cats[c.slug])} ${x.y}` }));
+// Salles × année (« Concerts à l'Accor Arena en 2027 »), tournées de l'année, concerts dans les stades, festivals d'été.
+const VY_MIN = 8;
+const VY_CATS = ['concerts', 'festivals', 'sport'];
+const venueYearPages = [];
+const itVenueYears = [];
+{
+  const byV = new Map();
+  for (const e of upcoming) {
+    if (e.demo || e.tbc) continue;
+    const v = venueOf(e);
+    if (!v) continue;
+    if (!byV.has(v.slug)) byV.set(v.slug, { v, city: e.city, citySlug: e.citySlug, list: [] });
+    byV.get(v.slug).list.push(e);
+  }
+  for (const y of YEARS) {
+    for (const [slug, x] of byV) {
+      const inY = yearStarting(x.list, y);
+      if (inY.filter((e) => VY_CATS.includes(e.category)).length >= VY_MIN) venueYearPages.push({ slug, name: x.v.name, city: x.city, citySlug: x.citySlug, y, list: inY, url: `/lieu/${slug}/${y}/` });
+      const itY = inY.filter(IT_ONLY);
+      if (intlVenuesIT.has(slug) && itY.filter((e) => VY_CATS.includes(e.category)).length >= VY_MIN) itVenueYears.push({ slug, name: x.v.name, city: x.city, citySlug: x.citySlug, y, list: itY, url: `/it/luogo/${slug}/${y}/` });
+    }
+  }
+  for (const x of itVenueYears) { const fr = venueYearPages.find((p) => p.slug === x.slug && p.y === x.y); if (fr) setAlt({ fr: fr.url, it: x.url }); }
+}
+// Tournées : artistes avec au moins deux dates dans l'année (concerts, spectacles, festivals).
+const TOUR_CATS = ['concerts', 'spectacles', 'festivals'];
+const toursOfYear = (list, y, keep) => {
+  const m = new Map();
+  for (const e of yearStarting(list, y)) {
+    if (e.demo || !TOUR_CATS.includes(e.category)) continue;
+    for (const n of performersOf(e).slice(0, 1)) { if (!keep(n)) continue; if (!m.has(n)) m.set(n, []); m.get(n).push(e); }
+  }
+  return [...m].filter(([, l]) => l.length >= 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+};
+const tourPages = [];
+for (const y of YEARS) {
+  const fr = toursOfYear(upcoming, y, () => true);
+  const it = toursOfYear(itEventsIT, y, (n) => intlArtistsIT.has(n) && !TEAMS_IT.has(n));
+  const pf = fr.length >= 10 && { y, list: fr, url: `/tournees-${y}/` };
+  const pi = it.length >= 10 && { y, list: it, url: `/it/tour-${y}/`, it: true };
+  if (pf) tourPages.push(pf);
+  if (pi) tourPages.push(pi);
+  if (pf && pi) setAlt({ fr: pf.url, it: pi.url });
+}
+// Concerts dans les stades (et grands espaces : ippodromi, Circo Massimo, Campovolo…).
+const STADIUM_RE = /\b(stade|stadium|stadio|estadio|ippodromo|hippodrome|circo massimo|campovolo|visarno|parc des princes|v[ée]lodrome|matmut atlantique|allianz riviera|la beaujoire|decathlon arena)\b/i;
+const stadiumPages = [];
+for (const y of YEARS) {
+  const isSt = (e) => e.category === 'concerts' && STADIUM_RE.test(e.venue || '');
+  const fr = yearStarting(upcoming.filter((e) => isSt(e) && !e.demo), y).sort((a, b) => a.startDate - b.startDate);
+  const it = fr.filter(IT_ONLY);
+  const pf = fr.length >= 6 && { y, list: [...fr].sort((a, b) => (a.countryCode !== 'FR') - (b.countryCode !== 'FR')), url: `/concerts-stades-${y}/` };
+  const pi = it.length >= 6 && { y, list: it, url: `/it/concerti-stadi-${y}/`, it: true };
+  if (pf) stadiumPages.push(pf);
+  if (pi) stadiumPages.push(pi);
+  if (pf && pi) setAlt({ fr: pf.url, it: pi.url });
+}
+// Festivals d'été (1er juin – 15 septembre).
+const summerFestPages = [];
+for (const y of YEARS) {
+  const isF = (e) => !e.demo && (e.category === 'festivals' || (e.category === 'concerts' && /festival/i.test(e.title)));
+  const fr = upcoming.filter((e) => isF(e) && !e.tbc && startDay(e) >= `${y}-06-01` && startDay(e) <= `${y}-09-15`).sort((a, b) => a.startDate - b.startDate);
+  const it = fr.filter(IT_ONLY);
+  const pf = fr.length >= 6 && { y, list: [...fr].sort((a, b) => (a.countryCode !== 'FR') - (b.countryCode !== 'FR')), url: `/festivals-ete-${y}/` };
+  const pi = it.length >= 6 && { y, list: it, url: `/it/festival-estate-${y}/`, it: true };
+  if (pf) summerFestPages.push(pf);
+  if (pi) summerFestPages.push(pi);
+  if (pf && pi) setAlt({ fr: pf.url, it: pi.url });
+}
+// Liens « année » nationaux complémentaires sur les pages catégorie.
+const specialChips = (c, it) => [
+  ...(['concerts', 'spectacles'].includes(c.slug) ? tourPages.filter((p) => !!p.it === it).map((p) => ({ url: p.url, label: it ? `🎤 Tour ${p.y}` : `🎤 Tournées ${p.y}` })) : []),
+  ...(c.slug === 'concerts' ? stadiumPages.filter((p) => !!p.it === it).map((p) => ({ url: p.url, label: it ? `🏟️ Concerti negli stadi ${p.y}` : `🏟️ Concerts dans les stades ${p.y}` })) : []),
+  ...(['festivals', 'concerts'].includes(c.slug) ? summerFestPages.filter((p) => !!p.it === it).map((p) => ({ url: p.url, label: it ? `☀️ Festival estate ${p.y}` : `☀️ Festivals été ${p.y}` })) : []),
+];
 // Liens « Quand ? » affichés sur l'accueil et les pages ville.
 function datesNav(ci) {
   const items = ci
@@ -1127,7 +1202,7 @@ function datesNav(ci) {
       ...(upcoming.some((e) => e.citySlug === ci.slug && e.lat) ? [{ url: `/carte/?ville=${ci.slug}`, label: `🗺️ Carte de ${esc(ci.name)}` }] : []),
       ...frGuidesOf(ci).map((g) => ({ url: GUIDE_CITY_URL(g, ci), label: `✨ ${esc(g.name)} à ${esc(ci.name)}` })),
       ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))]
-    : [{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: 'Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, ...(famOK(null) ? [{ url: '/en-famille/', label: '👨‍👩‍👧 En famille' }] : []), ...(cheapOK(null) ? [{ url: '/petits-prix/', label: '💶 Petits prix' }] : []), { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
+    : [{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: 'Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, ...(famOK(null) ? [{ url: '/en-famille/', label: '👨‍👩‍👧 En famille' }] : []), ...(cheapOK(null) ? [{ url: '/petits-prix/', label: '💶 Petits prix' }] : []), { url: '/carte/', label: '🗺️ Carte' }, ...guides.slice(0, 3).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...tourPages.filter((p) => !p.it).map((p) => ({ url: p.url, label: `🎤 Tournées ${p.y}` })), ...monthPages.map((m) => ({ url: `/agenda/${m.slug}/`, label: esc(m.label) }))];
   return items.length ? chips(items) : '';
 }
 
@@ -1490,7 +1565,7 @@ ${cc ? `<section class="prose">
   <h2>Questions fréquentes</h2>
   ${faqHtml(cc.faq)}
 </section>` : ''}
-${catMonthChips(null, c).length || yearChips(null, c).length ? `<section><h2>${esc(c.name)} mois par mois</h2>${chips([...yearChips(null, c), ...catMonthChips(null, c)])}</section>` : ''}
+${catMonthChips(null, c).length || yearChips(null, c).length || specialChips(c, false).length ? `<section><h2>${esc(c.name)} mois par mois</h2>${chips([...yearChips(null, c), ...specialChips(c, false), ...catMonthChips(null, c)])}</section>` : ''}
 <section>
   <h2>Autres catégories</h2>
   ${chips(config.categories.filter((o) => o.slug !== c.slug).map((o) => ({ url: `/${o.slug}/`, label: `${o.emoji} ${esc(o.name)}` })))}
@@ -2312,6 +2387,7 @@ for (const v of venuePages.values()) {
   <div><dt>À l'affiche</dt><dd>${plural(v.list.length, 'événement')}</dd></div>
 </dl>
 ${vText.length ? `<section class="prose"><h2>Le programme ${esc(deFr(v.name))} en bref</h2><p>${vText.map(esc).join(' ')}</p>${vCal.length > 1 ? `<p><strong>Mois par mois&nbsp;:</strong> ${vCal.map((m) => `${esc(m.label)} (${plural(m.n, 'date')})`).join(' · ')}</p>` : ''}</section>` : ''}
+${venueYearPages.filter((x) => x.slug === v.slug).map((x) => `<p><a href="${x.url}">📅 ${esc(v.name)} en ${x.y}&nbsp;: les ${x.list.length} dates de l'année →</a></p>`).join('')}
 <section>
   <h2>${esc(v.name)}&nbsp;: programme et prochains événements</h2>
   ${v.list.length ? ticketRows(v.list, { showVenue: false, showCity: false }) : `<p class="empty">Aucun événement à venir pour le moment à ${esc(v.name)}.</p>`}
@@ -3005,7 +3081,7 @@ if (guides.length) {
       it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Firenze', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
         sub: 'Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.',
         srLabel: 'Cerca un evento, una città, un luogo', ph: 'Es.: concerti a Milano questo weekend', cityL: 'Città', allCities: 'Tutte le città', go: 'Cerca',
-        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...guidesIT.slice(0, 2).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null, 'IT') ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
+        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...guidesIT.slice(0, 2).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...tourPages.filter((p) => p.it).map((p) => ({ url: p.url, label: `🎤 Tour ${p.y}` })), ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null, 'IT') ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
         stats: 'in cifre', ev: 'eventi', places: 'luoghi', citiesW: 'città', near: 'Vicino a te', nearH: 'Uscire a', nearAll: 'Tutto il programma', nearPrecise: 'Non è la tua città? Usa la mia posizione', nearNone: 'Nessuna grande città coperta vicino a te per ora.', nearFoot: `<a href="${U.weekendUrl}">📅 Questo weekend</a> · {c} eventi in programma`,
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
@@ -3318,7 +3394,7 @@ ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gr
 <h1>${c.emoji} ${esc(name)}</h1>
 <p class="lead">${esc(catText[c.slug])}: ${list.length} eventi in programma, aggiornati ogni giorno.</p>
 ${gridL(list.slice(0, 60), lang)}
-${itCatMonthChips(null, c).length || itYearChips(null, c).length ? `<section><h2>${esc(name)} mese per mese</h2>${chips([...itYearChips(null, c), ...itCatMonthChips(null, c)])}</section>` : ''}
+${itCatMonthChips(null, c).length || itYearChips(null, c).length || specialChips(c, true).length ? `<section><h2>${esc(name)} mese per mese</h2>${chips([...itYearChips(null, c), ...specialChips(c, true), ...itCatMonthChips(null, c)])}</section>` : ''}
 ${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.map((ci) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${esc(name)} a ${esc(cityName(ci, 'it'))}` })))}</section>` : ''}
 <section><h2>Altre categorie</h2>${chips(itCats.filter((x) => x !== c).map((x) => ({ url: U.catUrl(x.slug), label: `${x.emoji} ${esc(U.cats[x.slug])}` })))}</section>`,
       }));
@@ -3893,6 +3969,150 @@ ${heads.length ? `<section><h2>Gli artisti${esc(at)} nel ${y}</h2>${chips(heads.
         }));
       }
     }
+
+    // ---------- Salles × année, tournées, stades, festivals d'été ----------
+    {
+      const UIt = UI.it;
+      const monthsOf = (list, lang) => [...list.reduce((m, e) => m.set(e.start.slice(0, 7), (m.get(e.start.slice(0, 7)) || 0) + 1), new Map())].sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([k, n]) => `${esc(capF(DTF(lang === 'it' ? 'it-IT' : 'fr-FR', { month: 'long', timeZone: 'UTC' }).format(new Date(`${k}-01T12:00:00Z`))))}${lang === 'it' ? ':' : '&nbsp;:'} ${n}`).join(' · ');
+      const dFr = (e) => fmtDate(e, DAY);
+      const dIt = (e) => whenL(e, 'it');
+      // Salles × année (français)
+      for (const x of venueYearPages) {
+        const list = [...x.list].sort((a, b) => a.startDate - b.startDate);
+        const heads = uniq(list.flatMap((e) => performersOf(e))).slice(0, 24);
+        const cats = config.categories.filter((c) => list.some((e) => e.category === c.slug)).map((c) => lower(c.name));
+        const prices = list.filter((e) => e.price > 0).map((e) => e.price);
+        const faq = [
+          [`${x.name} : quels concerts et événements en ${x.y} ?`, `${plural(list.length, 'date')} annoncée${list.length > 1 ? 's' : ''} en ${x.y}, dont ${list.slice(0, 6).map((e) => `${e.title} (${dFr(e)})`).join(' ; ')}.`],
+          ...(heads.length ? [[`${x.name} : quels artistes en ${x.y} ?`, `${joinFr(heads.slice(0, 15))}.`]] : []),
+          ...(prices.length ? [[`Combien coûtent les billets ?`, `De ${euro(Math.min(...prices))} à ${euro(Math.max(...prices))} selon l'événement et la catégorie de place.`]] : []),
+        ];
+        write(x.url, layout({
+          title: pageTitle(`${x.name} ${x.y} : concerts, programme et billets`),
+          description: clipText(`${x.name} (${x.city}) en ${x.y} : ${plural(list.length, 'date')} au programme, dont ${list.slice(0, 3).map((e) => e.title).join(', ')}. Calendrier mois par mois, prix et billetterie.`, 300),
+          pathname: x.url,
+          breadcrumbs: [{ name: x.city, url: `/ville/${x.citySlug}/` }, { name: x.name, url: `/lieu/${x.slug}/` }, { name: String(x.y), url: x.url }],
+          jsonLd: [itemList(list), faqLd(faq)],
+          body: `<p class="eyebrow">${esc(x.city)}</p>
+<h1>${esc(x.name)} <em>${x.y}</em>&nbsp;: programme et billets</h1>
+<p class="lead">Programme ${x.y}&nbsp;: ${plural(list.length, 'date')} déjà annoncée${list.length > 1 ? 's' : ''}${cats.length ? ` (${esc(joinFr(cats))})` : ''}. Page mise à jour chaque jour, au fil des annonces.</p>
+<section><h2>Mois par mois</h2><p>${monthsOf(list, 'fr')}</p></section>
+${heads.length ? `<section><h2>Les artistes attendus</h2>${chips(heads.map((n) => ({ url: artistUrl(n), label: esc(n) })))}</section>` : ''}
+<section><h2>Toutes les dates ${x.y}</h2>${grid(list, '')}</section>
+<section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+<section><h2>Voir aussi</h2>${chips([{ url: `/lieu/${x.slug}/`, label: `${esc(x.name)} : accès et programme` }, ...venueYearPages.filter((o) => o.citySlug === x.citySlug && o !== x && o.y === x.y).slice(0, 10).map((o) => ({ url: o.url, label: `${esc(o.name)} ${o.y}` })), { url: `/ville/${x.citySlug}/`, label: `Tout l'agenda de ${esc(x.city)}` }])}</section>`,
+        }));
+      }
+      // Salles × année (italien)
+      for (const x of itVenueYears) {
+        const list = [...x.list].sort((a, b) => a.startDate - b.startDate);
+        const city = cityName({ slug: x.citySlug, name: x.city }, 'it');
+        const heads = uniq(list.flatMap((e) => performersOf(e))).slice(0, 24);
+        const faq = [
+          [`${x.name}: quali concerti ed eventi nel ${x.y}?`, `${list.length} date annunciate nel ${x.y}, tra cui ${list.slice(0, 6).map((e) => `${e.title} (${dIt(e)})`).join('; ')}.`],
+          ...(heads.length ? [[`${x.name}: quali artisti nel ${x.y}?`, `${joinL(heads.slice(0, 15), 'it')}.`]] : []),
+        ];
+        const cr = crumbsL('it', [{ name: city, url: UIt.cityUrl(x.citySlug) }, { name: x.name, url: VEN_L.it(x.slug) }, { name: String(x.y), url: x.url }]);
+        write(x.url, layout({
+          lang: 'it', pathname: x.url,
+          title: pageTitle(`${x.name} ${x.y}: concerti, calendario e biglietti`),
+          description: clipText(`${x.name} (${city}) nel ${x.y}: ${list.length} date in programma, tra cui ${list.slice(0, 3).map((e) => e.title).join(', ')}. Calendario mese per mese, prezzi e biglietteria ufficiale.`, 300),
+          jsonLd: [itemList(list), faqLd(faq), cr.ld],
+          body: `${cr.nav}
+<p class="eyebrow">${esc(city)}</p>
+<h1>${esc(x.name)} <em>${x.y}</em>: concerti e biglietti</h1>
+<p class="lead">Programma ${x.y}: ${list.length} date già annunciate. Pagina aggiornata ogni giorno con i nuovi annunci.</p>
+<section><h2>Mese per mese</h2><p>${monthsOf(list, 'it')}</p></section>
+${heads.length ? `<section><h2>Gli artisti attesi</h2>${chips(heads.map((n) => ({ url: intlArtistsIT.has(n) ? ART_L.it(n) : null, label: esc(n) })).filter((c) => c.url))}</section>` : ''}
+<section><h2>Tutte le date ${x.y}</h2>${gridL(list, 'it')}</section>
+<section><h2>Domande frequenti</h2>${faqHtml(faq)}</section>
+<section><h2>Vedi anche</h2>${chips([{ url: VEN_L.it(x.slug), label: `${esc(x.name)}: programma` }, ...itVenueYears.filter((o) => o.citySlug === x.citySlug && o !== x && o.y === x.y).slice(0, 10).map((o) => ({ url: o.url, label: `${esc(o.name)} ${o.y}` })), { url: UIt.cityUrl(x.citySlug), label: `Tutti gli eventi a ${esc(city)}` }])}</section>`,
+        }));
+      }
+      // Tournées
+      for (const p of tourPages) {
+        const it = !!p.it;
+        const lang = it ? 'it' : 'fr';
+        const cityOf = (e) => (it ? cityName({ slug: e.citySlug, name: e.city }, 'it') : e.city);
+        const linkOf = (n) => (it ? ART_L.it(n) : artistUrl(n));
+        const groups = [['concerts', it ? 'Concerti' : 'Concerts'], ['spectacles', it ? 'Spettacoli e comici' : 'Spectacles et humour'], ['festivals', 'Festival']]
+          .map(([cat, h]) => [h, p.list.filter(([, l]) => l[0].category === cat)]).filter(([, l]) => l.length);
+        const row = ([n, l]) => `<li><a href="${linkOf(n)}"><strong>${esc(n)}</strong></a> — ${l.length} date${it ? '' : 's'}&nbsp;: ${esc(uniq(l.map(cityOf)).slice(0, 8).join(', '))}${uniq(l.map(cityOf)).length > 8 ? '…' : ''} <small>(${it ? 'dal' : 'dès le'} ${esc(it ? dIt(l[0]) : dFr(l[0]))})</small></li>`;
+        const top = p.list.slice(0, 10).map(([n]) => n);
+        const faq = it ? [
+          [`Quali artisti sono in tour nel ${p.y}?`, `${p.list.length} artisti hanno almeno due date annunciate in Italia nel ${p.y}, tra cui ${joinL(top, 'it')}.`],
+          [`Chi ha più date nel ${p.y}?`, `${p.list.slice(0, 5).map(([n, l]) => `${n} (${l.length} date)`).join(', ')}.`],
+        ] : [
+          [`Quels artistes sont en tournée en ${p.y} ?`, `${p.list.length} artistes ont au moins deux dates annoncées en ${p.y}, dont ${joinFr(top)}.`],
+          [`Qui a le plus de dates en ${p.y} ?`, `${p.list.slice(0, 5).map(([n, l]) => `${n} (${l.length} dates)`).join(', ')}.`],
+        ];
+        const listLdA = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: p.list.slice(0, 100).map(([n], i) => ({ '@type': 'ListItem', position: i + 1, url: abs(linkOf(n)), name: n })) };
+        const cap = 300;
+        const body = `<h1>${it ? `Tour <em>${p.y}</em>: tutti i concerti annunciati in Italia` : `Tournées <em>${p.y}</em>&nbsp;: les artistes en tournée`}</h1>
+<p class="lead">${it ? `${p.list.length} artisti con almeno due date in Italia nel ${p.y}: cantanti, band e comici, con le città e la prima data. Lista aggiornata ogni giorno con i nuovi annunci.` : `${p.list.length} artistes avec au moins deux dates annoncées en ${p.y}&nbsp;: chanteurs, groupes et humoristes, avec leurs villes et leur première date. Liste mise à jour chaque jour.`}</p>
+${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l.slice(0, cap).map(row).join('')}</ul>${l.length > cap ? `<p class="muted">${it ? `E altri ${l.length - cap} artisti.` : `Et ${l.length - cap} autres artistes.`}</p>` : ''}</section>`).join('\n')}
+<section><h2>${it ? 'Domande frequenti' : 'Questions fréquentes'}</h2>${faqHtml(faq)}</section>
+<section><h2>${it ? 'Vedi anche' : 'Voir aussi'}</h2>${chips([...stadiumPages.filter((s) => !!s.it === it && s.y === p.y), ...summerFestPages.filter((s) => !!s.it === it && s.y === p.y)].map((s) => ({ url: s.url, label: esc(s.url.includes('stad') ? (it ? `Concerti negli stadi ${s.y}` : `Concerts dans les stades ${s.y}`) : (it ? `Festival estate ${s.y}` : `Festivals été ${s.y}`)) })).concat(it ? itYearPages.filter((x) => !x.ci && x.y === p.y).map((x) => ({ url: x.url, label: `${esc(UIt.cats[x.c.slug])} ${x.y}` })) : yearPages.filter((x) => !x.ci && x.y === p.y).map((x) => ({ url: x.url, label: `${esc(x.c.name)} ${x.y}` }))))}</section>`;
+        if (it) {
+          const cr = crumbsL('it', [{ name: `Tour ${p.y}`, url: p.url }]);
+          write(p.url, layout({ lang: 'it', pathname: p.url, title: pageTitle(`Tour ${p.y}: tutti i concerti annunciati in Italia`), description: clipText(`Tour ${p.y} in Italia: ${p.list.length} artisti con date annunciate, tra cui ${top.slice(0, 5).join(', ')}. Città, date e biglietti.`, 300), jsonLd: [listLdA, faqLd(faq), cr.ld], body: `${cr.nav}\n${body}` }));
+        } else {
+          write(p.url, layout({ title: pageTitle(`Tournées ${p.y} : tous les artistes en tournée et leurs dates`), description: clipText(`Tournées ${p.y} : ${p.list.length} artistes en tournée, dont ${top.slice(0, 5).join(', ')}. Villes, dates et billets.`, 300), pathname: p.url, breadcrumbs: [{ name: `Tournées ${p.y}`, url: p.url }], jsonLd: [listLdA, faqLd(faq)], body }));
+        }
+      }
+      // Stades et festivals d'été : liste d'événements.
+      const evPage = (p, o) => {
+        const it = !!p.it;
+        const cityOf = (e) => (it ? cityName({ slug: e.citySlug, name: e.city }, 'it') : e.city);
+        const venues = uniq(p.list.map((e) => `${e.venue} (${cityOf(e)})`));
+        const faq = it ? [
+          [o.qIt, `${p.list.length} date annunciate, tra cui ${p.list.slice(0, 8).map((e) => `${e.title} (${dIt(e)})`).join('; ')}.`],
+          [o.wIt, `${joinL(venues.slice(0, 12), 'it')}${venues.length > 12 ? ' e altri' : ''}.`],
+        ] : [
+          [o.qFr, `${plural(p.list.length, 'date')} annoncée${p.list.length > 1 ? 's' : ''}, dont ${p.list.slice(0, 8).map((e) => `${e.title} (${dFr(e)})`).join(' ; ')}.`],
+          [o.wFr, `${joinFr(venues.slice(0, 12))}${venues.length > 12 ? ' et d\'autres' : ''}.`],
+        ];
+        const body = `<h1>${it ? o.h1It : o.h1Fr}</h1>
+<p class="lead">${esc(it ? o.leadIt(p.list.length) : o.leadFr(p.list.length))}</p>
+<section><h2>${it ? 'Mese per mese' : 'Mois par mois'}</h2><p>${monthsOf(p.list, it ? 'it' : 'fr')}</p></section>
+<section><h2>${it ? 'Tutte le date' : 'Toutes les dates'}</h2>${it ? gridL(p.list, 'it') : grid(p.list, '')}</section>
+<section><h2>${it ? 'Domande frequenti' : 'Questions fréquentes'}</h2>${faqHtml(faq)}</section>
+<section><h2>${it ? 'Vedi anche' : 'Voir aussi'}</h2>${chips([...tourPages, ...stadiumPages, ...summerFestPages].filter((s) => !!s.it === it && s !== p && s.y === p.y).map((s) => ({ url: s.url, label: esc(s.url.includes('tour') ? (it ? `Tour ${s.y}` : `Tournées ${s.y}`) : s.url.includes('stad') ? (it ? `Concerti negli stadi ${s.y}` : `Concerts dans les stades ${s.y}`) : (it ? `Festival estate ${s.y}` : `Festivals été ${s.y}`)) })))}</section>`;
+        if (it) {
+          const cr = crumbsL('it', [{ name: o.crIt, url: p.url }]);
+          write(p.url, layout({ lang: 'it', pathname: p.url, title: pageTitle(o.titleIt), description: clipText(o.descIt(p.list), 300), jsonLd: [itemList(p.list), faqLd(faq), cr.ld], body: `${cr.nav}\n${body}` }));
+        } else {
+          write(p.url, layout({ title: pageTitle(o.titleFr), description: clipText(o.descFr(p.list), 300), pathname: p.url, breadcrumbs: [{ name: o.crFr, url: p.url }], jsonLd: [itemList(p.list), faqLd(faq)], body }));
+        }
+      };
+      for (const p of stadiumPages) {
+        const y = p.y;
+        evPage(p, {
+          titleFr: `Concerts dans les stades ${y} : dates et billets`, titleIt: `Concerti negli stadi ${y}: date e biglietti`,
+          h1Fr: `Concerts dans les stades <em>${y}</em>`, h1It: `Concerti negli stadi <em>${y}</em>`,
+          crFr: `Stades ${y}`, crIt: `Stadi ${y}`,
+          leadFr: (n) => `Les grands concerts de ${y} dans les stades et les grands espaces en plein air : ${n} dates déjà annoncées. Les places partent vite : page mise à jour chaque jour.`,
+          leadIt: (n) => `I grandi concerti del ${y} negli stadi, negli ippodromi e nei grandi spazi all'aperto: ${n} date già annunciate. I biglietti vanno a ruba: pagina aggiornata ogni giorno.`,
+          descFr: (l) => `Concerts dans les stades en ${y} : ${l.length} dates, dont ${l.slice(0, 4).map((e) => e.title.split(' — ')[0]).join(', ')}. Dates, stades et billets.`,
+          descIt: (l) => `Concerti negli stadi ${y}: ${l.length} date, tra cui ${l.slice(0, 4).map((e) => e.title.split(' — ')[0]).join(', ')}. Date, stadi e biglietti.`,
+          qFr: `Quels concerts dans les stades en ${y} ?`, qIt: `Quali concerti negli stadi nel ${y}?`, wFr: 'Dans quels stades ?', wIt: 'In quali stadi?',
+        });
+      }
+      for (const p of summerFestPages) {
+        const y = p.y;
+        evPage(p, {
+          titleFr: `Festivals été ${y} : programmation, dates et billets`, titleIt: `Festival estate ${y}: programma, date e biglietti`,
+          h1Fr: `Festivals de l'été <em>${y}</em>`, h1It: `Festival dell'estate <em>${y}</em>`,
+          crFr: `Festivals été ${y}`, crIt: `Festival estate ${y}`,
+          leadFr: (n) => `Les festivals de musique de l'été ${y}, de juin à mi-septembre : ${n} dates déjà annoncées. La liste s'allonge au fil des annonces de programmation.`,
+          leadIt: (n) => `I festival musicali dell'estate ${y}, da giugno a metà settembre: ${n} date già annunciate. La lista cresce con i nuovi annunci.`,
+          descFr: (l) => `Festivals de l'été ${y} : ${l.length} dates, dont ${l.slice(0, 4).map((e) => e.title.split(' — ')[0]).join(', ')}. Programmation, dates, lieux et billets.`,
+          descIt: (l) => `Festival estate ${y}: ${l.length} date, tra cui ${l.slice(0, 4).map((e) => e.title.split(' — ')[0]).join(', ')}. Programma, date, luoghi e biglietti.`,
+          qFr: `Quels festivals pendant l'été ${y} ?`, qIt: `Quali festival nell'estate ${y}?`, wFr: 'Où ont-ils lieu ?', wIt: 'Dove si svolgono?',
+        });
+      }
+    }
   }
 
   // ---------- Pages artistes et salles en italien et en anglais ----------
@@ -4158,6 +4378,7 @@ ${chips(names.map((n) => ({ url: ART_L[lang](n), label: `${esc(n)} <small>${intl
   ${min ? `<div><dt>${T.facts[2]}</dt><dd>${esc(T.fromP(eur(min)))}</dd></div>` : ''}
 </dl>
 <section class="prose"><h2>${T.vProgH(v.name)}</h2><p>${vText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>${T.monthsL}:</strong> ${cal.map((m) => `${esc(m.label)} (${T.dates(m.n)})`).join(' · ')}</p>` : ''}</section>
+${lang === 'it' ? itVenueYears.filter((x) => x.slug === v.slug).map((x) => `<p><a href="${x.url}">📅 ${esc(v.name)} ${x.y}: tutte le ${x.list.length} date dell'anno →</a></p>`).join('') : ''}
 <section><h2>${T.vListH(v.name)}</h2>${rowsL(list, { showVenue: false, showCity: false })}</section>
 ${list.filter((e) => e.image).length >= 3 ? `<section><h2>${T.vImgH}</h2>${gridL(list.filter((e) => e.image).slice(0, 6), lang)}</section>` : ''}
 <section><h2>${T.faqH}</h2>${faqHtml(vfaq)}</section>
