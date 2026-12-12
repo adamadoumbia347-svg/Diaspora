@@ -244,6 +244,17 @@ async function weekly(env) {
   console.log(`Alertes : ${messages.length} e-mails envoyés sur ${subs.length} abonnés confirmés.`);
 }
 
+// Ancienne adresse italienne → page française équivalente.
+function itToFr(p) {
+  let m;
+  if ((m = p.match(/^\/it\/evento\/([a-z0-9-]+)\/?$/))) return `/evenement/${m[1]}/`;
+  if ((m = p.match(/^\/it\/luogo\/([a-z0-9-]+)\/?$/))) return `/lieu/${m[1]}/`;
+  if ((m = p.match(/^\/it\/artista\/([a-z0-9-]+)\/?$/))) return `/artiste/${m[1]}/`;
+  if ((m = p.match(/^\/it\/citta\/([a-z0-9-]+)(\/|$)/))) return `/ville/${m[1]}/`;
+  if (/^\/it\/gratis\//.test(p)) return '/gratuit/';
+  return null;
+}
+
 export default {
   // Les fichiers existants sont servis directement ; seules les adresses /api/ et inconnues arrivent ici.
   async fetch(request, env) {
@@ -268,7 +279,16 @@ export default {
       return html('<p>Une erreur est survenue. Réessayez dans un instant.</p>', 500);
     }
     if (p.startsWith('/api/')) return notFound();
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    // Partie italienne limitée à l'Italie : une ancienne page retirée renvoie (301) vers sa version française, si elle existe.
+    if (res.status === 404 && p.startsWith('/it/')) {
+      const fr = itToFr(p);
+      if (fr) {
+        const chk = await env.ASSETS.fetch(new Request(new URL(fr, url.origin), { method: 'GET' }));
+        if (chk.ok) return new Response(null, { status: 301, headers: { location: fr, 'cache-control': 'public, max-age=86400' } });
+      }
+    }
+    return res;
   },
   async scheduled(event, env, ctx) {
     if (event.cron === WEEKLY_CRON) { ctx.waitUntil(weekly(env)); return; }

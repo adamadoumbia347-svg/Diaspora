@@ -865,6 +865,15 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       var grp = groups.querySelector('[data-cc="' + cc + '"]');
       if (grp) { groups.insertBefore(grp, groups.firstChild); grp.classList.add('mine'); grp.open = true; }
     }
+    // Sélections de l'accueil (à l'affiche, tournées, billets, grands rendez-vous) : le pays du visiteur d'abord.
+    if (document.querySelector('.hx')) {
+      document.querySelectorAll('main .rail-track, main .tours, main .rub .grid').forEach(function (box) {
+        var kids = Array.prototype.slice.call(box.children);
+        var mine = kids.filter(function (k) { return (k.getAttribute('data-cc') || (k.querySelector('[data-cc]') || { getAttribute: function () { return ''; } }).getAttribute('data-cc')) === cc; });
+        if (!mine.length || mine.length === kids.length) return;
+        mine.slice().reverse().forEach(function (k) { box.insertBefore(k, box.firstChild); });
+      });
+    }
   }).catch(function () {});
 })();
 

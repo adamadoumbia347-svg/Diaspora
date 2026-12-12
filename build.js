@@ -458,7 +458,12 @@ function footerEn(T) {
 
 function footerIt(T) {
   const C = T.ch;
-  const cityLink = (ci) => (intlCities.includes(ci) ? `<a href="${T.cityUrl(ci.slug)}">` : `<a href="/ville/${ci.slug}/" hreflang="fr">`) + `${esc(cityName(ci, 'it'))}</a>`;
+  // Italie seulement.
+  const cityLink = (ci) => `<a href="${T.cityUrl(ci.slug)}">${esc(cityName(ci, 'it'))}</a>`;
+  const itCats = itCatsIT;
+  const itFree = itFreeIT;
+  const intlArtists = intlArtistsIT;
+  const intlVenues = intlVenuesIT;
   return `<footer class="foot">
   <div class="wrap foot-in">
     <div>
@@ -472,7 +477,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${C.citiesH}</strong>
-      <ul>${cities.map((ci) => `<li>${cityLink(ci)}</li>`).join('')}</ul>
+      <ul>${intlCitiesIT.map((ci) => `<li>${cityLink(ci)}</li>`).join('')}</ul>
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
@@ -484,7 +489,7 @@ function footerIt(T) {
 
 function card(e, extra = false) {
   const c = catBySlug[e.category];
-  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
+  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
     <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
@@ -777,12 +782,17 @@ const UI = {
 const LANGS = ['en', 'it'];
 const cityName = (ci, lang) => (UI[lang].cities || {})[ci.slug] || ci.name;
 const intlCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug && !e.demo).length >= 3);
+// Partie italienne (/it/) : public italien, contenus en Italie uniquement. L'anglais garde toutes les villes.
+const IT_ONLY = (e) => e.countryCode === 'IT';
+const ciIT = (ci) => !!ci && ci.country === 'Italie';
+const intlCitiesIT = intlCities.filter(ciIT);
+const hasIt = (ci) => intlCitiesIT.includes(ci);
 // Pages qui existent en trois langues : URL française → { fr, en, it }.
 const ALTS = new Map([
   ['/', { fr: '/', en: '/en/', it: '/it/' }],
   ['/villes/', { fr: '/villes/', en: '/en/city/', it: '/it/citta/' }],
   ...(weekendOf(upcoming).length ? [['/ce-week-end/', { fr: '/ce-week-end/', en: '/en/this-weekend/', it: '/it/questo-weekend/' }]] : []),
-  ...intlCities.map((ci) => [`/ville/${ci.slug}/`, { fr: `/ville/${ci.slug}/`, en: UI.en.cityUrl(ci.slug), it: UI.it.cityUrl(ci.slug) }]),
+  ...intlCities.map((ci) => [`/ville/${ci.slug}/`, { fr: `/ville/${ci.slug}/`, en: UI.en.cityUrl(ci.slug), ...(hasIt(ci) && { it: UI.it.cityUrl(ci.slug) }) }]),
 ]);
 // Pages en italien : fiches des événements à venir, catégories, ville × catégorie et sorties gratuites.
 const itEvents = upcoming.filter((e) => !e.demo);
@@ -792,10 +802,19 @@ const itCityCats = intlCities.flatMap((ci) => itCats
   .filter((c) => itEvents.filter((e) => e.citySlug === ci.slug && e.category === c.slug).length >= 2).map((c) => ({ ci, c })));
 const itCityCatSet = new Set(itCityCats.map(({ ci, c }) => `${ci.slug}/${c.slug}`));
 const itFree = freeOf(itEvents);
-for (const e of itEvents) ALTS.set(e.url, { fr: e.url, en: UI.en.eventUrl(e.slug), it: UI.it.eventUrl(e.slug) });
-for (const c of itCats) ALTS.set(`/${c.slug}/`, { fr: `/${c.slug}/`, en: UI.en.catUrl(c.slug), it: UI.it.catUrl(c.slug) });
-for (const { ci, c } of itCityCats) ALTS.set(`/ville/${ci.slug}/${c.slug}/`, { fr: `/ville/${ci.slug}/${c.slug}/`, en: UI.en.cityCatUrl(ci.slug, c.slug), it: UI.it.cityCatUrl(ci.slug, c.slug) });
-if (itFree.length >= 3) ALTS.set('/gratuit/', { fr: '/gratuit/', en: UI.en.freeUrl, it: UI.it.freeUrl });
+// Versions « Italie seulement » pour /it/.
+const itEventsIT = itEvents.filter(IT_ONLY);
+const itCatsIT = config.categories.filter((c) => itEventsIT.some((e) => e.category === c.slug));
+const itCityCatsIT = itCityCats.filter(({ ci }) => ciIT(ci));
+const itCityCatSetIT = new Set(itCityCatsIT.map(({ ci, c }) => `${ci.slug}/${c.slug}`));
+const itFreeIT = freeOf(itEventsIT);
+const IT_SET = { events: itEventsIT, cats: itCatsIT, cityCats: itCityCatsIT, cityCatSet: itCityCatSetIT, free: itFreeIT, cities: intlCitiesIT };
+const EN_SET = { events: itEvents, cats: itCats, cityCats: itCityCats, cityCatSet: itCityCatSet, free: itFree, cities: intlCities };
+const setOf = (lang) => (lang === 'it' ? IT_SET : EN_SET);
+for (const e of itEvents) ALTS.set(e.url, { fr: e.url, en: UI.en.eventUrl(e.slug), ...(IT_ONLY(e) && { it: UI.it.eventUrl(e.slug) }) });
+for (const c of itCats) ALTS.set(`/${c.slug}/`, { fr: `/${c.slug}/`, en: UI.en.catUrl(c.slug), ...(itCatsIT.includes(c) && { it: UI.it.catUrl(c.slug) }) });
+for (const { ci, c } of itCityCats) ALTS.set(`/ville/${ci.slug}/${c.slug}/`, { fr: `/ville/${ci.slug}/${c.slug}/`, en: UI.en.cityCatUrl(ci.slug, c.slug), ...(ciIT(ci) && { it: UI.it.cityCatUrl(ci.slug, c.slug) }) });
+if (itFree.length >= 3) ALTS.set('/gratuit/', { fr: '/gratuit/', en: UI.en.freeUrl, ...(itFreeIT.length >= 3 && { it: UI.it.freeUrl }) });
 for (const v of [...ALTS.values()]) for (const u of Object.values(v)) if (u !== v.fr) ALTS.set(u, v);
 // Pages artistes (2 dates à venir au moins) et salles (3 au moins) en italien et en anglais.
 const ART_L = { it: (n) => `/it/artista/${slugify(n)}/`, en: (n) => `/en/artist/${slugify(n)}/` };
@@ -816,13 +835,19 @@ for (const e of itEvents) {
   intlVenues.get(v.slug).list.push(e);
 }
 for (const [s, v] of intlVenues) if (v.list.length < 3) intlVenues.delete(s);
+// Italien : artistes avec au moins 2 dates en Italie (seules ces dates sont montrées), salles situées en Italie.
+const intlArtistsIT = new Map();
+for (const [n, l] of intlArtists) { const it = l.filter(IT_ONLY); if (it.length >= 2) intlArtistsIT.set(n, it); }
+const intlVenuesIT = new Map([...intlVenues].filter(([, v]) => v.countryCode === 'IT'));
+const artistsOf = (lang) => (lang === 'it' ? intlArtistsIT : intlArtists);
+const venuesOf = (lang) => (lang === 'it' ? intlVenuesIT : intlVenues);
 const setAlt = (alt) => { for (const u of Object.values(alt)) ALTS.set(u, alt); };
-for (const n of intlArtists.keys()) setAlt({ fr: artistUrl(n), it: ART_L.it(n), en: ART_L.en(n) });
-for (const s of intlVenues.keys()) setAlt({ fr: `/lieu/${s}/`, it: VEN_L.it(s), en: VEN_L.en(s) });
+for (const n of intlArtists.keys()) setAlt({ fr: artistUrl(n), en: ART_L.en(n), ...(intlArtistsIT.has(n) && { it: ART_L.it(n) }) });
+for (const s of intlVenues.keys()) setAlt({ fr: `/lieu/${s}/`, en: VEN_L.en(s), ...(intlVenuesIT.has(s) && { it: VEN_L.it(s) }) });
 if (intlArtists.size) setAlt({ fr: '/artistes/', ...ARTS_IDX });
 if (intlVenues.size) setAlt({ fr: '/lieux/', ...VENS_IDX });
-const artL = (lang, n) => (intlArtists.has(n) ? ART_L[lang](n) : null);
-const venL = (lang, e) => { const v = venueOf(e); return v && intlVenues.has(v.slug) ? VEN_L[lang](v.slug) : null; };
+const artL = (lang, n) => (artistsOf(lang).has(n) ? ART_L[lang](n) : null);
+const venL = (lang, e) => { const v = venueOf(e); return v && venuesOf(lang).has(v.slug) ? VEN_L[lang](v.slug) : null; };
 // Guides de saison : sélection automatique des événements d'une période (Noël, 31 décembre…).
 // Une page n'est publiée que si la période n'est pas terminée et qu'elle compte assez d'événements.
 const isoAdd = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
@@ -848,13 +873,14 @@ const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX && !isClub(e);
 const LONG_RUN = (e) => e.endDate && e.endDate - e.startDate > 7 * 864e5;
 const FREE_CAT = { concerts: 'Concerts gratuits', spectacles: 'Spectacles gratuits', expositions: 'Expositions gratuites', festivals: 'Festivals gratuits', conferences: 'Conférences gratuites', cinema: 'Cinéma gratuit', soirees: 'Soirées gratuites', gastronomie: 'Marchés et dégustations gratuits', sport: 'Sport gratuit' };
 const INTENT_MIN = { city: 4, all: 8 };
-const pool = (ci) => upcoming.filter((e) => !e.demo && !e.tbc && (!ci || e.citySlug === ci.slug));
-const famList = (ci) => pool(ci).filter(isFamily);
-const cheapList = (ci) => pool(ci).filter(isCheap).sort((a, b) => sortKey(a) - sortKey(b));
-const freeCatList = (ci, c) => freeOf(pool(ci)).filter((e) => e.category === c.slug);
-const famOK = (ci) => famList(ci).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
-const cheapOK = (ci) => cheapList(ci).length >= (ci ? INTENT_MIN.city + 2 : INTENT_MIN.all);
-const freeCatOK = (ci, c) => freeCatList(ci, c).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
+// cc : limite à un pays (« IT » pour les pages nationales en italien).
+const pool = (ci, cc) => upcoming.filter((e) => !e.demo && !e.tbc && (!ci || e.citySlug === ci.slug) && (!cc || e.countryCode === cc));
+const famList = (ci, cc) => pool(ci, cc).filter(isFamily);
+const cheapList = (ci, cc) => pool(ci, cc).filter(isCheap).sort((a, b) => sortKey(a) - sortKey(b));
+const freeCatList = (ci, c, cc) => freeOf(pool(ci, cc)).filter((e) => e.category === c.slug);
+const famOK = (ci, cc) => famList(ci, cc).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
+const cheapOK = (ci, cc) => cheapList(ci, cc).length >= (ci ? INTENT_MIN.city + 2 : INTENT_MIN.all);
+const freeCatOK = (ci, c, cc) => freeCatList(ci, c, cc).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
 // Adresses des pages d'intention en italien et en anglais (villes ayant une version traduite), et correspondances hreflang.
 const INTENT_URL = {
   it: { fam: (ci) => (ci ? `/it/citta/${ci.slug}/con-i-bambini/` : '/it/con-i-bambini/'), cheap: (ci) => (ci ? `/it/citta/${ci.slug}/economici/` : '/it/economici/'), free: (ci, c) => (ci ? `/it/citta/${ci.slug}/gratis/${UI.it.catSlug[c.slug]}/` : `/it/gratis/${UI.it.catSlug[c.slug]}/`) },
@@ -862,16 +888,23 @@ const INTENT_URL = {
 };
 const FR_INTENT_URL = { fam: (ci) => (ci ? `/ville/${ci.slug}/en-famille/` : '/en-famille/'), cheap: (ci) => (ci ? `/ville/${ci.slug}/petits-prix/` : '/petits-prix/'), free: (ci, c) => (ci ? `/ville/${ci.slug}/gratuit/${c.slug}/` : `/gratuit/${c.slug}/`) };
 // Pages traduites : France entière et villes traduites, mêmes seuils que les pages françaises.
+// x.langs : langues qui ont la page ; x.cc : pays retenu (pages nationales en italien : Italie seulement).
 const intlIntents = [];
 for (const ci of [null, ...intlCities]) {
-  if (famOK(ci)) intlIntents.push({ kind: 'fam', ci });
-  if (cheapOK(ci)) intlIntents.push({ kind: 'cheap', ci });
-  for (const c of config.categories) if (freeCatOK(ci, c)) intlIntents.push({ kind: 'free', ci, c });
+  const langs = ci ? (ciIT(ci) ? ['en', 'it'] : ['en']) : ['en'];
+  if (famOK(ci)) intlIntents.push({ kind: 'fam', ci, langs });
+  if (cheapOK(ci)) intlIntents.push({ kind: 'cheap', ci, langs });
+  for (const c of config.categories) if (freeCatOK(ci, c)) intlIntents.push({ kind: 'free', ci, c, langs });
 }
+if (famOK(null, 'IT')) intlIntents.push({ kind: 'fam', ci: null, cc: 'IT', langs: ['it'] });
+if (cheapOK(null, 'IT')) intlIntents.push({ kind: 'cheap', ci: null, cc: 'IT', langs: ['it'] });
+for (const c of config.categories) if (freeCatOK(null, c, 'IT')) intlIntents.push({ kind: 'free', ci: null, c, cc: 'IT', langs: ['it'] });
 const intentUrlOf = (lang, x) => (lang === 'fr' ? FR_INTENT_URL : INTENT_URL[lang])[x.kind](x.ci, x.c);
-const intlIntentSet = new Set(intlIntents.flatMap((x) => ['it', 'en'].map((l) => intentUrlOf(l, x))));
+const intlIntentSet = new Set(intlIntents.flatMap((x) => x.langs.map((l) => intentUrlOf(l, x))));
 for (const x of intlIntents) {
-  const alt = { fr: intentUrlOf('fr', x), en: intentUrlOf('en', x), it: intentUrlOf('it', x) };
+  const fr = intentUrlOf('fr', x);
+  const alt = ALTS.get(fr) && ALTS.get(fr).fr === fr ? ALTS.get(fr) : { fr };
+  for (const l of x.langs) alt[l] = intentUrlOf(l, x);
   for (const u of Object.values(alt)) ALTS.set(u, alt);
 }
 const GUIDE_DEFS = (y) => [
@@ -1024,23 +1057,25 @@ fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true }
 // ---------- Données de l'accueil ----------
 const homeImg = (list) => list.filter((e) => e.image && !e.demo);
 // À l'affiche : les 30 prochains jours, en alternant les villes pour varier.
-const homePicks = (() => {
-  const soon = homeImg(upcoming).filter((e) => !e.tbc && e.startDate - NOW < 30 * 864e5);
+const picksOf = (cc) => {
+  const soon = homeImg(upcoming).filter((e) => !e.tbc && e.startDate - NOW < 30 * 864e5 && (!cc || e.countryCode === cc));
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
   const out = [];
   for (let i = 0; out.length < 14 && i < 40; i++) for (const l of byCity.values()) if (l[i] && out.length < 14) out.push(l[i]);
   return out;
-})();
+};
+const homePicks = picksOf('');
 const homeBig = homeImg(upcoming).filter((e) => !e.source && !homePicks.includes(e)).slice(0, 8);
 const homeReel = homeImg(upcoming).filter((e) => !e.source).slice(0, 14);
 
 // « Billets en vente » (accueil) : grandes tournées et concerts des billetteries partenaires (Fnac Spectacles, TicketOne).
 const tixPool = upcoming.filter((e) => !e.demo && fnacUrl(e) && e.image && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category));
 // Tournées : artistes qui ont le plus de dates en vente (au moins 3), avec une photo.
-const toursOf = (prefer) => {
+// only : pays retenu (accueil italien : Italie seulement).
+const toursOf = (prefer, only) => {
   const m = new Map();
-  for (const e of tixPool) for (const n of performersOf(e).slice(0, 1)) {
+  for (const e of tixPool.filter((x) => !only || x.countryCode === only)) for (const n of performersOf(e).slice(0, 1)) {
     if (/^(divers|various|artistes? divers)/i.test(n) || n.length < 2) continue;
     if (!m.has(n)) m.set(n, []);
     m.get(n).push(e);
@@ -1053,8 +1088,8 @@ const toursOf = (prefer) => {
     .slice(0, 8);
 };
 // Concerts en vente dans les 60 prochains jours, en alternant les villes.
-const tixRailOf = (prefer) => {
-  const soon = tixPool.filter((e) => !e.tbc && e.category === 'concerts' && e.startDate - NOW < 60 * 864e5)
+const tixRailOf = (prefer, only) => {
+  const soon = tixPool.filter((e) => (!only || e.countryCode === only) && !e.tbc && e.category === 'concerts' && e.startDate - NOW < 60 * 864e5)
     .sort((a, b) => (prefer ? (b.countryCode === prefer) - (a.countryCode === prefer) : 0) || a.startDate - b.startDate);
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
@@ -1065,7 +1100,8 @@ const tixRailOf = (prefer) => {
 const tixBuy = (e, label) => `<a class="btn btn-fnac btn-small card-buy" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${label}</a>`;
 const toursFr = toursOf('');
 const tixRailFr = tixRailOf('');
-const toursHtml = (tours, o) => `<div class="tours">${tours.map((t) => `<a class="tour" href="${o.url(t)}"><img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" width="400" height="500"><span class="tour-in"><strong>${esc(t.name)}</strong><small>${o.dates(t)}</small></span></a>`).join('')}</div>`;
+const ccMain = (l) => Object.entries(l.reduce((m, e) => ({ ...m, [e.countryCode]: (m[e.countryCode] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0];
+const toursHtml = (tours, o) => `<div class="tours">${tours.map((t) => `<a class="tour" data-cc="${ccMain(t.list)}" href="${o.url(t)}"><img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" width="400" height="500"><span class="tour-in"><strong>${esc(t.name)}</strong><small>${o.dates(t)}</small></span></a>`).join('')}</div>`;
 // Villes regroupées par pays (le plus fourni d'abord), avec le drapeau tiré du code pays.
 const countryCodeOf = Object.fromEntries(events.map((e) => [e.country, e.countryCode]));
 const flagOf = (cc) => (/^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '🌍');
@@ -2216,9 +2252,12 @@ function aroundHtml(e, lang, L) {
   const sd = (o) => o.tbc ? T.tbc : DTF(T.loc, { day: 'numeric', month: 'long', ...(o.startDate.getFullYear() !== NOW.getFullYear() && { year: 'numeric' }), timeZone: o.allDay ? 'UTC' : o.timezone || 'UTC' }).format(o.startDate);
   const ev = (o, extra) => `<a href="${L.url(o)}">${esc(o.title)}</a> (${esc(extra)})`;
   const out = [];
-  for (const t of a.tour) {
+  for (const t0 of a.tour) {
+    // L.keep : dates retenues (partie italienne : Italie seulement).
+    const t = L.keep ? { ...t0, list: t0.list.filter(L.keep) } : t0;
+    if (!t.list.length) continue;
     const items = t.list.slice(0, 5).map((o) => `<a href="${L.url(o)}">${esc(L.city(o))}</a> (${esc(sd(o))}, ${esc(o.venue)})`);
-    out.push(`<p>${T.tour(lang === 'fr' ? `<a href="${artistUrl(t.name)}">${esc(t.name)}</a>` : `<strong>${esc(t.name)}</strong>`, t.list.length, items.join(', ') + (t.list.length > 5 ? '…' : ''))}</p>`);
+    out.push(`<p>${T.tour(lang === 'fr' ? `<a href="${artistUrl(t.name)}">${esc(t.name)}</a>` : artL(lang, t.name) ? `<a href="${artL(lang, t.name)}">${esc(t.name)}</a>` : `<strong>${esc(t.name)}</strong>`, t.list.length, items.join(', ') + (t.list.length > 5 ? '…' : ''))}</p>`);
   }
   if (a.atVenue.length) {
     const vn = lang === 'fr' ? (a.v ? ((core) => `${esc(deFr(e.venue).slice(0, deFr(e.venue).length - core.length))}<a href="${venueUrl(e)}">${esc(core)}</a>`)(e.venue.replace(/^(Le|Les|La) |^L['’]/, '')) : esc(deFr(e.venue))) : esc(e.venue);
@@ -2633,7 +2672,7 @@ if (guides.length) {
   </div>
   <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(price || whenL(e, lang))}</small></span><a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${T.short}</a></div>`;
   };
-  const cardL = (e, lang) => `<article class="card" data-until="${e.until}">
+  const cardL = (e, lang) => `<article class="card" data-until="${e.until}" data-cc="${e.countryCode || ''}">
   <a href="${UI[lang].eventUrl ? UI[lang].eventUrl(e.slug) : e.url}" class="card-link">
     <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
     <div class="card-body">
@@ -2659,6 +2698,13 @@ if (guides.length) {
   const real = upcoming.filter((e) => !e.demo)
     .sort((a, b) => (!b.tbc && startDay(b) >= todayIso) - (!a.tbc && startDay(a) >= todayIso) || sortKey(a) - sortKey(b));
   const wk = weekendOf(real);
+  // Italien : Italie seulement.
+  const realAll = real;
+  const wkAll = wk;
+  const realIT = real.filter(IT_ONLY);
+  const wkIT = weekendOf(realIT);
+  const homeBigAll = homeBig;
+  const homeReelAll = homeReel;
   const monthYear = (lang) => DTF(UI[lang].tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(NOW);
   const L = {
     en: {
@@ -2691,17 +2737,17 @@ if (guides.length) {
     },
     it: {
       homeTitle: `Cosa fare: concerti, spettacoli, mostre ed eventi | ${config.name}`,
-      homeDesc: `${real.length} eventi in arrivo in ${uniq(real.map((e) => e.citySlug)).length} città, da Parigi e Madrid a Londra e New York: concerti, spettacoli, mostre, festival ed eventi gratuiti. Aggiornato ogni giorno.`,
+      homeDesc: `${realIT.length} eventi in arrivo in ${uniq(realIT.map((e) => e.citySlug)).length} città italiane, da Milano e Roma a Bologna, Torino e Napoli: concerti, spettacoli, mostre, festival ed eventi gratuiti. Aggiornato ogni giorno.`,
       homeH1: 'Cosa fare: <em>concerti, spettacoli</em> ed eventi',
-      homeLead: `${real.length} eventi in arrivo in ${uniq(real.map((e) => e.citySlug)).length} città, aggiornati ogni giorno. Date, luoghi, prezzi e link alle biglietterie ufficiali.`,
+      homeLead: `${realIT.length} eventi in arrivo in ${uniq(realIT.map((e) => e.citySlug)).length} città italiane, aggiornati ogni giorno. Date, luoghi, prezzi e link alle biglietterie ufficiali.`,
       wkH: 'Questo weekend', allWk: 'Tutti gli eventi del weekend →', citiesH: 'Città', catsH: 'Cosa trovi',
       catsP: (l) => `L'agenda propone al momento ${l}.`,
-      aboutH: `Chi siamo`, aboutP: `${config.name} è una guida gratuita agli eventi: concerti, sport, cinema, spettacoli, festival e mostre. Gli eventi provengono dagli organizzatori e dai portali open data ufficiali (Comune di Parigi, Comune di Madrid) e vengono aggiornati automaticamente ogni notte.`,
+      aboutH: `Chi siamo`, aboutP: `${config.name} è una guida gratuita agli eventi: concerti, sport, cinema, spettacoli, festival e mostre. Gli eventi provengono dagli organizzatori e dalle biglietterie ufficiali (TicketOne) e dai portali open data (Comune di Bologna) e vengono aggiornati automaticamente ogni notte.`,
       frLink: 'Versione francese del sito', faqH: 'Domande frequenti',
       faqHome: (free) => [
         [`${config.name} è gratuito?`, `Sì. ${config.name} è gratuito e non richiede alcun account. I biglietti sono venduti dalle biglietterie ufficiali indicate in ogni scheda.`],
         ['Ogni quanto viene aggiornata l\'agenda?', 'Ogni giorno: i nuovi eventi vengono aggiunti e quelli passati rimossi automaticamente.'],
-        ...(free ? [['Ci sono eventi gratuiti?', `Sì, ${free} eventi in programma sono gratuiti, soprattutto a Parigi e Madrid.`]] : []),
+        ...(free ? [['Ci sono eventi gratuiti?', `Sì, ${free} eventi in programma sono gratuiti.`]] : []),
       ],
       wkTitle: `Cosa fare questo weekend (${wkShortL('it')}) | ${config.name}`,
       wkDesc: (n) => `Cosa fare questo weekend: ${n} eventi — concerti, spettacoli, mostre e attività gratuite, con date, luoghi e prezzi.`,
@@ -2724,6 +2770,15 @@ if (guides.length) {
   }
   const faqHtmlL = faqHtml;
   for (const lang of LANGS) {
+    // Variables propres à la langue : /it/ ne montre que l'Italie.
+    const IT = lang === 'it';
+    const real = IT ? realIT : realAll;
+    const wk = IT ? wkIT : wkAll;
+    const intlCities = setOf(lang).cities;
+    const itFree = setOf(lang).free;
+    const itCityCats = setOf(lang).cityCats;
+    const homeBig = IT ? homeBigAll.filter(IT_ONLY) : homeBigAll;
+    const homeReel = IT && homeReelAll.filter(IT_ONLY).length >= 6 ? homeReelAll.filter(IT_ONLY) : homeReelAll;
     const T = L[lang];
     const U = UI[lang];
     const cityChips = chips(intlCities.map((ci) => ({ url: U.cityUrl(ci.slug), label: `${esc(cityName(ci, lang))} <small>${real.filter((e) => e.citySlug === ci.slug).length}</small>` })));
@@ -2731,10 +2786,10 @@ if (guides.length) {
     // Accueil
     const homeFaq = T.faqHome(freeOf(real).length);
     const HS = {
-      it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Parigi', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
+      it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Firenze', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
         sub: 'Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.',
         srLabel: 'Cerca un evento, una città, un luogo', ph: 'Es.: concerti a Milano questo weekend', cityL: 'Città', allCities: 'Tutte le città', go: 'Cerca',
-        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null) ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
+        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null, 'IT') ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
         stats: 'in cifre', ev: 'eventi', places: 'luoghi', citiesW: 'città', near: 'Vicino a te', nearH: 'Uscire a', nearAll: 'Tutto il programma', nearPrecise: 'Non è la tua città? Usa la mia posizione', nearNone: 'Nessuna grande città coperta vicino a te per ora.', nearFoot: `<a href="${U.weekendUrl}">📅 Questo weekend</a> · {c} eventi in programma`,
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
@@ -2742,7 +2797,7 @@ if (guides.length) {
         tix: ['Biglietti in vendita', 'I grandi tour <em>e i prossimi concerti</em>', 'Tutti i concerti', '🎟️ Biglietti in vendita', (n, c) => `${n} date · ${c} città`, 'da', 'Biglietti', '🎟️ Biglietti venduti da TicketOne e Fnac Spectacles, biglietterie ufficiali (link partner, senza costi aggiuntivi).', 'IT'],
         hub: '/it/citta/', more: (n) => (n > 1 ? `Vedi le altre ${n} città` : "Vedi l'altra città"), all: (n) => `Tutte le città (${n})`,
         nav: ['⭐ In evidenza', '🎭 Per passione', '📅 Questo weekend', '🏙️ Per città', '🏟️ Grandi appuntamenti', '❓ Domande'], navL: 'Sezioni della home',
-        hubTitle: 'Tutte le città: concerti, spettacoli ed eventi per città', hubH1: 'Tutte le città', hubLead: (n, c) => `${config.name} segue gli eventi di ${n} città in ${c} paesi. Scegli una città per vedere concerti, spettacoli, mostre e partite in programma.`, hubDesc: (n, c) => `Le ${n} città seguite da ${config.name} in ${c} paesi: concerti, spettacoli, mostre, festival e partite, con date e biglietti ufficiali.`,
+        hubTitle: 'Città italiane: concerti, spettacoli ed eventi per città', hubH1: 'Tutte le città italiane', hubLead: (n, c) => `${config.name} segue gli eventi di ${n} città in tutta Italia. Scegli una città per vedere concerti, spettacoli, mostre e partite in programma.`, hubDesc: (n, c) => `Le ${n} città italiane seguite da ${config.name}: concerti, spettacoli, mostre, festival e partite, con date e biglietti ufficiali.`,
         rotFirst: 'a Milano', webName: 'it' },
       en: { greet: GREETINGS_EN, live: (n, c) => `${n} upcoming events · ${c} cities`, l1: 'Your guide', l2: 'to going out', rot: ['in Paris', 'tonight', 'in London', 'this weekend', 'in Milan', 'in Madrid', 'with kids', 'in Rome', 'for free', 'in Berlin'],
         sub: 'Concerts, matches, shows, exhibitions and festivals: everything happening near you or where you are travelling, with dates, venues and official tickets.',
@@ -2765,8 +2820,8 @@ if (guides.length) {
       const cname = (c) => cityName(c, lang);
       const ctry = (c) => U.countries[c] || c;
       const homeCats = config.categories.filter((c) => real.some((e) => e.category === c.slug));
-      const toursL = toursOf(H.tix[8]);
-      const railL = tixRailOf(H.tix[8]);
+      const toursL = toursOf(H.tix[8], IT ? 'IT' : '');
+      const railL = tixRailOf(H.tix[8], IT ? 'IT' : '');
       const eurL = (n) => NF(U.tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
       const nearL = nearData.filter((c) => okCity.has(c.s)).map((c) => ({ ...c, n: cityName({ slug: c.s, name: c.n }, lang), e: nearEvents.get(c.s).map((e) => ({ t: e.title, u: U.eventUrl(e.slug), i: e.image || '', d: whenL(e, lang), v: e.venue, k: catBySlug[e.category].emoji })) }));
       write(U.home, layout({
@@ -2822,7 +2877,7 @@ ${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[
   ${rubric('01', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
-    <div class="rail-track">${homePicks.map((e) => cardL(e, lang)).join('\n')}</div>
+    <div class="rail-track">${(IT ? picksOf('IT') : homePicks).map((e) => cardL(e, lang)).join('\n')}</div>
     <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
   </div>
 </section>
@@ -2884,13 +2939,13 @@ ${frBack('/ce-week-end/')}`,
 <h1>${T.cityH1(esc(name))}</h1>
 <p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
-${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
+${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci && x.langs.includes(lang)).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
 ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLink(name))}</a></p>` : ''}
 <section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
 ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang)}
 <section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(list, lang), lang)))}</p>${frBack(`/ville/${ci.slug}/`)}</section>
-${((vs) => (vs.length ? `<section><h2>${lang === 'it' ? `Luoghi e locali a ${esc(name)}` : `Venues in ${esc(name)}`}</h2>${chips(vs.map((v) => ({ url: VEN_L[lang](v.slug), label: `${esc(v.name)} <small>${v.list.length}</small>` })))}</section>` : ''))([...intlVenues.values()].filter((v) => v.citySlug === ci.slug).sort((x, y) => y.list.length - x.list.length).slice(0, 16))}
-${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a ${esc(name)}` : `Artists playing in ${esc(name)}`}</h2>${chips(as.map(([n]) => ({ url: ART_L[lang](n), label: esc(n) })))}</section>` : ''))([...intlArtists.entries()].filter(([, l]) => l.some((e) => e.citySlug === ci.slug)).sort((x, y) => y[1].length - x[1].length).slice(0, 16))}
+${((vs) => (vs.length ? `<section><h2>${lang === 'it' ? `Luoghi e locali a ${esc(name)}` : `Venues in ${esc(name)}`}</h2>${chips(vs.map((v) => ({ url: VEN_L[lang](v.slug), label: `${esc(v.name)} <small>${v.list.length}</small>` })))}</section>` : ''))([...venuesOf(lang).values()].filter((v) => v.citySlug === ci.slug).sort((x, y) => y.list.length - x.list.length).slice(0, 16))}
+${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a ${esc(name)}` : `Artists playing in ${esc(name)}`}</h2>${chips(as.map(([n]) => ({ url: ART_L[lang](n), label: esc(n) })))}</section>` : ''))([...artistsOf(lang).entries()].filter(([, l]) => l.some((e) => e.citySlug === ci.slug)).sort((x, y) => y[1].length - x[1].length).slice(0, 16))}
 <section><h2>${T.faqH}</h2>${faqHtmlL(faq)}</section>
 <section><h2>${T.otherCities}</h2>${cityChips}</section>`,
       }));
@@ -2901,6 +2956,8 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   {
     const lang = 'it';
     const U = UI.it;
+    // Italie seulement.
+    const { events: itEvents, cats: itCats, cityCats: itCityCats, cityCatSet: itCityCatSet, free: itFree, cities: intlCities } = IT_SET;
     const ital = (e) => cityName({ slug: e.citySlug, name: e.city }, 'it');
     const countryIt = (c) => U.countries[c] || c;
     const fIt = (e, d, iso, o) => DTF('it-IT', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...o }).format(d);
@@ -3006,7 +3063,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
   ${e.textIt ? `<h2>Presentazione</h2>\n  <p>${esc(e.textIt)}</p>` : ''}
   ${frText.length && !e.textIt ? `<details open><summary>${e.textIt ? 'Dettagli in francese' : 'Presentazione dell\'organizzatore (in francese)'}</summary><div lang="fr">${frText.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
-  ${aroundHtml(e, 'it', { url: (o) => U.eventUrl(o.slug), city: ital, cat: (o) => U.cats[o.category], catHref: (o) => (itCityCatSet.has(`${o.citySlug}/${o.category}`) ? U.cityCatUrl(o.citySlug, o.category) : null) })}
+  ${aroundHtml(e, 'it', { keep: IT_ONLY, url: (o) => (IT_ONLY(o) ? U.eventUrl(o.slug) : o.url), city: ital, cat: (o) => U.cats[o.category], catHref: (o) => (itCityCatSet.has(`${o.citySlug}/${o.category}`) ? U.cityCatUrl(o.citySlug, o.category) : null) })}
   <h2>Domande frequenti</h2>
   ${faqHtml(evFaq)}
   <p class="muted">Orari, prezzi e condizioni possono cambiare: verificali sempre sul sito ufficiale prima di muoverti. <a href="${e.url}" hreflang="fr" lang="fr">Version française</a></p>
@@ -3165,12 +3222,13 @@ ${gridL(itFree.slice(0, 60), lang)}`,
       const T = W[lang];
       const has = (u) => intlIntentSet.has(u) || pages.includes(u);
       const quote = (e) => (/^\s*[«"“]/.test(e.title) ? e.title.trim() : lang === 'it' ? `«${e.title}»` : `"${e.title}"`);
-      for (const x of intlIntents) {
-        const { kind, ci, c } = x;
+      const intlCities = setOf(lang).cities;
+      for (const x of intlIntents.filter((y) => y.langs.includes(lang))) {
+        const { kind, ci, c, cc } = x;
         const url = intentUrlOf(lang, x);
         const city = ci ? cityName(ci, lang) : '';
-        const at = T.at(city);
-        const raw = kind === 'fam' ? famList(ci) : kind === 'cheap' ? cheapList(ci) : freeCatList(ci, c);
+        const at = cc === 'IT' ? ' in Italia' : T.at(city);
+        const raw = kind === 'fam' ? famList(ci, cc) : kind === 'cheap' ? cheapList(ci, cc) : freeCatList(ci, c, cc);
         const list = [...raw.filter((e) => !LONG_RUN(e)), ...raw.filter(LONG_RUN)];
         const shown = list.slice(0, ci ? 36 : 60);
         const n = list.length;
@@ -3322,6 +3380,11 @@ ${see.length ? `<section><h2>${T.seeH}</h2>${chips(see)}</section>` : ''}`,
     for (const lang of ['it', 'en']) {
       const U = UI[lang];
       const T = AV[lang];
+      // /it/ : artistes (dates en Italie seulement) et salles en Italie.
+      const intlArtists = artistsOf(lang);
+      const intlVenues = venuesOf(lang);
+      const intlCities = setOf(lang).cities;
+      const itCityCatSet = setOf(lang).cityCatSet;
       const cityL = (e) => cityName({ slug: e.citySlug, name: e.city }, lang);
       const ctryL = (c) => U.countries[c] || c;
       const evU = (e) => U.eventUrl(e.slug);
