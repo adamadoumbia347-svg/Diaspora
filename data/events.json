@@ -1785,5 +1785,101 @@
       "SS Lazio"
     ],
     "description": "La Lazio reçoit le SSC Napoli au Stadio Olimpico pour la 25e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Frosinone, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-02T18:00:00+01:00",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit Frosinone au Stadio Olimpico pour la 17e journée de Serie A. Coup d'envoi à 18 h."
+  },
+  {
+    "title": "Lazio – Bologna, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-16",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit Bologne au Stadio Olimpico pour la 20e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Torino, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-17",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit le Torino à San Siro pour la 20e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Venezia, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-23",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter Milan reçoit Venise à San Siro pour la 21e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Udinese, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-23",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit l'Udinese au Stadio Olimpico pour la 21e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Juventus, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-01-31",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit la Juventus à San Siro pour la 22e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
   }
 ]

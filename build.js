@@ -766,7 +766,10 @@ const isFamily = (e) => {
   return FAMILY_RE.test(t) || !!(age && +age[1] >= 1 && +age[1] <= 8);
 };
 const CHEAP_MAX = 15;
-const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX && e.category !== 'soirees';
+// Les soirées en club (souvent classées « concerts » par les billetteries) n'ont pas leur place dans « petits prix ».
+const CLUB_RE = /\b(dj|dj set|all night long|b2b|clubbing|club night|techno|tech house|deep house|reggaeton|perreo|rave|afterparty|after party|party|discoteca|elettronica|electronic|electro|dance)\b/i;
+const isClub = (e) => e.category === 'soirees' || CLUB_RE.test(`${e.title} ${e.genre || ''}`) || /\bclub\b|discoteca/i.test(e.venue);
+const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX && !isClub(e);
 const LONG_RUN = (e) => e.endDate && e.endDate - e.startDate > 7 * 864e5;
 const FREE_CAT = { concerts: 'Concerts gratuits', spectacles: 'Spectacles gratuits', expositions: 'Expositions gratuites', festivals: 'Festivals gratuits', conferences: 'Conférences gratuites', cinema: 'Cinéma gratuit', soirees: 'Soirées gratuites', gastronomie: 'Marchés et dégustations gratuits', sport: 'Sport gratuit' };
 const INTENT_MIN = { city: 4, all: 8 };
