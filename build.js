@@ -766,7 +766,7 @@ const isFamily = (e) => {
   return FAMILY_RE.test(t) || !!(age && +age[1] >= 1 && +age[1] <= 8);
 };
 const CHEAP_MAX = 15;
-const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX;
+const isCheap = (e) => e.price > 0 && e.price <= CHEAP_MAX && e.category !== 'soirees';
 const LONG_RUN = (e) => e.endDate && e.endDate - e.startDate > 7 * 864e5;
 const FREE_CAT = { concerts: 'Concerts gratuits', spectacles: 'Spectacles gratuits', expositions: 'Expositions gratuites', festivals: 'Festivals gratuits', conferences: 'Conférences gratuites', cinema: 'Cinéma gratuit', soirees: 'Soirées gratuites', gastronomie: 'Marchés et dégustations gratuits', sport: 'Sport gratuit' };
 const INTENT_MIN = { city: 4, all: 8 };
@@ -777,6 +777,25 @@ const freeCatList = (ci, c) => freeOf(pool(ci)).filter((e) => e.category === c.s
 const famOK = (ci) => famList(ci).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
 const cheapOK = (ci) => cheapList(ci).length >= (ci ? INTENT_MIN.city + 2 : INTENT_MIN.all);
 const freeCatOK = (ci, c) => freeCatList(ci, c).length >= (ci ? INTENT_MIN.city : INTENT_MIN.all);
+// Adresses des pages d'intention en italien et en anglais (villes ayant une version traduite), et correspondances hreflang.
+const INTENT_URL = {
+  it: { fam: (ci) => (ci ? `/it/citta/${ci.slug}/con-i-bambini/` : '/it/con-i-bambini/'), cheap: (ci) => (ci ? `/it/citta/${ci.slug}/economici/` : '/it/economici/'), free: (ci, c) => (ci ? `/it/citta/${ci.slug}/gratis/${UI.it.catSlug[c.slug]}/` : `/it/gratis/${UI.it.catSlug[c.slug]}/`) },
+  en: { fam: (ci) => (ci ? `/en/city/${ci.slug}/with-kids/` : '/en/with-kids/'), cheap: (ci) => (ci ? `/en/city/${ci.slug}/cheap/` : '/en/cheap/'), free: (ci, c) => (ci ? `/en/city/${ci.slug}/free/${UI.en.catSlug[c.slug]}/` : `/en/free/${UI.en.catSlug[c.slug]}/`) },
+};
+const FR_INTENT_URL = { fam: (ci) => (ci ? `/ville/${ci.slug}/en-famille/` : '/en-famille/'), cheap: (ci) => (ci ? `/ville/${ci.slug}/petits-prix/` : '/petits-prix/'), free: (ci, c) => (ci ? `/ville/${ci.slug}/gratuit/${c.slug}/` : `/gratuit/${c.slug}/`) };
+// Pages traduites : France entière et villes traduites, mêmes seuils que les pages françaises.
+const intlIntents = [];
+for (const ci of [null, ...intlCities]) {
+  if (famOK(ci)) intlIntents.push({ kind: 'fam', ci });
+  if (cheapOK(ci)) intlIntents.push({ kind: 'cheap', ci });
+  for (const c of config.categories) if (freeCatOK(ci, c)) intlIntents.push({ kind: 'free', ci, c });
+}
+const intentUrlOf = (lang, x) => (lang === 'fr' ? FR_INTENT_URL : INTENT_URL[lang])[x.kind](x.ci, x.c);
+const intlIntentSet = new Set(intlIntents.flatMap((x) => ['it', 'en'].map((l) => intentUrlOf(l, x))));
+for (const x of intlIntents) {
+  const alt = { fr: intentUrlOf('fr', x), en: intentUrlOf('en', x), it: intentUrlOf('it', x) };
+  for (const u of Object.values(alt)) ALTS.set(u, alt);
+}
 const GUIDE_DEFS = (y) => [
   {
     slug: `noel-${y}`, from: `${y}-12-01`, to: `${y + 1}-01-06`, min: 6, maxSpan: 120,
@@ -2168,7 +2187,7 @@ for (const e of events) {
   ${e.tbc && !e.past ? `<p class="notice">📅 <strong>Date à confirmer.</strong> Le catalogue de ${esc(partnerName(e))} indique la période de la tournée (jusqu'au ${esc(fmtDate(e, DAY, tourEndDate(e), e.tourEnd))}) mais pas le jour du spectacle à ${esc(e.city)}&nbsp;: la date exacte et l'horaire figurent sur la page de réservation.</p>` : ''}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
-    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acheter les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>
+    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? 'Voir les dates et billets' : 'Acheter les billets'} <small>${esc(partnerName(e))} · lien partenaire</small></a>
   </div>
   <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
   <dl class="facts">
@@ -2482,6 +2501,19 @@ if (guides.length) {
     const amount = NF(UI[lang].tag, { style: 'currency', currency: e.currency || 'EUR', minimumFractionDigits: Number.isInteger(e.price) ? 0 : 2, maximumFractionDigits: 2 }).format(e.price);
     return e.priceText ? `${UI[lang].from} ${amount}` : amount;
   };
+  // Encart « Billets » en haut des fiches partenaires (Fnac, TicketOne) et barre fixe quand il sort de l'écran.
+  const TIX_T = { it: { k: 'Biglietti', none: 'Posti e prezzi online', buy: 'Acquista i biglietti', tbc: 'Vedi date e biglietti', short: 'Biglietti', partner: 'link partner' }, en: { k: 'Tickets', none: 'Seats and prices online', buy: 'Buy tickets', tbc: 'See dates and tickets', short: 'Tickets', partner: 'partner link' } };
+  const tixL = (e, lang, venue) => {
+    const link = fnacUrl(e);
+    if (!link || e.past) return '';
+    const T = TIX_T[lang];
+    const price = e.price > 0 ? priceL(e, lang) : '';
+    return `<div class="tixbox" data-tixbox>
+    <div><p class="tix-k">${T.k}</p><p class="tix-v">${esc(price || T.none)}</p><p class="tix-s">${esc(whenL(e, lang))} · ${esc(venue)}</p></div>
+    <a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? T.tbc : T.buy} <small>${esc(partnerName(e))} · ${T.partner}</small></a>
+  </div>
+  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(price || whenL(e, lang))}</small></span><a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${T.short}</a></div>`;
+  };
   const cardL = (e, lang) => `<article class="card" data-until="${e.until}">
   <a href="${UI[lang].eventUrl ? UI[lang].eventUrl(e.slug) : e.url}" class="card-link">
     <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
@@ -2576,7 +2608,7 @@ if (guides.length) {
       it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Parigi', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
         sub: 'Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.',
         srLabel: 'Cerca un evento, una città, un luogo', ph: 'Es.: concerti a Milano questo weekend', cityL: 'Città', allCities: 'Tutte le città', go: 'Cerca',
-        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
+        quick: [{ url: U.weekendUrl, label: '📅 Questo weekend' }, ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null) ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
         stats: 'in cifre', ev: 'eventi', places: 'luoghi', citiesW: 'città', near: 'Vicino a te', nearH: 'Uscire a', nearAll: 'Tutto il programma', nearPrecise: 'Non è la tua città? Usa la mia posizione', nearNone: 'Nessuna grande città coperta vicino a te per ora.', nearFoot: `<a href="${U.weekendUrl}">📅 Questo weekend</a> · {c} eventi in programma`,
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
@@ -2588,7 +2620,7 @@ if (guides.length) {
       en: { greet: GREETINGS_EN, live: (n, c) => `${n} upcoming events · ${c} cities`, l1: 'Your guide', l2: 'to going out', rot: ['in Paris', 'tonight', 'in London', 'this weekend', 'in Milan', 'in Madrid', 'with kids', 'in Rome', 'for free', 'in Berlin'],
         sub: 'Concerts, matches, shows, exhibitions and festivals: everything happening near you or where you are travelling, with dates, venues and official tickets.',
         srLabel: 'Search for an event, a city, a venue', ph: 'E.g. jazz in Paris this weekend', cityL: 'City', allCities: 'All cities', go: 'Search',
-        quick: [{ url: U.weekendUrl, label: '📅 This weekend' }, ...(itFree.length >= 3 ? [{ url: U.freeUrl, label: '🎁 Free' }] : []), { url: '/carte/', label: '🗺️ Map' }],
+        quick: [{ url: U.weekendUrl, label: '📅 This weekend' }, ...(itFree.length >= 3 ? [{ url: U.freeUrl, label: '🎁 Free' }] : []), ...(famOK(null) ? [{ url: INTENT_URL.en.fam(null), label: '👨‍👩‍👧 With kids' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.en.cheap(null), label: '💶 Cheap' }] : []), { url: '/carte/', label: '🗺️ Map' }],
         stats: 'in numbers', ev: 'events', places: 'venues', citiesW: 'cities', near: 'Near you', nearH: 'Going out in', nearAll: 'Full programme', nearPrecise: 'Not your city? Use my location', nearNone: 'No major city covered near you yet.', nearFoot: `<a href="${U.weekendUrl}">📅 This weekend</a> · {c} upcoming events`,
         r1: ['By city', 'Where to go out <em>this season?</em>'], gN: (n) => `${n} cit${n > 1 ? 'ies' : 'y'}`, r2: ['Highlights', 'Upcoming events <em>not to miss</em>', 'This weekend'], prev: 'Previous', next: 'Next',
         r3: ['When to go', 'This weekend <em>and beyond</em>', 'The whole weekend'], r4: ['By mood', (n) => `${n} worlds, <em>something for everyone</em>`], r5: ['The big dates', 'Stadiums, arenas <em>and festivals</em>', 'All concerts'],
@@ -2711,6 +2743,7 @@ ${frBack('/ce-week-end/')}`,
 <h1>${T.cityH1(esc(name))}</h1>
 <p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
+${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
 ${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLink(name))}</a></p>` : ''}
 <section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
 ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang)}
@@ -2820,9 +2853,10 @@ ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(creditIt(e))}</a>` : esc(creditIt(e))}</p>` : ''}
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
+  ${tixL(e, 'it', venueIt(e.venue))}
   <p class="lead">${esc(intro)}</p>
   ${e.tbc ? `<p class="notice">📅 <strong>Data da confermare.</strong> Il catalogo di ${esc(partnerName(e))} indica il periodo del tour ma non il giorno dello spettacolo a ${esc(ital(e))}: data e orario esatti sono sulla pagina di acquisto.</p>` : ''}
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
+  <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
   ${shareBar(e, abs(url), 'it')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
@@ -2904,6 +2938,148 @@ ${gridL(list, lang)}
 ${gridL(itFree.slice(0, 60), lang)}`,
       }));
     }
+  }
+
+  // ---------- Pages d'intention en italien et en anglais ----------
+  {
+    const FREE_CAT_L = {
+      it: { concerts: 'Concerti gratuiti', spectacles: 'Spettacoli gratuiti', expositions: 'Mostre gratuite', festivals: 'Festival gratuiti', conferences: 'Incontri e conferenze gratuiti', cinema: 'Cinema gratis', soirees: 'Serate gratuite', gastronomie: 'Mercati e degustazioni gratuiti', sport: 'Sport gratis' },
+      en: { concerts: 'Free concerts', spectacles: 'Free shows', expositions: 'Free exhibitions', festivals: 'Free festivals', conferences: 'Free talks', cinema: 'Free film screenings', soirees: 'Free nights out', gastronomie: 'Free food markets and tastings', sport: 'Free sport' },
+    };
+    const W = {
+      it: {
+        at: (city) => (city ? ` a ${city}` : ''), home: 'Home', crumbL: 'Percorso', and: 'e', faqH: 'Domande frequenti', seeH: 'Vedi anche', nextH: 'Prossimi appuntamenti', longH: 'In programma per più settimane',
+        famCrumb: 'Con i bambini', cheapCrumb: 'Economici',
+        famTitle: (at, n) => `Cosa fare${at} con i bambini? ${n} eventi per famiglie`,
+        famH1: (at) => `Cosa fare${esc(at)} con i bambini?`,
+        famDesc: (at, n, wk, ex) => `Cosa fare${at} con i bambini? ${n} eventi per famiglie${wk ? `, di cui ${wk} questo weekend` : ''}: ${ex}… Spettacoli per ragazzi, fiabe, circo e mostre.`,
+        famLead: (at, n, cats, wk, free) => `${n} uscite da condividere in famiglia${esc(at)}: ${esc(cats)}.${wk ? ` ${wk} questo weekend.` : ''}${free ? ` ${free} ${free > 1 ? 'sono gratuite' : 'è gratuita'}.` : ''} Selezione aggiornata ogni notte dalle schede che citano bambini, famiglie o pubblico giovane.`,
+        famFaq: (at, n, ex, nx, venues, free, freeEx) => [
+          [`Cosa fare${at} con i bambini?`, `${config.name} segnala ${n} eventi adatti alle famiglie${at}, per esempio ${ex}.`],
+          ...(nx ? [[`Qual è il prossimo evento per famiglie${at}?`, nx]] : []),
+          ...(venues ? [[`Dove portare i bambini${at}?`, `I luoghi più attivi per il pubblico giovane in questo periodo: ${venues}.`]] : []),
+          [`Ci sono eventi gratuiti per bambini${at}?`, free ? `Sì: ${free} eventi per famiglie sono gratuiti, come ${freeEx}.` : `Al momento no tra gli eventi per famiglie segnalati${at}.`],
+        ],
+        cheapTitle: (at, n) => `Eventi economici${at}: ${n} idee a ${CHEAP_MAX} € o meno`,
+        cheapH1: (at) => `Eventi economici${esc(at)}: <em>${CHEAP_MAX}&nbsp;€ o meno</em>`,
+        cheapDesc: (at, n, ex) => `Uscire${at} spendendo poco: ${n} eventi con biglietti a ${CHEAP_MAX} € o meno (${ex}…), con prezzi e biglietti ufficiali.`,
+        cheapLead: (at, n, u10, cats) => `${n} eventi${esc(at)} con biglietti a ${CHEAP_MAX}&nbsp;€ o meno${u10 ? `, di cui ${u10} a 10&nbsp;€ o meno` : ''}: ${esc(cats)}. Il prezzo indicato è la tariffa più bassa nota e può variare secondo il settore.`,
+        cheapFaq: (at, n, cats, cheapest) => [
+          [`Cosa fare${at} spendendo poco?`, `${config.name} segnala ${n} eventi${at} a ${CHEAP_MAX} € o meno, soprattutto: ${cats}.`],
+          [`Qual è l'evento meno caro${at}?`, cheapest],
+          ['I prezzi sono aggiornati?', 'Provengono dalle biglietterie ufficiali e sono aggiornati ogni notte. Il prezzo finale dipende dal settore e dalle commissioni.'],
+        ],
+        freeTitle: (name, at, n) => `${name}${at}: ${n} date in programma`,
+        freeDesc: (name, at, n, wk, ex) => `${name}${at}: ${n} eventi a ingresso libero${wk ? `, di cui ${wk} questo weekend` : ''}. ${ex}… Date, luoghi e condizioni di accesso.`,
+        freeLead: (at, n, venues, wk) => `${n} eventi gratuiti${esc(at)}${venues ? ` (${esc(venues)}…)` : ''}.${wk ? ` ${wk} questo weekend.` : ''} Alcuni richiedono la prenotazione (gratuita): i dettagli sono nella scheda.`,
+        freeFaq: (name, at, n, venues, nx) => [
+          [`Dove trovare ${name.toLowerCase()}${at}?`, `${config.name} ne segnala ${n}${at}${venues ? `, in particolare in questi luoghi: ${venues}` : ''}. L'elenco è aggiornato ogni notte.`],
+          ...(nx ? [['Qual è il prossimo appuntamento gratuito?', nx]] : []),
+          ['Bisogna prenotare?', 'Spesso no, ma alcuni eventi gratuiti hanno posti limitati e richiedono l\'iscrizione: verifica nella scheda e sul sito dell\'organizzatore.'],
+        ],
+        next: (e, city) => `«${e.title}», ${whenL(e, 'it')} (${e.venue}${city ? `, ${city}` : ''}).`,
+        cheapest: (e, city) => `«${e.title}» (${e.venue}${city ? `, ${city}` : ''}), ${whenL(e, 'it')}, con biglietti da ${priceL(e, 'it').replace(/^da /, '')}.`,
+        cityAll: (city) => `Tutti gli eventi a ${esc(city)}`, freeAll: 'Eventi gratuiti', allOf: (name) => `${esc(name)} ovunque`, catAll: (cat, at) => `${esc(cat)}${esc(at)}`, famChip: '👨‍👩‍👧 Con i bambini', cheapChip: '💶 Economici',
+      },
+      en: {
+        at: (city) => (city ? ` in ${city}` : ''), home: 'Home', crumbL: 'Breadcrumb', and: 'and', faqH: 'Frequently asked questions', seeH: 'See also', nextH: 'Coming up', longH: 'On for several weeks',
+        famCrumb: 'With kids', cheapCrumb: 'Cheap',
+        famTitle: (at, n) => `Things to do${at} with kids: ${n} family events`,
+        famH1: (at) => `Things to do${esc(at)} with kids`,
+        famDesc: (at, n, wk, ex) => `Things to do${at} with kids: ${n} family events${wk ? `, ${wk} of them this weekend` : ''}: ${ex}… Children's shows, storytelling, circus and exhibitions.`,
+        famLead: (at, n, cats, wk, free) => `${n} family-friendly events${esc(at)}: ${esc(cats)}.${wk ? ` ${wk} this weekend.` : ''}${free ? ` ${free} ${free > 1 ? 'are' : 'is'} free.` : ''} Updated every night from listings that mention children, families or young audiences.`,
+        famFaq: (at, n, ex, nx, venues, free, freeEx) => [
+          [`What can you do${at} with kids?`, `${config.name} lists ${n} family-friendly events${at}, such as ${ex}.`],
+          ...(nx ? [[`What is the next family event${at}?`, nx]] : []),
+          ...(venues ? [[`Where to take children${at}?`, `The busiest venues for young audiences right now: ${venues}.`]] : []),
+          [`Are there free events for kids${at}?`, free ? `Yes: ${free} family events are free, such as ${freeEx}.` : `Not at the moment among the family events listed${at}.`],
+        ],
+        cheapTitle: (at, n) => `Cheap things to do${at}: ${n} events for €${CHEAP_MAX} or less`,
+        cheapH1: (at) => `Cheap things to do${esc(at)}: <em>€${CHEAP_MAX} or less</em>`,
+        cheapDesc: (at, n, ex) => `Going out${at} on a budget: ${n} events with tickets for €${CHEAP_MAX} or less (${ex}…), with prices and official tickets.`,
+        cheapLead: (at, n, u10, cats) => `${n} events${esc(at)} with tickets for €${CHEAP_MAX} or less${u10 ? `, ${u10} of them for €10 or less` : ''}: ${esc(cats)}. The price shown is the lowest known fare and may vary with the seat category.`,
+        cheapFaq: (at, n, cats, cheapest) => [
+          [`What can you do${at} on a budget?`, `${config.name} lists ${n} events${at} for €${CHEAP_MAX} or less, mostly: ${cats}.`],
+          [`What is the cheapest event${at}?`, cheapest],
+          ['Are prices up to date?', 'They come from the official box offices and are updated every night. The final price depends on the seat category and booking fees.'],
+        ],
+        freeTitle: (name, at, n) => `${name}${at}: ${n} upcoming dates`,
+        freeDesc: (name, at, n, wk, ex) => `${name}${at}: ${n} free-entry events${wk ? `, ${wk} of them this weekend` : ''}. ${ex}… Dates, venues and entry conditions.`,
+        freeLead: (at, n, venues, wk) => `${n} free events${esc(at)}${venues ? ` (${esc(venues)}…)` : ''}.${wk ? ` ${wk} this weekend.` : ''} Some require a (free) booking: details are on each listing.`,
+        freeFaq: (name, at, n, venues, nx) => [
+          [`Where to find ${name.toLowerCase()}${at}?`, `${config.name} lists ${n}${at}${venues ? `, especially at these venues: ${venues}` : ''}. The list is updated every night.`],
+          ...(nx ? [['What is the next free event?', nx]] : []),
+          ['Do I need to book?', 'Often not, but some free events have limited places and require registration: check the listing and the organiser\'s website.'],
+        ],
+        next: (e, city) => `"${e.title}", ${whenL(e, 'en')} (${e.venue}${city ? `, ${city}` : ''}).`,
+        cheapest: (e, city) => `"${e.title}" (${e.venue}${city ? `, ${city}` : ''}), ${whenL(e, 'en')}, with tickets from ${priceL(e, 'en').replace(/^from /, '')}.`,
+        cityAll: (city) => `All events in ${esc(city)}`, freeAll: 'Free events', allOf: (name) => `${esc(name)} everywhere`, catAll: (cat, at) => `${esc(cat)}${esc(at)}`, famChip: '👨‍👩‍👧 With kids', cheapChip: '💶 Cheap',
+      },
+    };
+    let intlN = 0;
+    for (const lang of ['it', 'en']) {
+      const U = UI[lang];
+      const T = W[lang];
+      const has = (u) => intlIntentSet.has(u) || pages.includes(u);
+      const quote = (e) => (/^\s*[«"“]/.test(e.title) ? e.title.trim() : lang === 'it' ? `«${e.title}»` : `"${e.title}"`);
+      for (const x of intlIntents) {
+        const { kind, ci, c } = x;
+        const url = intentUrlOf(lang, x);
+        const city = ci ? cityName(ci, lang) : '';
+        const at = T.at(city);
+        const raw = kind === 'fam' ? famList(ci) : kind === 'cheap' ? cheapList(ci) : freeCatList(ci, c);
+        const list = [...raw.filter((e) => !LONG_RUN(e)), ...raw.filter(LONG_RUN)];
+        const shown = list.slice(0, ci ? 36 : 60);
+        const n = list.length;
+        const ex = list.slice(0, 3).map(quote).join(', ');
+        const wk = weekendOf(list).length;
+        const cats = joinL(config.categories.filter((k) => list.some((e) => e.category === k.slug)).map((k) => U.cats[k.slug].toLowerCase()), lang);
+        const venues = topVenues(list);
+        const cityOf = (e) => (ci ? '' : cityName({ slug: e.citySlug, name: e.city }, lang));
+        const nx = nextOf(list);
+        let title; let h1; let description; let lead; let faq; let crumb;
+        if (kind === 'fam') {
+          const free = freeOf(list);
+          title = T.famTitle(at, n); h1 = T.famH1(at); description = T.famDesc(at, n, wk, ex); crumb = T.famCrumb;
+          lead = T.famLead(at, n, cats, wk, free.length);
+          faq = T.famFaq(at, n, ex, nx && T.next(nx, cityOf(nx)), venues.length > 1 ? joinL(venues, lang) : '', free.length, free[0] && quote(free[0]));
+        } else if (kind === 'cheap') {
+          const cheapest = [...list].sort((a, b) => a.price - b.price)[0];
+          title = T.cheapTitle(at, n); h1 = T.cheapH1(at); description = T.cheapDesc(at, n, ex); crumb = T.cheapCrumb;
+          lead = T.cheapLead(at, n, list.filter((e) => e.price <= 10).length, cats);
+          faq = T.cheapFaq(at, n, cats, T.cheapest(cheapest, cityOf(cheapest)));
+        } else {
+          const name = FREE_CAT_L[lang][c.slug];
+          title = T.freeTitle(name, at, n); h1 = `${c.emoji} ${esc(name)}${esc(at)}`; description = T.freeDesc(name, at, n, wk, ex); crumb = name;
+          lead = T.freeLead(at, n, joinL(venues.slice(0, 3), lang), wk);
+          faq = T.freeFaq(name, at, n, venues.length ? joinL(venues, lang) : '', nx && T.next(nx, cityOf(nx)));
+        }
+        const crumbs = [{ name: T.home, url: U.home }, ...(ci ? [{ name: city, url: U.cityUrl(ci.slug) }] : []), { name: crumb, url }];
+        const see = [
+          ci ? { url: U.cityUrl(ci.slug), label: T.cityAll(city) } : null,
+          kind !== 'fam' ? { url: INTENT_URL[lang].fam(ci), label: T.famChip } : null,
+          kind !== 'cheap' ? { url: INTENT_URL[lang].cheap(ci), label: T.cheapChip } : null,
+          ...config.categories.filter((k) => kind !== 'free' || k !== c).map((k) => ({ url: INTENT_URL[lang].free(ci, k), label: `${k.emoji} ${esc(FREE_CAT_L[lang][k.slug])}` })),
+          kind === 'free' && ci ? { url: INTENT_URL[lang].free(null, c), label: T.allOf(FREE_CAT_L[lang][c.slug]) } : null,
+          kind === 'free' && !ci ? null : null,
+          ...(kind === 'free' && !ci ? intlCities.filter((y) => freeCatOK(y, c)).map((y) => ({ url: INTENT_URL[lang].free(y, c), label: `${esc(FREE_CAT_L[lang][c.slug])}${esc(T.at(cityName(y, lang)))}` })) : []),
+          ...(kind !== 'free' && !ci ? intlCities.filter((y) => (kind === 'fam' ? famOK(y) : cheapOK(y))).map((y) => ({ url: INTENT_URL[lang][kind](y), label: esc(cityName(y, lang)) })) : []),
+          { url: U.weekendUrl, label: `📅 ${U.weekend}` },
+        ].filter((y) => y && y.url !== url && has(y.url));
+        write(url, layout({
+          lang, pathname: url, title: pageTitle(title), description: description.slice(0, 300),
+          jsonLd: [itemList(shown), faqLd(faq), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: abs(b.url) })) }],
+          body: `<nav class="crumbs" aria-label="${T.crumbL}">${crumbs.map((b, i, a) => (i === a.length - 1 ? `<span>${esc(b.name)}</span>` : `<a href="${b.url}">${esc(b.name)}</a>`)).join(' › ')}</nav>
+<h1>${h1}</h1>
+<p class="lead">${lead}</p>
+${gridL(shown, lang)}
+<section><h2>${T.faqH}</h2>${faqHtml(faq)}</section>
+${see.length ? `<section><h2>${T.seeH}</h2>${chips(see)}</section>` : ''}`,
+        }));
+        intlN++;
+      }
+    }
+    console.log(`Pages d'intention traduites : ${intlN}.`);
   }
 
   // ---------- Anglais : fiches événement, catégories, ville × catégorie, gratuit ----------
@@ -3003,9 +3179,10 @@ ${gridL(itFree.slice(0, 60), lang)}`,
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(creditEn(e))}</a>` : esc(creditEn(e))}</p>` : ''}
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(cityEn(e))}</a>` : esc(cityEn(e))}</p>
   <h1>${esc(e.title)}</h1>
+  ${tixL(e, 'en', venueEn(e.venue))}
   <p class="lead">${esc(intro)}</p>
   ${e.tbc ? `<p class="notice">📅 <strong>Date to be confirmed.</strong> The ${esc(partnerName(e))} catalogue gives the tour period but not the day of the show in ${esc(cityEn(e))}: the exact date and time are on the booking page.</p>` : ''}
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
+  <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
   ${shareBar(e, abs(url), 'en')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
