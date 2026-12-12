@@ -169,15 +169,23 @@ const PERF_CANON = new Map();
 {
   const perfOf = (e) => (details.events[e.title] || {}).performers || e.performers || [];
   const known = new Map();
-  for (const e of events) for (const n of perfOf(e)) if (n.length >= 4 && !/^(divers|various|artistes? divers)/i.test(n)) known.set(n.toLowerCase(), n);
+  const seenN = new Map();
+  for (const e of events) for (const n of perfOf(e)) {
+    seenN.set(n, (seenN.get(n) || 0) + 1);
+    if (n.length >= 3 && !/^(divers|various|artistes? divers)/i.test(n)) known.set(n.toLowerCase(), n);
+  }
   const names = [...known.values()].sort((a, b) => b.length - a.length);
   let added = 0;
   for (const e of events) {
     if (!['concerts', 'spectacles', 'festivals'].includes(e.category) || perfOf(e).length) continue;
     const t = e.title.toLowerCase();
     // Un nom d'un seul mot (« Tosca », « Beethoven ») n'est retenu que si le titre se réduit à lui ; jamais un intitulé générique.
-    const n = names.find((x) => t.startsWith(x.toLowerCase()) && !/\b(concerts?|concerto|no[ëe]l|natale|christmas|go[ûu]ter|b[ée]b[ée]s?|requiem|gospel)\b/i.test(x)
-      && (/\s/.test(x.trim()) ? /^($|\s*[-–—:,+(|]|\s(à|au|aux|en|a|al|live|in|at|@|tour|world)\b|\s\d{4}\b)/i : /^($|\s+(live|tour|en concert|in concerto)\b)/i).test(e.title.slice(x.length)));
+    // Un nom d'un seul mot suivi d'un tiret (« Guè - Rudeboy Live 2027 ») : seulement pour un artiste que les billetteries donnent déjà
+    // sur au moins deux autres dates, écrit avec la même casse, et jamais un titre d'œuvre.
+    const n = names.find((x) => t.startsWith(x.toLowerCase()) && !/\b(concerts?|concerto|no[ëe]l|natale|christmas|go[ûu]ter|b[ée]b[ée]s?|requiem|gospel|tosca|traviata|boh[eè]me|carmen|a[iï]da|nabucco|rigoletto|macbeth|bol[ée]ro|messiah|messie|stabat)\b/i.test(x)
+      && (x.length >= 4 || seenN.get(x) >= 2)
+      && ((/\s/.test(x.trim()) ? /^($|\s*[-–—:,+(|]|\s(à|au|aux|en|a|al|live|in|at|@|tour|world)\b|\s\d{4}\b)/i : /^($|\s+(live|tour|en concert|in concerto)\b)/i).test(e.title.slice(x.length))
+        || (seenN.get(x) >= 2 && e.title.startsWith(x) && /^\s+[-–—]\s+\S/.test(e.title.slice(x.length)))));
     if (n) { e.performers = [n]; added++; }
   }
   console.log(`Artistes retrouvés dans les titres : ${added}.`);
@@ -326,12 +334,12 @@ function layout({ title, description, pathname, body, jsonLd = [], noindex = fal
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fitTitle(title))}</title>
-<meta name="description" content="${esc(clipText(description, 158))}">
+<meta name="description" content="${esc(metaDesc(description, 158))}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${abs(pathname)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(config.name)}">
 <meta property="og:title" content="${esc(fitTitle(title))}">
-<meta property="og:description" content="${esc(clipText(description, 200))}">
+<meta property="og:description" content="${esc(metaDesc(description, 200))}">
 <meta property="og:url" content="${abs(pathname)}">
 <meta property="og:locale" content="${T.locale}">
 ${alts ? Object.entries(alts).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${abs(u)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${abs(alts.fr)}">` : ''}
@@ -547,6 +555,27 @@ const clipText = (text, max) => {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   return t.length <= max ? t : `${t.slice(0, max - 1).replace(/[\s,;:.—-]+\S*$/, '')}…`;
 };
+// Description pour Google (150 à 160 caractères affichés) : phrases entières, jamais coupée au milieu par « … ».
+// Trop longue : on garde les premières phrases complètes ; si la première l'est déjà, on coupe à la dernière virgule et on finit par un point.
+const metaDesc = (text, max = 158) => {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const end = (x) => x.replace(/[\s,;:–—-]+$/, '').replace(/…$/, '').replace(/([^.!?])$/, '$1.');
+  if (t.length <= max) return end(t);
+  const sents = t.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÝÉ0-9«"“¿¡])/);
+  let out = '';
+  for (const s of sents) {
+    const next = out ? `${out} ${s}` : s;
+    if (next.length > max) break;
+    out = next;
+  }
+  if (out.length >= 70) return end(out);
+  const rest = sents[out ? out.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÝÉ0-9«"“¿¡])/).length : 0] || t;
+  const room = max - (out ? out.length + 1 : 0) - 1;
+  const cut = rest.slice(0, room);
+  const at = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf(' ; '), cut.lastIndexOf(' – '), cut.lastIndexOf(' — '), cut.lastIndexOf(' : '));
+  const piece = at >= 40 ? cut.slice(0, at) : cut.replace(/\s+\S*$/, '').replace(/(\s+(de|du|des|d'|la|le|les|l'|et|à|au|aux|pour|par|en|sur|avec|di|del|della|a|e|il|lo|i|gli|un|una|une|the|of|and|to|in|with|for|y|el|los|las))+$/i, '');
+  return end(out ? `${out} ${piece}` : piece);
+};
 // Titre trop long pour Google : on retire d'abord la marque, puis la précision finale (« (décembre 2026) », « , 21 febbraio 2027 »), puis on coupe.
 const fitTitle = (t) => {
   if (t.length <= 65) return t;
@@ -668,10 +697,11 @@ function write(pathname, html, { index = true } = {}) {
   // Une page marquée noindex ne va jamais dans le sitemap (sinon : « URL envoyée marquée noindex » dans la Search Console).
   if (index && !html.includes('<meta name="robots" content="noindex')) {
     pages.push(pathname);
-    // Empreinte du contenu principal : la date de modification du sitemap ne change que si la page change.
-    const a = html.indexOf('<main');
-    const main = a >= 0 ? html.slice(a, html.lastIndexOf('</main>')) : html;
-    pageHash.set(pathname, crypto.createHash('sha1').update(main).digest('base64').slice(0, 12));
+    // Empreinte du contenu propre à la page (titre, description, données structurées : événements, listes, FAQ),
+    // sans les blocs qui tournent chaque jour (« autour », « même soir »…) : la date du sitemap ne change que si la page change vraiment.
+    const own = [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<h1[\s\S]*?<\/h1>/].map((r) => (html.match(r) || [''])[0]).join('')
+      + (html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('');
+    pageHash.set(pathname, crypto.createHash('sha1').update(own).digest('base64').slice(0, 12));
   }
 }
 const pageHash = new Map();
@@ -4804,11 +4834,34 @@ const lastmod = Object.fromEntries(pages.map((p) => {
   return [p, [h, prev && prev[0] === h ? prev[1] : today]];
 }));
 fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod));
-fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+// Sitemap découpé par type (index /sitemap.xml) : Search Console montre l'indexation de chaque famille de pages.
+{
+  const kindOf = (p) => (/^\/evenement\//.test(p) ? 'evenements' : /^\/en\/event\//.test(p) ? 'events-en' : /^\/it\/evento\//.test(p) ? 'eventi-it'
+    : /^\/(artiste|en\/artist|it\/artista|it\/squadra)\//.test(p) ? 'artistes'
+      : /^\/(lieu|en\/venue|it\/luogo)\//.test(p) ? 'lieux'
+        : /^\/(guides|en\/guide|it\/guida)\//.test(p) ? 'guides'
+          : /^\/(ville|villes|en\/city|it\/citta)\//.test(p) ? 'villes'
+            : /\/20\d\d\/$|-20\d\d\/$/.test(p) ? 'periodes' : 'pages');
+  const groups = new Map();
+  for (const p of pages) { const k = kindOf(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  for (const f of fs.readdirSync(DIST)) if (/^sitemap-.*\.xml$/.test(f)) fs.unlinkSync(path.join(DIST, f));
+  const files = [];
+  for (const [k, list] of groups) {
+    const name = `sitemap-${k}.xml`;
+    fs.writeFileSync(path.join(DIST, name), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${lastmod[p][1]}</lastmod></url>`).join('\n')}
+${list.map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${lastmod[p][1]}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+    files.push({ name, mod: list.map((p) => lastmod[p][1]).sort().pop() });
+  }
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${files.map((f) => `  <sitemap><loc>${abs(`/${f.name}`)}</loc><lastmod>${f.mod}</lastmod></sitemap>`).join('\n')}
+</sitemapindex>
+`);
+  console.log(`Sitemaps : ${files.map((f) => `${f.name.slice(8, -4)} ${groups.get(f.name.slice(8, -4)).length}`).join(', ')}.`);
+}
 console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pages inchangées depuis la construction précédente.`);
 // Redirections (fichier _redirects lu par Cloudflare) : une fiche importée déjà publiée dont la page
 // n'est plus générée (doublon écarté, catégorie ou durée hors critères) renvoie vers l'événement gardé
