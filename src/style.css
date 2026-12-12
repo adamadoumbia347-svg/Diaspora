@@ -744,3 +744,10 @@ section>.eyebrow:first-child{margin-top:3.2em}
   .hx-stats strong{font-size:1.35rem;margin-bottom:2px}
   .tix-home{margin-top:28px}
 }
+/* Liste compacte après les premières cartes (pages ville) */
+.mini-h{margin:28px 0 8px;font-size:1.05rem}
+.mini{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:28px}
+.mini li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18));line-height:1.35}
+.mini li span{display:inline-block;min-width:92px;font-size:.82rem;opacity:.7;text-transform:capitalize}
+.mini li small{display:block;opacity:.65;font-size:.8rem;margin-left:96px}
+.mini a{font-weight:600}

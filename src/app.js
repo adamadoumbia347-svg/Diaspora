@@ -374,12 +374,15 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   var grids = Array.prototype.slice.call(document.querySelectorAll('main .grid'));
   var cards = Array.prototype.slice.call(document.querySelectorAll('main .grid .card[data-start]'));
   if (cards.length < 6) return;
+  // Liste compacte sous les cartes (longues pages ville) : filtrée avec elles.
+  var minis = Array.prototype.slice.call(document.querySelectorAll('main .mini li[data-start]'));
+  var all = cards.concat(minis);
   var CATS = { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinéma', spectacles: 'Spectacles', festivals: 'Festivals', expositions: 'Expositions', soirees: 'Soirées', gastronomie: 'Gastronomie', conferences: 'Conférences' };
   var cats = {};
-  cards.forEach(function (c) { cats[c.dataset.cat] = (cats[c.dataset.cat] || 0) + 1; });
+  all.forEach(function (c) { cats[c.dataset.cat] = (cats[c.dataset.cat] || 0) + 1; });
   var catKeys = Object.keys(cats);
-  var hasFree = cards.some(function (c) { return c.dataset.price === '0'; });
-  var hasPrice = cards.some(function (c) { return c.dataset.price !== ''; });
+  var hasFree = all.some(function (c) { return c.dataset.price === '0'; });
+  var hasPrice = all.some(function (c) { return c.dataset.price !== ''; });
   var state = { when: 'all', free: false, cat: '', sort: 'date' };
   var WHEN = [['all', 'Toutes les dates'], ['today', 'Aujourd\'hui'], ['weekend', 'Ce week-end'], ['week', '7 jours'], ['month', '30 jours']];
   var bar = document.createElement('div');
@@ -416,7 +419,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   }
   function apply() {
     var r = range(), shown = 0;
-    cards.forEach(function (c) {
+    all.forEach(function (c) {
       var s = +c.dataset.start, u = +c.dataset.until;
       var ok = (!r || (s < r[1] && u > r[0])) && (!state.free || c.dataset.price === '0') && (!state.cat || c.dataset.cat === state.cat) && u > Date.now();
       c.hidden = !ok;
@@ -434,8 +437,14 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       }).forEach(function (c) { g.appendChild(c); });
       var sec = g.closest('section');
       var vis = list.some(function (c) { return !c.hidden; });
-      if (sec && sec !== document.querySelector('main')) sec.hidden = !vis;
+      if (sec && sec !== document.querySelector('main')) sec.hidden = !vis && !sec.querySelector('.mini li[data-start]:not([hidden])');
       else g.hidden = !vis;
+    });
+    document.querySelectorAll('main .mini').forEach(function (m) {
+      var vis = Array.prototype.some.call(m.children, function (li) { return !li.hidden; });
+      m.hidden = !vis;
+      var h = m.previousElementSibling;
+      if (h && h.classList.contains('mini-h')) h.hidden = !vis;
     });
     var active = state.when !== 'all' || state.free || state.cat || state.sort !== 'date';
     bar.querySelector('.opts-count').textContent = shown + ' événement' + (shown > 1 ? 's' : '');
@@ -749,7 +758,14 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   var raw = document.getElementById('near-data');
   if (!box || !raw) return;
   var cities = [];
-  try { cities = JSON.parse(raw.textContent); } catch (e) { return; }
+  var src = raw.getAttribute('data-src');
+  try { if (!src) cities = JSON.parse(raw.textContent); } catch (e) { return; }
+  // Les villes sont chargées au premier besoin (fichier à part : accueil plus léger).
+  var ready = src ? null : Promise.resolve(cities);
+  function load() {
+    if (!ready) ready = fetch(src).then(function (r) { return r.ok ? r.json() : []; }).then(function (d) { cities = d || []; return cities; }).catch(function () { return []; });
+    return ready;
+  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function km(a, b, c, d) {
     var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
@@ -773,13 +789,13 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   }
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem('allonsy.near') || 'null'); } catch (e) {}
-  if (saved && Date.now() - saved.t < 30 * 864e5 && show(saved.la, saved.lo, 300)) {}
-  else fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (g) { if (g.lat) show(g.lat, g.lon); }).catch(function () {});
+  if (saved && Date.now() - saved.t < 30 * 864e5) load().then(function () { show(saved.la, saved.lo, 300); });
+  else fetch('/api/geo', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (g) { if (g.lat) load().then(function () { show(g.lat, g.lon); }); }).catch(function () {});
   var precise = box.querySelector('[data-near-precise]');
   if (precise) precise.addEventListener('click', function () {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (p) {
-      if (!show(p.coords.latitude, p.coords.longitude, 400)) { precise.textContent = box.getAttribute('data-none') || 'Aucune grande ville couverte près de vous pour le moment.'; }
+      load().then(function () { if (!show(p.coords.latitude, p.coords.longitude, 400)) { precise.textContent = box.getAttribute('data-none') || 'Aucune grande ville couverte près de vous pour le moment.'; } });
     }, function () {}, { maximumAge: 6e5, timeout: 10000 });
   });
 })();
