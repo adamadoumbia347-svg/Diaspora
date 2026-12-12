@@ -971,9 +971,11 @@ const toursOf = (prefer) => {
     if (!m.has(n)) m.set(n, []);
     m.get(n).push(e);
   }
-  return [...m].filter(([, l]) => l.length >= 3)
+  // Les vraies tournées d'abord : sans hommages ni groupes de reprises, classées par villes × prix médian (les têtes d'affiche coûtent plus cher).
+  const med = (l) => { const v = l.filter((e) => e.price > 0).map((e) => e.price).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 20; };
+  return [...m].filter(([n, l]) => l.length >= 3 && !/tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b/i.test(`${n} ${l[0].title}`))
     .map(([name, l]) => ({ name, list: l, n: l.length, local: prefer ? l.filter((e) => e.countryCode === prefer).length : 0, img: (l.find((e) => !e.source) || l[0]).image, min: Math.min(...l.filter((e) => e.price > 0).map((e) => e.price)), cities: uniq(l.map((e) => e.citySlug)).length }))
-    .sort((a, b) => (b.local > 0) - (a.local > 0) || b.cities - a.cities || b.n - a.n)
+    .sort((a, b) => (b.local > 0) - (a.local > 0) || b.cities * med(b.list) - a.cities * med(a.list))
     .slice(0, 8);
 };
 // Concerts en vente dans les 60 prochains jours, en alternant les villes.
