@@ -973,7 +973,7 @@ const toursOf = (prefer) => {
   }
   // Les vraies tournées d'abord : sans hommages ni groupes de reprises, classées par villes × prix médian (les têtes d'affiche coûtent plus cher).
   const med = (l) => { const v = l.filter((e) => e.price > 0).map((e) => e.price).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 20; };
-  return [...m].filter(([n, l]) => l.length >= 3 && !/tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b/i.test(`${n} ${l[0].title}`))
+  return [...m].filter(([n, l]) => l.length >= 3 && !/tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b|abba ?dream|dreams? of/i.test(`${n} ${l[0].title} ${l[0].genre || ''}`))
     .map(([name, l]) => ({ name, list: l, n: l.length, local: prefer ? l.filter((e) => e.countryCode === prefer).length : 0, img: (l.find((e) => !e.source) || l[0]).image, min: Math.min(...l.filter((e) => e.price > 0).map((e) => e.price)), cities: uniq(l.map((e) => e.citySlug)).length }))
     .sort((a, b) => (b.local > 0) - (a.local > 0) || b.cities * med(b.list) - a.cities * med(a.list))
     .slice(0, 8);
@@ -1062,7 +1062,6 @@ write('/', layout({
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="greet" data-greet='${esc(JSON.stringify(GREETINGS))}'><span class="greet-w">${GREETINGS[0][0]}</span> <span class="greet-l">${esc(GREETINGS[0][1])}</span></p>
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>à Paris</b></span></span></h1>
       <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
@@ -1085,16 +1084,6 @@ write('/', layout({
     <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> univers</li>
   </ul>
 </section>
-<div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
-
-${rubNav([(toursFr.length || tixRailFr.length) && ['billets', '🎟️ Billets en vente'], ['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBig.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
-
-<section class="rub near" data-near hidden>
-  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
-  <div class="near-grid" data-near-list></div>
-  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>Pas votre ville&nbsp;? Utiliser ma position</button></p>
-  <script type="application/json" id="near-data">${JSON.stringify(nearData).replace(/</g, '\\u003c')}</script>
-</section>
 
 ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billets">
   ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>et les prochains concerts</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
@@ -1106,6 +1095,16 @@ ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billet
   </div>` : ''}
   <p class="muted tix-note">🎟️ Billets vendus par Fnac Spectacles et TicketOne, billetteries officielles (liens partenaires, sans surcoût).</p>
 </section>` : ''}
+<div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
+
+${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBig.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+
+<section class="rub near" data-near hidden>
+  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
+  <div class="near-grid" data-near-list></div>
+  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>Pas votre ville&nbsp;? Utiliser ma position</button></p>
+  <script type="application/json" id="near-data">${JSON.stringify(nearData).replace(/</g, '\\u003c')}</script>
+</section>
 
 <section class="rub" id="a-laffiche">
   ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
@@ -2696,7 +2695,6 @@ if (guides.length) {
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="greet" data-greet='${esc(JSON.stringify(H.greet))}'><span class="greet-w">${H.greet[0][0]}</span> <span class="greet-l">${esc(H.greet[0][1])}</span></p>
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
       <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
       <p class="hx-sub">${H.sub}</p>
@@ -2719,15 +2717,6 @@ if (guides.length) {
   </ul>
 </section>
 
-${rubNav([(toursL.length || railL.length) && ['tickets', H.tix[3]], ['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], ['faq', H.nav[5]]], H.navL)}
-
-<section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
-  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
-  <div class="near-grid" data-near-list></div>
-  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>${H.nearPrecise}</button></p>
-  <script type="application/json" id="near-data">${JSON.stringify(nearL).replace(/</g, '\\u003c')}</script>
-</section>
-
 ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
   ${toursL.length ? toursHtml(toursL, { url: (t) => U.eventUrl(t.list[0].slug), dates: (t) => `${H.tix[4](t.n, t.cities)}${Number.isFinite(t.min) ? ` · ${H.tix[5]} ${esc(eurL(t.min))}` : ''}` }) : ''}
@@ -2738,6 +2727,15 @@ ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   </div>` : ''}
   <p class="muted tix-note">${H.tix[7]}</p>
 </section>` : ''}
+
+${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], ['faq', H.nav[5]]], H.navL)}
+
+<section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
+  <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
+  <div class="near-grid" data-near-list></div>
+  <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>${H.nearPrecise}</button></p>
+  <script type="application/json" id="near-data">${JSON.stringify(nearL).replace(/</g, '\\u003c')}</script>
+</section>
 
 <section class="rub" id="top">
   ${rubric('01', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
