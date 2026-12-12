@@ -3422,6 +3422,14 @@ write('/hors-ligne/', layout({
 <p class="lead">Pas de connexion pour le moment. Les pages déjà consultées restent disponibles, ainsi que <a href="/favoris/">vos favoris</a>.</p>
 <p><button type="button" class="btn" onclick="location.reload()">Réessayer</button></p>`,
 }), { index: false });
+// Nombre de fichiers publiés : Cloudflare en accepte 100 000 au plus (Workers Paid). Écrit dans /assets/build-diag.json.
+{
+  const countFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(path.join(dir, d.name)) : 1), 0);
+  const files = countFiles(DIST) + 2;
+  fs.writeFileSync(path.join(DIST, 'assets', 'build-diag.json'), JSON.stringify({ date: NOW.toISOString(), files, events: events.length, upcoming: upcoming.length, sitemap: pages.length }));
+  console.log(`Fichiers publiés : ${files} (limite Cloudflare : 100 000).`);
+  if (files > 95000) console.log('ATTENTION : proche de la limite de 100 000 fichiers de Cloudflare — baisser les plafonds des imports.');
+}
 const SW_VERSION = NOW.getTime().toString(36);
 fs.writeFileSync(path.join(DIST, 'sw.js'), `// Service worker ${config.name} : pages en réseau d'abord (copie hors ligne), fichiers statiques depuis le cache.
 const V = '${SW_VERSION}';
