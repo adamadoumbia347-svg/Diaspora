@@ -22,8 +22,8 @@ const PROFILES = {
   },
   ticketone: {
     name: 'TicketOne', source: 'ticketone', env: 'TICKETONE_FEED_URL', out: 'events.ticketone.json', diag: 'ticketone-diag.json',
-    country: 'IT', countries: ['IT'], max: 3000,
-    caps: { concerts: 1400, spectacles: 1000, sport: 300, festivals: 150, expositions: 150 },
+    country: 'IT', countries: ['IT'], max: 5500,
+    caps: { concerts: 2800, spectacles: 1800, sport: 450, festivals: 250, expositions: 200 },
   },
 };
 const P = PROFILES[ARGS.includes('--ticketone') ? 'ticketone' : 'fnac'];
