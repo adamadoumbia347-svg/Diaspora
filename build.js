@@ -198,10 +198,12 @@ const PERF_CANON = new Map();
   }
   for (const [k, m] of counts) PERF_CANON.set(k, [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]);
 }
-const upcoming = events.filter((e) => !e.past && !e.stale);
+// Date inconnue (« date à confirmer », catalogue partenaire sans le jour) : pas de fiche ni de place dans les listes,
+// seulement une ligne sur la page de l'artiste avec le lien billetterie. L'ancienne adresse renvoie (301) vers l'artiste.
+const upcoming = events.filter((e) => !e.past && !e.stale && !e.tbc);
 // Fiche d'un événement terminé : gardée 14 jours (noindex), puis redirigée (301) vers la prochaine édition, l'artiste, la salle ou la ville.
 const KEEP_PAST_MS = 14 * 864e5;
-const hasEventPage = (e) => !e.past || NOW - e.until <= KEEP_PAST_MS;
+const hasEventPage = (e) => !e.tbc && (!e.past || NOW - e.until <= KEEP_PAST_MS);
 // Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
 const cityCatSet = new Set(upcoming.map((e) => `${e.citySlug}/${e.category}`));
 const hasCityCat = (e) => cityCatSet.has(`${e.citySlug}/${e.category}`);
@@ -561,14 +563,16 @@ function favBtn(e, big = false) {
   return `<button type="button" class="fav${big ? ' fav-big' : ''}" data-fav='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Ajouter « ${esc(e.title)} » à mes favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>${big ? '<span>Favori</span>' : ''}</button>`;
 }
 
-const grid = (list, empty) => (list.length > GRID_CAP + 12 ? gridMore(list, empty) : list.length
+// Les dates à confirmer n'ont pas de fiche : jamais de carte pour elles.
+const grid = (list0, empty, list = list0.filter((e) => !e.tbc)) => (list.length > GRID_CAP + 12 ? gridMore(list, empty) : list.length
   ? `<div class="grid">${list.map((e) => card(e)).join('\n')}</div>`
   : `<p class="empty">${empty}${config.publish ? ' <a href="/publier/">Publiez le premier&nbsp;!</a>' : ''}</p>`);
 
 // Longues listes (pages ville) : des cartes pour les premières dates, puis une liste compacte sans image, pour une page légère sur mobile.
 const GRID_CAP = 48;
 const MINI_CAP = 400;
-const gridMore = (list, empty, more = '', cap = GRID_CAP) => {
+const gridMore = (list0, empty, more = '', cap = GRID_CAP) => {
+  const list = list0.filter((e) => !e.tbc);
   if (list.length <= cap + Math.min(12, cap / 2)) return list.length > GRID_CAP + 12 ? gridMore(list, empty, more) : grid(list, empty);
   const rest = list.slice(cap, MINI_CAP);
   return `<div class="grid">${list.slice(0, cap).map((e) => card(e)).join('\n')}</div>
@@ -670,7 +674,7 @@ function itemList(list) {
   return {
     '@context': 'https://schema.org', '@type': 'ItemList',
     // 100 entrées au plus : au-delà, le bloc alourdit la page sans rien apporter.
-    itemListElement: list.slice(0, 100).map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(e.url), name: e.title })),
+    itemListElement: list.filter((e) => !e.tbc).slice(0, 100).map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(e.url), name: e.title })),
   };
 }
 
@@ -820,7 +824,7 @@ const UI = {
     free: 'Free', from: 'From', cats: { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinema', spectacles: 'Shows', festivals: 'Festivals', expositions: 'Exhibitions', soirees: 'Nightlife', gastronomie: 'Food & drink', conferences: 'Talks' },
     cities: { bologne: 'Bologna', londres: 'London', barcelone: 'Barcelona', bruxelles: 'Brussels', lisbonne: 'Lisbon', vienne: 'Vienna', montreal: 'Montreal',
       rome: 'Rome', turin: 'Turin', naples: 'Naples', florence: 'Florence', verone: 'Verona', genes: 'Genoa', padoue: 'Padua', palerme: 'Palermo', venise: 'Venice', catane: 'Catania', mantoue: 'Mantua', syracuse: 'Syracuse', 'reggio-d-emilie': 'Reggio Emilia', geneve: 'Geneva', bale: 'Basel', berne: 'Bern', cantu: 'Cantù', forli: 'Forlì', 'villaggio-mose': 'Villaggio Mosè', 'trezzo-sull-adda': "Trezzo sull'Adda", 'bassano-del-grappa': 'Bassano del Grappa', 'san-benedetto-del-tronto': 'San Benedetto del Tronto' },
-    eventUrl: (slug) => `/en/event/${slug}/`, catUrl: (c) => `/en/${UI.en.catSlug[c]}/`, cityCatUrl: (ci, c) => `/en/city/${ci}/${UI.en.catSlug[c]}/`, freeUrl: '/en/free/',
+    eventUrl: (slug) => (EN_PAGE.has(slug) ? `/en/event/${slug}/` : `/evenement/${slug}/`), catUrl: (c) => `/en/${UI.en.catSlug[c]}/`, cityCatUrl: (ci, c) => `/en/city/${ci}/${UI.en.catSlug[c]}/`, freeUrl: '/en/free/',
     catSlug: { concerts: 'concerts', sport: 'sport', cinema: 'cinema', spectacles: 'shows', festivals: 'festivals', expositions: 'exhibitions', soirees: 'nightlife', gastronomie: 'food-and-drink', conferences: 'talks' },
     catOne: { concerts: 'Concert', sport: 'Sports event', cinema: 'Screening', spectacles: 'Show', festivals: 'Festival', expositions: 'Exhibition', soirees: 'Night out', gastronomie: 'Food event', conferences: 'Talk' },
     countries: { France: 'France', Espagne: 'Spain', Italie: 'Italy', 'Royaume-Uni': 'United Kingdom', Belgique: 'Belgium', Portugal: 'Portugal', Autriche: 'Austria', Allemagne: 'Germany', 'Pays-Bas': 'Netherlands', 'États-Unis': 'United States', Canada: 'Canada', Suisse: 'Switzerland', Luxembourg: 'Luxembourg' },
@@ -870,6 +874,10 @@ const ALTS = new Map([
 ]);
 // Pages en italien : fiches des événements à venir, catégories, ville × catégorie et sorties gratuites.
 const itEvents = upcoming.filter((e) => !e.demo);
+// Fiches en anglais : seulement ce qu'un visiteur étranger cherche (concerts, festivals, matchs, expositions).
+// Les autres (théâtre, humour, conférences… en français ou en italien) restent listées, avec un lien vers la fiche française.
+const EN_CATS = new Set(['concerts', 'festivals', 'sport', 'expositions']);
+const EN_PAGE = new Set(itEvents.filter((e) => EN_CATS.has(e.category)).map((e) => e.slug));
 const itCats = config.categories.filter((c) => itEvents.some((e) => e.category === c.slug));
 const capF = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const itCityCats = intlCities.flatMap((ci) => itCats
@@ -885,7 +893,7 @@ const itFreeIT = freeOf(itEventsIT);
 const IT_SET = { events: itEventsIT, cats: itCatsIT, cityCats: itCityCatsIT, cityCatSet: itCityCatSetIT, free: itFreeIT, cities: intlCitiesIT };
 const EN_SET = { events: itEvents, cats: itCats, cityCats: itCityCats, cityCatSet: itCityCatSet, free: itFree, cities: intlCities };
 const setOf = (lang) => (lang === 'it' ? IT_SET : EN_SET);
-for (const e of itEvents) ALTS.set(e.url, { fr: e.url, en: UI.en.eventUrl(e.slug), ...(IT_ONLY(e) && { it: UI.it.eventUrl(e.slug) }) });
+for (const e of itEvents) if (EN_PAGE.has(e.slug) || IT_ONLY(e)) ALTS.set(e.url, { fr: e.url, ...(EN_PAGE.has(e.slug) && { en: UI.en.eventUrl(e.slug) }), ...(IT_ONLY(e) && { it: UI.it.eventUrl(e.slug) }) });
 for (const c of itCats) ALTS.set(`/${c.slug}/`, { fr: `/${c.slug}/`, en: UI.en.catUrl(c.slug), ...(itCatsIT.includes(c) && { it: UI.it.catUrl(c.slug) }) });
 for (const { ci, c } of itCityCats) ALTS.set(`/ville/${ci.slug}/${c.slug}/`, { fr: `/ville/${ci.slug}/${c.slug}/`, en: UI.en.cityCatUrl(ci.slug, c.slug), ...(ciIT(ci) && { it: UI.it.cityCatUrl(ci.slug, c.slug) }) });
 if (itFree.length >= 3) ALTS.set('/gratuit/', { fr: '/gratuit/', en: UI.en.freeUrl, ...(itFreeIT.length >= 3 && { it: UI.it.freeUrl }) });
@@ -2289,10 +2297,10 @@ const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) 
   const price = e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '';
   return `<li class="tix-row">
   ${e.tbc ? `<span class="tix-date"><b>?</b><small>à confirmer</small></span>` : `<time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtDate(e, { day: 'numeric' }))}</b><small>${esc(fmtDate(e, { month: 'short' }).replace('.', ''))} ${esc(fmtDate(e, { year: 'numeric' }))}</small></time>`}
-  <div class="tix-info"><a href="${e.url}">${esc(e.title)}</a><small>${esc(when(e))}${where ? ` · ${esc(where)}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut || /complet/i.test(e.booking || '') ? ' · <b class="tix-out">Complet</b>' : ''}</small></div>
+  <div class="tix-info">${e.tbc ? `<span class="tix-t">${esc(e.title)}</span>` : `<a href="${e.url}">${esc(e.title)}</a>`}<small>${esc(when(e))}${where ? ` · ${esc(where)}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut || /complet/i.test(e.booking || '') ? ' · <b class="tix-out">Complet</b>' : ''}</small></div>
   ${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="Lien partenaire ${esc(partnerName(e))}">🎟️ Acheter</a>`
     : e.ticketUrl && !e.past ? `<a class="btn btn-ghost btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie</a>`
-      : `<a class="btn btn-ghost btn-small" href="${e.url}">Infos</a>`}
+      : e.tbc ? '' : `<a class="btn btn-ghost btn-small" href="${e.url}">Infos</a>`}
 </li>`;
 }).join('\n')}</ol>${list.some((e) => fnacUrl(e)) ? '<p class="muted tix-note">🎟️ Acheter&nbsp;: lien partenaire (Fnac Spectacles ou TicketOne). Le prix ne change pas pour vous.</p>' : ''}`;
 
@@ -2359,7 +2367,7 @@ for (const [name, list] of artists) {
     ],
     body: `<p class="eyebrow">Artiste</p>
 <h1>${esc(name)}&nbsp;: <em>${ARTIST_H1[dom] || 'dates'}</em></h1>
-<p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: <a href="${next[0].url}">${esc(next[0].title)}</a>, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
+<p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: ${next[0].tbc ? esc(next[0].title) : `<a href="${next[0].url}">${esc(next[0].title)}</a>`}, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
 <p><a class="btn btn-alert" href="#alerte">🔔 M'alerter des nouvelles dates</a></p>
 ${next.length ? `<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
 ${tourText.length ? `<section class="prose"><h2>${dom === 'sport' ? `Les prochains matchs ${esc(deFr(name))}` : `La tournée ${esc(deFr(name))} en bref`}</h2><p>${tourText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>Calendrier&nbsp;:</strong> ${cal.map((m) => `${esc(m.label)} (${plural(m.n, 'date')})`).join(' · ')}</p>` : ''}</section>` : ''}
@@ -2369,9 +2377,9 @@ ${alertForm({ artist: name, title: `🔔 Nouvelles dates ${esc(deFr(name))}`, te
   <div><dt>Dates à venir</dt><dd>${next.length}</dd></div>
   <div><dt>Villes</dt><dd>${esc(joinFr(uniq(next.map((e) => e.city)).slice(0, 6)))}${uniq(next.map((e) => e.city)).length > 6 ? '…' : ''}</dd></div>
   ${next.some((e) => e.price > 0) ? `<div><dt>Billets</dt><dd>Dès ${esc(String(Math.min(...next.filter((e) => e.price > 0).map((e) => e.price))).replace('.', ','))}&nbsp;€</dd></div>` : ''}
-  <div><dt>Prochaine date</dt><dd><a href="${next[0].url}">${esc(next[0].tbc ? 'Date à confirmer' : fmtDate(next[0], DAY))}</a><br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
+  <div><dt>Prochaine date</dt><dd>${next[0].tbc ? 'Date à confirmer' : `<a href="${next[0].url}">${esc(fmtDate(next[0], DAY))}</a>`}<br><small>${esc(next[0].venue)}, ${esc(next[0].city)}</small></dd></div>
 </dl>
-${next.some((e) => e.image) ? `<section><h2>En images</h2>${grid(next.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}` : ''}
+${next.some((e) => e.image && !e.tbc) ? `<section><h2>En images</h2>${grid(next.filter((e) => e.image && !e.tbc).slice(0, 6), '')}</section>` : ''}` : ''}
 ${!next.length ? alertForm({ artist: name, title: `🔔 Être prévenu des prochaines dates de ${esc(name)}`, text: `Aucune date à venir pour le moment. Laissez votre e-mail&nbsp;: nous vous prévenons dès qu'une date est annoncée.` }) : ''}
 ${past.length ? `<section class="prose"><h2>Dates passées</h2>${tipsHtml(past.map((e) => `${when(e, true)} — ${placeOf(e)}`))}</section>` : ''}
 <section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
@@ -2568,13 +2576,13 @@ function aroundHtml(e, lang, L) {
   if (!a) return '';
   const T = AROUND_T[lang];
   const sd = (o) => o.tbc ? T.tbc : DTF(T.loc, { day: 'numeric', month: 'long', ...(o.startDate.getFullYear() !== NOW.getFullYear() && { year: 'numeric' }), timeZone: o.allDay ? 'UTC' : o.timezone || 'UTC' }).format(o.startDate);
-  const ev = (o, extra) => `<a href="${L.url(o)}">${esc(o.title)}</a> (${esc(extra)})`;
+  const ev = (o, extra) => `${o.tbc ? esc(o.title) : `<a href="${L.url(o)}">${esc(o.title)}</a>`} (${esc(extra)})`;
   const out = [];
   for (const t0 of a.tour) {
     // L.keep : dates retenues (partie italienne : Italie seulement).
     const t = L.keep ? { ...t0, list: t0.list.filter(L.keep) } : t0;
     if (!t.list.length) continue;
-    const items = t.list.slice(0, 5).map((o) => `<a href="${L.url(o)}">${esc(L.city(o))}</a> (${esc(sd(o))}, ${esc(o.venue)})`);
+    const items = t.list.slice(0, 5).map((o) => `${o.tbc ? esc(L.city(o)) : `<a href="${L.url(o)}">${esc(L.city(o))}</a>`} (${esc(sd(o))}, ${esc(o.venue)})`);
     out.push(`<p>${T.tour(lang === 'fr' ? `<a href="${artistUrl(t.name)}">${esc(t.name)}</a>` : artL(lang, t.name) ? `<a href="${artL(lang, t.name)}">${esc(t.name)}</a>` : `<strong>${esc(t.name)}</strong>`, t.list.length, items.join(', ') + (t.list.length > 5 ? '…' : ''))}</p>`);
   }
   if (a.atVenue.length) {
@@ -4546,6 +4554,7 @@ ${byCity.map(({ c, list }) => `<section><h2>${intlCities.includes(c) ? `<a class
 
     // Fiches événement
     for (const e of itEvents) {
+      if (!EN_PAGE.has(e.slug)) continue; // pas de fiche anglaise (voir EN_CATS)
       const url = U.eventUrl(e.slug);
       const c = catBySlug[e.category];
       const d = details.events[e.title] || {};
@@ -5168,6 +5177,8 @@ console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pa
     const alt = ALTS.get(fr) || {};
     gone[e.slug] = [fr, exists(alt.it) ? alt.it : null, exists(alt.en) ? alt.en : null];
   }
+  // Fiche anglaise retirée (catégorie hors EN_CATS) : /en/event/… renvoie vers la fiche française.
+  for (const e of itEvents) if (!EN_PAGE.has(e.slug) && !gone[e.slug]) gone[e.slug] = [e.url, null, e.url];
   fs.writeFileSync(path.join(DIST, 'assets/gone.json'), JSON.stringify(gone));
   console.log(`Événements terminés redirigés : ${Object.keys(gone).length}.`);
 }
