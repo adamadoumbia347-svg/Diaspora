@@ -265,17 +265,44 @@ const performersOf = (e) => {
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
 const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
 // Formulaire d'alerte e-mail (géré par le Worker : /api/alerte, confirmation par e-mail, désabonnement en un clic).
-const alertForm = ({ city, artist, title, text, compact = false }) => `<section class="alert-box${compact ? ' alert-compact' : ''}" id="alerte">
+const ALERT_T = {
+  fr: { hp: 'Ne pas remplir', ph: 'Votre adresse e-mail', alert: 'M\'alerter', join: 'Je m\'inscris', legal: 'Gratuit. Un e-mail de confirmation vous est envoyé. Désabonnement en un clic. <a href="/confidentialite/">Confidentialité</a>' },
+  it: { hp: 'Non compilare', ph: 'Il tuo indirizzo e-mail', alert: 'Avvisami', join: 'Iscriviti', legal: 'Gratis. Ti inviamo un\'e-mail di conferma. Disiscrizione con un clic. <a href="/confidentialite/" hreflang="fr">Privacy</a>' },
+  en: { hp: 'Leave empty', ph: 'Your e-mail address', alert: 'Alert me', join: 'Sign up', legal: 'Free. We send you a confirmation e-mail. One-click unsubscribe. <a href="/confidentialite/" hreflang="fr">Privacy (in French)</a>' },
+};
+const alertFields = (lang = 'fr') => `<p hidden><label>${ALERT_T[lang].hp} <input name="site-web" tabindex="-1" autocomplete="off"></label></p>${lang !== 'fr' ? `<input type="hidden" name="lang" value="${lang}">` : ''}`;
+const alertForm = ({ city, artist, title, text, compact = false, lang = 'fr' }) => `<section class="alert-box${compact ? ' alert-compact' : ''}" id="alerte">
   <h2>${title}</h2>
   <p>${text}</p>
   <form class="alert-form" method="POST" action="/api/alerte">
-    <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    ${alertFields(lang)}
     ${city ? `<input type="hidden" name="ville" value="${esc(city)}">` : ''}${artist ? `<input type="hidden" name="artiste" value="${esc(slugify(artist))}"><input type="hidden" name="artiste-nom" value="${esc(artist)}">` : ''}
-    <input type="email" name="email" required placeholder="Votre adresse e-mail" autocomplete="email" aria-label="Votre adresse e-mail">
-    <button class="btn" type="submit">${artist ? 'M\'alerter' : 'Je m\'inscris'}</button>
+    <input type="email" name="email" required placeholder="${ALERT_T[lang].ph}" autocomplete="email" aria-label="${ALERT_T[lang].ph}">
+    <button class="btn" type="submit">${artist ? ALERT_T[lang].alert : ALERT_T[lang].join}</button>
   </form>
-  <p class="alert-legal">Gratuit. Un e-mail de confirmation vous est envoyé. Désabonnement en un clic. <a href="/confidentialite/">Confidentialité</a></p>
+  <p class="alert-legal">${ALERT_T[lang].legal}</p>
 </section>`;
+// Pages d'alerte par langue (inscription, merci, confirmé, désabonné) : le Worker y renvoie selon la langue de l'abonné.
+const ALERT_URLS = { fr: '/alertes/', it: '/it/avvisi/', en: '/en/alerts/' };
+// Villes qui ont un programme du week-end dans l'e-mail du jeudi (au moins 10 événements à venir).
+const alertCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug).length >= 10);
+const canAlertCity = (slug) => alertCities.some((ci) => ci.slug === slug);
+const ALERT_PERF_CATS = ['concerts', 'spectacles', 'festivals', 'sport'];
+// Sélection du programme du jeudi (remplie avec la version française, réutilisée pour l'italien et l'anglais).
+const NL_PICK = { cities: new Map(), artists: new Map() };
+// Encart d'alerte des fiches événement en italien et en anglais : artiste (concert, spectacle, festival, sport), sinon week-end de la ville.
+const ALERT_L = {
+  it: { art: (a) => ({ title: `🔔 Nuove date di ${esc(a)}`, text: `Un'e-mail appena viene annunciata una nuova data di ${esc(a)}. Gratis.` }),
+    city: (c) => ({ title: `📬 Il programma del weekend a ${esc(c)}, ogni giovedì`, text: `Le migliori uscite del weekend a ${esc(c)} nella tua casella e-mail. Gratis.` }), btn: 'Avvisami delle nuove date' },
+  en: { art: (a) => ({ title: `🔔 New ${esc(a)} dates`, text: `An e-mail as soon as a new ${esc(a)} date is announced. Free.` }),
+    city: (c) => ({ title: `📬 The weekend in ${esc(c)}, every Thursday`, text: `The best things to do in ${esc(c)} this weekend, in your inbox. Free.` }), btn: 'Alert me to new dates' },
+};
+const evAlertL = (e, lang, cityLabel) => {
+  if (e.demo) return '';
+  const a = ALERT_PERF_CATS.includes(e.category) && performersOf(e)[0];
+  if (a) return alertForm({ lang, artist: a, compact: true, ...ALERT_L[lang].art(a) });
+  return canAlertCity(e.citySlug) ? alertForm({ lang, city: e.citySlug, compact: true, ...ALERT_L[lang].city(cityLabel) }) : '';
+};
 const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme du week-end à ${esc(ci.name)}`, text: `Chaque jeudi, les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail.` });
 
 
@@ -461,7 +488,7 @@ function footerEn(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
     </div>
   </div>
 </footer>`;
@@ -492,7 +519,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
     </div>
   </div>
 </footer>`;
@@ -885,6 +912,7 @@ const intlVenuesIT = new Map([...intlVenues].filter(([, v]) => v.countryCode ===
 const artistsOf = (lang) => (lang === 'it' ? intlArtistsIT : intlArtists);
 const venuesOf = (lang) => (lang === 'it' ? intlVenuesIT : intlVenues);
 const setAlt = (alt) => { for (const u of Object.values(alt)) ALTS.set(u, alt); };
+setAlt({ fr: '/alertes/', en: ALERT_URLS.en, ...(alertCities.some(ciIT) && { it: ALERT_URLS.it }) });
 for (const n of intlArtists.keys()) setAlt({ fr: artistUrl(n), en: ART_L.en(n), ...(intlArtistsIT.has(n) && { it: ART_L.it(n) }) });
 for (const s of intlVenues.keys()) setAlt({ fr: `/lieu/${s}/`, en: VEN_L.en(s), ...(intlVenuesIT.has(s) && { it: VEN_L.it(s) }) });
 if (intlArtists.size) setAlt({ fr: '/artistes/', ...ARTS_IDX });
@@ -1628,7 +1656,7 @@ for (const ci of cities) {
 <p class="lead">${list.length
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
-${alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` })}
+${canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
@@ -1890,7 +1918,7 @@ for (const ci of wkCities) {
     startLabel: 'Ça commence ce week-end', ongoingLabel: 'Toujours à l\'affiche',
     empty: '',
     nav: '',
-    extra: `${cityAlert(ci)}${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
+    extra: `${canAlertCity(ci.slug) ? cityAlert(ci) : ''}${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
   });
 }
 
@@ -2565,10 +2593,10 @@ for (const e of events) {
   if (!hasEventPage(e)) continue;
   const nextEd = e.past ? nextEditionOf(e) : null;
   // Alerte e-mail bien visible : nouvelles dates de l'artiste, sinon programme du week-end de la ville.
-  const alertArtist = !e.demo && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category) && performersOf(e)[0];
+  const alertArtist = !e.demo && ALERT_PERF_CATS.includes(e.category) && performersOf(e)[0];
   const alertWho = alertArtist
     ? { artist: alertArtist, title: `🔔 Nouvelles dates ${esc(deFr(alertArtist))}`, text: `Un e-mail dès qu'une nouvelle date ${esc(deFr(alertArtist))} est annoncée. Gratuit.` }
-    : !e.demo && cities.some((ci) => ci.slug === e.citySlug) ? { city: e.citySlug, title: `📬 Le programme du week-end à ${esc(e.city)}`, text: 'Chaque jeudi, les meilleures sorties du week-end dans votre boîte mail. Gratuit.' } : null;
+    : !e.demo && canAlertCity(e.citySlug) ? { city: e.citySlug, title: `📬 Le programme du week-end à ${esc(e.city)}`, text: 'Chaque jeudi, les meilleures sorties du week-end dans votre boîte mail. Gratuit.' } : null;
   const c = catBySlug[e.category];
   const inCity = upcoming.filter((o) => o.slug !== e.slug && o.citySlug === e.citySlug).slice(0, 3);
   const sameCat = upcoming.filter((o) => o.slug !== e.slug && o.category === e.category && !inCity.includes(o)).slice(0, 3);
@@ -2744,7 +2772,6 @@ write('/publier/merci/', layout({
 
 // Alertes e-mail : page d'inscription, pages de retour, et données du programme du jeudi (lues par le Worker).
 {
-  const alertCities = cities.filter((ci) => upcoming.filter((e) => e.citySlug === ci.slug).length >= 10);
   write('/alertes/', layout({
     title: pageTitle('Alertes e-mail : le programme du week-end dans votre ville'),
     description: `Recevez chaque jeudi les meilleures sorties du week-end dans votre ville, et les nouvelles dates de vos artistes. Gratuit, désabonnement en un clic.`,
@@ -2755,7 +2782,7 @@ write('/publier/merci/', layout({
 <section class="alert-box">
   <h2>📬 Le programme du week-end</h2>
   <form class="alert-form" method="POST" action="/api/alerte">
-    <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    ${alertFields('fr')}
     <select name="ville" required aria-label="Votre ville">${alertCities.map((ci) => `<option value="${ci.slug}">${esc(ci.name)}</option>`).join('')}</select>
     <input type="email" name="email" required placeholder="Votre adresse e-mail" autocomplete="email" aria-label="Votre adresse e-mail">
     <button class="btn" type="submit">Je m'inscris</button>
@@ -2772,12 +2799,14 @@ write('/publier/merci/', layout({
   const nl = { weekend: wkShort, cities: {}, artists: {} };
   for (const ci of alertCities) {
     const wk = weekendOf(upcoming.filter((e) => e.citySlug === ci.slug && !e.demo));
+    const picked = [...wk].sort((x, y) => nlScore(y) - nlScore(x) || x.startDate - y.startDate).slice(0, 8);
+    NL_PICK.cities.set(ci.slug, picked);
     nl.cities[ci.slug] = { name: ci.name, url: wkCities.includes(ci) ? `/ville/${ci.slug}/ce-week-end/` : `/ville/${ci.slug}/`,
-      events: [...wk].sort((x, y) => nlScore(y) - nlScore(x) || x.startDate - y.startDate).slice(0, 8)
-        .map((e) => ({ t: e.title, u: e.url, d: when(e), v: e.venue, p: e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '' })) };
+      events: picked.map((e) => ({ t: e.title, u: e.url, d: when(e), v: e.venue, p: e.price === 0 ? 'Gratuit' : e.price > 0 ? priceOf(e) : '' })) };
   }
   for (const [name, list] of artists) {
     const next = list.filter((e) => !e.past);
+    if (next.length) NL_PICK.artists.set(name, next);
     if (next.length) nl.artists[slugify(name)] = { name, events: next.map((e) => ({ u: e.url, t: e.title, d: when(e), c: e.city })) };
   }
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
@@ -3267,6 +3296,7 @@ ${frBack('/ce-week-end/')}`,
         body: `<p class="eyebrow">${esc(ci.country)}</p>
 <h1>${T.cityH1(esc(name))}</h1>
 <p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
+${canAlertCity(ci.slug) ? alertForm({ lang, city: ci.slug, compact: true, ...ALERT_L[lang].city(name) }) : ''}
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
 ${IT ? chips([...(itDayCities.includes(ci) ? [{ url: IT_TONIGHT(ci), label: '🌙 Stasera' }, { url: IT_WKND(ci), label: `📅 Questo weekend a ${esc(name)}` }] : []), ...itGuidesOf(ci).map((g) => ({ url: IT_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} a ${esc(name)}` })), ...teamsIT.filter((t) => t.home[0].citySlug === ci.slug).map((t) => ({ url: t.url, label: `⚽ ${esc(t.name)}: biglietti` }))]) : chips(enGuidesOf(ci).map((g) => ({ url: EN_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} in ${esc(name)}` })))}
 ${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci && x.langs.includes(lang)).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
@@ -3388,6 +3418,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   ${e.tbc ? `<p class="notice">📅 <strong>Data da confermare.</strong> Il catalogo di ${esc(partnerName(e))} indica il periodo del tour ma non il giorno dello spettacolo a ${esc(ital(e))}: data e orario esatti sono sulla pagina di acquisto.</p>` : ''}
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
   ${shareBar(e, abs(url), 'it')}
+  ${evAlertL(e, 'it', ital(e))}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
@@ -4335,7 +4366,9 @@ ${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l
 <p class="eyebrow">${T.artist}</p>
 <h1>${T.h1(name, kind)}</h1>
 <p class="lead">${T.lead(name, next.length, joinL(cityList.slice(0, 8), lang) + (cityList.length > 8 ? '…' : ''), nxTxt)}</p>
+<p><a class="btn btn-alert" href="#alerte">🔔 ${ALERT_L[lang].btn}</a></p>
 <section><h2>${T.allH(name)}</h2>${rowsL(next)}</section>
+${alertForm({ lang, artist: name, compact: true, ...ALERT_L[lang].art(name) })}
 <section class="prose"><h2>${T.tourH(name)}</h2><p>${tourText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>${T.calH}:</strong> ${cal.map((m) => `${esc(m.label)} (${T.dates(m.n)})`).join(' · ')}</p>` : ''}</section>
 <dl class="facts">
   <div><dt>${T.facts[0]}</dt><dd>${next.length}</dd></div>
@@ -4542,6 +4575,7 @@ ${byCity.map(({ c, list }) => `<section><h2>${intlCities.includes(c) ? `<a class
   ${e.tbc ? `<p class="notice">📅 <strong>Date to be confirmed.</strong> The ${esc(partnerName(e))} catalogue gives the tour period but not the day of the show in ${esc(cityEn(e))}: the exact date and time are on the booking page.</p>` : ''}
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
   ${shareBar(e, abs(url), 'en')}
+  ${evAlertL(e, 'en', cityEn(e))}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Dates and times</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleEn(t))}</li>`).join('')}</ul>` : ''}
@@ -4621,6 +4655,71 @@ ${gridL(list, lang)}
 ${gridL(itFree.slice(0, 60), lang)}`,
       }));
     }
+  }
+
+  // ---------- Alertes e-mail en italien et en anglais : pages d'inscription et de retour, données du jeudi ----------
+  const ALP = {
+    it: { name: 'Avvisi e-mail', title: 'Avvisi e-mail: il programma del weekend nella tua città', h1: 'Avvisi <em>e-mail</em>',
+      desc: 'Ogni giovedì le migliori uscite del weekend nella tua città e le nuove date dei tuoi artisti. Gratis, disiscrizione con un clic.',
+      lead: 'Ogni giovedì le migliori uscite del weekend nella tua città. E un\'e-mail appena un artista che segui annuncia una nuova data (pulsante «Avvisami» in ogni pagina artista).',
+      boxH: '📬 Il programma del weekend', cityAria: 'La tua città', more: 'Cosa fare questo weekend?',
+      thanks: ['grazie', 'Quasi fatto!', 'Ti abbiamo appena inviato un\'e-mail: tocca il link che contiene per confermare l\'iscrizione. Controlla anche la cartella spam.'],
+      ok: ['confermato', 'Iscrizione confermata!', 'La tua iscrizione è attiva. Riceverai la prima e-mail giovedì.'],
+      bye: ['disiscritto', 'Disiscrizione completata', 'Il tuo indirizzo è stato cancellato: non riceverai più e-mail da noi.'] },
+    en: { name: 'E-mail alerts', title: 'E-mail alerts: the weekend programme in your city', h1: 'E-mail <em>alerts</em>',
+      desc: 'Every Thursday, the best things to do this weekend in your city, plus new dates from the artists you follow. Free, one-click unsubscribe.',
+      lead: 'Every Thursday, the best things to do this weekend in your city. And an e-mail as soon as an artist you follow announces a new date (“Alert me” button on every artist page).',
+      boxH: '📬 The weekend programme', cityAria: 'Your city', more: 'What\'s on this weekend?',
+      thanks: ['thanks', 'Almost done!', 'We have just sent you an e-mail: tap the link inside to confirm your subscription. Check your spam folder too.'],
+      ok: ['confirmed', 'Subscription confirmed!', 'Your subscription is active. You will receive your first e-mail on Thursday.'],
+      bye: ['unsubscribed', 'You are unsubscribed', 'Your address has been deleted: you will no longer receive e-mails from us.'] },
+  };
+  for (const lang of LANGS) {
+    const U = UI[lang];
+    const A = ALP[lang];
+    const base = ALERT_URLS[lang];
+    const list = lang === 'it' ? alertCities.filter(ciIT) : alertCities;
+    if (!list.length) continue;
+    const opts = list.map((ci) => ({ slug: ci.slug, name: cityName(ci, lang) })).sort((a, b) => a.name.localeCompare(b.name, U.tag));
+    const cr = { nav: `<nav class="crumbs" aria-label="${lang === 'it' ? 'Percorso' : 'Breadcrumb'}"><a href="${U.home}">Home</a> › <span>${A.name}</span></nav>`,
+      ld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: abs(U.home) }, { '@type': 'ListItem', position: 2, name: A.name, item: abs(base) }] } };
+    write(base, layout({
+      lang, pathname: base, title: pageTitle(A.title), description: A.desc, jsonLd: [cr.ld],
+      body: `${cr.nav}
+<h1>${A.h1}</h1>
+<p class="lead">${esc(A.lead)}</p>
+<section class="alert-box">
+  <h2>${A.boxH}</h2>
+  <form class="alert-form" method="POST" action="/api/alerte">
+    ${alertFields(lang)}
+    <select name="ville" required aria-label="${A.cityAria}">${opts.map((o) => `<option value="${o.slug}">${esc(o.name)}</option>`).join('')}</select>
+    <input type="email" name="email" required placeholder="${ALERT_T[lang].ph}" autocomplete="email" aria-label="${ALERT_T[lang].ph}">
+    <button class="btn" type="submit">${ALERT_T[lang].join}</button>
+  </form>
+  <p class="alert-legal">${ALERT_T[lang].legal}</p>
+</section>`,
+    }));
+    for (const [slug, h1, lead] of [A.thanks, A.ok, A.bye]) {
+      const url = `${base}${slug}/`;
+      write(url, layout({ lang, pathname: url, noindex: true, title: `${h1} | ${config.name}`, description: lead,
+        body: `<h1>${h1}</h1><p class="lead">${esc(lead)}</p><p><a class="btn" href="${U.home}">Home</a> <a class="btn btn-ghost" href="${U.weekendUrl}">${A.more}</a></p>` }), { index: false });
+    }
+    // Données du jeudi dans la langue de l'abonné : « u » reste l'adresse française (identifiant des dates déjà envoyées), « h » est le lien à ouvrir.
+    const inIT = new Set(IT_SET.events);
+    const inEN = new Set(EN_SET.events);
+    const href = (e) => (lang === 'it' && inIT.has(e) ? UI.it.eventUrl(e.slug) : inEN.has(e) ? UI.en.eventUrl(e.slug) : e.url);
+    const nlL = { cities: {}, artists: {} };
+    for (const [slug, picked] of NL_PICK.cities) {
+      const ci = alertCities.find((x) => x.slug === slug);
+      const hasPage = setOf(lang).cities.includes(ci);
+      nlL.cities[slug] = { name: cityName(ci, lang),
+        url: lang === 'it' && itDayCities.includes(ci) ? IT_WKND(ci) : hasPage ? U.cityUrl(slug) : `/ville/${slug}/`,
+        events: picked.map((e) => ({ t: e.title, u: e.url, h: href(e), d: whenL(e, lang), v: e.venue, p: priceL(e, lang) })) };
+    }
+    for (const [name, next] of NL_PICK.artists) {
+      nlL.artists[slugify(name)] = { name, events: next.map((e) => ({ u: e.url, h: href(e), t: e.title, d: whenL(e, lang), c: cityName({ slug: e.citySlug, name: e.city }, lang) })) };
+    }
+    fs.writeFileSync(path.join(DIST, `assets/newsletter-${lang}.json`), JSON.stringify(nlL));
   }
 }
 

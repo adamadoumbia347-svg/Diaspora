@@ -66,10 +66,30 @@ async function sendMail(env, messages) {
   }
   return true;
 }
-const mailShell = (title, inner, stopUrl) => `<!DOCTYPE html><html lang="fr"><body style="margin:0;background:#f6f6fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#12131f">
+// Textes des alertes selon la langue de l'abonné (champ « lang » du formulaire : pages /it/ et /en/).
+const ML = {
+  fr: { pages: ['/alertes/', 'merci', 'confirme', 'desabonne'], why: 'Vous recevez cet e-mail car vous vous êtes inscrit sur', stop: 'Se désabonner',
+    cSubject: 'Confirmez votre inscription aux alertes Allonsy', cTitle: 'Une dernière étape', cText: 'Touchez le bouton pour confirmer votre inscription', cBtn: 'Confirmer mon inscription',
+    cIgnore: 'Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail.', toArtist: (n) => ` aux nouvelles dates de <b>${n}</b>`, toCity: ' au programme du week-end',
+    weekend: (n) => `${n} ce week-end`, all: 'Tout le programme du week-end →', sArtists: 'Nouvelles dates de vos artistes', sWeek: (w) => `Que faire ce week-end ? ${w || ''}`.trim(),
+    bad: 'Adresse e-mail invalide.', back: 'Retour', tooMany: 'Trop d\'inscriptions aujourd\'hui depuis cette connexion. Réessayez demain.' },
+  it: { pages: ['/it/avvisi/', 'grazie', 'confermato', 'disiscritto'], why: 'Ricevi questa e-mail perché ti sei iscritto su', stop: 'Disiscriviti',
+    cSubject: 'Conferma la tua iscrizione agli avvisi Allonsy', cTitle: 'Un ultimo passo', cText: 'Tocca il pulsante per confermare la tua iscrizione', cBtn: 'Conferma l\'iscrizione',
+    cIgnore: 'Se non hai fatto tu questa richiesta, ignora questa e-mail.', toArtist: (n) => ` alle nuove date di <b>${n}</b>`, toCity: ' al programma del weekend',
+    weekend: (n) => `${n} questo weekend`, all: 'Tutto il programma del weekend →', sArtists: 'Nuove date dei tuoi artisti', sWeek: () => 'Cosa fare questo weekend?',
+    bad: 'Indirizzo e-mail non valido.', back: 'Indietro', tooMany: 'Troppe iscrizioni oggi da questa connessione. Riprova domani.' },
+  en: { pages: ['/en/alerts/', 'thanks', 'confirmed', 'unsubscribed'], why: 'You are receiving this e-mail because you signed up on', stop: 'Unsubscribe',
+    cSubject: 'Confirm your Allonsy alerts', cTitle: 'One last step', cText: 'Tap the button to confirm your subscription', cBtn: 'Confirm my subscription',
+    cIgnore: 'If you did not make this request, please ignore this e-mail.', toArtist: (n) => ` to new <b>${n}</b> dates`, toCity: ' to the weekend programme',
+    weekend: (n) => `${n} this weekend`, all: 'The full weekend programme →', sArtists: 'New dates from your artists', sWeek: () => 'What\'s on this weekend?',
+    bad: 'Invalid e-mail address.', back: 'Back', tooMany: 'Too many sign-ups from this connection today. Please try again tomorrow.' },
+};
+const langOf = (l) => (l === 'it' || l === 'en' ? l : 'fr');
+const alertPage = (l, i) => `${ML[langOf(l)].pages[0]}${ML[langOf(l)].pages[i]}/`;
+const mailShell = (title, inner, stopUrl, l = 'fr') => `<!DOCTYPE html><html lang="${langOf(l)}"><body style="margin:0;background:#f6f6fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#12131f">
 <div style="max-width:600px;margin:0 auto;padding:24px 16px"><p style="font-size:22px;font-weight:800;margin:0 0 16px">Allonsy<span style="color:#7c5cff">.</span></p>
 <div style="background:#fff;border-radius:16px;padding:22px">${title ? `<h1 style="font-size:20px;margin:0 0 14px">${title}</h1>` : ''}${inner}</div>
-<p style="font-size:12px;color:#5d6275;margin-top:18px">Vous recevez cet e-mail car vous vous êtes inscrit sur ${SITE.replace('https://', '')}.${stopUrl ? ` <a href="${stopUrl}" style="color:#5d6275">Se désabonner</a>` : ''}</p></div></body></html>`;
+<p style="font-size:12px;color:#5d6275;margin-top:18px">${ML[langOf(l)].why} ${SITE.replace('https://', '')}.${stopUrl ? ` <a href="${stopUrl}" style="color:#5d6275">${ML[langOf(l)].stop}</a>` : ''}</p></div></body></html>`;
 
 // ---------- Événements proposés par les organisateurs ----------
 async function submitEvent(request, env) {
@@ -162,11 +182,13 @@ async function published(env) {
 // Abonné : clé sub:<empreinte de l'adresse>, données dans les métadonnées (lues sans requête supplémentaire).
 async function subscribe(request, env) {
   const f = await request.formData();
-  const back = (q) => redirect(`/alertes/merci/?${q}`);
+  const l = langOf(clean(f.get('lang'), 2));
+  const T = ML[l];
+  const back = (q) => redirect(`${alertPage(l, 1)}?${q}`);
   if (clean(f.get('site-web'), 10)) return back('ok=1');
-  if (await limited(env, request, 'sub', 10)) return html('<p>Trop d\'inscriptions aujourd\'hui depuis cette connexion. Réessayez demain.</p>', 429);
+  if (await limited(env, request, 'sub', 10)) return html(`<p>${T.tooMany}</p>`, 429);
   const email = clean(f.get('email'), 200).toLowerCase();
-  if (!isEmail(email)) return html('<p>Adresse e-mail invalide. <a href="javascript:history.back()">Retour</a></p>', 400);
+  if (!isEmail(email)) return html(`<p>${T.bad} <a href="javascript:history.back()">${T.back}</a></p>`, 400);
   const city = clean(f.get('ville'), 40).replace(/[^a-z0-9-]/g, '');
   const artist = clean(f.get('artiste'), 80).replace(/[^a-z0-9-]/g, '');
   const artistName = clean(f.get('artiste-nom'), 80);
@@ -175,6 +197,7 @@ async function subscribe(request, env) {
   const m = cur.metadata || { e: email, c: [], a: [], ok: 0, t: token(), d: new Date().toISOString().slice(0, 10) };
   if (city && !m.c.includes(city)) m.c = [...m.c, city].slice(-5);
   if (artist && !m.a.includes(artist)) m.a = [...m.a, artist].slice(-15);
+  m.l = l; // langue de la dernière inscription : e-mails et pages de retour dans cette langue
   // Dates déjà annoncées de l'artiste : seules les nouvelles seront envoyées.
   let seen = JSON.parse(cur.value || '[]');
   if (artist) {
@@ -184,23 +207,24 @@ async function subscribe(request, env) {
       if (ar) seen = [...new Set([...seen, ...ar.events.map((e) => e.u)])].slice(-300);
     } catch { /* sans données, toutes les dates seront envoyées */ }
   }
-  if (!m.ok) m.cs = (await sendMail(env, [confirmMail(id, m, artistName ? ` aux nouvelles dates de <b>${esc(artistName)}</b>` : city ? ' au programme du week-end' : '')])) ? 1 : 0;
+  if (!m.ok) m.cs = (await sendMail(env, [confirmMail(id, m, artistName ? T.toArtist(esc(artistName)) : city ? T.toCity : '')])) ? 1 : 0;
   await env.KV.put(`sub:${id}`, JSON.stringify(seen), { metadata: m });
   return back(m.ok ? 'deja=1' : 'ok=1');
 }
 function confirmMail(id, m, what = '') {
   const link = `${SITE}/api/alerte/confirmer?id=${id}&t=${m.t}`;
-  return { to: m.e, subject: 'Confirmez votre inscription aux alertes Allonsy',
-    html: mailShell('Une dernière étape', `<p>Touchez le bouton pour confirmer votre inscription${what}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Confirmer mon inscription</a></p><p style="font-size:13px;color:#5d6275">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>`) };
+  const T = ML[langOf(m.l)];
+  return { to: m.e, subject: T.cSubject,
+    html: mailShell(T.cTitle, `<p>${T.cText}${what}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.cBtn}</a></p><p style="font-size:13px;color:#5d6275">${T.cIgnore}</p>`, '', m.l) };
 }
 async function confirm(url, env, stop) {
   const id = clean(url.searchParams.get('id'), 64);
   const t = clean(url.searchParams.get('t'), 64);
   const cur = await env.KV.getWithMetadata(`sub:${id}`);
   if (!cur.metadata || !sameKey(t, cur.metadata.t)) return redirect('/alertes/');
-  if (stop) { await env.KV.delete(`sub:${id}`); return redirect('/alertes/desabonne/'); }
+  if (stop) { await env.KV.delete(`sub:${id}`); return redirect(alertPage(cur.metadata.l, 3)); }
   await env.KV.put(`sub:${id}`, cur.value || '[]', { metadata: { ...cur.metadata, ok: 1 } });
-  return redirect('/alertes/confirme/');
+  return redirect(alertPage(cur.metadata.l, 2));
 }
 
 // Programme du jeudi : week-end de chaque ville suivie et nouvelles dates des artistes suivis.
@@ -208,7 +232,10 @@ async function weekly(env) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) { console.log('Alertes : RESEND_API_KEY ou MAIL_FROM absent, rien à envoyer.'); return; }
   const res = await env.ASSETS.fetch(new Request(`${SITE}/assets/newsletter.json`));
   if (!res.ok) return;
-  const data = await res.json();
+  const byLang = { fr: await res.json() };
+  for (const l of ['it', 'en']) {
+    try { const r = await env.ASSETS.fetch(new Request(`${SITE}/assets/newsletter-${l}.json`)); byLang[l] = r.ok ? await r.json() : null; } catch { byLang[l] = null; }
+  }
   const all = await list(env, 'sub:');
   // Inscriptions faites avant que l'envoi d'e-mails soit configuré : la confirmation part maintenant.
   const late = all.filter((k) => k.metadata && !k.metadata.ok && !k.metadata.cs).slice(0, 200);
@@ -219,12 +246,15 @@ async function weekly(env) {
   const messages = [];
   for (const k of subs) {
     const m = k.metadata;
+    const l = byLang[langOf(m.l)] ? langOf(m.l) : 'fr';
+    const data = byLang[l];
+    const T = ML[l];
     const stop = `${SITE}/api/alerte/stop?id=${k.name.slice(4)}&t=${m.t}`;
     const blocks = [];
     for (const c of m.c) {
       const ci = data.cities[c];
       if (!ci || !ci.events.length) continue;
-      blocks.push(`<h2 style="font-size:17px;margin:18px 0 8px">${esc(ci.name)} ce week-end</h2>${ci.events.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.v)}${e.p ? ` · ${esc(e.p)}` : ''}</span></p>`).join('')}<p><a href="${SITE}${ci.url}">Tout le programme du week-end →</a></p>`);
+      blocks.push(`<h2 style="font-size:17px;margin:18px 0 8px">${esc(T.weekend(ci.name))}</h2>${ci.events.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.h || e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.v)}${e.p ? ` · ${esc(e.p)}` : ''}</span></p>`).join('')}<p><a href="${SITE}${ci.url}">${T.all}</a></p>`);
     }
     const seen = new Set(JSON.parse((await env.KV.get(k.name)) || '[]'));
     const fresh = [];
@@ -232,13 +262,13 @@ async function weekly(env) {
       const ar = data.artists[a];
       if (!ar) continue;
       const nw = ar.events.filter((e) => !seen.has(e.u));
-      if (nw.length) fresh.push(`<h2 style="font-size:17px;margin:18px 0 8px">🔔 ${esc(ar.name)}</h2>${nw.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.c)}</span></p>`).join('')}`);
+      if (nw.length) fresh.push(`<h2 style="font-size:17px;margin:18px 0 8px">🔔 ${esc(ar.name)}</h2>${nw.map((e) => `<p style="margin:0 0 10px"><a href="${SITE}${e.h || e.u}" style="color:#12131f;font-weight:700">${esc(e.t)}</a><br><span style="color:#5d6275;font-size:14px">${esc(e.d)} · ${esc(e.c)}</span></p>`).join('')}`);
       nw.forEach((e) => seen.add(e.u));
     }
     if (fresh.length) await env.KV.put(k.name, JSON.stringify([...seen].slice(-300)), { metadata: m });
     if (!blocks.length && !fresh.length) continue;
-    messages.push({ to: m.e, subject: fresh.length && !blocks.length ? 'Nouvelles dates de vos artistes' : `Que faire ce week-end ? ${data.weekend}`,
-      html: mailShell('', [...fresh, ...blocks].join(''), stop), headers: { 'List-Unsubscribe': `<${stop}>` } });
+    messages.push({ to: m.e, subject: fresh.length && !blocks.length ? T.sArtists : T.sWeek(byLang.fr.weekend),
+      html: mailShell('', [...fresh, ...blocks].join(''), stop, l), headers: { 'List-Unsubscribe': `<${stop}>` } });
   }
   await sendMail(env, messages);
   console.log(`Alertes : ${messages.length} e-mails envoyés sur ${subs.length} abonnés confirmés.`);
