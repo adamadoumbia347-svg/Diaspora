@@ -265,7 +265,7 @@ const performersOf = (e) => {
 const artistUrl = (name) => `/artiste/${slugify(name)}/`;
 const venueUrl = (e) => (venueOf(e) ? `/lieu/${venueOf(e).slug}/` : null);
 // Formulaire d'alerte e-mail (géré par le Worker : /api/alerte, confirmation par e-mail, désabonnement en un clic).
-const alertForm = ({ city, artist, title, text }) => `<section class="alert-box">
+const alertForm = ({ city, artist, title, text, compact = false }) => `<section class="alert-box${compact ? ' alert-compact' : ''}" id="alerte">
   <h2>${title}</h2>
   <p>${text}</p>
   <form class="alert-form" method="POST" action="/api/alerte">
@@ -1628,8 +1628,8 @@ for (const ci of cities) {
 <p class="lead">${list.length
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
+${alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` })}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`)}
-${cityAlert(ci)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
   ${chips(cats.map((c) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${c.emoji} ${esc(c.name)}` })))}
@@ -2314,6 +2314,7 @@ for (const [name, list] of artists) {
     body: `<p class="eyebrow">Artiste</p>
 <h1>${esc(name)}&nbsp;: <em>${ARTIST_H1[dom] || 'dates'}</em></h1>
 <p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: <a href="${next[0].url}">${esc(next[0].title)}</a>, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
+<p><a class="btn btn-alert" href="#alerte">🔔 M'alerter des nouvelles dates</a></p>
 ${next.length ? `<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
 ${tourText.length ? `<section class="prose"><h2>${dom === 'sport' ? `Les prochains matchs ${esc(deFr(name))}` : `La tournée ${esc(deFr(name))} en bref`}</h2><p>${tourText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>Calendrier&nbsp;:</strong> ${cal.map((m) => `${esc(m.label)} (${plural(m.n, 'date')})`).join(' · ')}</p>` : ''}</section>` : ''}
 ${alertForm({ artist: name, title: `🔔 Nouvelles dates ${esc(deFr(name))}`, text: `Recevez un e-mail dès qu'une nouvelle date ${esc(deFr(name))} est annoncée.` })}
@@ -2563,6 +2564,11 @@ const titleFor = (() => {
 for (const e of events) {
   if (!hasEventPage(e)) continue;
   const nextEd = e.past ? nextEditionOf(e) : null;
+  // Alerte e-mail bien visible : nouvelles dates de l'artiste, sinon programme du week-end de la ville.
+  const alertArtist = !e.demo && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category) && performersOf(e)[0];
+  const alertWho = alertArtist
+    ? { artist: alertArtist, title: `🔔 Nouvelles dates ${esc(deFr(alertArtist))}`, text: `Un e-mail dès qu'une nouvelle date ${esc(deFr(alertArtist))} est annoncée. Gratuit.` }
+    : !e.demo && cities.some((ci) => ci.slug === e.citySlug) ? { city: e.citySlug, title: `📬 Le programme du week-end à ${esc(e.city)}`, text: 'Chaque jeudi, les meilleures sorties du week-end dans votre boîte mail. Gratuit.' } : null;
   const c = catBySlug[e.category];
   const inCity = upcoming.filter((o) => o.slug !== e.slug && o.citySlug === e.citySlug).slice(0, 3);
   const sameCat = upcoming.filter((o) => o.slug !== e.slug && o.category === e.category && !inCity.includes(o)).slice(0, 3);
@@ -2644,8 +2650,9 @@ for (const e of events) {
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}</p>
+  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
   ${shareBar(e, abs(e.url), 'fr')}
+  ${alertWho ? alertForm({ ...alertWho, compact: true }) : ''}
   <h2>À propos de l'événement</h2>
   <p>${esc(e.description)}</p>
   ${d.about ? paras(d.about) : ''}

@@ -755,3 +755,12 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .hx-title .ln>span,.hx-sub,.hx .search,.hx .chips,.hero h1,.hero>p:not(.kicker),.hero .eyebrow,.kicker,.greet{animation:none}
 /* Carrousels : la position d'accroche correspond à la position de départ (sinon le navigateur défile tout seul au chargement, ce qui bloque la mesure LCP). */
 .rail-track{scroll-padding-inline:4px}
+
+/* Alertes e-mail plus visibles */
+.btn-alert{background:#fff4d6;color:#7a4b00;box-shadow:0 0 0 1px #f3d58a}
+.btn-alert:hover{background:#ffe9a8}
+.alert-compact{padding:14px 18px;margin:16px 0;border-radius:18px}
+.alert-compact h2{font-size:1.05rem}
+.alert-compact p{font-size:.92rem;margin-bottom:8px}
+.alert-compact .alert-legal{margin:6px 0 0;font-size:.8rem}
+#alerte{scroll-margin-top:170px}
