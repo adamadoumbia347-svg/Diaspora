@@ -217,7 +217,9 @@ const VENUE_MIN = 2;
 // Noms trop vagues, ou adresses utilisées comme nom de lieu (« via Mascarella, 24/B »).
 const VAGUE_VENUE = /plusieurs lieux|divers lieux|en ligne|online|^\d|^(via|viale|piazza|calle|rue|avenue|boulevard|place|plaza|paseo)\b.*\d/i;
 // Variantes d'un même nom (« Salle Paul Fort » / « Salle Paul-Fort », « La Compagnie… » / « Compagnie… ») : une seule page.
-const venueKey = (e) => `${slugify(e.venue.replace(/^(la|le|les|l'|the|el|il|lo)\s*/i, '').replace(/\s*\((la|le|les)\)$/i, ''))}|${e.citySlug}`;
+// Nom coupé par le catalogue (« Comédie de », la ville en moins) et nom complet (« Comédie de Metz ») : une seule salle.
+const venueKey = (e) => `${slugify(e.venue.replace(/^(la|le|les|l'|the|el|il|lo)\s*/i, '').replace(/\s*\((la|le|les)\)$/i, '')).replace(new RegExp(`-${e.citySlug}$`), '')}|${e.citySlug}`;
+const CUT_NAME = /\s(de|du|des|d'|de la|la|le|les|à|au|aux|en|et|sur|di|del|della)$/i;
 const venueNames = new Map();
 for (const e of upcoming) {
   if (e.demo || !e.venue || VAGUE_VENUE.test(e.venue)) continue;
@@ -227,7 +229,7 @@ for (const e of upcoming) {
 }
 const venueCanon = new Map([...venueNames].map(([k, names]) => {
   const total = [...names.values()].reduce((x, y) => x + y, 0);
-  const name = [...names].sort((x, y) => y[1] - x[1] || y[0].length - x[0].length)[0][0];
+  const name = [...names].sort((x, y) => CUT_NAME.test(x[0]) - CUT_NAME.test(y[0]) || y[1] - x[1] || y[0].length - x[0].length)[0][0];
   return [k, { name, total }];
 }));
 const venueOf = (e) => {
@@ -236,7 +238,10 @@ const venueOf = (e) => {
   const canon = venueCanon.get(venueKey(e));
   if (!info && (!canon || canon.total < VENUE_MIN)) return null;
   const name = info ? e.venue : canon.name;
-  return { name, slug: slugify(`${name} ${e.city}`), info: info || details.venues[name] || null };
+  // Adresse « salle + ville », sans répéter la ville quand elle termine déjà le nom (« Comédie de Metz » → comedie-de-metz).
+  const base = slugify(name);
+  const cs = slugify(e.city);
+  return { name, slug: base === cs || base.endsWith(`-${cs}`) ? base : `${base}-${cs}`, info: info || details.venues[name] || null };
 };
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
 // Billetteries partenaires (programme Awin) : Fnac Spectacles (FR, BE, CH, LU) et TicketOne (IT).

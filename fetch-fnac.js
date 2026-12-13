@@ -275,12 +275,18 @@ function rowToShow(r, today, horizon) {
   // TicketOne écrit les accents finaux avec une apostrophe : « Cantu' » → « Cantù », « Forli' » → « Forlì ».
   const GRAVE = { a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' };
   const city = ((mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity).replace(/([aeiou])'(?=\s|$)/g, (_, v) => GRAVE[v]);
+  // Clé de dédoublonnage : calculée comme avant (ville retirée), pour garder l'identifiant et donc l'adresse des fiches déjà publiées.
+  let venueKey = '';
   if (!venue && vu) {
     let vs = vu[2];
+    let vk = vu[2];
     for (const c of [vu[1], slug(city), slug(rawCity), 'belgium', 'belgique', 'luxembourg', 'suisse', 'geneve', 'lausanne', 'bruxelles', 'paris', 'milano', 'roma', 'bologna', 'torino', 'napoli', 'firenze', 'assago']) {
-      if (c && vs.endsWith(`-${c}`) && vs.length > c.length + 3) vs = vs.slice(0, -c.length - 1);
+      if (c && vk.endsWith(`-${c}`) && vk.length > c.length + 3) vk = vk.slice(0, -c.length - 1);
+      // La ville n'est retirée que si le nom reste entier : « zenith-arena-de-lille » garde « Lille », pas « Zénith Arena de ».
+      if (c && vs.endsWith(`-${c}`) && vs.length > c.length + 3 && !/-(de|du|des|d|la|le|les|l|a|au|aux|en|et|sur|di|del|della|dei|delle)$/.test(vs.slice(0, -c.length - 1))) vs = vs.slice(0, -c.length - 1);
     }
     venue = unslug(vs);
+    venueKey = unslug(vk);
   }
   // TicketOne met le nom de la salle dans « venue_address » (la rue est dans event_location_address).
   const va = clean(r.tk_venue_address || '');
@@ -305,7 +311,7 @@ function rowToShow(r, today, horizon) {
   const image = [r.large_image, r.merchant_image_url, r.aw_image_url, r.alternate_image].find((u) => isUrl(u) && !/no[-_]?image|placeholder|blank\.gif/i.test(u));
   const isArtist = cat === 'concerts' || /humour|one man|woman show/i.test(`${r.merchant_category} ${r.merchant_product_category_path}`);
   return {
-    key: `${r.parent_product_id || slug(name)}|${slug(venue)}|${slug(city)}`,
+    key: `${r.parent_product_id || slug(name)}|${slug(venueKey || venue)}|${slug(city)}`,
     name, venue, city, cat, cc, day: d.day < today ? today : d.day, time, link, image,
     ...(end && end.day > d.day && { endDay: end.day }),
     ...(parseDate(r.tk_event_date) && { perfDate: true }),

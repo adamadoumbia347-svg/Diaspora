@@ -407,6 +407,17 @@ export default {
       const to = await goneTarget(env, url, ev[2], ev[1] === 'it/evento' ? 1 : ev[1] === 'en/event' ? 2 : 0);
       if (to) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
     }
+    // Page de salle : la ville n'est plus répétée dans l'adresse (« comedie-de-metz-metz » → « comedie-de-metz ») : 301.
+    const ven = res.status === 404 && /^\/(lieu|en\/venue|it\/luogo)\/([a-z0-9-]+)\/(.*)$/.exec(p);
+    if (ven) {
+      const seg = ven[2].split('-');
+      for (let k = 1; k <= 4 && 2 * k <= seg.length; k++) {
+        if (seg.slice(-k).join('-') !== seg.slice(-2 * k, -k).join('-')) continue;
+        const to = `/${ven[1]}/${seg.slice(0, -k).join('-')}/${ven[3]}`;
+        const chk = await env.ASSETS.fetch(new Request(new URL(to, url.origin), { method: 'GET' }));
+        if (chk.ok) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
+      }
+    }
     // Une page italienne expirée (mois passé, guide terminé, ville trop peu fournie) renvoie d'abord vers sa page parente en italien.
     if (res.status === 404 && p.startsWith('/it/')) {
       for (const to of [...itParents(p), itToFr(p)].filter(Boolean)) {
