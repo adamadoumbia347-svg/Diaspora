@@ -795,3 +795,13 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .promo-form label{display:grid;gap:6px;font-weight:600}
 .promo-form input,.promo-form select,.promo-form textarea{font:inherit;font-weight:400;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .promo-form .btn{justify-self:start}
+/* Hôtels à côté des boutons d'achat */
+.tix-buy{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.tix-hotel{display:block;text-align:center;font-weight:700;color:#12131f;text-decoration:none;background:#fff;border:1.5px solid #f3d58a;border-radius:999px;padding:9px 16px}
+.tix-hotel:hover{background:#fff4d6}
+.tix-hotel small{display:block;font-weight:500;color:var(--muted,#5d6275);font-size:.78rem}
+.tix-row{grid-template-columns:64px 1fr auto auto}
+.tix-h{padding-left:12px;padding-right:12px}
+.bb-hotel{padding:10px 12px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.buybar span{flex:1;min-width:0}
+@media (max-width:560px){.tix-row .tix-h{grid-column:1/2}.tix-row .tix-h+.btn{grid-column:2/-1}.tix-h span{display:none}}

@@ -1814,6 +1814,36 @@ function hotelUrl({ place, citySlug, from, to, lang = 'fr' }) {
   q.set('lang', lang);
   return `${h.site}${h.search}?${q}`;
 }
+// Lien hôtel d'un événement, placé à côté des boutons d'achat : hôtels autour du lieu, arrivée le jour J,
+// départ le lendemain (ou à la fin d'un festival ou d'une compétition de quelques jours).
+const HOTEL_BTN = {
+  fr: { btn: '🏨 Hôtels à proximité', small: 'Hôtel', night: (d) => `nuit du ${d}`, title: (v) => `Hôtels près de ${v}` },
+  it: { btn: '🏨 Hotel vicini', small: 'Hotel', night: (d) => `notte del ${d}`, title: (v) => `Hotel vicino a ${v}` },
+  en: { btn: '🏨 Hotels nearby', small: 'Hotel', night: (d) => `night of ${d}`, title: (v) => `Hotels near ${v}` },
+};
+function stayOf(e) {
+  const start = (e.start || '').slice(0, 10);
+  if (!start || e.tbc || start < isoDay(NOW)) return { from: null, to: null };
+  const end = (e.end || '').slice(0, 10);
+  const next = isoDay(new Date(Date.parse(`${start}T12:00:00Z`) + 864e5));
+  const stay = ['festivals', 'sport'].includes(e.category) && end > start && Date.parse(end) - Date.parse(start) <= 4 * 864e5;
+  return { from: start, to: stay ? isoDay(new Date(Date.parse(`${end}T12:00:00Z`) + 864e5)) : next };
+}
+const hotelOf = (e, lang = 'fr') => (!config.hotels || e.past || e.demo ? null : hotelUrl({ place: `${e.venue}, ${e.city}`, ...stayOf(e), lang }));
+// Lien sous le bouton « Acheter » de l'encart Billets.
+const tixHotel = (e, lang = 'fr') => {
+  const u = hotelOf(e, lang);
+  if (!u) return '';
+  const { from } = stayOf(e);
+  const T = HOTEL_BTN[lang];
+  const loc = { fr: 'fr-FR', it: 'it-IT', en: 'en-GB' }[lang];
+  return `<a class="tix-hotel" href="${esc(u)}" target="_blank" rel="noopener">${T.btn}${from ? ` <small>${esc(T.night(DTF(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${from}T12:00:00Z`))))}</small>` : ''}</a>`;
+};
+// Petit bouton « Hôtel » d'une ligne de dates (pages artiste et salle).
+const rowHotel = (e, lang = 'fr') => {
+  const u = !e.tbc && hotelOf(e, lang);
+  return u ? `<a class="btn btn-ghost btn-small tix-h" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(HOTEL_BTN[lang].title(e.venue))}">🏨<span> ${HOTEL_BTN[lang].small}</span></a>` : '';
+};
 // Lien « Venir en avion » vers la recherche de vols d'Escale (départ de Paris par défaut).
 function ddmm(day) { return day.slice(8, 10) + day.slice(5, 7); }
 // Codes des villes françaises et belges absentes de la liste des vols internationaux.
@@ -2303,7 +2333,7 @@ const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) 
   return `<li class="tix-row">
   ${e.tbc ? `<span class="tix-date"><b>?</b><small>à confirmer</small></span>` : `<time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtDate(e, { day: 'numeric' }))}</b><small>${esc(fmtDate(e, { month: 'short' }).replace('.', ''))} ${esc(fmtDate(e, { year: 'numeric' }))}</small></time>`}
   <div class="tix-info">${e.tbc ? `<span class="tix-t">${esc(e.title)}</span>` : `<a href="${e.url}">${esc(e.title)}</a>`}<small>${esc(when(e))}${where ? ` · ${esc(where)}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut || /complet/i.test(e.booking || '') ? ' · <b class="tix-out">Complet</b>' : ''}</small></div>
-  ${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="Lien partenaire ${esc(partnerName(e))}">🎟️ Acheter</a>`
+  ${rowHotel(e)}${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="Lien partenaire ${esc(partnerName(e))}">🎟️ Acheter</a>`
     : e.ticketUrl && !e.past ? `<a class="btn btn-ghost btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie</a>`
       : e.tbc ? '' : `<a class="btn btn-ghost btn-small" href="${e.url}">Infos</a>`}
 </li>`;
@@ -2700,16 +2730,16 @@ for (const e of events) {
   ${e.tbc && !e.past ? `<p class="notice">📅 <strong>Date à confirmer.</strong> Le catalogue de ${esc(partnerName(e))} indique la période de la tournée (jusqu'au ${esc(fmtDate(e, DAY, tourEndDate(e), e.tourEnd))}) mais pas le jour du spectacle à ${esc(e.city)}&nbsp;: la date exacte et l'horaire figurent sur la page de réservation.</p>` : ''}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">Billets</p><p class="tix-v">${esc(e.price > 0 ? priceOf(e) : 'Places et tarifs en ligne')}</p><p class="tix-s">${esc(when(e))} · ${esc(e.venue)}</p></div>
-    <a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? 'Voir les dates et billets' : 'Acheter les billets'} <small>${esc(partnerName(e))} · lien partenaire</small></a>
+    <div class="tix-buy"><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? 'Voir les dates et billets' : 'Acheter les billets'} <small>${esc(partnerName(e))} · lien partenaire</small></a>${e.past ? '' : tixHotel(e)}</div>
   </div>
-  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
+  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span>${hotelOf(e) ? `<a class="btn btn-ghost bb-hotel" href="${esc(hotelOf(e))}" target="_blank" rel="noopener" aria-label="${esc(HOTEL_BTN.fr.title(e.venue))}">🏨</a>` : ''}<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
+  <p class="actions">${!fnacUrl(e) && hotelOf(e) ? `<a class="btn btn-ghost" href="${esc(hotelOf(e))}" target="_blank" rel="noopener">${HOTEL_BTN.fr.btn}</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
   ${shareBar(e, abs(e.url), 'fr')}
   ${alertWho ? alertForm({ ...alertWho, compact: true }) : ''}
   <h2>À propos de l'événement</h2>
@@ -3058,9 +3088,9 @@ if (guides.length) {
     const price = e.price > 0 ? priceL(e, lang) : '';
     return `<div class="tixbox" data-tixbox>
     <div><p class="tix-k">${T.k}</p><p class="tix-v">${esc(price || T.none)}</p><p class="tix-s">${esc(whenL(e, lang))} · ${esc(venue)}</p></div>
-    <a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? T.tbc : T.buy} <small>${esc(partnerName(e))} · ${T.partner}</small></a>
+    <div class="tix-buy"><a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? T.tbc : T.buy} <small>${esc(partnerName(e))} · ${T.partner}</small></a>${tixHotel(e, lang)}</div>
   </div>
-  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(price || whenL(e, lang))}</small></span><a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${T.short}</a></div>`;
+  <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(price || whenL(e, lang))}</small></span>${hotelOf(e, lang) ? `<a class="btn btn-ghost bb-hotel" href="${esc(hotelOf(e, lang))}" target="_blank" rel="noopener" aria-label="${esc(HOTEL_BTN[lang].title(venue))}">🏨</a>` : ''}<a class="btn btn-fnac" href="${esc(link)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${T.short}</a></div>`;
   };
   const cardL = (e, lang) => `<article class="card" data-until="${e.until}" data-cc="${e.countryCode || ''}">
   <a href="${UI[lang].eventUrl ? UI[lang].eventUrl(e.slug) : e.url}" class="card-link">
@@ -4345,7 +4375,7 @@ ${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l
         return `<li class="tix-row">
   ${e.tbc ? `<span class="tix-date"><b>?</b><small>${T.tbcSmall}</small></span>` : `<time class="tix-date" datetime="${esc(e.start)}"><b>${esc(fmtL(lang, e, e.startDate, e.start, { day: 'numeric' }))}</b><small>${esc(fmtL(lang, e, e.startDate, e.start, { month: 'short' }).replace('.', ''))} ${esc(fmtL(lang, e, e.startDate, e.start, { year: 'numeric' }))}</small></time>`}
   <div class="tix-info"><a href="${evU(e)}">${esc(e.title)}</a><small>${esc(whenL(e, lang))}${where ? ` · ${where}` : ''}${price ? ` · <b>${esc(price)}</b>` : ''}${e.soldOut ? ` · <b class="tix-out">${T.soldOut}</b>` : ''}</small></div>
-  ${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="${esc(partnerName(e))}">🎟️ ${T.buy}</a>`
+  ${rowHotel(e, lang)}${buy ? `<a class="btn btn-fnac btn-small" href="${esc(buy)}" target="_blank" rel="noopener nofollow sponsored" title="${esc(partnerName(e))}">🎟️ ${T.buy}</a>`
     : e.ticketUrl ? `<a class="btn btn-ghost btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${T.box}</a>`
       : `<a class="btn btn-ghost btn-small" href="${evU(e)}">${T.info}</a>`}
 </li>`;
