@@ -290,6 +290,8 @@ function rowToShow(r, today, horizon) {
     venue = unslug(vs);
     venueKey = venueKey || unslug(vk);
   }
+  // Toujours coupé et sans lien de salle (« Zénith de », Dijon) : la ville complète le nom.
+  if (/\sde$/i.test(venue.trim()) && city) { venueKey = venueKey || venue; venue = `${venue.trim()} ${city}`; }
   // TicketOne met le nom de la salle dans « venue_address » (la rue est dans event_location_address).
   const va = clean(r.tk_venue_address || '');
   if (!venue) venue = r.tk_venue_name || (va && va !== clean(r.tk_event_location_address || '') && !/^\d|^(via|viale|piazza|piazzale|corso|largo|vicolo|strada|rue|avenue|boulevard)\b/i.test(va) ? va : '');
