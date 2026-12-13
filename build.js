@@ -700,7 +700,7 @@ function write(pathname, html, { index = true } = {}) {
     // Empreinte du contenu propre à la page (titre, description, données structurées : événements, listes, FAQ),
     // sans les blocs qui tournent chaque jour (« autour », « même soir »…) : la date du sitemap ne change que si la page change vraiment.
     const own = [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<h1[\s\S]*?<\/h1>/].map((r) => (html.match(r) || [''])[0]).join('')
-      + (html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('');
+      + (html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('').replace(/"validFrom":"[^"]*"/g, ''); // validFrom = jour de la construction par défaut
     pageHash.set(pathname, crypto.createHash('sha1').update(own).digest('base64').slice(0, 12));
   }
 }
