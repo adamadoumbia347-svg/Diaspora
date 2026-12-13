@@ -805,3 +805,7 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .bb-hotel{padding:10px 12px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 .buybar span{flex:1;min-width:0}
 @media (max-width:560px){.tix-row .tix-h{grid-column:1/2}.tix-row .tix-h+.btn{grid-column:2/-1}.tix-h span{display:none}}
+/* Bouton Billets sur les cartes */
+.card{display:flex;flex-direction:column}
+.card>.card-link{flex:1;height:auto}
+.card>.card-buy{margin:0 16px 16px;text-align:center}

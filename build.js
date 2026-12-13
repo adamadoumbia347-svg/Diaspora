@@ -558,8 +558,16 @@ function card(e, extra = false) {
       <p class="card-foot"><span>${esc(e.venue)}</span><strong>${esc(priceOf(e))}</strong></p>
     </div>
   </a>
-  ${e.past ? '' : favBtn(e)}
+  ${cardTix(e, 'fr')}${e.past ? '' : favBtn(e)}
 </article>`;
+}
+// Bouton « Billets » (lien partenaire Fnac Spectacles / TicketOne) directement sur la carte.
+function cardTix(e, lang) {
+  const url = !e.past && !e.tbc && !e.demo ? fnacUrl(e) : '';
+  if (!url) return '';
+  const w = { fr: ['Billets', 'dès'], it: ['Biglietti', 'da'], en: ['Tickets', 'from'] }[lang];
+  const price = e.price > 0 ? ` · ${w[1]} ${esc(NF({ fr: 'fr-FR', it: 'it-IT', en: 'en-GB' }[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(e.price) ? 0 : 2 }).format(e.price))}` : '';
+  return `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>`;
 }
 // Bouton « favori » (enregistré dans le navigateur, voir app.js).
 function favBtn(e, big = false) {
@@ -1425,7 +1433,6 @@ const tixRailOf = (prefer, only) => {
   for (let i = 0; out.length < 14 && i < 30; i++) for (const l of byCity.values()) if (l[i] && out.length < 14) out.push(l[i]);
   return out;
 };
-const tixBuy = (e, label) => `<a class="btn btn-fnac btn-small card-buy" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${label}</a>`;
 const toursFr = toursOf('');
 const tixRailFr = tixRailOf('');
 const ccMain = (l) => Object.entries(l.reduce((m, e) => ({ ...m, [e.countryCode]: (m[e.countryCode] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0];
@@ -1528,7 +1535,7 @@ ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billet
   ${toursFr.length ? toursHtml(toursFr, { url: (t) => artistUrl(t.name), dates: (t) => `${plural(t.n, 'date')} · ${plural(t.cities, 'ville')}${Number.isFinite(t.min) ? ` · dès ${esc(euro(t.min))}` : ''}` }) : ''}
   ${tixRailFr.length ? `<div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
-    <div class="rail-track">${tixRailFr.map((e) => card(e).replace(/<\/article>$/, `${tixBuy(e, e.price > 0 ? `Billets · dès ${esc(euro(e.price))}` : 'Billets')}</article>`)).join('\n')}</div>
+    <div class="rail-track">${tixRailFr.map((e) => card(e)).join('\n')}</div>
     <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
   </div>` : ''}
   <p class="muted tix-note">🎟️ Billets vendus par Fnac Spectacles et TicketOne, billetteries officielles (liens partenaires, sans surcoût).</p>
@@ -1688,6 +1695,18 @@ for (const ci of cities) {
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
 ${canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
 ${promoBox(promosIn(ci.slug), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
+${(() => {
+  const r = tixPool.filter((e) => e.citySlug === ci.slug && !e.tbc).sort((a, b) => a.startDate - b.startDate).slice(0, 12);
+  return r.length >= 3 ? `<section class="tix-city">
+  <h2>🎟️ Billets en vente à ${esc(ci.name)}</h2>
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
+    <div class="rail-track">${r.map((e) => card(e).replace(/ style="view-transition-name:[^"]*"/, '')).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
+  </div>
+  <p class="muted tix-note">Billets vendus par ${esc(joinFr(uniq(r.map((e) => partnerName(e)))))}, billetterie officielle (lien partenaire, sans surcoût).</p>
+</section>` : '';
+})()}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
@@ -3102,6 +3121,7 @@ if (guides.length) {
       <p class="card-foot"><span>${esc(e.venue === 'Multi-lieux' ? (lang === 'it' ? 'Più luoghi' : 'Various venues') : e.venue)}</span><strong>${esc(priceL(e, lang))}</strong></p>
     </div>
   </a>
+  ${cardTix(e, lang)}
 </article>`;
   const gridL = (list, lang) => {
     if (list.length <= GRID_CAP + 12) return `<div class="grid">${list.map((e) => cardL(e, lang)).join('\n')}</div>`;
@@ -3278,7 +3298,7 @@ ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   ${toursL.length ? toursHtml(toursL, { url: (t) => artL(lang, t.name) || U.eventUrl(t.list[0].slug), dates: (t) => `${H.tix[4](t.n, t.cities)}${Number.isFinite(t.min) ? ` · ${H.tix[5]} ${esc(eurL(t.min))}` : ''}` }) : ''}
   ${railL.length ? `<div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
-    <div class="rail-track">${railL.map((e) => cardL(e, lang).replace(/<\/article>$/, `${tixBuy(e, e.price > 0 ? `${H.tix[6]} · ${H.tix[5]} ${esc(eurL(e.price))}` : H.tix[6])}</article>`)).join('\n')}</div>
+    <div class="rail-track">${railL.map((e) => cardL(e, lang)).join('\n')}</div>
     <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
   </div>` : ''}
   <p class="muted tix-note">${H.tix[7]}</p>
