@@ -417,6 +417,13 @@ export default {
         const chk = await env.ASSETS.fetch(new Request(new URL(to, url.origin), { method: 'GET' }));
         if (chk.ok) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
       }
+      // Salle sans page (plus assez de dates) : l'adresse finit par la ville, renvoi vers la page de la ville.
+      const cityBase = { lieu: '/ville/', 'en/venue': '/en/city/', 'it/luogo': '/it/citta/' }[ven[1]];
+      for (let k = 1; k <= 4 && k < seg.length; k++) {
+        const to = `${cityBase}${seg.slice(-k).join('-')}/`;
+        const chk = await env.ASSETS.fetch(new Request(new URL(to, url.origin), { method: 'GET' }));
+        if (chk.ok) return new Response(null, { status: 301, headers: { location: to, 'cache-control': 'public, max-age=86400' } });
+      }
     }
     // Une page italienne expirée (mois passé, guide terminé, ville trop peu fournie) renvoie d'abord vers sa page parente en italien.
     if (res.status === 404 && p.startsWith('/it/')) {
