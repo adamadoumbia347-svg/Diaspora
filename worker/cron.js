@@ -6,7 +6,8 @@
 //   ADMIN_KEY (secret)        Mot de passe de la page de validation : https://allonsy.live/api/admin
 //   RESEND_API_KEY (secret)   Clé Resend pour envoyer les e-mails (confirmation, alertes, programme du jeudi).
 //   MAIL_FROM (texte)         Expéditeur, ex. « Allonsy <alertes@allonsy.live> » (domaine vérifié chez Resend).
-//   ADMIN_EMAIL (texte)       Adresse prévenue quand un organisateur propose un événement (facultatif).
+//   ADMIN_EMAIL (texte)       Adresse prévenue quand un organisateur propose un événement ou demande une mise à la une (facultatif).
+//   PROMO_PAY_URL (texte)     Lien de paiement des mises à la une (ex. lien de paiement Stripe), ajouté à l'e-mail de l'organisateur (facultatif).
 // Stockage : espace KV « allonsy » relié sous le nom KV (voir wrangler.jsonc).
 
 const SITE = 'https://allonsy.live';
@@ -129,6 +130,43 @@ async function submitEvent(request, env) {
   return redirect('/publier/merci/');
 }
 
+// ---------- Mises en avant « À la une » (payantes, signalées « Sponsorisé ») ----------
+// Demande : promo:wait:<id>. Après paiement, « Activer » sur /api/admin : promo:ok:<id> jusqu'à la date de fin.
+const PROMO_BACK = { fr: '/mettre-en-avant/merci/', it: '/it/promuovi/grazie/', en: '/en/promote/thanks/' };
+const PROMO_ACK = {
+  fr: { s: 'Votre demande de mise à la une', t: 'Demande bien reçue', p: (ev, d) => `Merci ! Nous avons bien reçu votre demande de mise à la une de <a href="${ev}">${ev}</a> pour ${d} jours. Nous vérifions l'événement et revenons vers vous rapidement`, pay: 'Vous pouvez aussi régler dès maintenant', btn: 'Payer la mise en avant' },
+  it: { s: 'La tua richiesta di messa in evidenza', t: 'Richiesta ricevuta', p: (ev, d) => `Grazie! Abbiamo ricevuto la tua richiesta di mettere in evidenza <a href="${ev}">${ev}</a> per ${d} giorni. Verifichiamo l'evento e ti ricontattiamo presto`, pay: 'Puoi anche pagare subito', btn: 'Paga la messa in evidenza' },
+  en: { s: 'Your feature request', t: 'Request received', p: (ev, d) => `Thank you! We have received your request to feature <a href="${ev}">${ev}</a> for ${d} days. We are checking the event and will get back to you shortly`, pay: 'You can also pay right away', btn: 'Pay for the feature' },
+};
+async function submitPromo(request, env) {
+  const f = await request.formData();
+  const l = langOf(clean(f.get('lang'), 2));
+  if (clean(f.get('site-web'), 10)) return redirect(PROMO_BACK[l]);
+  if (await limited(env, request, 'promo', 5)) return html('<p>Trop de demandes aujourd\'hui. Réessayez demain.</p>', 429);
+  const email = clean(f.get('email'), 200).toLowerCase();
+  const name = clean(f.get('nom'), 100);
+  const days = Math.min(90, Math.max(1, parseInt(clean(f.get('jours'), 3), 10) || 0));
+  let p = '';
+  try { const u = new URL(clean(f.get('lien'), 400)); if (/(^|\.)allonsy\.live$/.test(u.hostname)) p = u.pathname; } catch { /* lien invalide */ }
+  const m = p.match(/^\/(?:evenement|it\/evento|en\/event)\/([a-z0-9-]{3,200})\/?$/);
+  if (!m || !isEmail(email) || !name || !days) {
+    return html('<h1>Demande incomplète</h1><p>Indiquez le lien de la fiche de l\'événement sur allonsy.live (par exemple https://allonsy.live/evenement/…), votre nom et votre e-mail. <a href="javascript:history.back()">Retour</a></p>', 400);
+  }
+  const path = `/evenement/${m[1]}/`;
+  const id = `${Date.now().toString(36)}${token().slice(0, 6)}`;
+  await env.KV.put(`promo:wait:${id}`, JSON.stringify({ id, path, name, email, days, lang: l, msg: clean(f.get('message'), 1000), at: new Date().toISOString() }), { expirationTtl: 60 * 864e2 });
+  const T = PROMO_ACK[l];
+  const mails = [{ to: email, subject: T.s, html: mailShell(T.t, `<p>${T.p(`${SITE}${path}`, days)}.</p>${isUrl(env.PROMO_PAY_URL || '') ? `<p>${T.pay} :</p><p><a href="${esc(env.PROMO_PAY_URL)}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.btn}</a></p>` : ''}`, '', l) }];
+  if (env.ADMIN_EMAIL) mails.push({ to: env.ADMIN_EMAIL, subject: `Demande de mise à la une : ${path}`, html: mailShell('Nouvelle demande « À la une »', `<p><a href="${SITE}${path}">${SITE}${path}</a><br>${esc(name)} · ${esc(email)} · ${days} jours</p><p>${esc(clean(f.get('message'), 1000))}</p><p><a href="${SITE}/api/admin">Ouvrir la page de validation</a></p>`) });
+  await sendMail(env, mails);
+  return redirect(PROMO_BACK[l]);
+}
+async function promos(env) {
+  const today = new Date().toISOString().slice(0, 10);
+  const ok = await Promise.all((await list(env, 'promo:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
+  return json(ok.filter((x) => x && x.until >= today).map((x) => ({ path: x.path, until: x.until })), { 'cache-control': 'public, max-age=300' });
+}
+
 async function list(env, prefix) {
   const out = [];
   let cursor;
@@ -157,7 +195,21 @@ async function admin(request, env) {
       if (v) { await env.KV.put(`pub:ok:${id}`, v); await env.KV.delete(`pub:wait:${id}`); }
     } else if (action === 'non') await env.KV.delete(`pub:wait:${id}`);
     else if (action === 'retirer') await env.KV.delete(`pub:ok:${id}`);
+    else if (action === 'pok') {
+      const v = JSON.parse(await env.KV.get(`promo:wait:${id}`) || 'null');
+      if (v) {
+        const until = new Date(Date.now() + v.days * 864e5).toISOString().slice(0, 10);
+        await env.KV.put(`promo:ok:${id}`, JSON.stringify({ ...v, until }), { expirationTtl: (v.days + 3) * 86400 });
+        await env.KV.delete(`promo:wait:${id}`);
+      }
+    } else if (action === 'pnon') await env.KV.delete(`promo:wait:${id}`);
+    else if (action === 'pretirer') await env.KV.delete(`promo:ok:${id}`);
   }
+  const pWait = (await Promise.all((await list(env, 'promo:wait:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')))).filter(Boolean);
+  const pOk = (await Promise.all((await list(env, 'promo:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')))).filter(Boolean);
+  const pCard = (p, actions) => `<article><a href="${SITE}${esc(p.path)}" target="_blank" rel="noopener"><b>${esc(p.path)}</b></a> <small>(${p.days} jours${p.until ? `, à la une jusqu'au ${esc(p.until)}` : ''})</small><br>
+<small>${esc(p.name)} · ${esc(p.email)} · langue ${esc(p.lang || 'fr')} · reçu le ${esc(p.at.slice(0, 10))}</small>${p.msg ? `<p>${esc(p.msg)}</p>` : ''}
+<form method="post">${actions.map(([a, label, cls]) => `<input type="hidden" name="k" value="${esc(key)}"><input type="hidden" name="id" value="${esc(p.id)}"><button name="action" value="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`).join('')}</form></article>`;
   const wait = await Promise.all((await list(env, 'pub:wait:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
   const ok = await Promise.all((await list(env, 'pub:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
   const subs = (await list(env, 'sub:')).length;
@@ -169,7 +221,11 @@ Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le $
   return html(`<h1>Validation des événements</h1>
 <p><small>${subs} abonné${subs > 1 ? 's' : ''} aux alertes. Les événements validés apparaissent sur le site à la prochaine mise à jour (chaque nuit).</small></p>
 <h2>À valider (${wait.filter(Boolean).length})</h2>${wait.filter(Boolean).map((p) => card(p, [['ok', 'Valider', 'ok'], ['non', 'Refuser']])).join('') || '<p>Rien à valider.</p>'}
-<h2>En ligne (${ok.filter(Boolean).length})</h2>${ok.filter(Boolean).map((p) => card(p, [['retirer', 'Retirer du site']])).join('') || '<p>Aucun.</p>'}`);
+<h2>En ligne (${ok.filter(Boolean).length})</h2>${ok.filter(Boolean).map((p) => card(p, [['retirer', 'Retirer du site']])).join('') || '<p>Aucun.</p>'}
+<h1>⭐ Mises à la une</h1>
+<p><small>Activez une demande une fois le paiement reçu : l'événement passe à la une à la prochaine mise à jour (chaque nuit), pour la durée demandée.</small></p>
+<h2>Demandes (${pWait.length})</h2>${pWait.map((p) => pCard(p, [['pok', 'Paiement reçu : activer', 'ok'], ['pnon', 'Refuser']])).join('') || '<p>Aucune demande.</p>'}
+<h2>À la une (${pOk.length})</h2>${pOk.map((p) => pCard(p, [['pretirer', 'Retirer']])).join('') || '<p>Aucune.</p>'}`);
 }
 
 async function published(env) {
@@ -333,6 +389,8 @@ export default {
       if (p === '/api/publier' && request.method === 'POST') return await submitEvent(request, env);
       if (p === '/api/admin') return await admin(request, env);
       if (p === '/api/publies.json') return await published(env);
+      if (p === '/api/promo' && request.method === 'POST') return await submitPromo(request, env);
+      if (p === '/api/promos.json') return await promos(env);
       if (p === '/api/alerte' && request.method === 'POST') return await subscribe(request, env);
       if (p === '/api/alerte/confirmer') return await confirm(url, env, false);
       if (p === '/api/alerte/stop') return await confirm(url, env, true);

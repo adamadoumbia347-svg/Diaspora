@@ -958,3 +958,12 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   }, { rootMargin: '-45% 0px -50% 0px' });
   links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io.observe(t); });
 })();
+
+// Formulaire « Mettre à la une » : lien de la fiche prérempli depuis le bouton d'une fiche événement (?e=…).
+(function () {
+  var input = document.querySelector('[data-promo-event]');
+  var slug = input && new URLSearchParams(location.search).get('e');
+  if (!slug || !/^[a-z0-9-]{3,200}$/.test(slug) || input.value) return;
+  var base = { it: '/it/evento/', en: '/en/event/' }[(document.documentElement.lang || 'fr').slice(0, 2)] || '/evenement/';
+  input.value = location.origin + base + slug + '/';
+})();

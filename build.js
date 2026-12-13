@@ -305,6 +305,18 @@ const evAlertL = (e, lang, cityLabel) => {
   if (a) return alertForm({ lang, artist: a, compact: true, ...ALERT_L[lang].art(a) });
   return canAlertCity(e.citySlug) ? alertForm({ lang, city: e.citySlug, compact: true, ...ALERT_L[lang].city(cityLabel) }) : '';
 };
+// Mises en avant payantes « À la une » (publicité signalée « Sponsorisé ») : demandées sur /mettre-en-avant/, activées sur /api/admin,
+// servies par le Worker sur /api/promos.json et écrites dans data/promos.json ([{ path: '/evenement/…/', until: 'AAAA-MM-JJ' }]).
+const PROMO_URLS = { fr: '/mettre-en-avant/', it: '/it/promuovi/', en: '/en/promote/' };
+const PROMO_OFFERS = config.promoOffers || [{ days: 7, price: 15 }, { days: 30, price: 30 }];
+const promoPaths = new Set(readJson(path.join(ROOT, 'data/promos.json')).filter((x) => x && typeof x.path === 'string' && String(x.until) >= new Date().toISOString().slice(0, 10)).map((x) => x.path));
+const promoted = upcoming.filter((e) => !e.demo && promoPaths.has(e.url));
+const promosIn = (citySlug) => promoted.filter((e) => !citySlug || e.citySlug === citySlug).slice(0, 3);
+const PROMO_T = { fr: ['À la une', 'Sponsorisé'], it: ['In evidenza', 'Sponsorizzato'], en: ['Featured', 'Sponsored'] };
+// Encart « À la une » : cartes sans nom de transition (déjà utilisé par la même carte plus bas dans la page).
+const promoBox = (list, cards, lang = 'fr') => (list.length ? `<section class="promo-box"><h2>⭐ ${PROMO_T[lang][0]} <small class="sponso">${PROMO_T[lang][1]}</small></h2>
+${cards(list).replace(/ style="view-transition-name:[^"]*"/g, '')}</section>` : '');
+const promoCta = (e, lang = 'fr') => (e.demo || e.past ? '' : `<p class="muted promo-cta">📣 <a href="${PROMO_URLS[lang]}?e=${encodeURIComponent(e.slug)}">${{ fr: 'Vous organisez cet événement ? Mettez-le à la une', it: 'Organizzi questo evento? Mettilo in evidenza', en: 'Organising this event? Feature it' }[lang]}</a></p>`);
 const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme du week-end à ${esc(ci.name)}`, text: `Chaque jeudi, les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail.` });
 
 
@@ -450,7 +462,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
-      <ul><li><a href="/publier/">Publier un événement gratuitement</a></li></ul>
+      <ul><li><a href="/publier/">Publier un événement gratuitement</a></li><li><a href="${PROMO_URLS.fr}">⭐ Mettre un événement à la une</a></li></ul>
     </div>` : ''}
   </div>
 </footer>`}
@@ -490,7 +502,7 @@ function footerEn(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><a href="${APP_URLS.en}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><a href="${PROMO_URLS.en}">⭐ For organisers</a></li><li><a href="${APP_URLS.en}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
     </div>
   </div>
 </footer>`;
@@ -521,7 +533,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${PROMO_URLS.it}">⭐ Per gli organizzatori</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
     </div>
   </div>
 </footer>`;
@@ -915,6 +927,7 @@ const artistsOf = (lang) => (lang === 'it' ? intlArtistsIT : intlArtists);
 const venuesOf = (lang) => (lang === 'it' ? intlVenuesIT : intlVenues);
 const setAlt = (alt) => { for (const u of Object.values(alt)) ALTS.set(u, alt); };
 setAlt({ ...APP_URLS });
+setAlt({ ...PROMO_URLS });
 setAlt({ fr: '/alertes/', en: ALERT_URLS.en, ...(alertCities.some(ciIT) && { it: ALERT_URLS.it }) });
 for (const n of intlArtists.keys()) setAlt({ fr: artistUrl(n), en: ART_L.en(n), ...(intlArtistsIT.has(n) && { it: ART_L.it(n) }) });
 for (const s of intlVenues.keys()) setAlt({ fr: `/lieu/${s}/`, en: VEN_L.en(s), ...(intlVenuesIT.has(s) && { it: VEN_L.it(s) }) });
@@ -1518,6 +1531,7 @@ ${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['q
   <script type="application/json" id="near-data" data-src="${nearFile('fr', nearData)}"></script>
 </section>
 
+${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
 <section class="rub" id="a-laffiche">
   ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
   <div class="rail" data-rail>
@@ -1660,6 +1674,7 @@ for (const ci of cities) {
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
 ${canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
+${promoBox(promosIn(ci.slug), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
@@ -2711,6 +2726,7 @@ for (const e of events) {
   ${e.source === 'paris' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">Que faire à Paris&nbsp;?</a> — Ville de Paris, données ouvertes sous licence ODbL.</p>` : ''}
   ${e.source === 'madrid' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda culturel de la mairie de Madrid</a> — Ayuntamiento de Madrid, portail de données ouvertes datos.madrid.es. Présentation rédigée par ${esc(config.name)} à partir de ces données.</p>` : ''}
   ${e.source === 'nantes' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda des événements de Nantes Métropole</a> — Nantes Métropole, données ouvertes sous Licence Ouverte (Etalab).</p>` : ''}
+  ${promoCta(e)}
   ${e.source === 'publie' ? `<p class="muted">Événement proposé par l'organisateur${e.organizer ? ` (${esc(e.organizer)})` : ''} et relu par ${esc(config.name)}. <a href="/publier/">Publier le vôtre gratuitement</a></p>` : ''}
   ${e.source === 'fnac' || e.source === 'ticketone' ? `<p class="muted">Source&nbsp;: catalogue ${esc(e.sourceName || 'Fnac Spectacles')} (programme partenaire Awin). Dates, salles et prix peuvent évoluer&nbsp;: vérifiez-les sur la page de réservation.</p>` : ''}
   ${e.source === 'openagenda' ? `<p class="muted">Source&nbsp;: <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener nofollow">agenda «&nbsp;${esc(e.sourceName || e.city)}&nbsp;» sur OpenAgenda</a> — données ouvertes${e.sourceLicense ? ` sous ${esc(e.sourceLicense)}` : ''}.</p>` : ''}
@@ -3300,6 +3316,7 @@ ${frBack('/ce-week-end/')}`,
 <h1>${T.cityH1(esc(name))}</h1>
 <p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
 ${canAlertCity(ci.slug) ? alertForm({ lang, city: ci.slug, compact: true, ...ALERT_L[lang].city(name) }) : ''}
+${promoBox(promosIn(ci.slug).filter((e) => setOf(lang).events.includes(e)), (l) => gridL(l, lang), lang)}
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
 ${IT ? chips([...(itDayCities.includes(ci) ? [{ url: IT_TONIGHT(ci), label: '🌙 Stasera' }, { url: IT_WKND(ci), label: `📅 Questo weekend a ${esc(name)}` }] : []), ...itGuidesOf(ci).map((g) => ({ url: IT_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} a ${esc(name)}` })), ...teamsIT.filter((t) => t.home[0].citySlug === ci.slug).map((t) => ({ url: t.url, label: `⚽ ${esc(t.name)}: biglietti` }))]) : chips(enGuidesOf(ci).map((g) => ({ url: EN_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} in ${esc(name)}` })))}
 ${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci && x.langs.includes(lang)).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
@@ -3422,6 +3439,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
   ${shareBar(e, abs(url), 'it')}
   ${evAlertL(e, 'it', ital(e))}
+  ${promoCta(e, 'it')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
@@ -4579,6 +4597,7 @@ ${byCity.map(({ c, list }) => `<section><h2>${intlCities.includes(c) ? `<a class
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
   ${shareBar(e, abs(url), 'en')}
   ${evAlertL(e, 'en', cityEn(e))}
+  ${promoCta(e, 'en')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Dates and times</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleEn(t))}</li>`).join('')}</ul>` : ''}
@@ -4950,6 +4969,81 @@ write('/hors-ligne/', layout({
 <section><h2>${A.perksH}</h2><ul class="tips">${A.perks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
 <section id="faq"><h2>${A.faqH}</h2>${faqHtml(A.faq)}</section>`,
     }));
+  }
+}
+// Mettre un événement à la une : offres, formulaire de demande (Worker /api/promo), paiement convenu après validation.
+{
+  const eur = (n, lang) => NF(lang === 'fr' ? 'fr-FR' : UI[lang].tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  const PP = {
+    fr: { title: `Mettre un événement à la une sur ${config.name} : visibilité pour les organisateurs`, h1: 'Mettez votre événement <em>à la une</em>',
+      desc: `Organisateurs, salles, festivals : placez votre événement en tête des pages ville et de l'accueil de ${config.name}, avec le badge « À la une ». À partir de ${eur(Math.min(...PROMO_OFFERS.map((o) => o.price)), 'fr')}.`,
+      lead: `Votre événement en tête de la page de sa ville, sur la page d'accueil et dans un encart « ⭐ À la une », vu par les personnes qui cherchent justement quoi faire. La publication de base reste gratuite.`,
+      where: ['En haut de la page « Que faire à… » de la ville de l\'événement', 'Sur la page d\'accueil, dans l\'encart « À la une »', 'Sur les pages ville en italien et en anglais, quand l\'événement y figure', 'Encart signalé « Sponsorisé », comme l\'exige la loi'],
+      whereH: 'Où apparaît votre événement', offersH: 'Les offres', days: (d) => `${d} jours`, ttc: 'par événement',
+      howH: 'Comment ça marche', how: ['Envoyez votre demande avec le lien de la fiche de votre événement sur ' + config.name + ' (ou publiez-le d\'abord gratuitement).', 'Nous vérifions l\'événement et vous envoyons le lien de paiement par e-mail.', 'Dès le paiement reçu, l\'événement passe à la une à la mise à jour suivante du site (chaque nuit).'],
+      formH: 'Demander une mise en avant', fLink: 'Lien de la fiche de l\'événement', fLinkPh: 'https://allonsy.live/evenement/…', fName: 'Organisateur ou structure', fEmail: 'E-mail de contact', fOffer: 'Offre', fMsg: 'Message (facultatif)', fBtn: 'Envoyer la demande',
+      noEv: 'Votre événement n\'est pas encore sur le site ?', noEvLink: 'Publiez-le gratuitement', legal: 'Aucun paiement n\'est demandé à cette étape. Vos coordonnées servent uniquement à traiter la demande.',
+      faqH: 'Questions fréquentes', faq: [['La publication est-elle payante ?', 'Non : publier un événement reste gratuit. Seule la mise à la une est payante.'],
+        ['Quand mon événement apparaît-il à la une ?', 'À la mise à jour du site qui suit la validation du paiement, chaque nuit. La mise en avant s\'arrête automatiquement à la fin de la durée choisie ou à la date de l\'événement.'],
+        ['Combien d\'événements sont à la une en même temps ?', 'Trois au plus par ville, pour qu\'ils restent bien visibles.'],
+        ['Quels événements acceptez-vous ?', 'Les sorties ouvertes au public : concerts, spectacles, festivals, expositions, sport, soirées, marchés… Nous refusons les contenus trompeurs ou contraires à la loi.']],
+      thanks: ['merci', 'Demande envoyée !', 'Merci ! Nous vérifions votre événement et vous écrivons rapidement avec le lien de paiement.'] },
+    it: { title: `Metti in evidenza il tuo evento su ${config.name}: visibilità per gli organizzatori`, h1: 'Metti il tuo evento <em>in evidenza</em>',
+      desc: `Organizzatori, locali, festival: porta il tuo evento in cima alle pagine città e alla home di ${config.name}, con il badge «In evidenza». Da ${eur(Math.min(...PROMO_OFFERS.map((o) => o.price)), 'it')}.`,
+      lead: 'Il tuo evento in cima alla pagina della sua città, in home page e in un riquadro «⭐ In evidenza», visto da chi cerca proprio cosa fare. La pubblicazione di base resta gratuita.',
+      where: ['In cima alla pagina «Cosa fare a…» della città dell\'evento', 'In home page, nel riquadro «In evidenza»', 'Riquadro segnalato «Sponsorizzato», come richiesto dalla legge'],
+      whereH: 'Dove appare il tuo evento', offersH: 'Le offerte', days: (d) => `${d} giorni`, ttc: 'per evento',
+      howH: 'Come funziona', how: ['Invia la richiesta con il link della scheda del tuo evento su ' + config.name + '.', 'Verifichiamo l\'evento e ti inviamo il link di pagamento via e-mail.', 'Appena ricevuto il pagamento, l\'evento va in evidenza al successivo aggiornamento del sito (ogni notte).'],
+      formH: 'Richiedi la messa in evidenza', fLink: 'Link della scheda dell\'evento', fLinkPh: 'https://allonsy.live/it/evento/…', fName: 'Organizzatore o struttura', fEmail: 'E-mail di contatto', fOffer: 'Offerta', fMsg: 'Messaggio (facoltativo)', fBtn: 'Invia la richiesta',
+      noEv: 'Il tuo evento non è ancora sul sito?', noEvLink: 'Pubblicalo gratis (modulo in francese)', legal: 'Nessun pagamento è richiesto in questa fase. I tuoi dati servono solo a gestire la richiesta.',
+      faqH: 'Domande frequenti', faq: [['La pubblicazione è a pagamento?', 'No: pubblicare un evento è gratuito. Solo la messa in evidenza è a pagamento.'],
+        ['Quando appare il mio evento in evidenza?', 'Al primo aggiornamento del sito dopo la conferma del pagamento, ogni notte. Si ferma da sola alla fine della durata scelta o alla data dell\'evento.'],
+        ['Quanti eventi sono in evidenza insieme?', 'Al massimo tre per città, perché restino ben visibili.']],
+      thanks: ['grazie', 'Richiesta inviata!', 'Grazie! Verifichiamo il tuo evento e ti scriviamo presto con il link di pagamento.'] },
+    en: { title: `Feature your event on ${config.name}: visibility for organisers`, h1: 'Put your event <em>in the spotlight</em>',
+      desc: `Organisers, venues, festivals: place your event at the top of ${config.name}'s city pages and home page, with a “Featured” badge. From ${eur(Math.min(...PROMO_OFFERS.map((o) => o.price)), 'en')}.`,
+      lead: 'Your event at the top of its city page, on the home page and in a “⭐ Featured” box, seen by people looking for things to do. Basic listing stays free.',
+      where: ['At the top of the “Things to do in…” page of the event\'s city', 'On the home page, in the “Featured” box', 'Box labelled “Sponsored”, as the law requires'],
+      whereH: 'Where your event appears', offersH: 'Offers', days: (d) => `${d} days`, ttc: 'per event',
+      howH: 'How it works', how: ['Send your request with the link to your event page on ' + config.name + '.', 'We check the event and e-mail you the payment link.', 'As soon as payment is received, the event is featured from the next site update (every night).'],
+      formH: 'Request a feature', fLink: 'Link to the event page', fLinkPh: 'https://allonsy.live/en/event/…', fName: 'Organiser or company', fEmail: 'Contact e-mail', fOffer: 'Offer', fMsg: 'Message (optional)', fBtn: 'Send request',
+      noEv: 'Your event is not on the site yet?', noEvLink: 'List it for free (form in French)', legal: 'No payment is taken at this stage. Your details are only used to handle the request.',
+      faqH: 'Frequently asked questions', faq: [['Is listing an event paid?', 'No: listing an event is free. Only featuring it is paid.'],
+        ['When does my event appear as featured?', 'From the first site update after payment is confirmed, every night. It stops automatically at the end of the chosen period or on the event date.'],
+        ['How many events are featured at the same time?', 'Three at most per city, so they stay highly visible.']],
+      thanks: ['thanks', 'Request sent!', 'Thank you! We are checking your event and will e-mail you shortly with the payment link.'] },
+  };
+  for (const lang of ['fr', 'it', 'en']) {
+    const A = PP[lang];
+    const url = PROMO_URLS[lang];
+    write(url, layout({
+      lang, pathname: url, title: pageTitle(A.title), description: A.desc,
+      ...(lang === 'fr' && { breadcrumbs: [{ name: 'Mettre à la une', url }] }),
+      jsonLd: [faqLd(A.faq)],
+      body: `<h1>${A.h1}</h1>
+<p class="lead">${esc(A.lead)}</p>
+<section><h2>${A.offersH}</h2><div class="promo-offers">${PROMO_OFFERS.map((o) => `<div class="promo-offer"><p class="promo-days">⭐ ${A.days(o.days)}</p><p class="promo-price">${eur(o.price, lang)}</p><p class="muted">${A.ttc}</p></div>`).join('')}</div></section>
+<section><h2>${A.whereH}</h2><ul class="tips">${A.where.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+<section><h2>${A.howH}</h2><ol class="promo-how">${A.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>
+<section class="alert-box" id="demande">
+  <h2>${A.formH}</h2>
+  <form class="promo-form" method="POST" action="/api/promo">
+    <p hidden><label>${ALERT_T[lang].hp} <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="lang" value="${lang}">
+    <label>${A.fLink}<input type="url" name="lien" required placeholder="${A.fLinkPh}" data-promo-event></label>
+    <label>${A.fName}<input name="nom" required maxlength="100" autocomplete="organization"></label>
+    <label>${A.fEmail}<input type="email" name="email" required autocomplete="email"></label>
+    <label>${A.fOffer}<select name="jours">${PROMO_OFFERS.map((o) => `<option value="${o.days}">${A.days(o.days)} — ${eur(o.price, lang)}</option>`).join('')}</select></label>
+    <label>${A.fMsg}<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+    <button class="btn" type="submit">${A.fBtn}</button>
+  </form>
+  <p class="alert-legal">${esc(A.legal)} ${A.noEv} <a href="/publier/"${lang === 'fr' ? '' : ' hreflang="fr"'}>${A.noEvLink}</a>.</p>
+</section>
+<section id="faq"><h2>${A.faqH}</h2>${faqHtml(A.faq)}</section>`,
+    }));
+    const [slug, h1, lead] = A.thanks;
+    write(`${url}${slug}/`, layout({ lang, pathname: `${url}${slug}/`, noindex: true, title: `${h1} | ${config.name}`, description: lead,
+      body: `<h1>${h1}</h1><p class="lead">${esc(lead)}</p><p><a class="btn" href="${UI[lang].home}">${lang === 'fr' ? 'Retour à l\'accueil' : 'Home'}</a></p>` }), { index: false });
   }
 }
 // Nombre de fichiers publiés : Cloudflare en accepte 100 000 au plus (Workers Paid). Écrit dans /assets/build-diag.json.

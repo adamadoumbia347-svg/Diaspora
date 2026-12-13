@@ -781,3 +781,17 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .appbar-txt small{color:var(--muted,#5d6275);font-size:.8rem}
 .appbar .btn-small{padding:9px 16px}
 .appbar-x{background:none;border:0;font-size:1.5rem;line-height:1;color:var(--muted,#5d6275);cursor:pointer;padding:4px 6px}
+/* Mises à la une (sponsorisées) */
+.promo-box{margin:20px 0;padding:16px 18px 6px;border-radius:20px;background:linear-gradient(135deg,#fff8e6,#f3efff);border:1px solid #f0dca0}
+.promo-box h2{margin:0 0 12px;font-size:1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sponso{font:600 .72rem/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#7a4b00;background:#fff;border:1px solid #f0dca0;border-radius:999px;padding:5px 9px}
+.promo-cta{margin-top:10px}
+.promo-offers{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.promo-offer{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;text-align:center}
+.promo-days{font-weight:700;margin:0}
+.promo-price{font-size:2rem;font-weight:800;margin:6px 0 0}
+.promo-how{line-height:1.7}
+.promo-form{display:grid;gap:12px;max-width:560px}
+.promo-form label{display:grid;gap:6px;font-weight:600}
+.promo-form input,.promo-form select,.promo-form textarea{font:inherit;font-weight:400;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.promo-form .btn{justify-self:start}

@@ -22,4 +22,16 @@ const CATS = new Set(require('./site.config.json').categories.map((c) => c.slug)
   } catch (err) {
     console.log(`Événements publiés par les organisateurs : échec (${err.message}) — le fichier existant est conservé.`);
   }
+  // Mises à la une actives (payantes, activées sur /api/admin) : data/promos.json.
+  try {
+    const res = await fetch('https://allonsy.live/api/promos.json', { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'AllonsyBuild/1.0 (allonsy.live)' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const list = await res.json();
+    if (!Array.isArray(list)) throw new Error('réponse inattendue');
+    const ok = list.filter((x) => x && /^\/evenement\/[a-z0-9-]+\/$/.test(x.path) && /^\d{4}-\d{2}-\d{2}$/.test(x.until));
+    fs.writeFileSync(path.join(__dirname, 'data/promos.json'), `${JSON.stringify(ok)}\n`);
+    console.log(`Événements à la une : ${ok.length}.`);
+  } catch (err) {
+    console.log(`Événements à la une : échec (${err.message}) — le fichier existant est conservé.`);
+  }
 })();

@@ -2,6 +2,7 @@
   "name": "Allonsy",
   "url": "https://allonsy.live",
   "publish": true,
+  "promoOffers": [{ "days": 7, "price": 15 }, { "days": 30, "price": 30 }],
   "fnacSpectacles": {
     "awin": "https://www.awin1.com/cread.php?awinmid=12494&awinaffid=3178087&ued=",
     "search": "https://www.fnacspectacles.com/search/?searchterm=",
