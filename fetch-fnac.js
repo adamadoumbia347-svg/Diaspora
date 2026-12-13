@@ -277,6 +277,8 @@ function rowToShow(r, today, horizon) {
   const city = ((mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity).replace(/([aeiou])'(?=\s|$)/g, (_, v) => GRAVE[v]);
   // Clé de dédoublonnage : calculée comme avant (ville retirée), pour garder l'identifiant et donc l'adresse des fiches déjà publiées.
   let venueKey = '';
+  // Nom de salle coupé dans le titre du produit (« Zénith de, Dijon ») : refait à partir du lien de la salle, la clé ne change pas.
+  if (venue && vu && /\s(de|du|des|d'|la|le|les|à|au|aux|en|et)$/i.test(venue.trim())) { venueKey = venue; venue = ''; }
   if (!venue && vu) {
     let vs = vu[2];
     let vk = vu[2];
@@ -286,7 +288,7 @@ function rowToShow(r, today, horizon) {
       if (c && vs.endsWith(`-${c}`) && vs.length > c.length + 3 && !/-(de|du|des|d|la|le|les|l|a|au|aux|en|et|sur|di|del|della|dei|delle)$/.test(vs.slice(0, -c.length - 1))) vs = vs.slice(0, -c.length - 1);
     }
     venue = unslug(vs);
-    venueKey = unslug(vk);
+    venueKey = venueKey || unslug(vk);
   }
   // TicketOne met le nom de la salle dans « venue_address » (la rue est dans event_location_address).
   const va = clean(r.tk_venue_address || '');
