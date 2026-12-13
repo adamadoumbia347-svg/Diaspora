@@ -349,26 +349,81 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   window.AllonsyAc = { bind: bind, load: load, find: find };
 })();
 
-// Application installable : service worker et bouton « Installer l'application ».
+// Application installable : service worker, bouton « Installer l'application », page /application/ et bandeau mobile.
 (function () {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
+  var lang = (document.documentElement.lang || 'fr').slice(0, 2);
+  var APP = { fr: '/application/', it: '/it/app/', en: '/en/app/' }[lang] || '/application/';
+  var TXT = {
+    fr: { t: 'Allonsy sur votre écran d\'accueil', s: 'Gratuit · sans App Store', b: 'Installer', x: 'Fermer' },
+    it: { t: 'Allonsy sulla schermata Home', s: 'Gratis · senza App Store', b: 'Installa', x: 'Chiudi' },
+    en: { t: 'Allonsy on your home screen', s: 'Free · no App Store', b: 'Install', x: 'Close' },
+  }[lang] || null;
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat/.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var deferred = null;
-  var buttons = document.querySelectorAll('[data-install]');
+  var buttons = function () { return document.querySelectorAll('[data-install]'); };
+  var show = function (on) { buttons().forEach(function (b) { b.hidden = !on; }); };
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    buttons.forEach(function (b) { b.hidden = false; });
+    show(true);
   });
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (!deferred) return;
-      deferred.prompt();
-      deferred.userChoice.finally(function () { deferred = null; buttons.forEach(function (x) { x.hidden = true; }); });
-    });
+  var install = function () {
+    if (!deferred) { location.href = APP + (ios ? '#iphone' : ''); return; }
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; show(false); });
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-install]');
+    if (b) { e.preventDefault(); install(); }
   });
-  window.addEventListener('appinstalled', function () { buttons.forEach(function (x) { x.hidden = true; }); });
+  window.addEventListener('appinstalled', function () {
+    show(false);
+    var bar = document.getElementById('appbar'); if (bar) bar.remove();
+    try { localStorage.setItem('allonsy.app', '"installed"'); } catch (e) {}
+  });
+
+  // Page « Télécharger l'application » : la marche à suivre de l'appareil en premier.
+  var steps = document.querySelector('.app-steps');
+  if (steps) {
+    var os = ios ? 'iphone' : /Android/.test(ua) ? 'android' : 'pc';
+    var mine = steps.querySelector('[data-os="' + os + '"]');
+    if (mine) { mine.classList.add('app-step-mine'); steps.insertBefore(mine, steps.firstChild); }
+    var done = document.querySelector('[data-app-done]'); if (done && standalone) done.hidden = false;
+    var ia = document.querySelector('[data-app-inapp]'); if (ia && inApp) ia.hidden = false;
+    return;
+  }
+
+  // Bandeau sur mobile, à partir de la 2e page vue, une fois les cookies réglés ; masqué 30 jours après fermeture.
+  if (!TXT || standalone || inApp || !(window.matchMedia && matchMedia('(max-width: 820px)').matches)) return;
+  var get = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var set = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  if (get('allonsy.app') === 'installed') return;
+  var closed = get('allonsy.appbar');
+  if (closed && Date.now() - closed < 30 * 864e5) return;
+  var views = (get('allonsy.views') || 0) + 1;
+  set('allonsy.views', views);
+  if (views < 2) return;
+  var consent = document.getElementById('consent');
+  var open = function () {
+    if (consent && !consent.hidden) return setTimeout(open, 1500);
+    var bar = document.createElement('div');
+    bar.id = 'appbar';
+    bar.className = 'appbar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', TXT.t);
+    bar.innerHTML = '<img src="/assets/icon-192.png" alt="" width="40" height="40"><a class="appbar-txt" href="' + APP + (ios ? '#iphone' : '') + '"><strong>' + TXT.t + '</strong><small>' + TXT.s + '</small></a>'
+      + '<button type="button" class="btn btn-small appbar-go">' + TXT.b + '</button><button type="button" class="appbar-x" aria-label="' + TXT.x + '">×</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('.appbar-go').addEventListener('click', install);
+    bar.querySelector('.appbar-x').addEventListener('click', function () { set('allonsy.appbar', Date.now()); bar.remove(); });
+  };
+  setTimeout(open, 2500);
 })();
 
 // Options des listes : quand, gratuit, catégorie, tri et nombre de résultats.

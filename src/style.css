@@ -764,3 +764,20 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .alert-compact p{font-size:.92rem;margin-bottom:8px}
 .alert-compact .alert-legal{margin:6px 0 0;font-size:.8rem}
 #alerte{scroll-margin-top:170px}
+/* Application installable : page /application/ et bandeau mobile */
+.app-hero{text-align:center;max-width:720px;margin:10px auto 8px}
+.app-hero .lead{margin-left:auto;margin-right:auto}
+.app-icon{border-radius:22px;box-shadow:0 10px 30px rgba(20,20,60,.18);margin:8px auto 4px;display:block}
+.btn-big{font-size:1.1rem;padding:16px 30px}
+.app-steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:24px 0}
+.app-step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px}
+.app-step h2{font-size:1.15rem;margin:0 0 8px}
+.app-step ol{margin:0;padding-left:20px;line-height:1.6}
+.app-step-mine{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.appbar{position:fixed;left:10px;right:10px;bottom:10px;z-index:45;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(15,16,32,.22)}
+.appbar img{border-radius:10px;flex:none}
+.appbar-txt{flex:1;min-width:0;color:inherit;text-decoration:none;line-height:1.25}
+.appbar-txt strong{display:block;font-size:.95rem}
+.appbar-txt small{color:var(--muted,#5d6275);font-size:.8rem}
+.appbar .btn-small{padding:9px 16px}
+.appbar-x{background:none;border:0;font-size:1.5rem;line-height:1;color:var(--muted,#5d6275);cursor:pointer;padding:4px 6px}

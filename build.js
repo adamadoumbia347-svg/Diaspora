@@ -282,6 +282,8 @@ const alertForm = ({ city, artist, title, text, compact = false, lang = 'fr' }) 
   </form>
   <p class="alert-legal">${ALERT_T[lang].legal}</p>
 </section>`;
+// Page « Télécharger l'application » (site installable sur l'écran d'accueil) par langue.
+const APP_URLS = { fr: '/application/', it: '/it/app/', en: '/en/app/' };
 // Pages d'alerte par langue (inscription, merci, confirmé, désabonné) : le Worker y renvoie selon la langue de l'abonné.
 const ALERT_URLS = { fr: '/alertes/', it: '/it/avvisi/', en: '/en/alerts/' };
 // Villes qui ont un programme du week-end dans l'e-mail du jeudi (au moins 10 événements à venir).
@@ -444,7 +446,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><button type="button" class="linklike" data-install hidden>Installer l'application</button></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/application/">📲 Télécharger l'application</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -488,7 +490,7 @@ function footerEn(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><a href="${APP_URLS.en}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
     </div>
   </div>
 </footer>`;
@@ -519,7 +521,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><button type="button" class="linklike" data-install hidden>${C.install}</button></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
     </div>
   </div>
 </footer>`;
@@ -815,7 +817,7 @@ const UI = {
       finderAria: 'Search for an event', placeholder: 'Artist, city, “free this weekend”…', close: 'Close', esc: 'Esc',
       hint1: '↑ ↓ to choose · Enter to open', hint2: 'Type «&nbsp;/&nbsp;» on any page to search.',
       tagline: 'All the events near you', affil: 'Some links on this site are affiliate links: we may earn a commission, at no extra cost to you.',
-      catsH: 'Categories', citiesH: 'Cities', install: 'Install the app', cookies: 'Manage cookies',
+      catsH: 'Categories', citiesH: 'Cities', install: 'Get the app', cookies: 'Manage cookies',
     },
     and: 'and', more: (n) => `and ${n} more`, event: (n) => `${n} event${n > 1 ? 's' : ''}`, frNote: 'Event descriptions come from the organisers, often in French: dates, venue, prices and tickets are translated.',
   },
@@ -835,7 +837,7 @@ const UI = {
       finderAria: 'Cerca un evento', placeholder: 'Artista, città, «gratis questo weekend»…', close: 'Chiudi', esc: 'Esc',
       hint1: '↑ ↓ per scegliere · Invio per aprire', hint2: 'Digita «&nbsp;/&nbsp;» in qualsiasi pagina per cercare.',
       tagline: 'Tutti gli eventi vicino a te', affil: 'Alcuni link del sito sono link di affiliazione: possono farci guadagnare una commissione, senza alcun costo aggiuntivo per te.',
-      catsH: 'Categorie', citiesH: 'Città', install: "Installa l'app", cookies: 'Gestisci i cookie',
+      catsH: 'Categorie', citiesH: 'Città', install: "Scarica l'app", cookies: 'Gestisci i cookie',
     },
   },
 };
@@ -912,6 +914,7 @@ const intlVenuesIT = new Map([...intlVenues].filter(([, v]) => v.countryCode ===
 const artistsOf = (lang) => (lang === 'it' ? intlArtistsIT : intlArtists);
 const venuesOf = (lang) => (lang === 'it' ? intlVenuesIT : intlVenues);
 const setAlt = (alt) => { for (const u of Object.values(alt)) ALTS.set(u, alt); };
+setAlt({ ...APP_URLS });
 setAlt({ fr: '/alertes/', en: ALERT_URLS.en, ...(alertCities.some(ciIT) && { it: ALERT_URLS.it }) });
 for (const n of intlArtists.keys()) setAlt({ fr: artistUrl(n), en: ART_L.en(n), ...(intlArtistsIT.has(n) && { it: ART_L.it(n) }) });
 for (const s of intlVenues.keys()) setAlt({ fr: `/lieu/${s}/`, en: VEN_L.en(s), ...(intlVenuesIT.has(s) && { it: VEN_L.it(s) }) });
@@ -4876,6 +4879,79 @@ write('/hors-ligne/', layout({
 <p class="lead">Pas de connexion pour le moment. Les pages déjà consultées restent disponibles, ainsi que <a href="/favoris/">vos favoris</a>.</p>
 <p><button type="button" class="btn" onclick="location.reload()">Réessayer</button></p>`,
 }), { index: false });
+// Télécharger l'application : bouton d'installation (Chrome, Edge, Android) et pas-à-pas iPhone, Android, ordinateur.
+{
+  const AP = {
+    fr: { title: `Télécharger l'application ${config.name} : agenda des sorties gratuit sur iPhone et Android`, h1: `L'application <em>${esc(config.name)}</em>`,
+      desc: `Installez gratuitement l'application ${config.name} sur iPhone, Android ou ordinateur : concerts, matchs, festivals et sorties près de chez vous, vos favoris et le programme du week-end, en un geste.`,
+      lead: `Gardez l'agenda des sorties sur votre écran d'accueil : ouverture instantanée, plein écran, vos favoris et les pages déjà consultées même sans connexion. Gratuit, sans inscription, sans passer par l'App Store.`,
+      btn: '📲 Installer l\'application', done: '✅ L\'application est installée sur cet appareil.',
+      inApp: 'Vous êtes dans le navigateur d\'une appli (Instagram, Facebook…) : ouvrez cette page dans Safari ou Chrome pour installer l\'application.',
+      steps: [
+        ['iphone', '🍏 Sur iPhone et iPad (Safari)', ['Ouvrez allonsy.live dans <strong>Safari</strong>.', 'Touchez le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).', 'Choisissez <strong>« Sur l\'écran d\'accueil »</strong>, puis <strong>Ajouter</strong>.']],
+        ['android', '🤖 Sur Android (Chrome)', ['Touchez le bouton <strong>« Installer l\'application »</strong> ci-dessus.', 'Sinon : menu <strong>⋮</strong> en haut à droite, puis <strong>« Installer l\'application »</strong> ou <strong>« Ajouter à l\'écran d\'accueil »</strong>.']],
+        ['pc', '💻 Sur ordinateur (Chrome, Edge)', ['Cliquez sur l\'icône d\'installation à droite de la barre d\'adresse.', 'Ou menu <strong>⋮</strong> → <strong>« Installer Allonsy »</strong>.']],
+      ],
+      perksH: 'Ce que vous y gagnez', perks: ['Ouverture en un geste depuis l\'écran d\'accueil, en plein écran', 'Vos favoris toujours sous la main', 'Les pages déjà vues restent lisibles hors connexion', 'Raccourcis : Ce week-end, Carte des sorties, Mes favoris', 'Aucune donnée personnelle demandée, rien à payer'],
+      faq: [[`L'application ${config.name} est-elle gratuite ?`, 'Oui, entièrement gratuite, sans inscription et sans publicité intrusive.'],
+        ['Faut-il passer par l\'App Store ou Google Play ?', 'Non. L\'application s\'installe directement depuis le site, en quelques secondes : c\'est une application web (PWA), toujours à jour.'],
+        ['Combien de place prend-elle ?', 'Très peu : moins d\'un mégaoctet au départ, contre plusieurs dizaines pour une application classique.'],
+        ['Comment la supprimer ?', 'Comme n\'importe quelle application : appui long sur l\'icône, puis Supprimer.']],
+      faqH: 'Questions fréquentes' },
+    it: { title: `Scarica l'app ${config.name}: eventi e concerti gratis su iPhone e Android`, h1: `L'app <em>${esc(config.name)}</em>`,
+      desc: `Installa gratis l'app ${config.name} su iPhone, Android o computer: concerti, partite, festival ed eventi vicino a te, i tuoi preferiti e il programma del weekend, con un tocco.`,
+      lead: 'Tieni l\'agenda degli eventi sulla schermata Home: apertura istantanea, schermo intero, i tuoi preferiti e le pagine già visitate anche offline. Gratis, senza registrazione, senza passare dall\'App Store.',
+      btn: '📲 Installa l\'app', done: '✅ L\'app è installata su questo dispositivo.',
+      inApp: 'Sei nel browser di un\'app (Instagram, Facebook…): apri questa pagina in Safari o Chrome per installare l\'app.',
+      steps: [
+        ['iphone', '🍏 Su iPhone e iPad (Safari)', ['Apri allonsy.live in <strong>Safari</strong>.', 'Tocca il pulsante <strong>Condividi</strong> (il quadrato con la freccia verso l\'alto).', 'Scegli <strong>«Aggiungi alla schermata Home»</strong>, poi <strong>Aggiungi</strong>.']],
+        ['android', '🤖 Su Android (Chrome)', ['Tocca il pulsante <strong>«Installa l\'app»</strong> qui sopra.', 'Altrimenti: menu <strong>⋮</strong> in alto a destra, poi <strong>«Installa app»</strong> o <strong>«Aggiungi a schermata Home»</strong>.']],
+        ['pc', '💻 Su computer (Chrome, Edge)', ['Clicca sull\'icona di installazione a destra della barra degli indirizzi.', 'Oppure menu <strong>⋮</strong> → <strong>«Installa Allonsy»</strong>.']],
+      ],
+      perksH: 'Cosa ci guadagni', perks: ['Si apre con un tocco dalla schermata Home, a schermo intero', 'I tuoi preferiti sempre a portata di mano', 'Le pagine già viste restano leggibili offline', 'Nessun dato personale richiesto, niente da pagare'],
+      faq: [[`L'app ${config.name} è gratuita?`, 'Sì, completamente gratuita e senza registrazione.'],
+        ['Bisogna passare dall\'App Store o da Google Play?', 'No. L\'app si installa direttamente dal sito in pochi secondi: è un\'app web (PWA), sempre aggiornata.'],
+        ['Quanto spazio occupa?', 'Pochissimo: meno di un megabyte all\'inizio.'],
+        ['Come si elimina?', 'Come qualsiasi app: tieni premuta l\'icona, poi Elimina.']],
+      faqH: 'Domande frequenti' },
+    en: { title: `Get the ${config.name} app: free events guide for iPhone and Android`, h1: `The <em>${esc(config.name)}</em> app`,
+      desc: `Install the free ${config.name} app on iPhone, Android or desktop: concerts, matches, festivals and things to do near you, your favourites and the weekend programme, in one tap.`,
+      lead: 'Keep the events guide on your home screen: instant launch, full screen, your favourites and pages you have already visited even offline. Free, no sign-up, no App Store needed.',
+      btn: '📲 Install the app', done: '✅ The app is installed on this device.',
+      inApp: 'You are in an app\'s built-in browser (Instagram, Facebook…): open this page in Safari or Chrome to install the app.',
+      steps: [
+        ['iphone', '🍏 On iPhone and iPad (Safari)', ['Open allonsy.live in <strong>Safari</strong>.', 'Tap the <strong>Share</strong> button (the square with an upward arrow).', 'Choose <strong>“Add to Home Screen”</strong>, then <strong>Add</strong>.']],
+        ['android', '🤖 On Android (Chrome)', ['Tap the <strong>“Install the app”</strong> button above.', 'Otherwise: menu <strong>⋮</strong> at the top right, then <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.']],
+        ['pc', '💻 On desktop (Chrome, Edge)', ['Click the install icon on the right of the address bar.', 'Or menu <strong>⋮</strong> → <strong>“Install Allonsy”</strong>.']],
+      ],
+      perksH: 'Why install it', perks: ['Opens in one tap from your home screen, full screen', 'Your favourites always at hand', 'Pages you have viewed stay readable offline', 'No personal data required, nothing to pay'],
+      faq: [[`Is the ${config.name} app free?`, 'Yes, completely free, with no sign-up.'],
+        ['Do I need the App Store or Google Play?', 'No. The app installs straight from the website in seconds: it is a web app (PWA), always up to date.'],
+        ['How much space does it take?', 'Very little: under one megabyte to start with.'],
+        ['How do I remove it?', 'Like any app: long-press the icon, then Remove.']],
+      faqH: 'Frequently asked questions' },
+  };
+  for (const lang of ['fr', 'it', 'en']) {
+    const A = AP[lang];
+    const url = APP_URLS[lang];
+    write(url, layout({
+      lang, pathname: url, title: pageTitle(A.title), description: A.desc, image: '/assets/logo-512.png',
+      ...(lang === 'fr' && { breadcrumbs: [{ name: 'Application', url }] }),
+      jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: config.name, url: abs('/'), applicationCategory: 'LifestyleApplication', operatingSystem: 'iOS, Android, Windows, macOS', inLanguage: lang, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } }, faqLd(A.faq)],
+      body: `<section class="app-hero">
+<img src="/assets/icon-192.png" alt="" width="96" height="96" class="app-icon">
+<h1>${A.h1}</h1>
+<p class="lead">${esc(A.lead)}</p>
+<p><button type="button" class="btn btn-big" data-install hidden>${A.btn}</button></p>
+<p class="notice" data-app-done hidden>${A.done}</p>
+<p class="notice" data-app-inapp hidden>${esc(A.inApp)}</p>
+</section>
+<div class="app-steps">${A.steps.map(([id, h, li]) => `<section class="app-step" id="${id}" data-os="${id}"><h2>${h}</h2><ol>${li.map((x) => `<li>${x}</li>`).join('')}</ol></section>`).join('')}</div>
+<section><h2>${A.perksH}</h2><ul class="tips">${A.perks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+<section id="faq"><h2>${A.faqH}</h2>${faqHtml(A.faq)}</section>`,
+    }));
+  }
+}
 // Nombre de fichiers publiés : Cloudflare en accepte 100 000 au plus (Workers Paid). Écrit dans /assets/build-diag.json.
 {
   const countFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(path.join(dir, d.name)) : 1), 0);
