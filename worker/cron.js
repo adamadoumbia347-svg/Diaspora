@@ -130,6 +130,21 @@ async function submitEvent(request, env) {
   return redirect('/publier/merci/');
 }
 
+// Adresse de la fiche, calculée comme dans build.js (titre + ville + jour).
+const slugify = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// E-mail à l'organisateur quand sa proposition est validée ou refusée.
+function pubMail(p, ok) {
+  const ev = p.ev;
+  const slug = slugify(`${ev.title} ${ev.city} ${ev.start.slice(0, 10)}`);
+  const url = `${SITE}/evenement/${slug}/`;
+  const btn = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${label}</a></p>`;
+  return ok
+    ? { to: p.email, subject: `✅ Votre événement est validé : ${ev.title}`,
+      html: mailShell('Votre événement est validé', `<p>Bonne nouvelle : <b>${esc(ev.title)}</b> (${esc(ev.venue)}, ${esc(ev.city)}) a été relu et validé.</p><p>Il sera en ligne <b>demain matin</b> à cette adresse, et apparaîtra dans l'agenda de ${esc(ev.city)}, de sa catégorie et du mois, dans la recherche et sur la carte :</p><p><a href="${url}">${url}</a></p><p>Partagez ce lien sur vos réseaux : il donne la date, le lieu, le plan et votre billetterie.</p><hr style="border:0;border-top:1px solid #e7e8ef;margin:20px 0"><p><b>⭐ Envie de plus de visibilité ?</b> Mettez votre événement à la une, en tête de la page de ${esc(ev.city)}, signalé « Sponsorisé ».</p>${btn(`${SITE}/mettre-en-avant/?e=${slug}`, 'Mettre mon événement à la une')}`, '') }
+    : { to: p.email, subject: `Votre proposition d'événement : ${ev.title}`,
+      html: mailShell('Votre proposition n\'a pas été retenue', `<p>Merci d'avoir proposé <b>${esc(ev.title)}</b>. Après relecture, nous ne pouvons pas la publier telle quelle.</p><p>Nous publions les événements ouverts au public, avec une date, un lieu et une adresse précis, et une description claire de ce qui s'y passe. Les annonces purement commerciales, les événements privés ou les doublons ne sont pas retenus.</p><p>Vous pouvez proposer à nouveau votre événement avec ces informations :</p>${btn(`${SITE}/publier/`, 'Proposer à nouveau')}`, '') };
+}
+
 // ---------- Mises en avant « À la une » (payantes, signalées « Sponsorisé ») ----------
 // Demande : promo:wait:<id>. Après paiement, « Activer » sur /api/admin : promo:ok:<id> jusqu'à la date de fin.
 const PROMO_BACK = { fr: '/mettre-en-avant/merci/', it: '/it/promuovi/grazie/', en: '/en/promote/thanks/' };
@@ -193,8 +208,15 @@ async function admin(request, env) {
     const action = f.get('action');
     if (action === 'ok') {
       const v = await env.KV.get(`pub:wait:${id}`);
-      if (v) { await env.KV.put(`pub:ok:${id}`, v); await env.KV.delete(`pub:wait:${id}`); }
-    } else if (action === 'non') await env.KV.delete(`pub:wait:${id}`);
+      if (v) {
+        await env.KV.put(`pub:ok:${id}`, v); await env.KV.delete(`pub:wait:${id}`);
+        await sendMail(env, [pubMail(JSON.parse(v), true)]);
+      }
+    } else if (action === 'non') {
+      const v = await env.KV.get(`pub:wait:${id}`);
+      await env.KV.delete(`pub:wait:${id}`);
+      if (v) await sendMail(env, [pubMail(JSON.parse(v), false)]);
+    }
     else if (action === 'retirer') await env.KV.delete(`pub:ok:${id}`);
     else if (action === 'pok') {
       const v = JSON.parse(await env.KV.get(`promo:wait:${id}`) || 'null');
