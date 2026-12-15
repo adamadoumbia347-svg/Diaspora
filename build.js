@@ -407,7 +407,7 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
-function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
+function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr', bodyClass = '' }) {
   // Description trop courte (moins de 70 caractères) : Google la remplace souvent par un extrait pris au hasard dans la page.
   // On la complète par une phrase utile, dans la langue de la page.
   if (description && description.length < 70) {
@@ -478,7 +478,7 @@ ${config.travelpayoutsScript ? `<script>
 ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
 ${head}
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
@@ -1763,43 +1763,83 @@ ${news.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/news.json'), JSON.stringify(newsMemOut));
 
+// ---------- Accueil : grande photo, humeurs, à ne pas manquer, autour de moi ----------
+// Paris au crépuscule depuis la tour Montparnasse (auteur et licence lus dans le fichier, Wikimedia Commons).
+const HERO_IMG = { src: '/assets/img/hero-paris-nuit.jpg', credit: 'Benh LIEU SONG — CC BY-SA 4.0, via Wikimedia Commons', page: 'https://commons.wikimedia.org/wiki/File:Paris_Night.jpg' };
+const heroCity = homeCities.find((c) => c.slug === 'paris') || homeCities[0];
+const hScore = (e) => headline(e) + (fnacUrl(e) ? 2 : 0) + (e.image && e.image.startsWith('/assets/') ? 1 : 0);
+const heroNow = heroCity && homeImg(upcoming).filter((e) => e.citySlug === heroCity.slug && !e.tbc && startDay(e) <= addDays(parisDay, 7)).sort((a, b) => hScore(b) - hScore(a))[0];
+const moods = config.categories.map((c) => {
+  const l = homeImg(upcoming).filter((e) => e.category === c.slug);
+  const best = l.find((e) => e.image.startsWith('/assets/')) || l.sort((a, b) => hScore(b) - hScore(a))[0];
+  return { c, n: upcoming.filter((e) => e.category === c.slug).length, img: best && best.image };
+}).filter((m) => m.n);
+const notMiss = (() => {
+  const used = new Set();
+  const best = (l) => l.filter((e) => !used.has(e.slug) && !e.tbc).sort((a, b) => hScore(b) - hScore(a))[0];
+  return [['Aujourd\'hui', todayOf(homeImg(upcoming))], ['Demain', tomorrowOf(homeImg(upcoming))], ['Ce week-end', weekendOf(homeImg(upcoming))], ['Bientôt', homeImg(upcoming).filter((e) => startDay(e) <= addDays(parisDay, 30))]]
+    .map(([tag, l]) => { const e = best(l); if (e) used.add(e.slug); return e && { e, tag }; }).filter(Boolean).slice(0, 3);
+})();
+const aroundList = heroCity ? (() => { const l = upcoming.filter((e) => e.citySlug === heroCity.slug && !e.demo && !e.tbc && startDay(e) <= addDays(parisDay, 2)); return [...todayOf(l), ...l].filter((e, i, a) => a.indexOf(e) === i).sort((a, b) => hScore(b) - hScore(a)).slice(0, 3); })() : [];
 // Accueil
 write('/', layout({
   title: `${config.name} — Agenda des concerts, spectacles et sorties`,
   description: config.description,
   pathname: '/',
+  bodyClass: 'is-home',
+  head: `<link rel="preload" as="image" href="${HERO_IMG.src}" fetchpriority="high">`,
   jsonLd: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/'), inLanguage: 'fr' },
     { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png'), email: 'contact@allonsy.live' },
     faqLd(content.home.faq),
   ],
-  body: `<section class="hx" data-spot>
-  <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
-  <div class="hx-in">
-    <div class="hx-text">
+  body: `<section class="hz">
+  <div class="hz-bg" aria-hidden="true"><img src="${HERO_IMG.src}" alt="" width="1920" height="606" fetchpriority="high" decoding="async"><div class="hz-shade"></div></div>
+  <div class="hz-in">
+    <div class="hz-main">
       <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
-      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
-      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>à Paris</b></span></span></h1>
-      <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
-      <form class="search" role="search" action="/recherche/" method="get" data-suggest>
-        <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
-        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Ex. : jazz à Nantes ce week-end" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
-        <label class="sr" for="f-city">Ville</label>
-        <select id="f-city" name="ville"><option value="">Toutes les villes</option>${cities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select>
-        <button type="submit" class="btn search-go">Rechercher</button>
+      <h1 class="hz-title">Qu'est-ce qu'on fait <span class="hz-grad">aujourd'hui&nbsp;?</span></h1>
+      <p class="hz-sub">Découvrez ${esc(NF('fr-FR').format(upcoming.length))} concerts, spectacles, matchs et expositions près de chez vous… et partout où vous partez.</p>
+      <form class="hz-search" role="search" action="/recherche/" method="get" data-suggest>
+        <div class="hz-f hz-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr" for="q">Artiste, salle, événement</label><input id="q" name="q" type="search" placeholder="Artiste, salle, événement…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
+        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><label class="sr" for="f-city">Ville</label><select id="f-city" name="ville"><option value="">Partout</option>${homeCities.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div>
+        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label class="sr" for="f-when">Quand</label><select id="f-when" name="quand"><option value="">Quand ?</option><option value="today">Aujourd'hui</option><option value="tomorrow">Demain</option><option value="weekend">Ce week-end</option><option value="week">7 prochains jours</option><option value="month">30 prochains jours</option></select></div>
+        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg><label class="sr" for="f-cat">Catégorie</label><select id="f-cat" name="cat"><option value="">Catégories</option>${config.categories.map((c) => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></div>
+        <button type="submit" class="hz-go" aria-label="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Rechercher</span></button>
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
-      ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }])}
+      <ul class="hz-quick">
+        <li><a href="/carte/"><span aria-hidden="true">📍</span><b>Autour de moi</b></a></li>
+        <li><a href="/ce-soir/"><span aria-hidden="true">🌙</span><b>Ce soir</b></a></li>
+        <li><a href="/actualites/"><span aria-hidden="true">🔥</span><b>Tendances</b></a></li>
+        <li><a href="/gratuit/"><span aria-hidden="true">🎁</span><b>Gratuit</b></a></li>
+        <li><a href="/favoris/"><span aria-hidden="true">⭐</span><b>Mes favoris</b></a></li>
+      </ul>
     </div>
-    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
+    <aside class="hz-side">
+      <p class="hz-stat"><span aria-hidden="true">🌍</span><span><strong>${esc(NF('fr-FR').format(Math.floor(upcoming.length / 1000) * 1000 || upcoming.length))}${upcoming.length >= 1000 ? '+' : ''}</strong> événements dans ${plural(homeCities.length, 'ville')} et ${uniq(upcoming.map((e) => e.country)).length} pays</span></p>
+      ${heroNow ? `<a class="hz-now" href="${heroNow.url}"><span class="hz-now-h"><i aria-hidden="true"></i>En ce moment à ${esc(heroNow.city)}</span><img src="${esc(heroNow.image)}" alt="" width="640" height="360" loading="lazy" decoding="async"><strong>${esc(heroNow.title)}</strong><small>${esc(heroNow.venue)} · ${esc(when(heroNow))}</small><span class="hz-arrow" aria-hidden="true">→</span></a>` : ''}
+    </aside>
   </div>
-  <ul class="hx-stats" aria-label="${esc(config.name)} en chiffres">
-    <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
-    <li><strong data-count="${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}</strong> lieux</li>
-    <li><strong data-count="${homeCities.length}">${homeCities.length}</strong> villes</li>
-    <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> univers</li>
-  </ul>
+  <p class="hz-credit"><a href="${esc(HERO_IMG.page)}" target="_blank" rel="noopener">Photo : ${esc(HERO_IMG.credit)}</a></p>
 </section>
+
+<section class="hz-moods" aria-labelledby="moods-h">
+  <header class="hz-h"><h2 id="moods-h"><span aria-hidden="true">✨</span> Explorez selon <em>votre humeur</em></h2><a href="/categories/">Toutes les catégories <span aria-hidden="true">→</span></a></header>
+  <div class="mood-row">${moods.map((m) => `<a class="mood" href="/${m.c.slug}/">${m.img ? `<img src="${esc(m.img)}" alt="" width="400" height="260" loading="lazy" decoding="async">` : ''}<span class="mood-i" aria-hidden="true">${m.c.emoji}</span><b>${esc(m.c.name)}</b><small>${plural(m.n, 'événement')}</small></a>`).join('')}</div>
+</section>
+
+${notMiss.length ? `<section class="hz-miss" aria-labelledby="miss-h">
+  <div class="miss-main">
+    <header class="hz-h"><h2 id="miss-h"><span aria-hidden="true">🔥</span> Les événements <em>à ne pas manquer</em></h2><a href="/agenda/">Voir tout l'agenda <span aria-hidden="true">→</span></a></header>
+    <div class="miss-row">${notMiss.map(({ e, tag }) => `<article class="miss"><a href="${e.url}"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="420" loading="lazy" decoding="async"><span class="miss-tag">${tag}</span><span class="miss-b"><strong>${esc(e.title)}</strong><small>${esc(e.venue)} – ${esc(e.city)}</small></span>${e.price > 0 ? `<span class="miss-p">Dès ${esc(euro(e.price))}</span>` : e.price === 0 ? '<span class="miss-p">Gratuit</span>' : ''}</a>${favBtn(e)}</article>`).join('')}</div>
+  </div>
+  ${aroundList.length ? `<aside class="around">
+    <header><h2><span aria-hidden="true">📍</span> Autour de moi</h2><a href="/carte/">Voir sur la carte <span aria-hidden="true">→</span></a></header>
+    <a class="around-map" href="/carte/" aria-label="Ouvrir la carte des sorties"><span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span><span class="pin p4"></span><span class="me"></span></a>
+    <ul>${aroundList.map((e) => `<li><a href="${e.url}">${e.image ? `<img src="${esc(e.image)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<span class="around-e" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}<span><strong>${esc(e.title)}</strong><small>${esc(e.venue)} – ${esc(e.city)} · ${esc(startDay(e) === parisDay ? 'Aujourd\'hui' : fmtDate(e, { weekday: 'short', day: 'numeric', month: 'short' }))}</small></span><span class="hz-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul>
+  </aside>` : ''}
+</section>` : ''}
 
 ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billets">
   ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>et les prochains concerts</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
