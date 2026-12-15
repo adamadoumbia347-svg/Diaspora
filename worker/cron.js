@@ -149,10 +149,26 @@ function pubMail(p, ok) {
 // Demande : promo:wait:<id>. Après paiement, « Activer » sur /api/admin : promo:ok:<id> jusqu'à la date de fin.
 const PROMO_BACK = { fr: '/mettre-en-avant/merci/', it: '/it/promuovi/grazie/', en: '/en/promote/thanks/' };
 const PROMO_ACK = {
-  fr: { s: 'Votre demande de mise à la une', t: 'Demande bien reçue', p: (ev, d) => `Merci ! Nous avons bien reçu votre demande de mise à la une de <a href="${ev}">${ev}</a> pour ${d} jours. Nous vérifions l'événement et revenons vers vous rapidement`, pay: 'Vous pouvez aussi régler dès maintenant', btn: 'Payer la mise en avant' },
-  it: { s: 'La tua richiesta di messa in evidenza', t: 'Richiesta ricevuta', p: (ev, d) => `Grazie! Abbiamo ricevuto la tua richiesta di mettere in evidenza <a href="${ev}">${ev}</a> per ${d} giorni. Verifichiamo l'evento e ti ricontattiamo presto`, pay: 'Puoi anche pagare subito', btn: 'Paga la messa in evidenza' },
-  en: { s: 'Your feature request', t: 'Request received', p: (ev, d) => `Thank you! We have received your request to feature <a href="${ev}">${ev}</a> for ${d} days. We are checking the event and will get back to you shortly`, pay: 'You can also pay right away', btn: 'Pay for the feature' },
+  fr: { s: 'Votre demande de mise à la une', t: 'Demande bien reçue', p: (ev, d) => `Merci ! Nous avons bien reçu votre demande de mise à la une de <a href="${ev}">${ev}</a> pour ${d} jours. Nous vérifions l'événement et revenons vers vous rapidement`, pay: 'Vous pouvez aussi régler dès maintenant', amount: 'Montant', note: (ev) => `Dans la note du paiement, indiquez le lien de votre événement : ${ev}`, btn: 'Payer la mise en avant' },
+  it: { s: 'La tua richiesta di messa in evidenza', t: 'Richiesta ricevuta', p: (ev, d) => `Grazie! Abbiamo ricevuto la tua richiesta di mettere in evidenza <a href="${ev}">${ev}</a> per ${d} giorni. Verifichiamo l'evento e ti ricontattiamo presto`, pay: 'Puoi anche pagare subito', amount: 'Importo', note: (ev) => `Nella nota del pagamento, indica il link del tuo evento: ${ev}`, btn: 'Paga la messa in evidenza' },
+  en: { s: 'Your feature request', t: 'Request received', p: (ev, d) => `Thank you! We have received your request to feature <a href="${ev}">${ev}</a> for ${d} days. We are checking the event and will get back to you shortly`, pay: 'You can also pay right away', amount: 'Amount', note: (ev) => `In the payment note, please add the link to your event: ${ev}`, btn: 'Pay for the feature' },
 };
+// Tarifs des offres (les mêmes que « promoOffers » dans site.config.json) : jours → euros.
+const PROMO_PRICE = { 7: 15, 30: 30 };
+// Lien PayPal.me : le montant de l'offre est ajouté au lien (…/30EUR), l'organisateur n'a rien à taper.
+function payLink(base, price) {
+  if (!price) return base;
+  try {
+    const u = new URL(base);
+    const me = /(^|\.)paypal\.me$/.test(u.hostname) ? u.pathname : /(^|\.)paypal\.com$/.test(u.hostname) && /^\/paypalme\//.test(u.pathname) ? u.pathname : null;
+    if (me === null) return base;
+    const parts = me.split('/').filter(Boolean);
+    const handleAt = parts[0] === 'paypalme' ? 2 : 1;
+    if (parts.length !== handleAt) return base; // un montant figure déjà dans le lien
+    u.pathname = `/${parts.join('/')}/${price}EUR`;
+    return u.toString();
+  } catch { return base; }
+}
 async function submitPromo(request, env) {
   const f = await request.formData();
   const l = langOf(clean(f.get('lang'), 2));
@@ -171,8 +187,12 @@ async function submitPromo(request, env) {
   const id = `${Date.now().toString(36)}${token().slice(0, 6)}`;
   await env.KV.put(`promo:wait:${id}`, JSON.stringify({ id, path, name, email, days, lang: l, msg: clean(f.get('message'), 1000), at: new Date().toISOString() }), { expirationTtl: 60 * 864e2 });
   const T = PROMO_ACK[l];
-  const mails = [{ to: email, subject: T.s, html: mailShell(T.t, `<p>${T.p(`${SITE}${path}`, days)}.</p>${isUrl(env.PROMO_PAY_URL || '') ? `<p>${T.pay} :</p><p><a href="${esc(env.PROMO_PAY_URL)}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.btn}</a></p>` : ''}`, '', l) }];
-  if (env.ADMIN_EMAIL) mails.push({ to: env.ADMIN_EMAIL, subject: `Demande de mise à la une : ${path}`, html: mailShell('Nouvelle demande « À la une »', `<p><a href="${SITE}${path}">${SITE}${path}</a><br>${esc(name)} · ${esc(email)} · ${days} jours</p><p>${esc(clean(f.get('message'), 1000))}</p><p><a href="${SITE}/api/admin">Ouvrir la page de validation</a></p>`) });
+  const price = PROMO_PRICE[days];
+  const evUrl = `${SITE}${path}`;
+  const eur = price ? (l === 'en' ? `€${price}` : `${price} €`) : '';
+  const payUrl = isUrl(env.PROMO_PAY_URL || '') ? payLink(env.PROMO_PAY_URL, price) : '';
+  const mails = [{ to: email, subject: T.s, html: mailShell(T.t, `<p>${T.p(evUrl, days)}.</p>${payUrl ? `<p>${T.pay}${price ? ` (${T.amount}${l === 'fr' ? ' :' : ':'} <b>${eur}</b>)` : ''}${l === 'fr' ? ' :' : ':'}</p><p><a href="${esc(payUrl)}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.btn}${price ? ` · ${eur}` : ''}</a></p><p style="color:#5d6275;font-size:14px">${esc(T.note(evUrl))}</p>` : ''}`, '', l) }];
+  if (env.ADMIN_EMAIL) mails.push({ to: env.ADMIN_EMAIL, subject: `Demande de mise à la une : ${path}${price ? ` (${price} €)` : ''}`, html: mailShell('Nouvelle demande « À la une »', `<p><a href="${SITE}${path}">${SITE}${path}</a><br>${esc(name)} · ${esc(email)} · ${days} jours${price ? ` · ${price} €` : ''}</p><p>${esc(clean(f.get('message'), 1000))}</p><p><a href="${SITE}/api/admin">Ouvrir la page de validation</a></p>`) });
   await sendMail(env, mails);
   return redirect(PROMO_BACK[l]);
 }
@@ -242,7 +262,7 @@ async function admin(request, env) {
   }
   const pWait = (await Promise.all((await list(env, 'promo:wait:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')))).filter(Boolean);
   const pOk = (await Promise.all((await list(env, 'promo:ok:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')))).filter(Boolean);
-  const pCard = (p, actions) => `<article><a href="${SITE}${esc(p.path)}" target="_blank" rel="noopener"><b>${esc(p.path)}</b></a> <small>(${p.days} jours${p.until ? `, à la une jusqu'au ${esc(p.until)}` : ''})</small><br>
+  const pCard = (p, actions) => `<article><a href="${SITE}${esc(p.path)}" target="_blank" rel="noopener"><b>${esc(p.path)}</b></a> <small>(${p.days} jours${PROMO_PRICE[p.days] ? ` · ${PROMO_PRICE[p.days]} €` : ''}${p.until ? `, à la une jusqu'au ${esc(p.until)}` : ''})</small><br>
 <small>${esc(p.name)} · ${esc(p.email)} · langue ${esc(p.lang || 'fr')} · reçu le ${esc(p.at.slice(0, 10))}</small>${p.msg ? `<p>${esc(p.msg)}</p>` : ''}
 <form method="post">${actions.map(([a, label, cls]) => `<input type="hidden" name="k" value="${esc(key)}"><input type="hidden" name="id" value="${esc(p.id)}"><button name="action" value="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`).join('')}</form></article>`;
   const wait = await Promise.all((await list(env, 'pub:wait:')).map(async (k) => JSON.parse(await env.KV.get(k.name) || 'null')));
