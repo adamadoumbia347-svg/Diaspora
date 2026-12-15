@@ -813,3 +813,49 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .card-acts .card-buy{flex:1;margin:0;text-align:center}
 .card-acts .card-hotel{flex:0 0 auto;padding-left:14px;padding-right:14px}
 .card-acts-h .card-hotel{flex:1;text-align:center}
+/* Explorer et catégories */
+.xp-search{background:var(--card);border-radius:var(--r);padding:20px 22px;box-shadow:0 0 0 1px var(--line);margin:0 0 28px}
+.xp-search h2{margin-top:0}
+.xp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 14px;align-items:end}
+.xp-form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.9rem}
+.xp-form input[type=search],.xp-form select{font:inherit;font-weight:400;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;width:100%;box-sizing:border-box}
+.xp-form .xp-q{grid-column:1/-1}
+.xp-form .xp-check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.xp-form .btn{justify-self:start}
+.xp-map{background:linear-gradient(135deg,#eef2ff,#e0f7ff);border-radius:var(--r);padding:18px 22px;margin:28px 0}
+.xp-map h2{margin-top:0}
+.chips small{opacity:.6;font-weight:500;margin-left:2px}
+.cat-hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.cat-card{background:var(--card);border-radius:var(--r);padding:18px 20px;box-shadow:0 0 0 1px var(--line)}
+.cat-card h2{margin:0 0 6px;font-size:1.25rem}
+.cat-card h2 a{text-decoration:none}
+.cat-card .chips{margin:10px 0 0}
+.hub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.hub-tabs a{padding:7px 14px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);text-decoration:none;font-weight:600;font-size:.92rem}
+.hub-tabs a[aria-current]{background:#12131f;color:#fff;box-shadow:none}
+/* Fiches festivals */
+.fest-link{margin:14px 0;padding:12px 16px;border-radius:14px;background:#f3efff;font-weight:600}
+.fest-link a{text-decoration:none}
+.fest-hub{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.fest-hub li{background:var(--card);border-radius:14px;padding:12px 16px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:4px}
+.fest-hub a{font-weight:700;text-decoration:none}
+.fest-hub small{color:var(--muted,#5d6275)}
+/* Mon calendrier */
+.cal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.cal-tabs{display:flex;gap:6px}
+.cal-tabs button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:0;background:var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.cal-tabs button[aria-pressed=true]{background:#12131f;color:#fff;box-shadow:none}
+.cal-month{margin:0 0 26px}
+.cal-month h2{text-transform:capitalize;margin:0 0 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-h{font-size:.78rem;font-weight:700;color:var(--muted,#5d6275);text-align:center}
+.cal-d{min-height:78px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal-d b{font-size:.82rem;color:var(--muted,#5d6275)}
+.cal-x{background:transparent;box-shadow:none}
+.cal-past{opacity:.45}
+.cal-today{box-shadow:0 0 0 2px #5b3df5}
+.cal-on{background:#f3efff}
+.cal-d a{display:block;font-size:.78rem;line-height:1.25;font-weight:600;text-decoration:none;color:#12131f;background:#fff;border-radius:8px;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rem-box{background:linear-gradient(135deg,#fff7e0,#fff);border-radius:var(--r);padding:18px 22px;box-shadow:0 0 0 1px #f3d58a;margin:28px 0}
+.rem-box h2{margin-top:0}
+@media (max-width:560px){.cal-grid{gap:3px}.cal-d{min-height:54px;padding:3px;border-radius:8px}.cal-d a{font-size:0;padding:2px;background:transparent;text-align:center}.cal-d a span{font-size:1rem}}

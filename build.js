@@ -204,6 +204,50 @@ const upcoming = events.filter((e) => !e.past && !e.stale && !e.tbc);
 // Fiche d'un événement terminé : gardée 14 jours (noindex), puis redirigée (301) vers la prochaine édition, l'artiste, la salle ou la ville.
 const KEEP_PAST_MS = 14 * 864e5;
 const hasEventPage = (e) => !e.tbc && (!e.past || NOW - e.until <= KEEP_PAST_MS);
+// Fiches festivals (/festival/slug/) : une page durable par festival, d'une édition à l'autre.
+// Un festival = les événements de catégorie « festivals » (agenda du site, Fnac, TicketOne) dont le titre est un nom de festival,
+// regroupés par nom sans l'année ni le numéro d'édition, et les concerts « Artiste aux I-Days… / à Rock in Roma ».
+const FEST_NAME = /festival|\bfest\b|\bfestival\b|i-days|rock in |nuits? de |printemps du rire|fous rires|hellfest|coachella|primavera sound|sónar|sonar|mad cool|nos alive|igloofest|donauinselfest|lollapalooza|solidays|eurock|vieilles charrues|garorock|we love green|rock en seine|main square|francofolies|dance event|kermesse/i;
+const festBase = (t) => t.split(' — ')[0].split(' - ')[0]
+  .replace(/\b(19|20)\d\d\b/g, '')
+  .replace(/\b\d+\s*(?:e|è|ème|eme|er|ère|re|th|st|nd|rd|°)(?![a-zà-ÿ])\.?/gi, '')
+  .replace(/\b[IVXLC]+(?:e|ème)\b/g, '')
+  .replace(/\s*[:(].*$/, '')
+  .replace(/\s+(?:edition|édition)$/i, '')
+  .replace(/\s+/g, ' ').replace(/^[\s\-–:·,]+|[\s\-–:·,]+$/g, '');
+// Nom trop générique (« Festival de Noël ») : on précise la ville, et chaque ville a sa fiche.
+const FEST_GENERIC = /^festival(?: international)? (?:de |du |des |d['’])(?:la |l['’])?(?:noël|noel|magie|humour|l['’]humour|rire|jazz|musique|théâtre|theatre|cinéma|cinema|danse|cirque|contes?|été|ete|hiver)$/i;
+const festDe = (n) => (/^Le /.test(n) ? `du ${n.slice(3)}` : /^Les /.test(n) ? `des ${n.slice(4)}` : /^La /.test(n) ? `de la ${n.slice(3)}` : /^[AEIOUYÀÂÉÈÊÎÔÛaeiouyéè]/.test(n) ? `d'${n}` : `de ${n}`);
+function festNameOf(e) {
+  if (e.tbc || e.demo) return null;
+  const okSrc = !e.source || e.source === 'fnac' || e.source === 'ticketone';
+  if (!okSrc) return null;
+  // « Artiste aux I-Days Milano (…) » / « … à Rock in Roma » / « … aux Nuits de Fourvière »
+  const m = !e.source && e.title.match(/\s(?:aux|à|au)\s((?:I-Days|Rock in|Nuits de|Festival)[^()—]*)/);
+  if (m) return m[1].trim();
+  if (e.category !== 'festivals') return null;
+  const n = festBase(e.title);
+  if (n.length < 4 || !FEST_NAME.test(n)) return null;
+  return FEST_GENERIC.test(n) ? `${n} ${festDe(e.city)}` : n;
+}
+const festivals = new Map(); // slug → { slug, name, list }
+for (const e of events) {
+  const name = festNameOf(e);
+  if (!name) continue;
+  const slug = slugify(name);
+  if (!slug) continue;
+  if (!festivals.has(slug)) festivals.set(slug, { slug, name, list: [] });
+  festivals.get(slug).list.push(e);
+}
+for (const [k, f] of festivals) {
+  f.list.sort((a, b) => a.startDate - b.startDate);
+  f.next = f.list.filter((e) => !e.past && !e.stale);
+  f.last = f.list.filter((e) => e.past);
+  f.partial = f.list.some((e) => e.category !== 'festivals'); // concerts d'un festival : seulement une partie du programme
+  if (!f.next.length) festivals.delete(k); // pas de prochaine édition connue : pas de fiche (pour l'instant)
+}
+const festOf = new Map([...festivals.values()].flatMap((f) => f.list.map((e) => [e.slug, f])));
+HAS_FEST_HUB = festivals.size >= 3;
 // Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
 const cityCatSet = new Set(upcoming.map((e) => `${e.citySlug}/${e.category}`));
 const hasCityCat = (e) => cityCatSet.has(`${e.citySlug}/${e.category}`);
@@ -427,11 +471,11 @@ ${head}
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="${C ? C.navAria : 'Rubriques'}">
-      ${lang === 'it' || lang === 'en' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/agenda/">Agenda</a>${config.categories.slice(0, 4).map((c) => `<a href="/${c.slug}/">${esc(c.name)}</a>`).join('')}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
+      ${lang === 'it' || lang === 'en' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/explorer/">Explorer</a><a href="/villes/">Villes</a><a href="/categories/">Catégories</a><a href="/artistes/">Artistes et lieux</a>${guides.length ? '<a href="/guides/">Guides</a>' : ''}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
     </nav>
     <div class="top-tools">
       ${alts ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(alts).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
-      <a class="icon-btn" href="/favoris/" aria-label="${C ? C.fav : 'Mes favoris'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="fav-count" hidden></span></a>
+      <a class="icon-btn" href="/favoris/" aria-label="${C ? C.fav : 'Mon calendrier : mes événements gardés'}" title="${C ? C.fav : 'Mon calendrier'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="fav-count" hidden></span></a>
       <button type="button" class="search-btn" data-search-open aria-label="${T.search}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${T.search}</span></button>
     </div>
     ${config.publish ? '<a class="btn btn-small" href="/publier/">Publier un événement</a>' : ''}
@@ -465,7 +509,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/application/">📲 Télécharger l'application</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/explorer/">Explorer</a></li><li><a href="/categories/">Toutes les catégories</a></li><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/favoris/">Mon calendrier</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/application/">📲 Télécharger l'application</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -546,6 +590,12 @@ function footerIt(T) {
 </footer>`;
 }
 
+// Onglets « Artistes · Lieux · Festivals » (rubrique Artistes et lieux).
+function hubTabs(cur) {
+  const t = [['/artistes/', '🎤 Artistes'], ['/lieux/', '🏟️ Salles et lieux'], ['/festival/', '🎪 Festivals']].filter(([u]) => u !== '/festival/' || HAS_FEST_HUB);
+  return `<nav class="hub-tabs" aria-label="Artistes et lieux">${t.map(([u, l]) => `<a href="${u}"${u === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+}
+var HAS_FEST_HUB; // fixé plus haut, après le repérage des festivals
 function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
@@ -575,7 +625,7 @@ function cardTix(e, lang) {
 // Bouton « favori » (enregistré dans le navigateur, voir app.js).
 function favBtn(e, big = false) {
   const c = catBySlug[e.category];
-  const data = { s: e.slug, t: e.title, u: e.url, i: e.image || '', e: c.emoji, k: e.category, c: e.city, d: when(e), n: e.until };
+  const data = { s: e.slug, t: e.title, u: e.url, i: e.image || '', e: c.emoji, k: e.category, c: e.city, d: when(e), n: e.until, ...(e.tbc ? {} : { a: e.start.slice(0, 10) }) };
   return `<button type="button" class="fav${big ? ' fav-big' : ''}" data-fav='${esc(JSON.stringify(data))}' aria-pressed="false" aria-label="Ajouter « ${esc(e.title)} » à mes favoris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>${big ? '<span>Favori</span>' : ''}</button>`;
 }
 
@@ -1649,6 +1699,11 @@ for (const c of config.categories) {
 ${list.length ? `<h2>Les prochaines dates</h2>` : ''}
 ${grid(shown.length ? shown : list.slice(0, CAT_CAP), `Aucun événement « ${esc(c.name)} » à venir pour le moment.`)}
 ${list.length > shown.length ? `<p class="muted">Et ${plural(list.length - shown.length, 'autre date')}&nbsp;: choisissez une ville ou un mois ci-dessous pour tout voir.</p>` : ''}
+${c.slug === 'festivals' && HAS_FEST_HUB ? `<section>
+  <h2>🎪 Les fiches des festivals</h2>
+  <p>Une page par festival, qui reste la même d'une édition à l'autre&nbsp;: dates, lieu, billets et hôtels.</p>
+  ${chips([...[...festivals.values()].sort((a, b) => a.next[0].startDate - b.next[0].startDate).slice(0, 24).map((f) => ({ url: `/festival/${f.slug}/`, label: esc(f.name) })), { url: '/festival/', label: 'Tous les festivals →' }])}
+</section>` : ''}
 ${inCities.length || TONIGHT_CATS.includes(c.slug) ? `<section>
   <h2>${esc(c.name)} par ville</h2>
   ${inCities.length || TONIGHT_CATS.includes(c.slug) ? chips([...(TONIGHT_CATS.includes(c.slug) && tonightCat(null, c.slug) ? [{ url: tonightCatUrl(null, c.slug), label: `🌙 ${esc(c.name)} ce soir` }] : []), ...inCities.map((ci) => ({ url: `/ville/${ci.slug}/${c.slug}/`, label: `${esc(c.name)} à ${esc(ci.name)}` }))]) : ''}
@@ -2361,6 +2416,91 @@ const ticketRows = (list, { max = 40, showCity = true, showVenue = true } = {}) 
 </li>`;
 }).join('\n')}</ol>${list.some((e) => fnacUrl(e)) ? '<p class="muted tix-note">🎟️ Acheter&nbsp;: lien partenaire (Fnac Spectacles ou TicketOne). Le prix ne change pas pour vous.</p>' : ''}`;
 
+// ---------- Fiches festivals ----------
+{
+  const dayFr = (iso) => DTF('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  const monthFr = (iso) => DTF('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  const info = (f) => {
+    const nx = f.next;
+    const from = nx[0].start.slice(0, 10);
+    const to = nx.map((e) => (e.end || e.start).slice(0, 10)).sort().pop();
+    const range = from === to ? `le ${dayFr(from)}` : `du ${dayFr(from).replace(from.slice(0, 4) === to.slice(0, 4) ? ` ${from.slice(0, 4)}` : '', '')} au ${dayFr(to)}`;
+    const cs = uniq(nx.map((e) => e.city));
+    const vs = uniq(nx.map((e) => e.venue).filter((v) => v && v !== 'Multi-lieux'));
+    const place = cs.length > 1 ? `dans ${cs.length} villes (${joinFr(cs.slice(0, 5))}${cs.length > 5 ? '…' : ''})`
+      : vs.length === 1 ? `à ${vs[0]}, ${cs[0]}` : vs.length > 1 ? `dans ${vs.length} lieux ${festDe(cs[0])}` : `à ${cs[0]}`;
+    const prices = nx.map((e) => e.price).filter((x) => x > 0);
+    const min = prices.length ? Math.min(...prices) : null;
+    const year = from.slice(0, 4) === to.slice(0, 4) ? from.slice(0, 4) : `${from.slice(0, 4)}-${to.slice(2, 4)}`;
+    return { from, to, range, place, cs, vs, min, year, buy: nx.find((e) => fnacUrl(e)), free: nx.every((e) => e.price === 0) };
+  };
+  const all = [...festivals.values()].sort((a, b) => a.next[0].startDate - b.next[0].startDate);
+  for (const f of all) {
+    const I = info(f);
+    const first = f.next[0];
+    const url = `/festival/${f.slug}/`;
+    const name = esc(f.name);
+    const others = all.filter((o) => o !== f && o.next.some((e) => I.cs.includes(e.city))).slice(0, 8);
+    const sameMonth = all.filter((o) => o !== f && !others.includes(o) && info(o).from.slice(0, 7) === I.from.slice(0, 7)).slice(0, 8 - others.length);
+    const pastYears = uniq(f.last.map((e) => e.start.slice(0, 4))).filter((y) => y !== I.from.slice(0, 4));
+    const faq = [
+      f.partial ? [`Quels concerts de ${f.name} ${I.year} sont annoncés ?`, `${joinFr(f.next.map((e) => e.title.replace(/\s(?:aux|à|au)\s.*$/, '')).slice(0, 6))} (${I.range}). Le programme complet est publié sur le site officiel du festival.`] : [`Quand a lieu ${f.name} ${I.year} ?`, `${f.name} ${I.year} a lieu ${I.range}${f.next.length > 1 ? `, avec ${f.next.length} dates au programme` : ''}.`],
+      [`Où se déroule ${f.name} ?`, `${f.name} se déroule ${I.place}.`],
+      ...(I.min ? [[`Combien coûtent les billets pour ${f.name} ?`, `Les billets sont à partir de ${euro(I.min)} selon la date et la formule choisies, d'après la billetterie officielle.`]] : I.free ? [[`${f.name} est-il gratuit ?`, `Oui, l'entrée est annoncée gratuite.`]] : []),
+      ...(I.buy ? [[`Où acheter les billets pour ${f.name} ?`, `Sur ${partnerName(I.buy)}, billetterie officielle, avec le bouton « Billets » de cette page (lien partenaire, sans surcoût).`]] : []),
+      ...(config.hotels ? [[`Où dormir près de ${f.name} ?`, `Le bouton « Hôtels à proximité » affiche les hôtels autour ${I.vs.length === 1 ? `de ${I.vs[0]}` : `du festival`}, pour la nuit ${I.from === I.to ? 'du festival' : 'de votre choix'}.`]] : []),
+    ];
+    write(url, layout({
+      title: [`${f.name} ${I.year} : dates, lieu et billets`, `${f.name} ${I.year} : dates et billets`, `${f.name} ${I.year}`].map(pageTitle).find((t) => t.length <= 65) || `${f.name} ${I.year}`,
+      description: cutText(`${f.name} ${I.year} ${I.range} ${I.place}. ${f.next.length > 1 ? `${f.next.length} dates, ` : ''}${I.min ? `billets dès ${euro(I.min)}, ` : ''}programme, accès et hôtels à proximité.`, 158),
+      pathname: url,
+      image: (f.next.find((e) => e.image) || {}).image,
+      breadcrumbs: [{ name: 'Festivals', url: '/festival/' }, { name: f.name, url }],
+      jsonLd: [itemList(f.next.filter(hasEventPage)), faqLd(faq)],
+      body: `<p class="eyebrow">Festival · ${esc(joinFr(I.cs.slice(0, 3)))}</p>
+<h1>${name} <em>${esc(I.year)}</em></h1>
+<p class="lead">${f.partial ? `${f.next.length > 1 ? `${f.next.length} concerts` : 'Un concert'} de ${name} ${esc(I.year)} à l'agenda, <strong>${esc(I.range)}</strong> ${esc(I.place)}. Le programme complet est sur le site officiel du festival.` : `${name} ${esc(I.year)} a lieu <strong>${esc(I.range)}</strong> ${esc(I.place)}.${f.next.length > 1 ? ` ${f.next.length} dates au programme.` : ''}`}</p>
+${I.buy || hotelOf(first) ? `<div class="tixbox">
+  <div><p class="tix-k">Billets</p><p class="tix-v">${esc(I.min ? `Dès ${euro(I.min)}` : I.free ? 'Gratuit' : 'Tarifs en ligne')}</p><p class="tix-s">${esc(I.range.replace(/^le |^du /, ''))}</p></div>
+  <div class="tix-buy">${I.buy ? `<a class="btn btn-fnac" href="${esc(fnacUrl(I.buy))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets <small>${esc(partnerName(I.buy))} · lien partenaire</small></a>` : first.ticketUrl ? `<a class="btn" href="${esc(first.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie officielle</a>` : ''}${tixHotel(first)}</div>
+</div>` : ''}
+<section>
+  <h2>${f.next.length > 1 ? `Les ${f.next.length} dates de ${name} ${esc(I.year)}` : `${name} ${esc(I.year)} : la date`}</h2>
+  ${ticketRows(f.next, { showCity: I.cs.length > 1 })}
+</section>
+${pastYears.length ? `<section>
+  <h2>Éditions précédentes</h2>
+  <p>${name} a déjà figuré à l'agenda en ${joinFr(pastYears)}. Cette page reste la même d'une année sur l'autre&nbsp;: gardez-la pour retrouver les dates de la prochaine édition.</p>
+</section>` : ''}
+${others.length || sameMonth.length ? `<section>
+  <h2>${others.length ? `Autres festivals ${I.cs.length === 1 ? `à ${esc(I.cs[0])}` : 'dans ces villes'}` : `Autres festivals en ${monthFr(I.from)}`}</h2>
+  ${chips([...others, ...sameMonth].map((o) => ({ url: `/festival/${o.slug}/`, label: `🎪 ${esc(o.name)} <small>${esc(info(o).range.replace(/^le |^du /, ''))}</small>` })))}
+</section>` : ''}
+<section>
+  <h2>Questions fréquentes</h2>
+  ${faqHtml(faq)}
+</section>
+<p>${chips([{ url: '/festival/', label: '🎪 Tous les festivals' }, { url: '/festivals/', label: '📅 Agenda des festivals' }, ...I.cs.slice(0, 2).map((c) => { const ci = cities.find((x) => x.name === c); return ci ? { url: `/ville/${ci.slug}/`, label: `📍 Sortir à ${esc(c)}` } : null; }).filter(Boolean)])}</p>`,
+    }));
+  }
+  if (HAS_FEST_HUB) {
+    const byMonth = new Map();
+    for (const f of all) { const k = f.next[0].start.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(f); }
+    write('/festival/', layout({
+      title: pageTitle('Festivals : fiches et prochaines éditions'),
+      description: `${all.length} festivals suivis par ${config.name} : dates de la prochaine édition, lieu, programme, billets et hôtels. ${all.slice(0, 4).map((f) => f.name).join(', ')}…`,
+      pathname: '/festival/',
+      breadcrumbs: [{ name: 'Festivals', url: '/festival/' }],
+      body: `${hubTabs('/festival/')}<h1>Les festivals <em>et leurs prochaines éditions</em></h1>
+<p class="lead">Une fiche par festival, qui reste la même d'une année sur l'autre&nbsp;: dates de la prochaine édition, lieu, programme, billets et hôtels. Pour toutes les dates au jour le jour, voyez <a href="/festivals/">l'agenda des festivals</a>.</p>
+${[...byMonth].map(([k, list]) => `<section>
+  <h2>${esc(monthFr(`${k}-01`).replace(/^./, (c) => c.toUpperCase()))}</h2>
+  <ul class="fest-hub">${list.map((f) => { const I = info(f); return `<li><a href="/festival/${f.slug}/">${esc(f.name)}</a><small>${esc(I.range.replace(/^le |^du /, ''))} · ${esc(I.cs.length > 1 ? `${I.cs.length} villes` : I.cs[0])}${f.next.length > 1 ? ` · ${f.next.length} dates` : ''}</small></li>`; }).join('')}</ul>
+</section>`).join('\n')}`,
+    }));
+  }
+}
+
 // Pages artistes : toutes les dates, lieux et prix d'un artiste.
 const artists = new Map();
 for (const e of events.filter((x) => !x.stale)) {
@@ -2453,7 +2593,7 @@ if (artists.size) {
     description: `Les artistes en tournée sur ${config.name} : ${sorted.slice(0, 8).join(', ')}… Dates, salles et billets.`,
     pathname: '/artistes/',
     breadcrumbs: [{ name: 'Artistes', url: '/artistes/' }],
-    body: `<h1>Artistes <em>en concert</em></h1>
+    body: `${hubTabs('/artistes/')}<h1>Artistes <em>en concert</em></h1>
 <p class="lead">${plural(sorted.length, 'artiste')} avec des dates à l'agenda. Choisissez un nom pour voir toutes ses dates, salles et prix.</p>
 ${chips(sorted.map((n) => ({ url: artistUrl(n), label: `${esc(n)} <small>${artists.get(n).filter((e) => !e.past).length} date${artists.get(n).filter((e) => !e.past).length > 1 ? 's' : ''}</small>` })))}`,
   }));
@@ -2560,7 +2700,7 @@ ${cg ? `<section class="prose">
     description: `${total} salles, théâtres, stades et lieux culturels dans ${byCity.length} villes, avec leur programme à venir, leur adresse et leurs prochaines dates.`,
     pathname: '/lieux/',
     breadcrumbs: [{ name: 'Salles et lieux', url: '/lieux/' }],
-    body: `<h1>Salles et lieux de sortie</h1>
+    body: `${hubTabs('/lieux/')}<h1>Salles et lieux de sortie</h1>
 <p class="lead">${total} salles de concert, théâtres, stades, musées et lieux culturels, classés par ville, avec leur programme à venir.</p>
 ${byCity.map(({ ci, list }) => `<section>
   <h2><a class="plain" href="/ville/${ci.slug}/">${esc(ci.name)}</a></h2>
@@ -2755,13 +2895,14 @@ for (const e of events) {
     <div class="tix-buy"><a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${e.tbc ? 'Voir les dates et billets' : 'Acheter les billets'} <small>${esc(partnerName(e))} · lien partenaire</small></a>${e.past ? '' : tixHotel(e)}</div>
   </div>
   <div class="buybar" data-buybar hidden><span><strong>${esc(cutText(e.title, 40))}</strong><small>${esc(e.price > 0 ? priceOf(e) : when(e))}</small></span>${hotelOf(e) ? `<a class="btn btn-ghost bb-hotel" href="${esc(hotelOf(e))}" target="_blank" rel="noopener" aria-label="${esc(HOTEL_BTN.fr.title(e.venue))}">🏨</a>` : ''}<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets</a></div>` : ''}
+  ${festOf.has(e.slug) ? `<p class="fest-link">🎪 <a href="/festival/${festOf.get(e.slug).slug}/">${esc(festOf.get(e.slug).name)}&nbsp;: toutes les dates, le lieu et les billets</a></p>` : ''}
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
     <div><dt>Prix</dt><dd>${esc(e.price !== 0 && e.priceText ? e.priceText : priceOf(e)) || 'Non communiqué'}${e.soldOut ? '<br><small>Complet aux dernières nouvelles</small>' : ''}</dd></div>
     ${e.organizer ? `<div><dt>Organisateur</dt><dd>${esc(e.organizer)}</dd></div>` : ''}
   </dl>
-  <p class="actions">${!fnacUrl(e) && hotelOf(e) ? `<a class="btn btn-ghost" href="${esc(hotelOf(e))}" target="_blank" rel="noopener">${HOTEL_BTN.fr.btn}</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
+  <p class="actions">${!fnacUrl(e) && hotelOf(e) ? `<a class="btn btn-ghost" href="${esc(hotelOf(e))}" target="_blank" rel="noopener">${HOTEL_BTN.fr.btn}</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a><a class="btn btn-ghost" href="/favoris/#rappel" data-remind rel="nofollow">📧 Me le rappeler la veille</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
   ${shareBar(e, abs(e.url), 'fr')}
   ${alertWho ? alertForm({ ...alertWho, compact: true }) : ''}
   <h2>À propos de l'événement</h2>
@@ -2985,6 +3126,7 @@ write('/confidentialite/', layout({
 <p>Comme tout site web, ${esc(config.name)} est diffusé par un hébergeur (Cloudflare), qui traite des données techniques de connexion, telles que l'adresse IP, pour acheminer les pages et protéger le site.</p>
 <h2>Alertes e-mail et événements proposés</h2>
 <p>Si vous vous inscrivez aux alertes (programme du week-end d'une ville, nouvelles dates d'un artiste), nous conservons votre adresse e-mail et vos choix, uniquement pour vous envoyer ces e-mails. L'inscription est confirmée par un e-mail, et chaque envoi contient un lien de désabonnement qui efface immédiatement vos données. Les e-mails sont envoyés par notre prestataire Resend.</p>
+<p>Si vous demandez un rappel la veille (page « Mon calendrier »), nous conservons votre adresse e-mail et la liste des événements concernés (titre, date, adresse de la fiche), uniquement pour vous envoyer ces rappels. L'inscription est confirmée par un e-mail ; chaque date est effacée une fois passée, et le lien « Se désabonner » de chaque rappel efface tout.</p>
 <p>Si vous proposez un événement, l'adresse e-mail indiquée sert uniquement à vous recontacter à son sujet&nbsp;: elle n'est jamais publiée. Les autres informations du formulaire sont publiées après relecture. Pour toute demande de suppression, écrivez-nous via la page <a href="/contact/">Contact</a>.</p>
 <h2>Liens d'affiliation</h2>
 <p>${esc(config.name)} participe aux programmes d'affiliation de Fnac Spectacles et de TicketOne via la plateforme Awin&nbsp;: sur certaines fiches d'événements (France, Belgique, Suisse et Luxembourg pour Fnac Spectacles, Italie pour TicketOne), le bouton «&nbsp;Billets sur Fnac Spectacles&nbsp;» ou «&nbsp;Billets sur TicketOne&nbsp;» est un lien partenaire. Si vous achetez des billets après l'avoir suivi, ${esc(config.name)} peut recevoir une commission, sans aucun surcoût pour vous&nbsp;; Awin et la billetterie concernée utilisent alors leurs propres cookies pour attribuer la vente.</p>
@@ -4880,17 +5022,107 @@ write('/recherche/', layout({
 <noscript><p>La recherche a besoin de JavaScript. Parcourez <a href="/agenda/">l'agenda par mois</a> ou <a href="/ce-week-end/">les sorties du week-end</a>.</p></noscript>`,
 }), { index: false });
 
+// Explorer : page d'entrée de la découverte (recherche avancée, dates, budget, carte, villes, catégories, artistes et lieux).
+const nCat = (slug) => upcoming.filter((e) => e.category === slug && !e.demo && !e.tbc).length;
+write('/explorer/', layout({
+  title: pageTitle('Explorer les sorties : recherche avancée, carte et idées'),
+  description: `Trouvez une sortie parmi ${upcoming.length} événements dans ${homeCities.length} villes : recherche par ville, catégorie, date et prix, carte, sorties gratuites, en famille et idées du week-end.`,
+  pathname: '/explorer/',
+  breadcrumbs: [{ name: 'Explorer', url: '/explorer/' }],
+  body: `<h1>Explorer les sorties</h1>
+<p class="lead">Concerts, matchs, spectacles, expos et festivals&nbsp;: ${upcoming.length} événements à venir dans ${homeCities.length} villes. Cherchez précisément, ou laissez-vous guider par la date, le budget ou la carte.</p>
+<section class="xp-search">
+  <h2>🔎 Recherche avancée</h2>
+  <form class="xp-form" action="/recherche/" method="get" role="search">
+    <label class="xp-q"><span>Quoi&nbsp;?</span><input type="search" name="q" placeholder="Artiste, spectacle, salle…" autocomplete="off"></label>
+    <label><span>Où&nbsp;?</span><select name="ville"><option value="">Toutes les villes</option>${[...homeCities].sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((c) => `<option value="${c.slug}">${esc(c.name)} (${c.n})</option>`).join('')}</select></label>
+    <label><span>Quel genre&nbsp;?</span><select name="cat"><option value="">Toutes les catégories</option>${config.categories.filter((c) => nCat(c.slug)).map((c) => `<option value="${c.slug}">${c.emoji} ${esc(c.name)}</option>`).join('')}</select></label>
+    <label><span>Quand&nbsp;?</span><select name="quand"><option value="">Toutes les dates</option><option value="today">Aujourd'hui</option><option value="tomorrow">Demain</option><option value="weekend">Ce week-end</option><option value="week">Les 7 prochains jours</option><option value="month">Les 30 prochains jours</option></select></label>
+    <label class="xp-check"><input type="checkbox" name="gratuit" value="1"> <span>🎁 Gratuit seulement</span></label>
+    <button class="btn" type="submit">Voir les sorties</button>
+  </form>
+</section>
+<section>
+  <h2>📅 Quand sortir&nbsp;?</h2>
+  ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/demain/', label: '☀️ Demain' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/agenda/', label: '🗓️ Agenda par mois' }].filter((x) => pages.includes(x.url)))}
+</section>
+<section>
+  <h2>💶 Selon votre budget et vos envies</h2>
+  ${chips([{ url: '/gratuit/', label: '🎁 Sorties gratuites' }, { url: '/petits-prix/', label: `💶 ${CHEAP_MAX} € ou moins` }, { url: '/en-famille/', label: '👨‍👩‍👧 En famille' }].filter((x) => pages.includes(x.url)))}
+  <p><a class="btn btn-ghost" href="/ce-week-end/" data-surprise>🎲 Surprenez-moi</a></p>
+</section>
+<section class="xp-map">
+  <h2>🗺️ Autour de vous, sur la carte</h2>
+  <p>Toutes les sorties à venir placées sur la carte&nbsp;: zoomez sur votre quartier ou sur la ville où vous partez.</p>
+  <p><a class="btn" href="/carte/">Ouvrir la carte</a></p>
+</section>
+<section>
+  <h2>📍 Par ville</h2>
+  ${chips([...homeCities.slice(0, 18).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })), { url: '/villes/', label: `Toutes les villes (${homeCities.length}) →` }])}
+</section>
+<section>
+  <h2>🎭 Par catégorie</h2>
+  ${chips([...config.categories.filter((c) => nCat(c.slug)).map((c) => ({ url: `/${c.slug}/`, label: `${c.emoji} ${esc(c.name)} <small>${nCat(c.slug)}</small>` })), { url: '/categories/', label: 'Toutes les catégories →' }])}
+</section>
+<section>
+  <h2>🎤 Artistes, salles et festivals</h2>
+  ${chips([{ url: '/artistes/', label: '🎤 Artistes et tournées' }, { url: '/lieux/', label: '🏟️ Salles, stades et lieux' }, { url: '/festival/', label: '🎪 Fiches des festivals' }, { url: '/festivals/', label: '📅 Agenda des festivals' }].filter((x) => pages.includes(x.url)))}
+</section>
+${guides.length ? `<section>
+  <h2>📖 Guides et idées de sorties</h2>
+  ${chips([{ url: '/guides/', label: '📖 Tous les guides' }, ...guides.slice(0, 6).map((g) => ({ url: g.url, label: esc(g.name) }))])}
+</section>` : ''}`,
+}));
+
+// Catégories : toutes les rubriques, avec le nombre de dates et les villes les plus fournies.
+write('/categories/', layout({
+  title: pageTitle('Catégories : concerts, sport, spectacles, expos, festivals…'),
+  description: `Toutes les catégories de sorties sur ${config.name} : ${config.categories.map((c) => c.name.toLowerCase()).join(', ')}. Dates, lieux et billets officiels.`,
+  pathname: '/categories/',
+  breadcrumbs: [{ name: 'Catégories', url: '/categories/' }],
+  body: `<h1>Toutes les catégories</h1>
+<p class="lead">Choisissez une envie&nbsp;: chaque catégorie réunit les prochaines dates, ville par ville et mois par mois.</p>
+<div class="cat-hub">${config.categories.map((c) => {
+    const list = upcoming.filter((e) => e.category === c.slug && !e.demo && !e.tbc);
+    const top = homeCities.map((ci) => [ci, list.filter((e) => e.citySlug === ci.slug).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    return `<section class="cat-card">
+  <h2><a href="/${c.slug}/"><span aria-hidden="true">${c.emoji}</span> ${esc(c.name)}</a></h2>
+  <p>${esc(c.intro)}</p>
+  <p class="muted">${list.length ? `${list.length} date${list.length > 1 ? 's' : ''} à venir` : 'Pas de date à venir pour le moment'}</p>
+  ${top.length ? `<ul class="chips">${top.map(([ci, n]) => `<li><a href="/ville/${ci.slug}/${c.slug}/">${esc(ci.name)} <small>${n}</small></a></li>`).join('')}</ul>` : ''}
+</section>`;
+  }).join('\n')}</div>`,
+}));
+
 // Favoris : page affichée dans le navigateur à partir des favoris enregistrés.
 write('/favoris/', layout({
-  title: `Mes favoris | ${config.name}`,
-  description: 'Les événements que vous avez gardés en favoris.',
+  title: `Mon calendrier | ${config.name}`,
+  description: 'Les événements que vous avez gardés, dans un calendrier, avec un rappel par e-mail la veille.',
   pathname: '/favoris/',
   noindex: true,
-  breadcrumbs: [{ name: 'Mes favoris', url: '/favoris/' }],
-  body: `<h1>Mes favoris</h1>
-<p class="lead">Touchez le cœur d'un événement pour le retrouver ici. Vos favoris restent dans ce navigateur, sans compte ni inscription.</p>
-<div class="grid" id="fav-grid"></div>
-<p class="empty" id="fav-empty" hidden>Aucun favori pour le moment. <a href="/ce-week-end/">Voir les sorties de ce week-end</a></p>`,
+  breadcrumbs: [{ name: 'Mon calendrier', url: '/favoris/' }],
+  body: `<h1>Mon calendrier</h1>
+<p class="lead">Touchez le cœur d'un événement pour l'ajouter ici. Vos événements restent dans ce navigateur, sans compte ni inscription.</p>
+<p class="notice" id="rem-msg" hidden></p>
+<div class="cal-bar" id="cal-bar" hidden>
+  <div class="cal-tabs" role="group" aria-label="Affichage"><button type="button" data-view="cal" aria-pressed="true">🗓️ Calendrier</button><button type="button" data-view="list" aria-pressed="false">☰ Liste</button></div>
+  <button type="button" class="btn btn-ghost btn-small" id="cal-ics">📥 Tout ajouter à mon agenda</button>
+</div>
+<div id="cal"></div>
+<div class="grid" id="fav-grid" hidden></div>
+<p class="empty" id="fav-empty" hidden>Aucun événement gardé pour le moment. <a href="/ce-week-end/">Voir les sorties de ce week-end</a> ou <a href="/explorer/">explorer l'agenda</a>.</p>
+<section class="rem-box" id="rappel" hidden>
+  <h2>📧 Un rappel la veille</h2>
+  <p>Recevez un e-mail la veille de chaque événement de votre calendrier, avec le lieu et le lien. Un seul e-mail de confirmation, puis seulement les rappels&nbsp;; désinscription en un clic.</p>
+  <form class="alert-form" action="/api/rappel" method="post" id="rem-form">
+    <label class="sr" for="rem-email">Votre e-mail</label>
+    <input id="rem-email" type="email" name="email" required placeholder="votre@email.fr" autocomplete="email">
+    <input type="hidden" name="items" id="rem-items">
+    <p hidden><label>Ne pas remplir <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    <button class="btn" type="submit">Me rappeler la veille</button>
+  </form>
+  <p class="muted">Votre adresse sert uniquement à ces rappels. Voir la <a href="/confidentialite/">confidentialité</a>.</p>
+</section>`,
 }), { index: false });
 
 // Index de recherche (fenêtre « Rechercher », recherche de l'accueil, page /recherche/ et « Surprenez-moi »).

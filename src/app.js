@@ -194,6 +194,93 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     sync();
     if (document.getElementById('fav-grid')) renderFavs();
   });
+  // Bouton « Me le rappeler la veille » d'une fiche : garde l'événement puis ouvre le calendrier.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-remind]');
+    if (!a) return;
+    var b = document.querySelector('.fav-big[data-fav]') || document.querySelector('[data-fav]');
+    if (b) {
+      var f = JSON.parse(b.getAttribute('data-fav'));
+      if (!favs.some(function (x) { return x.s === f.s; })) { favs.unshift(f); store.set(KEY, favs); }
+    }
+  });
+  // Calendrier : les événements gardés, mois par mois (lundi en premier).
+  var calView = store.get('allonsy.calview', 'cal');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function renderCal() {
+    var box = document.getElementById('cal');
+    if (!box) return;
+    var dated = favs.filter(function (f) { return f.a; });
+    var bar = document.getElementById('cal-bar');
+    if (bar) bar.hidden = !favs.length;
+    var rem = document.getElementById('rappel');
+    if (rem) rem.hidden = !dated.some(function (f) { return f.a > new Date().toISOString().slice(0, 10); });
+    if (calView !== 'cal' || !dated.length) { box.innerHTML = ''; box.hidden = true; document.getElementById('fav-grid').hidden = false; return; }
+    box.hidden = false; document.getElementById('fav-grid').hidden = true;
+    var byDay = {};
+    dated.forEach(function (f) { (byDay[f.a] = byDay[f.a] || []).push(f); });
+    var days = Object.keys(byDay).sort();
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth();
+    var last = days[days.length - 1].split('-');
+    var ly = +last[0], lm = +last[1] - 1;
+    var fmt = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+    var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    var html = '', n = 0;
+    while ((y < ly || (y === ly && m <= lm)) && n < 18) {
+      var first = new Date(y, m, 1), dim = new Date(y, m + 1, 0).getDate(), off = (first.getDay() + 6) % 7;
+      var has = days.some(function (d) { return d.slice(0, 7) === y + '-' + pad(m + 1); });
+      if (has || n === 0) {
+        html += '<section class="cal-month"><h2>' + esc(fmt.format(first)) + '</h2><div class="cal-grid"><span class="cal-h">lun.</span><span class="cal-h">mar.</span><span class="cal-h">mer.</span><span class="cal-h">jeu.</span><span class="cal-h">ven.</span><span class="cal-h">sam.</span><span class="cal-h">dim.</span>';
+        for (var i = 0; i < off; i++) html += '<span class="cal-d cal-x"></span>';
+        for (var d = 1; d <= dim; d++) {
+          var key = y + '-' + pad(m + 1) + '-' + pad(d), list = byDay[key] || [];
+          html += '<div class="cal-d' + (list.length ? ' cal-on' : '') + (key === today ? ' cal-today' : '') + (key < today ? ' cal-past' : '') + '"><b>' + d + '</b>' +
+            list.map(function (f) { return '<a href="' + esc(f.u) + '" title="' + esc(f.t) + '"><span aria-hidden="true">' + esc(f.e || '•') + '</span> ' + esc(f.t) + '</a>'; }).join('') + '</div>';
+        }
+        html += '</div></section>';
+      }
+      m++; if (m > 11) { m = 0; y++; } n++;
+    }
+    var undated = favs.filter(function (f) { return !f.a; });
+    if (undated.length) html += '<p class="muted">Sans date précise&nbsp;: ' + undated.map(function (f) { return '<a href="' + esc(f.u) + '">' + esc(f.t) + '</a>'; }).join(', ') + '</p>';
+    box.innerHTML = html;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-view]');
+    if (t) {
+      calView = t.getAttribute('data-view'); store.set('allonsy.calview', calView);
+      document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+      renderCal();
+      return;
+    }
+    if (e.target.closest && e.target.closest('#cal-ics')) {
+      // Un seul fichier .ics avec tous les événements datés (journée entière).
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Allonsy//Calendrier//FR'];
+      favs.filter(function (f) { return f.a; }).forEach(function (f) {
+        var d = f.a.replace(/-/g, ''), nx = new Date(Date.UTC(+f.a.slice(0, 4), +f.a.slice(5, 7) - 1, +f.a.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+        lines.push('BEGIN:VEVENT', 'UID:' + f.s + '@allonsy.live', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + nx,
+          'SUMMARY:' + String(f.t).replace(/[,;\\]/g, function (c) { return '\\' + c; }), 'URL:' + location.origin + f.u, 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      a.download = 'allonsy-calendrier.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  });
+  var remForm = document.getElementById('rem-form');
+  if (remForm) {
+    remForm.addEventListener('submit', function () {
+      var t = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+      document.getElementById('rem-items').value = JSON.stringify(favs.filter(function (f) { return f.a && f.a >= t; }).slice(0, 30).map(function (f) { return { s: f.s, a: f.a, t: f.t, u: f.u }; }));
+    });
+    var q = new URLSearchParams(location.search).get('rappel');
+    var msg = { ok: '📧 Presque fini : ouvrez l’e-mail de confirmation pour activer vos rappels.', deja: '✅ C’est noté : vos rappels sont à jour.', confirme: '✅ Rappels activés : vous recevrez un e-mail la veille de chaque événement.', stop: 'Vos rappels sont arrêtés. Vous ne recevrez plus d’e-mail.' }[q];
+    var box = document.getElementById('rem-msg');
+    if (msg && box) { box.textContent = msg; box.hidden = false; }
+    document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-view') === calView ? 'true' : 'false'); });
+  }
   function renderFavs() {
     var grid = document.getElementById('fav-grid');
     grid.innerHTML = favs.map(function (f) {
@@ -201,6 +288,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
         '<button type="button" class="fav" aria-pressed="true" aria-label="Retirer des favoris" data-fav=\'' + esc(JSON.stringify(f)) + '\'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button></article>';
     }).join('');
     document.getElementById('fav-empty').hidden = favs.length > 0;
+    renderCal();
   }
   if (document.getElementById('fav-grid')) renderFavs();
   sync();

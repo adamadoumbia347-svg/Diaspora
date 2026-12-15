@@ -283,6 +283,80 @@ async function confirm(url, env, stop) {
   return redirect(alertPage(cur.metadata.l, 2));
 }
 
+// ---------- Rappels la veille (page « Mon calendrier ») ----------
+// rem:<id> → valeur : liste [{ s, a, t, u }] (fiche, jour, titre, adresse) ; métadonnées : { e, ok, t, cs }.
+const REM_BACK = (q) => redirect(`/favoris/?rappel=${q}#rappel`);
+const dayAdd = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+function remItems(raw) {
+  let list;
+  try { list = JSON.parse(String(raw || '[]')); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  const min = dayAdd(1);
+  return list.slice(0, 30).map((x) => ({
+    s: clean(x && x.s, 140).replace(/[^a-z0-9-]/g, ''),
+    a: clean(x && x.a, 10),
+    t: clean(x && x.t, 140),
+    u: clean(x && x.u, 200),
+  })).filter((x) => x.s && /^\d{4}-\d{2}-\d{2}$/.test(x.a) && x.a >= min && x.a <= dayAdd(400) && x.t && /^\/[a-z0-9/-]+\/$/.test(x.u));
+}
+async function remind(request, env) {
+  const f = await request.formData();
+  if (clean(f.get('site-web'), 10)) return REM_BACK('ok');
+  if (await limited(env, request, 'rem', 10)) return html(`<p>${ML.fr.tooMany}</p>`, 429);
+  const email = clean(f.get('email'), 200).toLowerCase();
+  if (!isEmail(email)) return html(`<p>${ML.fr.bad} <a href="javascript:history.back()">${ML.fr.back}</a></p>`, 400);
+  const items = remItems(f.get('items'));
+  const id = await sha(`allonsy:rappel:${email}`);
+  const cur = await env.KV.getWithMetadata(`rem:${id}`);
+  const m = cur.metadata || { e: email, ok: 0, t: token() };
+  const old = JSON.parse(cur.value || '[]');
+  const merged = [...new Map([...old, ...items].filter((x) => x.a >= dayAdd(1)).map((x) => [`${x.s}|${x.a}`, x])).values()].slice(-60);
+  if (!m.ok) {
+    const link = `${SITE}/api/rappel/confirmer?id=${id}&t=${m.t}`;
+    m.cs = (await sendMail(env, [{ to: email, subject: 'Confirmez vos rappels Allonsy',
+      html: mailShell('Une dernière étape', `<p>Touchez le bouton pour recevoir un e-mail la veille de chaque événement de votre calendrier${merged.length ? ` (${merged.length} pour l'instant)` : ''}.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Activer mes rappels</a></p><p style="font-size:13px;color:#5d6275">${ML.fr.cIgnore}</p>`, '') }])) ? 1 : 0;
+  }
+  await env.KV.put(`rem:${id}`, JSON.stringify(merged), { metadata: m });
+  return REM_BACK(m.ok ? 'deja' : 'ok');
+}
+async function remindConfirm(url, env, stop) {
+  const id = clean(url.searchParams.get('id'), 64);
+  const t = clean(url.searchParams.get('t'), 64);
+  const cur = await env.KV.getWithMetadata(`rem:${id}`);
+  if (!cur.metadata || !sameKey(t, cur.metadata.t)) return REM_BACK('stop');
+  if (stop) { await env.KV.delete(`rem:${id}`); return REM_BACK('stop'); }
+  await env.KV.put(`rem:${id}`, cur.value || '[]', { metadata: { ...cur.metadata, ok: 1 } });
+  return REM_BACK('confirme');
+}
+// Chaque nuit : e-mail pour les événements du lendemain, puis on retire les dates passées.
+async function reminders(env) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
+  const tomorrow = dayAdd(1);
+  const fmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const out = [];
+  const keep = [];
+  for (const k of await list(env, 'rem:')) {
+    const m = k.metadata;
+    if (!m || !m.ok) continue;
+    const items = JSON.parse((await env.KV.get(k.name)) || '[]');
+    const due = items.filter((x) => x.a === tomorrow);
+    const rest = items.filter((x) => x.a > tomorrow);
+    if (due.length) {
+      const stopUrl = `${SITE}/api/rappel/stop?id=${k.name.slice(4)}&t=${m.t}`;
+      out.push({ to: m.e, subject: due.length === 1 ? `C'est demain : ${due[0].t}` : `C'est demain : ${due.length} événements`,
+        html: mailShell(`C'est demain, ${fmt.format(new Date(`${tomorrow}T12:00:00Z`))}`, `<ul style="padding-left:18px">${due.map((x) => `<li style="margin:0 0 10px"><a href="${SITE}${x.u}" style="color:#12131f;font-weight:700">${esc(x.t)}</a></li>`).join('')}</ul><p>Horaires, accès et billets sur la fiche de chaque événement. Bonne sortie&nbsp;!</p><p><a href="${SITE}/favoris/" style="color:#5b3df5">Mon calendrier →</a></p>`, stopUrl) });
+    }
+    keep.push([k.name, rest, m, items.length !== rest.length]);
+  }
+  if (out.length) await sendMail(env, out);
+  for (const [name, rest, m, changed] of keep) {
+    if (!changed) continue;
+    if (rest.length) await env.KV.put(name, JSON.stringify(rest), { metadata: m });
+    else await env.KV.delete(name);
+  }
+  console.log(`Rappels : ${out.length} e-mail(s) pour le ${tomorrow}.`);
+}
+
 // Programme du jeudi : week-end de chaque ville suivie et nouvelles dates des artistes suivis.
 async function weekly(env) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) { console.log('Alertes : RESEND_API_KEY ou MAIL_FROM absent, rien à envoyer.'); return; }
@@ -392,6 +466,9 @@ export default {
       if (p === '/api/promo' && request.method === 'POST') return await submitPromo(request, env);
       if (p === '/api/promos.json') return await promos(env);
       if (p === '/api/alerte' && request.method === 'POST') return await subscribe(request, env);
+      if (p === '/api/rappel' && request.method === 'POST') return await remind(request, env);
+      if (p === '/api/rappel/confirmer') return await remindConfirm(url, env, false);
+      if (p === '/api/rappel/stop') return await remindConfirm(url, env, true);
       if (p === '/api/alerte/confirmer') return await confirm(url, env, false);
       if (p === '/api/alerte/stop') return await confirm(url, env, true);
     } catch (err) {
@@ -437,6 +514,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event.cron === WEEKLY_CRON) { ctx.waitUntil(weekly(env)); return; }
     ctx.waitUntil(indexNow(env).catch((err) => console.log(`IndexNow : ${err.message}`)));
+    ctx.waitUntil(reminders(env).catch((err) => console.log(`Rappels : ${err.message}`)));
     if (!env.DEPLOY_HOOK_URL) {
       console.log('Mise à jour de nuit : secret DEPLOY_HOOK_URL absent, rien à faire.');
       return;
