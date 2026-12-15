@@ -189,6 +189,38 @@ const PERF_CANON = new Map();
     if (n) { e.performers = [n]; added++; }
   }
   console.log(`Artistes retrouvés dans les titres : ${added}.`);
+  // Artiste en tête du titre, sous la forme « Prénom Nom » (« Paolo Ruffini - Din Don Down », « Francesco De Gregori ») :
+  // retenu seulement si le premier mot est un prénom courant, jamais pour un hommage, une reprise ou un titre de pièce.
+  const FIRST = new Set(`Aaron Adam Adrien Agnès Alain Alba Albert Alberto Aldo Alessandra Alessandro Alessia Alex Alexander Alexandre Alexandra Alexis Alfredo Ali Alice Alicia Aline Amandine Amélie Ana Andrea Andreas André Andrés Angela Angelo Anna Anne Annie Antoine Antonella Antonio Arianna Arnaud Arthur Audrey Aurélie Aurelie Aurélien Axel Aymeric Barbara Bastien Beatrice Benjamin Benoît Bernard Bertrand Bianca Bruno Camille Carla Carlo Carlos Carmen Caroline Catherine Cécile Céline Cesare Charles Charlotte Chiara Chloé Christian Christine Christophe Claire Clara Claude Claudia Claudio Clément Constance Corentin Cristiano Cristina Damien Daniel Daniela Daniele Danilo Dany Dario David Davide Denis Diana Didier Diego Dominique Edoardo Elena Eleonora Elio Elisa Elisabeth Elise Élise Elodie Élodie Emanuele Emma Emmanuel Enrico Enzo Eric Éric Erika Ermal Ettore Étienne Etienne Eugenio Fabien Fabio Fabrice Fabrizio Fausto Federica Federico Fernando Filippo Fiorella Flavio Florence Florent Florian Francesca Francesco Franck François Françoise Frédéric Gabriel Gabriele Gaël Gaëtan Gérard Giacomo Gianluca Gianmarco Gianni Gigi Gilles Giorgia Giorgio Giovanni Giulia Giuliano Giulio Giuseppe Grégoire Grégory Guillaume Gustavo Hassan Hélène Henri Hugo Hugues Ilaria Inès Irene Isabelle Jacques Jean Jeanne Jérémy Jérôme Jerome Jessica Joe John Johnny Jonathan Joseph Juan Jules Julia Julie Julien Juliette Karim Kamel Kevin Lara Laura Laure Laurent Léa Léo Leonardo Lilian Lionel Lisa Lorenzo Louis Louise Luc Luca Lucas Lucia Luciano Lucio Ludovic Luigi Luisa Malik Manon Manuel Marc Marcel Marco Margaux Maria Marie Marina Mario Marion Martin Martina Massimo Mathieu Mathilde Matteo Matthieu Mattia Maurizio Max Maxime Mélanie Michael Michaël Michel Michele Mickaël Mika Mirko Monica Morgan Morgane Nadia Natalia Nathalie Neri Nicola Nicolas Nicole Nina Nino Noémie Olivia Olivier Pablo Paola Paolo Pascal Patrice Patricia Patrick Paul Pauline Philippe Pierre Pietro Raffaele Raphaël Rebecca Renato Riccardo Richard Roberta Roberto Rocco Romain Roman Rosa Rémi Sabrina Samuel Sandrine Sara Sarah Sébastien Serena Sergio Silvia Simon Simona Simone Sofia Sophie Stefano Stéphane Stéphanie Sylvain Sylvie Teresa Théo Thierry Thomas Tommaso Tony Valentina Valentin Valeria Valérie Vanessa Vasco Vincent Vincenzo Virginie Vittorio Walter Willy Xavier Yann Yannick Yves Zucchero`.split(' '));
+  const GROUP = /^(Trio|Quartet|Quartetto|Quintet|Quintetto|4tet|5tet|Band|Orchestra|Sextet)$/;
+  const NOT_PERF = /\b(immersion|experience|tribute|tributo|omaggio|hommage|anthology|story|legends?|symphonic|plays|canta|chante|sings|music of|musica di|meets|celebration|forever|spectacle|show|musical|il musical|le musical|renaissance|l'histoire|la storia|by)\b/i;
+  const WORD = /^(d['’]|de|di|da|del|della|van|von|De|Di|Da|Del|Van|Von|[A-ZÀ-Ý][\p{L}'’.-]*)$/u;
+  const NOT_ON_STAGE = new Set(['michael-jackson', 'johnny-hallyday', 'freddie-mercury', 'whitney-houston', 'elvis-presley', 'lucio-dalla', 'lucio-battisti', 'fabrizio-de-andre', 'pino-daniele', 'charles-aznavour', 'jacques-brel', 'edith-piaf', 'claude-francois', 'daniel-balavoine', 'franco-battiato', 'rino-gaetano', 'luigi-tenco', 'domenico-modugno', 'ennio-morricone', 'giacomo-puccini', 'giuseppe-verdi', 'nino-rota', 'john-lennon', 'george-michael', 'david-bowie', 'amy-winehouse', 'prince-rogers-nelson', 'tina-turner', 'george-gershwin', 'serge-gainsbourg', 'georges-brassens', 'michel-legrand', 'charles-trenet', 'gilbert-becaud', 'jean-ferrat', 'joe-dassin', 'mike-brant', 'mia-martini', 'gabriella-ferri', 'giorgio-gaber', 'enzo-jannacci', 'alice-guy', 'jules-verne', 'roberto-zucco', 'marie-curie', 'marie-antoinette', 'pablo-picasso', 'victor-hugo', 'frida-kahlo', 'vincent-van-gogh', 'leonardo-da-vinci', 'antonio-vivaldi', 'jean-moulin', 'simone-veil', 'louis-xiv', 'charles-de-gaulle', 'oscar-wilde', 'sherlock-holmes', 'harry-potter', 'peter-pan', 'robin-hood', 'romeo-et-juliette', 'anne-frank', 'marie-stuart', 'giulio-cesare', 'mario-bros', 'nicolas-flamel']);
+  const PERSON = new Set();
+  let added2 = 0;
+  for (const e of events) {
+    if (!['concerts', 'spectacles'].includes(e.category) || perfOf(e).length || e.demo) continue;
+    const parts = e.title.split(' — ');
+    const core = (parts.length > 1 ? parts.slice(0, -1).join(' — ') : e.title).replace(/\s(à|a)\s[A-ZÀ-Ý][\p{L}' -]+$/u, '').trim();
+    if (NOT_PERF.test(core)) continue;
+    let h = core.split(/\s+[-–:]\s+|\s*:\s+|\s+["«“]/)[0].split(/\s+(?:feat\.?|ft\.)\s+/i)[0].trim();
+    if (h === h.toUpperCase() && /[A-Z]{3}/.test(h)) h = h.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    const w = h.split(/\s+/);
+    if (w.length < 2 || w.length > 4 || !FIRST.has(w[0]) || !w.every((x) => WORD.test(x) || GROUP.test(x))) continue;
+    // Le nom doit tenir debout seul : un dernier mot de liaison (« de », « di ») ou un nom d'une lettre ne passe pas.
+    if (/^(d['’]|de|di|da|del|della|van|von)$/i.test(w[w.length - 1]) || w.some((x) => x.length < 2)) continue;
+    // Ni chiffre romain (« Richard III »), ni possessif (« John Scofield's »), ni apostrophe hors nom de famille (« N'Aime »),
+    // ni mot courant après le prénom (« Best Of », « Comptines ») ; quatre mots seulement avec une particule ou un nom de formation.
+    if (w.some((x, k) => /^[IVX]+$/.test(x) || /['’]s$/.test(x) || (k && /['’]/.test(x) && !/^(D|O|De)['’]\p{Lu}/u.test(x)) || /^(best|of|live|solo|show|tour|comptines|story|story|experience|sound|songs?|hits)$/i.test(x))) continue;
+    if (w.length === 4 && !w.some((x) => /^(d['’]|de|di|da|del|della|van|von)$/i.test(x) || GROUP.test(x))) continue;
+    // Personnages, œuvres et artistes disparus : le titre parle d'eux, ils ne sont pas sur scène.
+    if (NOT_ON_STAGE.has(slugify(h))) continue;
+    e.performers = [h];
+    if (!GROUP.test(w[w.length - 1])) PERSON.add(h);
+    added2++;
+  }
+  console.log(`Artistes « Prénom Nom » retrouvés en tête des titres : ${added2}.`);
+  globalThis.PERSON_NAMES = PERSON;
   // Même artiste écrit de deux façons (« ABBAshow », « Abbashow ») : une seule graphie, la plus fréquente, donc une seule page.
   const counts = new Map();
   for (const e of events) for (const n of perfOf(e)) {
@@ -784,7 +816,7 @@ function eventLd(e, { context = true } = {}) {
     // À défaut d'organisateur connu, le lieu qui accueille l'événement en est l'hôte.
     organizer: { '@type': 'Organization', name: e.organizer || e.venue, url: orgUrl },
     ...(perf.length && {
-      performer: perf.map((name) => ({ '@type': e.category === 'sport' ? 'SportsTeam' : 'PerformingGroup', name, url: abs(artistUrl(name)) })),
+      performer: perf.map((name) => ({ '@type': e.category === 'sport' ? 'SportsTeam' : globalThis.PERSON_NAMES.has(name) ? 'Person' : 'PerformingGroup', name, url: abs(artistUrl(name)) })),
     }),
     offers: {
       '@type': 'Offer',
@@ -2816,7 +2848,7 @@ for (const [name, list] of artists) {
     noindex: next.length < 2,
     breadcrumbs: [{ name: 'Artistes', url: '/artistes/' }, { name, url: artistUrl(name) }],
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { event: next.map((e) => eventLd(e, { context: false })).filter(Boolean) }) },
+      { '@context': 'https://schema.org', '@type': globalThis.PERSON_NAMES.has(name) ? 'Person' : 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { [globalThis.PERSON_NAMES.has(name) ? 'performerIn' : 'event']: next.map((e) => eventLd(e, { context: false })).filter(Boolean) }) },
       ...(next.length ? [itemList(next)] : []),
       faqLd(faq),
     ],
@@ -3088,7 +3120,7 @@ for (const e of events) {
   const v = venueOf(e);
   const sheet = [
     ['Catégorie', `<a href="/${c.slug}/">${esc(c.name)}</a>`],
-    ...(performersOf(e).length ? [[performersOf(e).length > 1 ? 'Artistes' : 'Artiste', performersOf(e).map((n) => `<a href="${artistUrl(n)}">${esc(n)}</a>`).join(', ')]] : []),
+    ...(performersOf(e).length ? [[performersOf(e).length > 1 ? 'Artistes' : 'Artiste', performersOf(e).map((n) => (artists.has(n) ? `<a href="${artistUrl(n)}">${esc(n)}</a>` : esc(n))).join(', ')]] : []),
     ['Date', esc(when(e, true))],
     ...(e.allDay || e.tbc ? [] : [['Horaire', `${esc(timeOf(e))} (heure de ${esc(e.city)})`]]),
     ['Lieu', v ? `<a href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)],
@@ -4898,7 +4930,7 @@ ${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l
           description: clipText(T.desc(name, next.length, next.slice(0, 3).map((e) => `${cityL(e)}${e.tbc ? '' : ` ${fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'long' })}`}`).join(', '), min && eur(min)), 300),
           image: (next.find((e) => e.image) || {}).image,
           jsonLd: [
-            { '@context': 'https://schema.org', '@type': 'PerformingGroup', name, url: abs(url), event: next.map(evLd).filter(Boolean) },
+            { '@context': 'https://schema.org', '@type': globalThis.PERSON_NAMES.has(name) ? 'Person' : 'PerformingGroup', name, url: abs(url), [globalThis.PERSON_NAMES.has(name) ? 'performerIn' : 'event']: next.map(evLd).filter(Boolean) },
             listLd(next), faqLd(faq), cr.ld,
           ],
           body: `${cr.nav}
