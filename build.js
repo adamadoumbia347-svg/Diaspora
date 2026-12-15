@@ -302,7 +302,8 @@ const partnerOf = (e) => {
   // Lien direct vers la page de l'événement chez la billetterie : bouton affiché, avec ou sans prix.
   if (e.fnacUrl) return { url: e.fnacUrl, name: e.partnerName || 'Fnac Spectacles' };
   // Simple recherche sur la billetterie : seulement quand un prix est connu.
-  if (e.demo || !(e.price > 0)) return null;
+  // Événement publié par son organisateur : il a sa propre billetterie, jamais de recherche chez un partenaire.
+  if (e.demo || e.source === 'publie' || !(e.price > 0)) return null;
   for (const [key, name] of TICKET_PARTNERS) {
     const f = config[key];
     if (!f || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) continue;
