@@ -27,9 +27,9 @@ const isUrl = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } cat
 const isEmail = (e) => /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i.test(e);
 const redirect = (path) => new Response(null, { status: 303, headers: { location: path } });
 const json = (data, extra = {}) => new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-robots-tag': 'noindex', ...extra } });
-const html = (body, status = 200) => new Response(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Allonsy — administration</title>
+const html = (body, status = 200, extra = {}) => new Response(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Allonsy — administration</title>
 <style>body{font:16px system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 16px;color:#12131f}article{border:1px solid #e7e8ef;border-radius:14px;padding:14px 18px;margin:14px 0}small{color:#5d6275}button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #12131f;background:#fff;cursor:pointer;margin-right:6px}button.ok{background:#12131f;color:#fff}</style></head><body>${body}</body></html>`,
-  { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...extra } });
 const notFound = () => new Response('Not found', { status: 404 });
 
 async function sha(s) {
@@ -199,10 +199,22 @@ async function admin(request, env) {
   let key = url.searchParams.get('k') || '';
   let f = null;
   if (request.method === 'POST') { f = await request.formData(); key = clean(f.get('k'), 200); }
-  if (!sameKey(key, env.ADMIN_KEY)) {
-    if (key && await limited(env, request, 'adm', 20)) return html('<p>Trop d\'essais aujourd\'hui. Réessayez demain.</p>', 429);
-    return html(`<h1>Administration Allonsy</h1>${key ? '<p style="color:#b42318">Mot de passe incorrect.</p>' : ''}<form method="post"><p><label>Mot de passe <input name="k" type="password" autocomplete="current-password" required></label> <button class="ok">Entrer</button></p></form>`, key ? 403 : 200);
+  // Session « rester connecté » (cookie réservé à /api/admin, 30 jours) : pas besoin de retaper le mot de passe sur le téléphone.
+  const sess = await sha(`allonsy:adm:${env.ADMIN_KEY}`);
+  const COOKIE = 'allonsy_adm';
+  const cookieOf = (v, age) => ({ 'set-cookie': `${COOKIE}=${v}; Path=/api/admin; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
+  if (url.searchParams.has('sortir')) return html('<h1>Administration Allonsy</h1><p>Vous êtes déconnecté. <a href="/api/admin">Se reconnecter</a></p>', 200, cookieOf('', 0));
+  const hasSess = (request.headers.get('cookie') || '').split(/;\s*/).some((c) => sameKey(c, `${COOKIE}=${sess}`));
+  // Claviers de téléphone : apostrophes et tirets « typographiques », espaces insécables, formes Unicode différentes.
+  const norm = (x) => String(x || '').normalize('NFKC').replace(/[\u2018\u2019\u201b\u2032\u00b4`]/g, "'").replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+  const typedOk = !!key && sameKey(norm(key), norm(env.ADMIN_KEY));
+  if (!typedOk && !hasSess) {
+    if (key && await limited(env, request, 'adm', 20)) return html('<p>Trop d\'essais aujourd\'hui depuis cette connexion. Réessayez demain (ou depuis un autre réseau : Wi-Fi ↔ 4G).</p>', 429);
+    return html(`<h1>Administration Allonsy</h1>${key ? '<p style="color:#b42318">Mot de passe incorrect. Sur téléphone, vérifiez la majuscule automatique de la première lettre : cochez « Afficher » pour voir ce qui est tapé.</p>' : ''}<form method="post"><p><label>Mot de passe <input id="k" name="k" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label></p>
+<p><label><input type="checkbox" onchange="document.getElementById('k').type=this.checked?'text':'password'"> Afficher</label> &nbsp; <label><input type="checkbox" name="rester" value="1" checked> Rester connecté sur cet appareil (30 jours)</label></p><p><button class="ok">Entrer</button></p></form>`, key ? 403 : 200);
   }
+  key = env.ADMIN_KEY;
+  const setSess = typedOk && f && f.get('rester') ? cookieOf(sess, 30 * 86400) : {};
   if (f) {
     const id = clean(f.get('id'), 40);
     const action = f.get('action');
@@ -267,7 +279,8 @@ Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le $
 <h1>⭐ Mises à la une</h1>
 <p><small>Activez une demande une fois le paiement reçu : l'événement passe à la une à la prochaine mise à jour (chaque nuit), pour la durée demandée.</small></p>
 <h2>Demandes (${pWait.length})</h2>${pWait.map((p) => pCard(p, [['pok', 'Paiement reçu : activer', 'ok'], ['pnon', 'Refuser']])).join('') || '<p>Aucune demande.</p>'}
-<h2>À la une (${pOk.length})</h2>${pOk.map((p) => pCard(p, [['pretirer', 'Retirer']])).join('') || '<p>Aucune.</p>'}`);
+<h2>À la une (${pOk.length})</h2>${pOk.map((p) => pCard(p, [['pretirer', 'Retirer']])).join('') || '<p>Aucune.</p>'}
+<p><small><a href="/api/admin?sortir=1">Se déconnecter de cet appareil</a></small></p>`, 200, setSess);
 }
 
 async function published(env) {
