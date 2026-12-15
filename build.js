@@ -247,7 +247,13 @@ for (const [k, f] of festivals) {
   if (!f.next.length) festivals.delete(k); // pas de prochaine édition connue : pas de fiche (pour l'instant)
 }
 const festOf = new Map([...festivals.values()].flatMap((f) => f.list.map((e) => [e.slug, f])));
-HAS_FEST_HUB = festivals.size >= 3;
+// Festivals entre deux éditions : la fiche est gardée (« prochaine édition à annoncer ») grâce à la liste
+// publiée par la construction précédente (assets/festivals.json, relue par fetch-archive.js), pendant 3 ans.
+const festMemory = (() => { try { const l = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/festivals.live.json'), 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } })();
+const FEST_KEEP_FROM = new Date(NOW - 3 * 365 * 864e5).toISOString().slice(0, 10);
+const festDormant = festMemory.filter((r) => r && /^[a-z0-9-]+$/.test(r.slug || '') && r.name && r.to && !festivals.has(r.slug) && r.to >= FEST_KEEP_FROM)
+  .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+HAS_FEST_HUB = festivals.size + festDormant.length >= 3;
 // Une page « ville + catégorie » n'existe que s'il y a des événements à venir dans cette catégorie.
 const cityCatSet = new Set(upcoming.map((e) => `${e.citySlug}/${e.category}`));
 const hasCityCat = (e) => cityCatSet.has(`${e.citySlug}/${e.category}`);
@@ -596,6 +602,7 @@ function hubTabs(cur) {
   return `<nav class="hub-tabs" aria-label="Artistes et lieux">${t.map(([u, l]) => `<a href="${u}"${u === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 }
 var HAS_FEST_HUB; // fixé plus haut, après le repérage des festivals
+var festMemoryOut = [];
 function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
@@ -2483,12 +2490,53 @@ ${others.length || sameMonth.length ? `<section>
 <p>${chips([{ url: '/festival/', label: '🎪 Tous les festivals' }, { url: '/festivals/', label: '📅 Agenda des festivals' }, ...I.cs.slice(0, 2).map((c) => { const ci = cities.find((x) => x.name === c); return ci ? { url: `/ville/${ci.slug}/`, label: `📍 Sortir à ${esc(c)}` } : null; }).filter(Boolean)])}</p>`,
     }));
   }
+  // Fiches en attente de la prochaine édition.
+  for (const r of festDormant) {
+    const url = `/festival/${r.slug}/`;
+    const name = esc(r.name);
+    const last = `${r.range} ${r.place}`;
+    const nextYear = String(Math.max(+r.to.slice(0, 4) + 1, NOW.getUTCFullYear()));
+    const sameCity = all.filter((o) => o.next.some((e) => (r.cities || []).includes(e.citySlug))).slice(0, 8);
+    const sameMonth = all.filter((o) => !sameCity.includes(o) && info(o).from.slice(5, 7) === r.from.slice(5, 7)).slice(0, 8 - sameCity.length);
+    const ci = cities.find((x) => (r.cities || [])[0] === x.slug);
+    const faq = [
+      [`Quand aura lieu ${r.name} ${nextYear} ?`, `Les dates de la prochaine édition de ${r.name} ne sont pas encore annoncées. La dernière édition connue a eu lieu ${last}. Cette page sera mise à jour dès l'annonce des nouvelles dates.`],
+      [`Où se déroule ${r.name} ?`, `La dernière édition s'est tenue ${r.place}.`],
+    ];
+    write(url, layout({
+      title: [`${r.name} ${nextYear} : dates de la prochaine édition`, `${r.name} : prochaine édition`].map(pageTitle).find((t) => t.length <= 65) || r.name,
+      description: cutText(`${r.name} : les dates de la prochaine édition ne sont pas encore annoncées. Dernière édition ${last}. Retrouvez ici les dates, le lieu et les billets dès leur annonce.`, 158),
+      pathname: url,
+      image: r.img || undefined,
+      breadcrumbs: [{ name: 'Festivals', url: '/festival/' }, { name: r.name, url }],
+      jsonLd: [faqLd(faq)],
+      body: `<p class="eyebrow">Festival${ci ? ` · ${esc(ci.name)}` : ''}</p>
+<h1>${name} <em>${esc(nextYear)}</em></h1>
+<p class="notice">📅 <strong>Prochaine édition à annoncer.</strong> Les dates de ${name} ${esc(nextYear)} ne sont pas encore connues&nbsp;: cette page sera mise à jour dès leur annonce.</p>
+<p class="lead">La dernière édition connue de ${name} a eu lieu <strong>${esc(r.range)}</strong> ${esc(r.place)}.</p>
+${ci && canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
+${sameCity.length || sameMonth.length ? `<section>
+  <h2>${sameCity.length && ci ? `Les prochains festivals à ${esc(ci.name)}` : 'Les prochains festivals à la même période'}</h2>
+  ${chips([...sameCity, ...sameMonth].map((o) => ({ url: `/festival/${o.slug}/`, label: `🎪 ${esc(o.name)} <small>${esc(info(o).range.replace(/^le |^du /, ''))}</small>` })))}
+</section>` : ''}
+<section>
+  <h2>Questions fréquentes</h2>
+  ${faqHtml(faq)}
+</section>
+<p>${chips([{ url: '/festival/', label: '🎪 Tous les festivals' }, { url: '/festivals/', label: '📅 Agenda des festivals' }, ...(ci && pages.includes(`/ville/${ci.slug}/`) ? [{ url: `/ville/${ci.slug}/`, label: `📍 Sortir à ${esc(ci.name)}` }] : [])])}</p>`,
+    }));
+  }
+  // Mémoire des festivals pour la prochaine construction.
+  festMemoryOut = [
+    ...all.map((f) => { const I = info(f); return { slug: f.slug, name: f.name, from: I.from, to: I.to, range: I.range, place: I.place, cities: uniq(f.next.map((e) => e.citySlug)), img: (f.next.find((e) => e.image) || {}).image || '' }; }),
+    ...festDormant.map((r) => ({ slug: r.slug, name: r.name, from: r.from, to: r.to, range: r.range, place: r.place, cities: r.cities || [], img: r.img || '' })),
+  ];
   if (HAS_FEST_HUB) {
     const byMonth = new Map();
     for (const f of all) { const k = f.next[0].start.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(f); }
     write('/festival/', layout({
       title: pageTitle('Festivals : fiches et prochaines éditions'),
-      description: `${all.length} festivals suivis par ${config.name} : dates de la prochaine édition, lieu, programme, billets et hôtels. ${all.slice(0, 4).map((f) => f.name).join(', ')}…`,
+      description: `${all.length + festDormant.length} festivals suivis par ${config.name} : dates de la prochaine édition, lieu, programme, billets et hôtels. ${all.slice(0, 4).map((f) => f.name).join(', ')}…`,
       pathname: '/festival/',
       breadcrumbs: [{ name: 'Festivals', url: '/festival/' }],
       body: `${hubTabs('/festival/')}<h1>Les festivals <em>et leurs prochaines éditions</em></h1>
@@ -2496,7 +2544,11 @@ ${others.length || sameMonth.length ? `<section>
 ${[...byMonth].map(([k, list]) => `<section>
   <h2>${esc(monthFr(`${k}-01`).replace(/^./, (c) => c.toUpperCase()))}</h2>
   <ul class="fest-hub">${list.map((f) => { const I = info(f); return `<li><a href="/festival/${f.slug}/">${esc(f.name)}</a><small>${esc(I.range.replace(/^le |^du /, ''))} · ${esc(I.cs.length > 1 ? `${I.cs.length} villes` : I.cs[0])}${f.next.length > 1 ? ` · ${f.next.length} dates` : ''}</small></li>`; }).join('')}</ul>
-</section>`).join('\n')}`,
+</section>`).join('\n')}
+${festDormant.length ? `<section>
+  <h2>Prochaine édition à annoncer</h2>
+  <ul class="fest-hub">${festDormant.map((r) => `<li><a href="/festival/${r.slug}/">${esc(r.name)}</a><small>Dernière édition&nbsp;: ${esc(r.range.replace(/^le |^du /, ''))}</small></li>`).join('')}</ul>
+</section>` : ''}`,
     }));
   }
 }
@@ -5395,6 +5447,7 @@ const slugOf = new Map(events.filter((e) => e.source).map((e) => [srcKey(e), e.s
 if (fs.existsSync(FNAC_DIAG)) fs.copyFileSync(FNAC_DIAG, path.join(DIST, 'assets/fnac-diag.json'));
 const T1_DIAG = path.join(ROOT, 'data/ticketone-diag.json');
 if (fs.existsSync(T1_DIAG)) fs.copyFileSync(T1_DIAG, path.join(DIST, 'assets/ticketone-diag.json'));
+fs.writeFileSync(path.join(DIST, 'assets/festivals.json'), JSON.stringify(festMemoryOut));
 fs.writeFileSync(path.join(DIST, 'assets/archive.json'), JSON.stringify(apiEvents
   .filter((e) => Date.now() - Date.parse((e.end || e.start).slice(0, 10)) <= ARCHIVE_DAYS * 864e5)
   .map(({ stale, ...e }) => ({ ...e, ...(slugOf.has(srcKey(e)) && { slug: slugOf.get(srcKey(e)) }) }))));

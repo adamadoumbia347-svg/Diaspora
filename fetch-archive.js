@@ -22,6 +22,17 @@ async function main() {
   } catch (err) {
     console.log(`Archive : récupération impossible (${err.message}) — archive du dépôt seule.`);
   }
+  // Fiches festivals : liste publiée par la construction précédente, pour garder la fiche d'un festival entre deux éditions.
+  try {
+    const res = await fetch(`${SITE}/assets/festivals.json`, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const list = await res.json();
+    if (!Array.isArray(list)) throw new Error('format inattendu');
+    fs.writeFileSync(path.join(__dirname, 'data/festivals.live.json'), JSON.stringify(list));
+    console.log(`Festivals : ${list.length} fiches récupérées de la construction précédente.`);
+  } catch (err) {
+    console.log(`Festivals : liste précédente indisponible (${err.message}).`);
+  }
   // Dates de modification des pages (pour le sitemap) : seulement si la copie publiée est lisible.
   try {
     const res = await fetch(`${SITE}/assets/lastmod.json`, { signal: AbortSignal.timeout(60000) });
