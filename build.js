@@ -1567,6 +1567,7 @@ write('/', layout({
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
+      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a></p>
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>à Paris</b></span></span></h1>
       <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
@@ -3468,6 +3469,7 @@ if (guides.length) {
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
+      <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
       <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
       <p class="hx-sub">${H.sub}</p>

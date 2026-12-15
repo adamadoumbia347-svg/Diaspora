@@ -859,3 +859,10 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .rem-box{background:linear-gradient(135deg,#fff7e0,#fff);border-radius:var(--r);padding:18px 22px;box-shadow:0 0 0 1px #f3d58a;margin:28px 0}
 .rem-box h2{margin-top:0}
 @media (max-width:560px){.cal-grid{gap:3px}.cal-d{min-height:54px;padding:3px;border-radius:8px}.cal-d a{font-size:0;padding:2px;background:transparent;text-align:center}.cal-d a span{font-size:1rem}}
+/* Organisateurs : liens en haut de l'accueil */
+.hx-org{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;font-size:.92rem;color:rgba(255,255,255,.78)}
+.hx-org a{display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-weight:600;background:rgba(255,255,255,.08)}
+.hx-org a:hover,.hx-org a:focus-visible{background:rgba(255,255,255,.18)}
+.hx-org a.hx-org-star{background:#fff;border-color:#fff;color:#12131f}
+.hx-org a.hx-org-star:hover{background:#fff3c4}
+@media (max-width:560px){.hx-org{font-size:.85rem;gap:6px;margin-bottom:14px}.hx-org a{padding:6px 11px}}
