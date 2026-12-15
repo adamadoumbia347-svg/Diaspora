@@ -295,22 +295,12 @@ const venueOf = (e) => {
 };
 // Artistes : renseignés dans data/details.json (ou par l'import Ticketmaster).
 // Billetteries partenaires (programme Awin) : Fnac Spectacles (FR, BE, CH, LU) et TicketOne (IT).
-// Fiche importée d'un catalogue : lien d'affiliation direct ; sinon recherche de l'artiste ou du spectacle.
-const TICKET_PARTNERS = [['fnacSpectacles', 'Fnac Spectacles'], ['ticketOne', 'TicketOne']];
+// Fiche importée d'un catalogue : lien d'affiliation direct vers la page du spectacle, rien d'autre.
 const partnerOf = (e) => {
   if (e.past || e.stale) return null;
   // Lien direct vers la page de l'événement chez la billetterie : bouton affiché, avec ou sans prix.
   if (e.fnacUrl) return { url: e.fnacUrl, name: e.partnerName || 'Fnac Spectacles' };
-  // Simple recherche sur la billetterie : seulement quand un prix est connu.
-  // Événement publié par son organisateur : il a sa propre billetterie, jamais de recherche chez un partenaire.
-  if (e.demo || e.source === 'publie' || !(e.price > 0)) return null;
-  for (const [key, name] of TICKET_PARTNERS) {
-    const f = config[key];
-    if (!f || !f.countries.includes(e.countryCode) || !f.categories.includes(e.category)) continue;
-    const perf = performersOf(e)[0];
-    const q = (perf || e.title.split(/ [—–-] | : | au | à l['’]| à | a /)[0]).replace(/[«»"“”]/g, '').trim().slice(0, 60);
-    return q.length >= 2 ? { url: `${f.awin}${encodeURIComponent(`${f.search}${encodeURIComponent(q)}`)}`, name } : null;
-  }
+  // Pas de lien de recherche : un bouton de billetterie partenaire seulement quand le spectacle y est vraiment en vente.
   return null;
 };
 const fnacUrl = (e) => (partnerOf(e) || {}).url || '';
