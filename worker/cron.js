@@ -140,9 +140,9 @@ function pubMail(p, ok) {
   const btn = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${label}</a></p>`;
   return ok
     ? { to: p.email, subject: `✅ Votre événement est validé : ${ev.title}`,
-      html: mailShell('Votre événement est validé', `<p>Bonne nouvelle : <b>${esc(ev.title)}</b> (${esc(ev.venue)}, ${esc(ev.city)}) a été relu et validé.</p><p>Il sera en ligne <b>demain matin</b> à cette adresse, et apparaîtra dans l'agenda de ${esc(ev.city)}, de sa catégorie et du mois, dans la recherche et sur la carte :</p><p><a href="${url}">${url}</a></p><p>Partagez ce lien sur vos réseaux : il donne la date, le lieu, le plan et votre billetterie.</p><hr style="border:0;border-top:1px solid #e7e8ef;margin:20px 0"><p><b>⭐ Envie de plus de visibilité ?</b> Mettez votre événement à la une, en tête de la page de ${esc(ev.city)}, signalé « Sponsorisé ».</p>${btn(`${SITE}/mettre-en-avant/?e=${slug}`, 'Mettre mon événement à la une')}`, '') }
+      html: mailShell('Votre événement est validé', `<p>Bonne nouvelle : <b>${esc(ev.title)}</b> (${esc(ev.venue)}, ${esc(ev.city)}) a été relu et validé.</p><p>Il sera en ligne <b>demain matin</b> à cette adresse, et apparaîtra dans l'agenda de ${esc(ev.city)}, de sa catégorie et du mois, dans la recherche et sur la carte :</p><p><a href="${url}">${url}</a></p><p>Partagez ce lien sur vos réseaux : il donne la date, le lieu, le plan et votre billetterie.</p><hr style="border:0;border-top:1px solid #e7e8ef;margin:20px 0"><p><b>⭐ Envie de plus de visibilité ?</b> Mettez votre événement à la une, en tête de la page de ${esc(ev.city)}, signalé « Sponsorisé ».</p>${btn(`${SITE}/mettre-en-avant/?e=${slug}`, 'Mettre mon événement à la une')}<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="${SITE}/organisateurs/">espace organisateur</a>.</p>`, '') }
     : { to: p.email, subject: `Votre proposition d'événement : ${ev.title}`,
-      html: mailShell('Votre proposition n\'a pas été retenue', `<p>Merci d'avoir proposé <b>${esc(ev.title)}</b>. Après relecture, nous ne pouvons pas la publier telle quelle.</p><p>Nous publions les événements ouverts au public, avec une date, un lieu et une adresse précis, et une description claire de ce qui s'y passe. Les annonces purement commerciales, les événements privés ou les doublons ne sont pas retenus.</p><p>Vous pouvez proposer à nouveau votre événement avec ces informations :</p>${btn(`${SITE}/publier/`, 'Proposer à nouveau')}`, '') };
+      html: mailShell('Votre proposition n\'a pas été retenue', `<p>Merci d'avoir proposé <b>${esc(ev.title)}</b>. Après relecture, nous ne pouvons pas la publier telle quelle.</p><p>Nous publions les événements ouverts au public, avec une date, un lieu et une adresse précis, et une description claire de ce qui s'y passe. Les annonces purement commerciales, les événements privés ou les doublons ne sont pas retenus.</p><p>Vous pouvez proposer à nouveau votre événement avec ces informations :</p>${btn(`${SITE}/publier/`, 'Proposer à nouveau')}<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="${SITE}/organisateurs/">espace organisateur</a>.</p>`, '') };
 }
 
 // ---------- Mises en avant « À la une » (payantes, signalées « Sponsorisé ») ----------
@@ -191,7 +191,7 @@ async function submitPromo(request, env) {
   const evUrl = `${SITE}${path}`;
   const eur = price ? (l === 'en' ? `€${price}` : `${price} €`) : '';
   const payUrl = isUrl(env.PROMO_PAY_URL || '') ? payLink(env.PROMO_PAY_URL, price) : '';
-  const mails = [{ to: email, subject: T.s, html: mailShell(T.t, `<p>${T.p(evUrl, days)}.</p>${payUrl ? `<p>${T.pay}${price ? ` (${T.amount}${l === 'fr' ? ' :' : ':'} <b>${eur}</b>)` : ''}${l === 'fr' ? ' :' : ':'}</p><p><a href="${esc(payUrl)}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.btn}${price ? ` · ${eur}` : ''}</a></p><p style="color:#5d6275;font-size:14px">${esc(T.note(evUrl))}</p>` : ''}`, '', l) }];
+  const mails = [{ to: email, subject: T.s, html: mailShell(T.t, `<p>${T.p(evUrl, days)}.</p>${payUrl ? `<p>${T.pay}${price ? ` (${T.amount}${l === 'fr' ? ' :' : ':'} <b>${eur}</b>)` : ''}${l === 'fr' ? ' :' : ':'}</p><p><a href="${esc(payUrl)}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.btn}${price ? ` · ${eur}` : ''}</a></p><p style="color:#5d6275;font-size:14px">${esc(T.note(evUrl))}</p>` : ''}${l === 'fr' ? '<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="'+SITE+'/organisateurs/">espace organisateur</a>.</p>' : ''}`, '', l) }];
   if (env.ADMIN_EMAIL) mails.push({ to: env.ADMIN_EMAIL, subject: `Demande de mise à la une : ${path}${price ? ` (${price} €)` : ''}`, html: mailShell('Nouvelle demande « À la une »', `<p><a href="${SITE}${path}">${SITE}${path}</a><br>${esc(name)} · ${esc(email)} · ${days} jours${price ? ` · ${price} €` : ''}</p><p>${esc(clean(f.get('message'), 1000))}</p><p><a href="${SITE}/api/admin">Ouvrir la page de validation</a></p>`) });
   await sendMail(env, mails);
   return redirect(PROMO_BACK[l]);
@@ -247,6 +247,7 @@ async function admin(request, env) {
     } else if (action === 'non') {
       const v = await env.KV.get(`pub:wait:${id}`);
       await env.KV.delete(`pub:wait:${id}`);
+      if (v) await env.KV.put(`pub:no:${id}`, v, { expirationTtl: 90 * 86400 }); // visible « non retenu » dans l'espace organisateur
       if (v) await sendMail(env, [pubMail(JSON.parse(v), false)]);
     }
     else if (action === 'retirer') await env.KV.delete(`pub:ok:${id}`);
@@ -301,6 +302,104 @@ Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le $
 <h2>Demandes (${pWait.length})</h2>${pWait.map((p) => pCard(p, [['pok', 'Paiement reçu : activer', 'ok'], ['pnon', 'Refuser']])).join('') || '<p>Aucune demande.</p>'}
 <h2>À la une (${pOk.length})</h2>${pOk.map((p) => pCard(p, [['pretirer', 'Retirer']])).join('') || '<p>Aucune.</p>'}
 <p><small><a href="/api/admin?sortir=1">Se déconnecter de cet appareil</a></small></p>`, 200, setSess);
+}
+
+// ---------- Espace organisateur ----------
+// Connexion sans mot de passe : un lien envoyé par e-mail (valable 30 minutes, une seule fois), puis une session de 30 jours
+// (cookie réservé à /api/orga). L'organisateur y retrouve, pour son adresse e-mail : ses événements proposés (en attente, en ligne,
+// non retenus), ses demandes de mise à la une (paiement, dates), et peut annuler une proposition ou retirer un événement.
+const ORG_COOKIE = 'allonsy_org';
+const orgCookie = (v, age) => ({ 'set-cookie': `${ORG_COOKIE}=${v}; Path=/api/orga; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax` });
+async function orgSession(request, env) {
+  const c = (request.headers.get('cookie') || '').split(/;\s*/).find((x) => x.startsWith(`${ORG_COOKIE}=`));
+  const s = c && c.slice(ORG_COOKIE.length + 1);
+  if (!s || !/^[0-9a-f]{32}$/.test(s)) return null;
+  const v = await env.KV.get(`orgs:${await sha(s)}`);
+  return v ? { email: v, token: s } : null;
+}
+async function orgLink(request, env) {
+  const f = await request.formData();
+  if (clean(f.get('site-web'), 10)) return redirect('/organisateurs/envoye/');
+  if (await limited(env, request, 'orga', 6)) return html('<p>Trop de demandes aujourd\'hui. Réessayez demain.</p>', 429);
+  const email = clean(f.get('email'), 200).toLowerCase();
+  if (!isEmail(email)) return html('<p>Adresse e-mail invalide. <a href="/organisateurs/">Retour</a></p>', 400);
+  const t = token();
+  await env.KV.put(`orgl:${await sha(t)}`, email, { expirationTtl: 1800 });
+  const link = `${SITE}/api/orga/entrer?t=${t}`;
+  await sendMail(env, [{ to: email, subject: 'Votre lien de connexion à l\'espace organisateur', html: mailShell('Connexion à votre espace organisateur', `<p>Cliquez sur le bouton ci-dessous pour ouvrir votre espace organisateur ${esc(SITE.replace('https://', ''))}. Le lien est valable 30 minutes et ne sert qu'une fois.</p><p><a href="${link}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">Ouvrir mon espace</a></p><p style="color:#5d6275;font-size:14px">Vous n'avez rien demandé ? Ignorez simplement ce message : personne ne peut se connecter sans ce lien.</p>`, '') }]);
+  return redirect('/organisateurs/envoye/');
+}
+async function orgEnter(url, env) {
+  const t = url.searchParams.get('t') || '';
+  if (!/^[0-9a-f]{32}$/.test(t)) return redirect('/organisateurs/?lien=expire');
+  const k = `orgl:${await sha(t)}`;
+  const email = await env.KV.get(k);
+  if (!email) return redirect('/organisateurs/?lien=expire');
+  await env.KV.delete(k);
+  const s = token();
+  await env.KV.put(`orgs:${await sha(s)}`, email, { expirationTtl: 30 * 86400 });
+  return new Response(null, { status: 303, headers: { location: '/api/orga', ...orgCookie(s, 30 * 86400) } });
+}
+const PROMO_LABEL = { 7: '7 jours', 30: '30 jours' };
+async function orga(request, env) {
+  const url = new URL(request.url);
+  const sess = await orgSession(request, env);
+  if (url.searchParams.has('sortir')) {
+    if (sess) await env.KV.delete(`orgs:${await sha(sess.token)}`);
+    return new Response(null, { status: 303, headers: { location: '/organisateurs/', ...orgCookie('', 0) } });
+  }
+  if (!sess) return redirect('/organisateurs/');
+  const me = sess.email;
+  const mine = async (prefix) => (await Promise.all((await list(env, prefix)).map(async (k) => { const v = JSON.parse(await env.KV.get(k.name) || 'null'); return v && String(v.email || '').toLowerCase() === me ? { ...v, key: k.name } : null; }))).filter(Boolean);
+  let msg = '';
+  if (request.method === 'POST') {
+    const f = await request.formData();
+    const id = clean(f.get('id'), 40);
+    const action = f.get('action');
+    const own = async (k) => { const v = JSON.parse(await env.KV.get(k) || 'null'); return v && String(v.email || '').toLowerCase() === me ? v : null; };
+    if (action === 'annuler' && await own(`pub:wait:${id}`)) { await env.KV.delete(`pub:wait:${id}`); msg = 'Votre proposition a été annulée.'; }
+    if (action === 'retirer') {
+      const v = await own(`pub:ok:${id}`);
+      if (v) {
+        await env.KV.delete(`pub:ok:${id}`);
+        msg = 'Votre événement sera retiré de l\'agenda lors de la prochaine mise à jour (cette nuit).';
+        if (env.ADMIN_EMAIL) await sendMail(env, [{ to: env.ADMIN_EMAIL, subject: `Événement retiré par son organisateur : ${v.ev.title}`, html: mailShell('Événement retiré par son organisateur', `<p><b>${esc(v.ev.title)}</b> (${esc(v.ev.city)}, ${esc(v.ev.start.slice(0, 10))}) a été retiré par ${esc(me)}.</p>`) }]);
+      }
+    }
+    if (action === 'pannuler' && await own(`promo:wait:${id}`)) { await env.KV.delete(`promo:wait:${id}`); msg = 'Votre demande de mise à la une a été annulée.'; }
+  }
+  const [wait, ok, no, pWait, pOk] = await Promise.all(['pub:wait:', 'pub:ok:', 'pub:no:', 'promo:wait:', 'promo:ok:'].map(mine));
+  const today = new Date().toISOString().slice(0, 10);
+  const fiche = (ev) => `/evenement/${slugify(`${ev.title} ${ev.city} ${ev.start.slice(0, 10)}`)}/`;
+  const dateFr = (iso) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
+  const badge = (txt, bg) => `<span style="display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:${bg}">${txt}</span>`;
+  const form = (id, action, label, confirmTxt) => `<form method="post" style="display:inline" onsubmit="return confirm('${confirmTxt}')"><input type="hidden" name="id" value="${esc(id)}"><button name="action" value="${action}">${label}</button></form>`;
+  const evCard = (p, status) => {
+    const ev = p.ev;
+    const past = (ev.end || ev.start).slice(0, 10) < today;
+    const slug = fiche(ev).split('/')[2];
+    return `<article><p style="margin:0 0 6px">${status === 'ok' ? badge(past ? 'Terminé' : '✅ En ligne', past ? '#eef0f7' : '#dcfce7') : status === 'wait' ? badge('⏳ En attente de validation', '#fef3c7') : badge('Non retenu', '#fee2e2')}</p>
+<b>${esc(ev.title)}</b><br><small>${esc(dateFr(ev.start))} · ${esc(ev.venue)}, ${esc(ev.city)}</small>
+<p>${status === 'ok' && !past ? `<a href="${fiche(ev)}" target="_blank" rel="noopener">Voir la fiche</a> · <a href="/mettre-en-avant/?e=${esc(slug)}">⭐ Mettre à la une</a> · ${form(p.id, 'retirer', 'Retirer de l\'agenda', 'Retirer cet événement de l\\\'agenda ?')}` : ''}${status === 'wait' ? `<small>Nous le relisons sous 48 h environ. Vous recevrez un e-mail dès qu'il sera validé.</small><br>${form(p.id, 'annuler', 'Annuler ma proposition', 'Annuler cette proposition ?')}` : ''}${status === 'no' ? `<small>Il manquait sans doute une date, un lieu ou une description précise.</small> <a href="/publier/">Proposer à nouveau</a>` : ''}</p></article>`;
+  };
+  const price = (d) => PROMO_PRICE[d];
+  const pCard = (p, active) => {
+    const pay = isUrl(env.PROMO_PAY_URL || '') ? payLink(env.PROMO_PAY_URL, price(p.days)) : '';
+    return `<article><p style="margin:0 0 6px">${active ? badge(`⭐ À la une jusqu'au ${esc(dateFr(p.until))}`, '#ede9fe') : badge('⏳ En attente de paiement', '#fef3c7')}</p>
+<a href="${esc(p.path)}" target="_blank" rel="noopener"><b>${esc(p.path)}</b></a><br><small>Offre ${esc(PROMO_LABEL[p.days] || `${p.days} jours`)}${price(p.days) ? ` · ${price(p.days)} €` : ''} · demandée le ${esc(dateFr(p.at))}</small>
+${active ? '' : `<p>${pay ? `<a href="${esc(pay)}" class="pay" target="_blank" rel="noopener">Payer ${price(p.days) ? `${price(p.days)} €` : ''}</a> <small>Indiquez le lien de l'événement dans la note du paiement.</small><br>` : ''}<small>La mise à la une démarre dès réception du paiement.</small> ${form(p.id, 'pannuler', 'Annuler la demande', 'Annuler cette demande ?')}</p>`}</article>`;
+  };
+  const sec = (title, items, empty) => `<h2>${title}</h2>${items.length ? items.join('') : `<p><small>${empty}</small></p>`}`;
+  const sortEv = (l) => l.sort((a, b) => b.ev.start.localeCompare(a.ev.start));
+  return html(`<p><a href="/" style="font-weight:800;font-size:20px;color:#12131f;text-decoration:none">Allonsy<span style="color:#7c5cff">.</span></a></p>
+<h1>Mon espace organisateur</h1>
+<p><small>Connecté avec <b>${esc(me)}</b> · <a href="/api/orga?sortir=1">Se déconnecter</a></small></p>
+${msg ? `<p style="background:#dcfce7;padding:10px 14px;border-radius:12px">${esc(msg)}</p>` : ''}
+<p><a class="cta" href="/publier/">➕ Publier un nouvel événement (gratuit)</a> <a class="cta cta2" href="/mettre-en-avant/">⭐ Mettre un événement à la une</a></p>
+${sec(`Mes événements (${wait.length + ok.length + no.length})`, [...sortEv(wait).map((p) => evCard(p, 'wait')), ...sortEv(ok).map((p) => evCard(p, 'ok')), ...sortEv(no).map((p) => evCard(p, 'no'))], 'Aucun événement proposé avec cette adresse pour le moment. Les événements sont rattachés à l\'adresse e-mail saisie dans le formulaire « Publier un événement ».')}
+${sec(`Mes mises à la une (${pWait.length + pOk.length})`, [...pOk.filter((p) => p.until >= today).map((p) => pCard(p, true)), ...pWait.map((p) => pCard(p, false))], 'Aucune demande en cours. Une mise à la une place votre événement en tête de sa ville et de sa catégorie, avec la mention « Sponsorisé ».')}
+<h2>Besoin d'aide ?</h2><p><small>Pour modifier un événement déjà publié (horaire, prix, image…), écrivez à <a href="mailto:contact@allonsy.live">contact@allonsy.live</a> en indiquant le lien de sa fiche.</small></p>
+<style>a.cta{display:inline-block;background:#12131f;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}a.cta2{background:#fff;color:#12131f;border:1px solid #12131f}a.pay{display:inline-block;background:#ffd23f;color:#12131f;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;margin:4px 0}</style>`);
 }
 
 async function published(env) {
@@ -537,6 +636,9 @@ export default {
     try {
       if (p === '/api/publier' && request.method === 'POST') return await submitEvent(request, env);
       if (p === '/api/admin') return await admin(request, env);
+      if (p === '/api/orga/lien' && request.method === 'POST') return await orgLink(request, env);
+      if (p === '/api/orga/entrer') return await orgEnter(url, env);
+      if (p === '/api/orga') return await orga(request, env);
       if (p === '/api/publies.json') return await published(env);
       if (p === '/api/promo' && request.method === 'POST') return await submitPromo(request, env);
       if (p === '/api/promos.json') return await promos(env);

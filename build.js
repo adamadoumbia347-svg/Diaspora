@@ -525,7 +525,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
-      <ul><li><a href="/publier/">Publier un événement gratuitement</a></li><li><a href="${PROMO_URLS.fr}">⭐ Mettre un événement à la une</a></li></ul>
+      <ul><li><a href="/organisateurs/">Espace organisateur</a></li><li><a href="/publier/">Publier un événement gratuitement</a></li><li><a href="${PROMO_URLS.fr}">⭐ Mettre un événement à la une</a></li></ul>
     </div>` : ''}
   </div>
 </footer>`}
@@ -1777,7 +1777,7 @@ write('/', layout({
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a></p>
+      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>à Paris</b></span></span></h1>
       <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
@@ -3258,8 +3258,59 @@ write('/publier/', layout({
 
 write('/publier/merci/', layout({
   title: `Merci ! | ${config.name}`, description: 'Votre événement a bien été envoyé.', pathname: '/publier/merci/', noindex: true,
-  body: `<h1>Merci&nbsp;!</h1><p class="lead">Votre événement a bien été reçu. Il sera mis en ligne après vérification.</p><p><a class="btn" href="/">Retour à l'accueil</a></p>`,
+  body: `<h1>Merci&nbsp;!</h1><p class="lead">Votre événement a bien été reçu. Il sera mis en ligne après vérification.</p><p>Suivez sa validation dans votre <a href="/organisateurs/">espace organisateur</a>, avec la même adresse e-mail.</p><p><a class="btn" href="/">Retour à l'accueil</a></p>`,
 }), { index: false });
+}
+
+// Espace organisateur : page publique (présentation + connexion par lien e-mail) ; le tableau de bord est servi par le Worker (/api/orga).
+{
+  const offers = PROMO_OFFERS.map((o) => `${o.days} jours : ${euro(o.price)}`).join(' · ');
+  const faq = [
+    ['Publier un événement sur Allonsy, c\'est payant ?', 'Non. La publication dans l\'agenda est gratuite : remplissez le formulaire « Publier un événement », nous le relisons puis il apparaît sur le site, dans sa ville et sa catégorie.'],
+    ['Combien de temps pour la validation ?', 'En général moins de 48 heures. Vous recevez un e-mail dès que l\'événement est validé, avec l\'adresse de sa fiche ; il est en ligne le lendemain matin.'],
+    ['Comment me connecter à mon espace ?', 'Saisissez l\'adresse e-mail utilisée pour proposer vos événements : vous recevez un lien de connexion valable 30 minutes. Pas de mot de passe à retenir ; vous restez connecté 30 jours sur cet appareil.'],
+    ['Que puis-je faire dans mon espace ?', 'Suivre vos événements (en attente, en ligne, non retenus), annuler une proposition, retirer un événement de l\'agenda, demander et payer une mise à la une, et voir jusqu\'à quand elle est active.'],
+    ['Comment fonctionne la mise à la une ?', `Votre événement passe en tête de la page de sa ville et de sa catégorie, avec la mention « Sponsorisé ». Tarifs : ${offers}. La mise à la une démarre dès réception du paiement.`],
+    ['Comment modifier un événement déjà publié ?', 'Écrivez à contact@allonsy.live avec le lien de sa fiche et les changements (horaire, prix, image, description) : nous mettons la fiche à jour.'],
+  ];
+  write('/organisateurs/', layout({
+    title: pageTitle('Espace organisateur : publiez et suivez vos événements'),
+    description: `Organisateurs : publiez gratuitement vos concerts, spectacles et sorties sur ${config.name}, suivez leur validation et mettez-les à la une (${offers}).`,
+    pathname: '/organisateurs/',
+    breadcrumbs: [{ name: 'Espace organisateur', url: '/organisateurs/' }],
+    jsonLd: [faqLd(faq)],
+    body: `<p class="eyebrow">Organisateurs</p>
+<h1>Votre <em>espace organisateur</em></h1>
+<p class="lead">Publiez gratuitement vos événements, suivez leur validation et donnez-leur plus de visibilité, au même endroit.</p>
+<section class="rem-box org-login">
+  <h2>Se connecter</h2>
+  <p>Saisissez l'adresse e-mail utilisée pour proposer vos événements : vous recevez un <strong>lien de connexion</strong> (valable 30 minutes). Pas de mot de passe.</p>
+  <form method="post" action="/api/orga/lien">
+    <label for="org-email">Votre adresse e-mail</label>
+    <input id="org-email" name="email" type="email" autocomplete="email" required placeholder="vous@exemple.fr">
+    <p hidden><label>Site web <input name="site-web" tabindex="-1" autocomplete="off"></label></p>
+    <button class="btn" type="submit">Recevoir mon lien de connexion</button>
+  </form>
+  <p class="muted"><small>Déjà connecté sur cet appareil ? <a href="/api/orga" rel="nofollow">Ouvrir mon espace</a>. Lien expiré ? Demandez-en simplement un nouveau.</small></p>
+</section>
+<section>
+  <h2>Ce que vous pouvez faire</h2>
+  <div class="cat-hub">
+    <a class="cat-card" href="/publier/"><span aria-hidden="true">➕</span><strong>Publier un événement</strong><small>Gratuit, relu sous 48 h, visible dans sa ville et sa catégorie.</small></a>
+    <a class="cat-card" href="${PROMO_URLS.fr}"><span aria-hidden="true">⭐</span><strong>Mettre à la une</strong><small>En tête de la ville et de la catégorie. ${esc(offers)}.</small></a>
+    <a class="cat-card" href="/api/orga" rel="nofollow"><span aria-hidden="true">📋</span><strong>Suivre mes demandes</strong><small>Validation, mise en ligne, paiement et dates de mise à la une.</small></a>
+  </div>
+</section>
+<section>
+  <h2>Comment ça marche&nbsp;?</h2>
+  <ol class="steps"><li><strong>Proposez</strong><span>Remplissez le formulaire avec la date, le lieu, l'adresse et une description.</span></li><li><strong>Nous relisons</strong><span>Vous recevez un e-mail dès la validation, avec l'adresse de la fiche.</span></li><li><strong>C'est en ligne</strong><span>Votre événement apparaît dans l'agenda, la recherche et les pages de sa ville.</span></li><li><strong>Boostez</strong><span>Mettez-le à la une pour le placer en tête de sa ville et de sa catégorie.</span></li></ol>
+</section>
+<section id="faq"><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>`,
+  }));
+  write('/organisateurs/envoye/', layout({
+    title: `Lien envoyé | ${config.name}`, description: 'Votre lien de connexion à l\'espace organisateur a été envoyé.', pathname: '/organisateurs/envoye/', noindex: true,
+    body: `<h1>Vérifiez votre boîte e-mail 📬</h1><p class="lead">Si l'adresse est correcte, vous allez recevoir un lien de connexion à votre espace organisateur dans une minute. Il est valable 30 minutes.</p><p>Rien reçu&nbsp;? Regardez dans les courriers indésirables, ou <a href="/organisateurs/">demandez un nouveau lien</a>.</p>`,
+  }), { index: false });
 }
 
 // Alertes e-mail : page d'inscription, pages de retour, et données du programme du jeudi (lues par le Worker).
