@@ -408,6 +408,12 @@ const priceOf = (e) => {
 
 // ---------- Gabarit commun ----------
 function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
+  // Description trop courte (moins de 70 caractères) : Google la remplace souvent par un extrait pris au hasard dans la page.
+  // On la complète par une phrase utile, dans la langue de la page.
+  if (description && description.length < 70) {
+    const more = { fr: 'Date, horaires, adresse et billets officiels sur Allonsy.', it: 'Date, orari, indirizzo e biglietti ufficiali su Allonsy.', en: 'Dates, times, venue address and official tickets on Allonsy.' }[lang] || '';
+    description = `${description.replace(/\s+$/, '')}${/[.!?…]$/.test(description.trim()) ? '' : '.'} ${more}`;
+  }
   const alts = !noindex && ALTS.get(pathname);
   const T = UI[lang];
   const C = T.ch; // textes de l'interface traduits (anglais, italien) ; sinon français
@@ -1294,6 +1300,17 @@ const itVenueYears = [];
     }
   }
   for (const x of itVenueYears) { const fr = venueYearPages.find((p) => p.slug === x.slug && p.y === x.y); if (fr) setAlt({ fr: fr.url, it: x.url }); }
+}
+// Titre d'une page « salle × année » : unique (ville ajoutée quand deux salles portent le même nom, « Teatro Verdi »)
+// et différent entre français et italien même pour un nom très long (sinon Google voit deux pages au même titre).
+function vyTitle(x, lang) {
+  const IT = lang === 'it';
+  const same = (IT ? itVenueYears : venueYearPages).filter((o) => o.y === x.y && o.name === x.name).length > 1;
+  const base = same ? `${x.name} (${IT ? cityName({ slug: x.citySlug, name: x.city }, 'it') : x.city})` : x.name;
+  const tails = IT ? [': concerti, calendario e biglietti', ': programma e biglietti', ': biglietti'] : [' : concerts, programme et billets', ' : programme et billets', ' : billets'];
+  for (const t of tails) { const c = pageTitle(`${base} ${x.y}${t}`); if (c.length <= 65) return c; }
+  const t = `${x.y}${tails[tails.length - 1]}`;
+  return `${clipText(base, 64 - t.length)} ${t}`;
 }
 // Tournées : artistes avec au moins deux dates dans l'année (concerts, spectacles, festivals).
 const TOUR_CATS = ['concerts', 'spectacles', 'festivals'];
@@ -4340,7 +4357,7 @@ ${heads.length ? `<section><h2>Gli artisti${esc(at)} nel ${y}</h2>${chips(heads.
           ...(prices.length ? [[`Combien coûtent les billets ?`, `De ${euro(Math.min(...prices))} à ${euro(Math.max(...prices))} selon l'événement et la catégorie de place.`]] : []),
         ];
         write(x.url, layout({
-          title: pageTitle(`${x.name} ${x.y} : concerts, programme et billets`),
+          title: vyTitle(x, 'fr'),
           description: clipText(`${x.name} (${x.city}) en ${x.y} : ${plural(list.length, 'date')} au programme, dont ${list.slice(0, 3).map((e) => e.title).join(', ')}. Calendrier mois par mois, prix et billetterie.`, 300),
           pathname: x.url,
           breadcrumbs: [{ name: x.city, url: `/ville/${x.citySlug}/` }, { name: x.name, url: `/lieu/${x.slug}/` }, { name: String(x.y), url: x.url }],
@@ -4367,7 +4384,7 @@ ${heads.length ? `<section><h2>Les artistes attendus</h2>${chips(heads.map((n) =
         const cr = crumbsL('it', [{ name: city, url: UIt.cityUrl(x.citySlug) }, { name: x.name, url: VEN_L.it(x.slug) }, { name: String(x.y), url: x.url }]);
         write(x.url, layout({
           lang: 'it', pathname: x.url,
-          title: pageTitle(`${x.name} ${x.y}: concerti, calendario e biglietti`),
+          title: vyTitle(x, 'it'),
           description: clipText(`${x.name} (${city}) nel ${x.y}: ${list.length} date in programma, tra cui ${list.slice(0, 3).map((e) => e.title).join(', ')}. Calendario mese per mese, prezzi e biglietteria ufficiale.`, 300),
           jsonLd: [itemList(list), faqLd(faq), cr.ld],
           body: `${cr.nav}
@@ -4713,7 +4730,7 @@ ${chips(names.map((n) => ({ url: ART_L[lang](n), label: `${esc(n)} <small>${intl
         const titleCands = [T.vTitle(label, yearsOf(list), priced.length), T.vTitle(v.name, yearsOf(list), false)].map(pageTitle);
         write(url, layout({
           lang, pathname: url,
-          title: titleCands.find((t) => t.length <= 65) || pageTitle(`${clipText(v.name, 40)}: ${lang === 'it' ? 'programma e biglietti' : 'programme and tickets'}`),
+          title: titleCands.find((t) => t.length <= 65) || `${clipText(v.name, 52)}: ${lang === 'it' ? 'biglietti' : 'tickets'}`,
           description: clipText(T.vDesc(v.name, city, T.evs(list.length), catsTxt, nextUp && !nextUp.tbc ? `${nextUp.title}, ${dayL(nextUp)}` : '', min && eur(min)), 300),
           image: (list.find((e) => e.image) || {}).image,
           jsonLd: [{
@@ -5456,6 +5473,50 @@ fs.writeFileSync(path.join(DIST, 'assets/archive.json'), JSON.stringify(apiEvent
 
 // sitemap.xml et robots.txt
 const today = NOW.toISOString().slice(0, 10);
+// Titres en double (deux fiches au nom identique ou coupé au même endroit) : on ajoute ce qui les distingue
+// (le lieu, sinon la date, sinon les mots propres à l'adresse de la page), pour que Google garde chaque page.
+{
+  const byTitle = new Map();
+  const fileOf = (p) => path.join(DIST, p, p.endsWith('/') ? 'index.html' : '');
+  const htmlOf = new Map();
+  for (const p of pages) {
+    if (!p.endsWith('/')) continue;
+    const h = fs.readFileSync(fileOf(p), 'utf8');
+    const t = (h.match(/<title>([\s\S]*?)<\/title>/) || [])[1];
+    if (!t) continue;
+    if (!byTitle.has(t)) byTitle.set(t, []);
+    byTitle.get(t).push(p);
+  }
+  const ldEvent = (h) => {
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      try { const j = JSON.parse(m[1]); const o = (Array.isArray(j) ? j : j['@graph'] || [j]).find((x) => x && x.startDate && x.location); if (o) return o; } catch { /* ignoré */ }
+    }
+    return null;
+  };
+  const langOfP = (p) => (/^\/it\//.test(p) ? 'it' : /^\/en\//.test(p) ? 'en' : 'fr');
+  const words = (p) => p.split('/').filter((x) => x && !/^\d{4}$/.test(x)).pop().split('-');
+  let fixed = 0;
+  for (const [t, list] of byTitle) {
+    if (list.length < 2) continue;
+    const hs = list.map((p) => { const h = htmlOf.get(p) || fs.readFileSync(fileOf(p), 'utf8'); htmlOf.set(p, h); return h; });
+    const lds = hs.map(ldEvent);
+    const cands = [
+      (i) => lds[i] && lds[i].location && lds[i].location.name,
+      (i) => lds[i] && lds[i].startDate && DTF({ fr: 'fr-FR', it: 'it-IT', en: 'en-GB' }[langOfP(list[i])], { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${lds[i].startDate.slice(0, 10)}T12:00:00Z`)),
+      (i) => { const common = words(list[(i + 1) % list.length]); const own = words(list[i]).filter((w) => !common.includes(w)); return own.length ? capF(own.join(' ')) : ''; },
+    ];
+    const pick = cands.find((f) => { const v = list.map((_, i) => f(i) || ''); return v.every(Boolean) && new Set(v).size === v.length; });
+    if (!pick) continue;
+    const base = t.replace(new RegExp(` \\| ${config.name}$`), '');
+    list.forEach((p, i) => {
+      const nt = `${base} · ${esc(pick(i))}`;
+      const h = hs[i].replace(`<title>${t}</title>`, `<title>${nt}</title>`).replace(`<meta property="og:title" content="${t}">`, `<meta property="og:title" content="${nt}">`);
+      fs.writeFileSync(fileOf(p), h);
+      fixed++;
+    });
+  }
+  console.log(`Titres en double rendus uniques : ${fixed}.`);
+}
 // Dates de modification gardées d'une construction à l'autre (copie publiée, récupérée par fetch-archive.js).
 const prevMod = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/lastmod.live.json'), 'utf8')); } catch { return {}; } })();
 const lastmod = Object.fromEntries(pages.map((p) => {
