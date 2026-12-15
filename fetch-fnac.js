@@ -277,8 +277,19 @@ function rowToShow(r, today, horizon) {
   const city = ((mapped && mapped[1]) || CITY_FR[slug(rawCity)] || rawCity).replace(/([aeiou])'(?=\s|$)/g, (_, v) => GRAVE[v]);
   // Clé de dédoublonnage : calculée comme avant (ville retirée), pour garder l'identifiant et donc l'adresse des fiches déjà publiées.
   let venueKey = '';
+  // « Spectacle - Sous-titre - Salle, Ville » (« Alicia Ligi - Les Gens l'Adorent - La Nouvelle Seine, Paris ») : la salle est le dernier
+  // morceau, le sous-titre rejoint le nom du spectacle. La clé garde l'ancien texte : même identifiant, même adresse de fiche.
+  if (venue && / - /.test(venue)) {
+    const parts = venue.split(' - ');
+    const last = parts[parts.length - 1].trim();
+    const ls = slug(last);
+    const byLink = vu && ls.length >= 4 && vu[2].includes(ls);
+    const looksVenue = cc[1] === 'FR' && /^(th[ée][âa]tre|com[ée]die|le|la|les|l'|salle|espace|caf[ée]|cirque|palais|z[ée]nith|casino|bobino|olympia)\b/i.test(last)
+      && !/^(th[ée][âa]tre|salle|espace|caf[ée]|palais|z[ée]nith|auditorium|teatro|sala|arena|stade|stadio)\b/i.test(parts[0].trim());
+    if (byLink || looksVenue) { venueKey = venue; name = `${name} - ${smartCase(niceCase(parts.slice(0, -1).join(' - ')))}`; venue = last; }
+  }
   // Nom de salle coupé dans le titre du produit (« Zénith de, Dijon ») : refait à partir du lien de la salle, la clé ne change pas.
-  if (venue && vu && /\s(de|du|des|d'|la|le|les|à|au|aux|en|et)$/i.test(venue.trim())) { venueKey = venue; venue = ''; }
+  if (venue && vu && /\s(de|du|des|d'|la|le|les|à|au|aux|en|et)$/i.test(venue.trim())) { venueKey = venueKey || venue; venue = ''; }
   if (!venue && vu) {
     let vs = vu[2];
     let vk = vu[2];
