@@ -3,7 +3,7 @@
 //
 // Réglages (Cloudflare → Worker « diaspora » → Settings → Variables and secrets) :
 //   DEPLOY_HOOK_URL (secret)  URL du « Deploy Hook » (Settings → Builds → Deploy Hooks) : mise à jour de nuit.
-//   ADMIN_KEY (secret)        Mot de passe de la page de validation : https://allonsy.live/api/admin
+//   ADMIN_KEY (secret)        Mot de passe de l'administration (tableau de bord, validations) : https://allonsy.live/api/admin
 //   RESEND_API_KEY (secret)   Clé Resend pour envoyer les e-mails (confirmation, alertes, programme du jeudi).
 //   MAIL_FROM (texte)         Expéditeur, ex. « Allonsy <alertes@allonsy.live> » (domaine vérifié chez Resend).
 //   ADMIN_EMAIL (texte)       Adresse prévenue quand un organisateur propose un événement ou demande une mise à la une (facultatif).
@@ -185,7 +185,8 @@ async function admin(request, env) {
   let f = null;
   if (request.method === 'POST') { f = await request.formData(); key = clean(f.get('k'), 200); }
   if (!sameKey(key, env.ADMIN_KEY)) {
-    return html(`<h1>Validation des événements</h1><form method="get"><p><label>Mot de passe <input name="k" type="password" autocomplete="current-password"></label> <button class="ok">Entrer</button></p></form>`, key ? 403 : 200);
+    if (key && await limited(env, request, 'adm', 20)) return html('<p>Trop d\'essais aujourd\'hui. Réessayez demain.</p>', 429);
+    return html(`<h1>Administration Allonsy</h1>${key ? '<p style="color:#b42318">Mot de passe incorrect.</p>' : ''}<form method="post"><p><label>Mot de passe <input name="k" type="password" autocomplete="current-password" required></label> <button class="ok">Entrer</button></p></form>`, key ? 403 : 200);
   }
   if (f) {
     const id = clean(f.get('id'), 40);
@@ -218,7 +219,26 @@ async function admin(request, env) {
 Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le ${esc(p.at.slice(0, 10))}</small>
 <p>${esc(p.ev.description).replace(/\n/g, '<br>')}</p>
 <form method="post">${actions.map(([a, label, cls]) => `<input type="hidden" name="k" value="${esc(key)}"><input type="hidden" name="id" value="${esc(p.id)}"><button name="action" value="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`).join('')}</form></article>`;
-  return html(`<h1>Validation des événements</h1>
+  // Tableau de bord : état du site, sources, abonnés, rappels, festivals, clé AllEvents.
+  const asset = async (u) => { try { const r = await env.ASSETS.fetch(new Request(`${SITE}${u}`)); return r.ok ? r : null; } catch { return null; } };
+  let built = '?', bySrc = {}, fests = 0, ae = null;
+  try { const t = await (await asset('/sw.js')).text(); const v = /const V = '([^']+)'/.exec(t); if (v) built = new Date(parseInt(v[1], 36)).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'; } catch { /* inconnu */ }
+  try { for (const e of await (await asset('/assets/archive.json')).json()) bySrc[e.source || '?'] = (bySrc[e.source || '?'] || 0) + 1; } catch { /* inconnu */ }
+  try { fests = (await (await asset('/assets/festivals.json')).json()).length; } catch { /* inconnu */ }
+  try { ae = await (await asset('/assets/allevents-diag.json')).json(); } catch { /* inconnu */ }
+  const subKeys = await list(env, 'sub:');
+  const remKeys = await list(env, 'rem:');
+  const aeTxt = !ae ? 'pas encore testée' : !ae.keyPresent ? 'AE_API_KEY absente de la construction' : (ae.tries || []).some((t) => t.status === 200) ? '✅ clé acceptée' : `❌ refusée (${esc((ae.tries || [])[0]?.message || (ae.tries || [])[0]?.status || '')})`;
+  const cfg = [['RESEND_API_KEY + MAIL_FROM (envoi des e-mails)', env.RESEND_API_KEY && env.MAIL_FROM], ['DEPLOY_HOOK_URL (mise à jour de nuit)', env.DEPLOY_HOOK_URL], ['ADMIN_EMAIL (prévenu des demandes)', env.ADMIN_EMAIL], ['PROMO_PAY_URL (lien de paiement des mises à la une)', env.PROMO_PAY_URL]];
+  const dash = `<h1>📊 Tableau de bord</h1>
+<article><b>Dernière construction du site :</b> ${esc(built)}<br>
+<b>Événements importés :</b> ${Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(' · ') || '?'}<br>
+<b>Fiches festivals :</b> ${fests} · <b>Clé AllEvents :</b> ${aeTxt}<br>
+<b>Alertes e-mail :</b> ${subKeys.filter((k) => k.metadata && k.metadata.ok).length} confirmées / ${subKeys.length} inscrites · <b>Rappels la veille :</b> ${remKeys.filter((k) => k.metadata && k.metadata.ok).length} confirmés / ${remKeys.length}</article>
+<article><b>Réglages Cloudflare</b><br>${cfg.map(([n, ok]) => `${ok ? '✅' : '⚪'} ${n}`).join('<br>')}</article>
+<p><small>Liens utiles : <a href="${SITE}/sitemap.xml" target="_blank" rel="noopener">sitemap</a> · <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a> · <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a></small></p>`;
+  return html(`${dash}
+<h1>Validation des événements</h1>
 <p><small>${subs} abonné${subs > 1 ? 's' : ''} aux alertes. Les événements validés apparaissent sur le site à la prochaine mise à jour (chaque nuit).</small></p>
 <h2>À valider (${wait.filter(Boolean).length})</h2>${wait.filter(Boolean).map((p) => card(p, [['ok', 'Valider', 'ok'], ['non', 'Refuser']])).join('') || '<p>Rien à valider.</p>'}
 <h2>En ligne (${ok.filter(Boolean).length})</h2>${ok.filter(Boolean).map((p) => card(p, [['retirer', 'Retirer du site']])).join('') || '<p>Aucun.</p>'}
