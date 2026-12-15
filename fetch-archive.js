@@ -33,6 +33,17 @@ async function main() {
   } catch (err) {
     console.log(`Festivals : liste précédente indisponible (${err.message}).`);
   }
+  // Actualités : premier jour où chaque événement a été vu et dates de publication des articles.
+  try {
+    const res = await fetch(`${SITE}/assets/news.json`, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const mem = await res.json();
+    if (!mem || typeof mem !== 'object' || !mem.seen) throw new Error('format inattendu');
+    fs.writeFileSync(path.join(__dirname, 'data/news.live.json'), JSON.stringify(mem));
+    console.log(`Actualités : mémoire de ${Object.keys(mem.articles || {}).length} articles récupérée.`);
+  } catch (err) {
+    console.log(`Actualités : mémoire précédente indisponible (${err.message}).`);
+  }
   // Dates de modification des pages (pour le sitemap) : seulement si la copie publiée est lisible.
   try {
     const res = await fetch(`${SITE}/assets/lastmod.json`, { signal: AbortSignal.timeout(60000) });

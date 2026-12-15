@@ -483,7 +483,7 @@ ${head}
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
     <nav class="menu" aria-label="${C ? C.navAria : 'Rubriques'}">
-      ${lang === 'it' || lang === 'en' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/explorer/">Explorer</a><a href="/villes/">Villes</a><a href="/categories/">Catégories</a><a href="/artistes/">Artistes et lieux</a>${guides.length ? '<a href="/guides/">Guides</a>' : ''}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
+      ${lang === 'it' || lang === 'en' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/explorer/">Explorer</a><a href="/villes/">Villes</a><a href="/categories/">Catégories</a><a href="/artistes/">Artistes et lieux</a>${HAS_NEWS ? '<a href="/actualites/">Actualités</a>' : ''}${guides.length ? '<a href="/guides/">Guides</a>' : ''}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
     </nav>
     <div class="top-tools">
       ${alts ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(alts).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
@@ -521,7 +521,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="/explorer/">Explorer</a></li><li><a href="/categories/">Toutes les catégories</a></li><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/favoris/">Mon calendrier</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/application/">📲 Télécharger l'application</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
+      <ul><li><a href="/explorer/">Explorer</a></li><li><a href="/categories/">Toutes les catégories</a></li><li><a href="/ce-soir/">Ce soir</a></li><li><a href="/ce-week-end/">Ce week-end</a></li><li><a href="/agenda/">Agenda par mois</a></li><li><a href="/gratuit/">Sorties gratuites</a></li><li><a href="/alertes/">Alertes e-mail</a></li><li><a href="/favoris/">Mon calendrier</a></li><li><a href="/artistes/">Artistes</a></li><li><a href="/lieux/">Salles et lieux</a></li><li><a href="/carte/">Carte des sorties</a></li>${HAS_NEWS ? '<li><a href="/actualites/">Actualités</a></li>' : ''}${guides.length ? '<li><a href="/guides/">Guides de saison</a></li>' : ''}<li><a href="/a-propos/">À propos</a></li><li><a href="/contact/">Contact</a></li><li><a href="/mentions-legales/">Mentions légales</a></li><li><a href="/confidentialite/">Confidentialité</a></li><li><a href="/application/">📲 Télécharger l'application</a></li>${config.travelpayoutsScript ? '<li><button type="button" class="linklike" data-consent-open>Gérer les cookies</button></li>' : ''}</ul>
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
@@ -609,6 +609,7 @@ function hubTabs(cur) {
 }
 var HAS_FEST_HUB; // fixé plus haut, après le repérage des festivals
 var festMemoryOut = [];
+var HAS_NEWS;
 function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
@@ -1570,6 +1571,198 @@ ${chips(g.cities.map((c) => ({ url: o.url(c.slug), label: `${esc(o.name(c))} <sm
 const rubNav = (items, label) => `<nav class="rnav" aria-label="${label}"><ul>${items.filter(Boolean).map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul></nav>`;
 const rubric = (n, eyebrow, title, more) => `<header class="rh"><span class="rh-n" aria-hidden="true">${n}</span><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>${more ? `<a class="rh-more" href="${more.url}">${more.label} <span aria-hidden="true">→</span></a>` : ''}</header>`;
 
+// ---------- Actualités ----------
+// Articles écrits automatiquement à partir de l'agenda, sans aucune information inventée :
+//  - « À ne pas manquer à {ville} en {mois} » : grandes villes, mois en cours et mois suivant ;
+//  - « Nouvelles dates de la semaine » : événements apparus dans l'agenda cette semaine-là ;
+//  - « {Artiste} : nouvelles dates » : au moins trois dates apparues en 14 jours pour un même artiste.
+// Mémoire (assets/news.json, récupérée par fetch-archive.js) : premier jour où chaque événement a été vu,
+// date de première publication de chaque article, anciennes adresses (renvoyées vers la rubrique).
+const news = [];
+const newsRedirects = [];
+var newsMemOut = {};
+{
+  const mem = (() => { try { const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/news.live.json'), 'utf8')); return m && m.seen ? m : null; } catch { return null; } })();
+  const firstRun = !mem;
+  const seen0 = (mem && mem.seen) || {};
+  const arts0 = (mem && mem.articles) || {};
+  const evKey = (e) => crypto.createHash('sha1').update(e.source ? `${e.source}|${e.sourceId}` : `c|${e.slug}`).digest('base64').slice(0, 10);
+  const pool = upcoming.filter((e) => !e.demo && hasEventPage(e));
+  // Premier jour vu : '' = déjà là avant la création de la rubrique (jamais présenté comme une nouveauté).
+  const seen = {};
+  for (const e of events.filter((x) => !x.demo && !x.past)) { const k = evKey(e); seen[k] = k in seen0 ? seen0[k] : (firstRun ? '' : parisDay); }
+  const seenOf = (e) => seen[evKey(e)] || '';
+  const dateFr = (day, opts = DAY) => DTF('fr-FR', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
+  // Les têtes d'affiche d'abord : artistes en tournée (plusieurs dates dans l'agenda), grands rendez-vous, billetterie officielle.
+  const tourSize = new Map();
+  for (const e of pool) { const n = performersOf(e)[0]; if (n) tourSize.set(n, (tourSize.get(n) || 0) + 1); }
+  const venueSize = new Map();
+  for (const e of pool) venueSize.set(e.venue, (venueSize.get(e.venue) || 0) + 1);
+  const score = (e) => headline(e) + (fnacUrl(e) ? 2 : 0) + Math.min(5, (tourSize.get(performersOf(e)[0]) || 0) - 1)
+    + (['festivals', 'sport'].includes(e.category) ? 2 : 0) - (venueSize.get(e.venue) > 40 && !(tourSize.get(performersOf(e)[0]) > 1) ? 2 : 0);
+  // Sélection variée : un artiste une fois, deux dates au plus par salle, pas plus de la moitié dans une même rubrique.
+  const pickVaried = (list, n) => {
+    const out = []; const perf = new Set(); const venues = new Map(); const cats = new Map();
+    for (const e of [...list].sort((a, b) => score(b) - score(a) || a.startDate - b.startDate)) {
+      const p = performersOf(e)[0] || e.title;
+      if (perf.has(p) || (venues.get(e.venue) || 0) >= 1 || (cats.get(e.category) || 0) >= Math.ceil(n / 2)) continue;
+      out.push(e); perf.add(p); venues.set(e.venue, (venues.get(e.venue) || 0) + 1); cats.set(e.category, (cats.get(e.category) || 0) + 1);
+      if (out.length >= n) break;
+    }
+    return out.sort((a, b) => a.startDate - b.startDate);
+  };
+  const catCount = (list) => Object.entries(list.reduce((m, e) => ({ ...m, [e.category]: (m[e.category] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const catTxt = (list) => joinFr(catCount(list).slice(0, 4).map(([c, n]) => `${n} ${lower(catBySlug[c].name)}`));
+
+  // 1. Les incontournables du mois, par ville.
+  const bigCities = [...new Map(pool.map((e) => [e.citySlug, e])).values()].map((e) => ({ slug: e.citySlug, name: e.city, n: pool.filter((x) => x.citySlug === e.citySlug).length }))
+    .sort((a, b) => b.n - a.n).slice(0, 12);
+  for (const m of months.slice(0, 2)) {
+    for (const ci of bigCities) {
+      const list = monthStarting(pool.filter((e) => e.citySlug === ci.slug), m);
+      if (list.length < 10) continue;
+      const picks = pickVaried(list, 10);
+      if (picks.length < 6) continue;
+      const free = list.filter((e) => e.price === 0).length;
+      const slug = `incontournables-${ci.slug}-${m.slug}`;
+      news.push({
+        kind: 'mois', slug, url: `/actualites/${slug}/`, picks, more: list.filter((e) => !picks.includes(e)).sort((a, b) => score(b) - score(a)).slice(0, 12).sort((a, b) => a.startDate - b.startDate),
+        title: `Que faire à ${ci.name} en ${m.label} ? ${picks.length} sorties à ne pas manquer`,
+        tag: ci.name,
+        lead: `${capF(m.label)} à ${esc(ci.name)} : ${plural(list.length, 'événement')} au programme (${catTxt(list)})${free ? `, dont ${free} sortie${free > 1 ? 's' : ''} gratuite${free > 1 ? 's' : ''}` : ''}. Voici notre sélection de ${picks.length} rendez-vous à ne pas manquer, avec notamment ${esc(joinFr([...picks].sort((a, b) => score(b) - score(a)).slice(0, 3).map((e) => performersOf(e)[0] || e.title.split(' — ')[0])))}, et pour chacun la date, le lieu et les billets officiels.`,
+        desc: `${capF(m.label)} à ${ci.name} : ${[...picks].sort((a, b) => score(b) - score(a)).slice(0, 3).map((e) => performersOf(e)[0] || e.title.split(' — ')[0]).join(', ')}… ${picks.length} sorties à ne pas manquer parmi ${list.length} événements, avec dates, lieux et billets.`,
+        links: [{ url: `/ville/${ci.slug}/${m.slug}/`, label: `Tout l'agenda de ${esc(ci.name)} en ${esc(m.name)}` }, { url: `/ville/${ci.slug}/`, label: `Sortir à ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end' }],
+        city: ci,
+      });
+    }
+  }
+  // 2. Nouvelles dates de la semaine (semaine du lundi au dimanche, heure de Paris).
+  const mondayOf = (day) => { const d = new Date(`${day}T12:00:00Z`); return addDays(day, -((d.getUTCDay() + 6) % 7)); };
+  const weeks = [0, 1, 2, 3].map((i) => addDays(mondayOf(parisDay), -7 * i));
+  for (const w of weeks) {
+    const end = addDays(w, 6);
+    const list = pool.filter((e) => { const s = seenOf(e); return s && s >= w && s <= end; });
+    if (list.length < 6) continue;
+    const picks = pickVaried(list, 16);
+    const slug = `nouvelles-dates-semaine-${w}`;
+    const nCities = uniq(list.map((e) => e.city)).length;
+    news.push({
+      kind: 'semaine', slug, url: `/actualites/${slug}/`, picks, more: list.filter((e) => !picks.includes(e)).sort((a, b) => score(b) - score(a)).slice(0, 30).sort((a, b) => a.startDate - b.startDate),
+      title: `Nouvelles dates annoncées : la semaine du ${dateFr(w, { day: 'numeric', month: 'long', year: 'numeric' })}`,
+      tag: 'Nouveautés',
+      lead: `${list.length} ${list.length > 1 ? 'nouveaux événements sont arrivés' : 'nouvel événement est arrivé'} dans l'agenda entre le ${dateFr(w, { day: 'numeric', month: 'long' })} et le ${dateFr(end, { day: 'numeric', month: 'long' })}, dans ${plural(nCities, 'ville')} : ${catTxt(list)}. Les annonces les plus attendues, avec leurs billets.`,
+      desc: `Nouvelles dates annoncées la semaine du ${dateFr(w, { day: 'numeric', month: 'long' })} : ${picks.slice(0, 3).map((e) => e.title).join(', ')}… ${list.length} nouveaux événements dans l'agenda.`,
+      links: [{ url: '/alertes/', label: '🔔 Être prévenu des nouvelles dates' }, { url: '/agenda/', label: 'Agenda par mois' }],
+      since: w,
+    });
+  }
+  // 3. Un artiste annonce de nouvelles dates (au moins trois en 14 jours).
+  const recent = addDays(parisDay, -13);
+  const byArtist = new Map();
+  for (const e of pool) { const n = performersOf(e)[0]; if (!n || !['concerts', 'spectacles', 'festivals'].includes(e.category)) continue; if (!byArtist.has(n)) byArtist.set(n, []); byArtist.get(n).push(e); }
+  const tours = [];
+  const nDates = (n) => `${n} nouvelle${n > 1 ? 's' : ''} date${n > 1 ? 's' : ''}`;
+  for (const [name, list] of byArtist) {
+    const fresh = list.filter((e) => { const s = seenOf(e); return s && s >= recent; });
+    if (fresh.length < 3) continue;
+    const first = fresh.map(seenOf).sort()[0];
+    // Adresse fixée au premier article sur ce lot de dates (gardée en mémoire tant qu'il est récent).
+    const prev = Object.keys(arts0).find((s) => s.startsWith(`${slugify(name)}-nouvelles-dates-`) && arts0[s].p >= addDays(parisDay, -60));
+    const slug = prev || `${slugify(name)}-nouvelles-dates-${first.slice(0, 7)}`;
+    const cs = uniq(fresh.map((e) => e.city));
+    tours.push({
+      kind: 'artiste', slug, url: `/actualites/${slug}/`, picks: [...list].sort((a, b) => a.startDate - b.startDate), fresh: new Set(fresh), n: fresh.length,
+      title: `${name} : ${nDates(fresh.length)} ${fresh.length > 1 ? 'annoncées' : 'annoncée'}${cs.length > 1 ? ` (${joinFr(cs.slice(0, 3))}${cs.length > 3 ? '…' : ''})` : ` à ${cs[0]}`}`,
+      tag: name,
+      lead: `${esc(name)} ajoute ${plural(fresh.length, 'date')} à son calendrier : ${esc(joinFr(fresh.slice(0, 5).map((e) => `${e.city} (${fmtDate(e, { day: 'numeric', month: 'long', year: 'numeric' })})`)))}${fresh.length > 5 ? '…' : '.'} Au total, ${plural(list.length, 'date')} à venir. Toutes les dates et les billets officiels ci-dessous.`,
+      desc: `${name} annonce ${nDates(fresh.length)} : ${cs.slice(0, 4).join(', ')}. Calendrier complet, salles et billets officiels.`,
+      links: [{ url: artistUrl(name), label: `Toutes les dates de ${esc(name)}` }, { url: '/alertes/', label: `🔔 Alerte nouvelles dates` }],
+    });
+  }
+  news.push(...tours.sort((a, b) => b.n - a.n).slice(0, 12));
+  // Dates de publication et de mise à jour : la première publication est gardée ; la mise à jour change avec le contenu.
+  const arts = {};
+  for (const a of news) {
+    const h = crypto.createHash('sha1').update(`${a.title}|${a.picks.map((e) => e.slug).join(',')}`).digest('base64').slice(0, 10);
+    const o = arts0[a.slug];
+    a.published = (o && o.p) || parisDay;
+    a.updated = o && o.h === h ? o.u : parisDay;
+    a.image = (a.picks.find((e) => e.image) || {}).image;
+    arts[a.slug] = { p: a.published, u: a.updated, h };
+  }
+  news.sort((a, b) => b.published.localeCompare(a.published) || b.updated.localeCompare(a.updated) || (a.kind === 'mois') - (b.kind === 'mois'));
+  // Anciens articles (mois passé, semaine trop ancienne) : redirigés vers la rubrique pendant un an.
+  const gone = {};
+  for (const [s, o] of Object.entries({ ...((mem && mem.gone) || {}), ...arts0 })) if (!arts[s] && (o.g || parisDay) >= addDays(parisDay, -365)) gone[s] = { g: o.g || parisDay };
+  for (const s of Object.keys(gone)) newsRedirects.push(`/actualites/${s}/ /actualites/ 301`);
+  newsMemOut = { seen, articles: arts, gone };
+  HAS_NEWS = news.length > 0;
+  console.log(`Actualités : ${news.length} articles (${news.filter((a) => a.kind === 'mois').length} villes × mois, ${news.filter((a) => a.kind === 'semaine').length} semaines, ${news.filter((a) => a.kind === 'artiste').length} artistes)${firstRun ? ' — première construction : les nouveautés seront repérées à partir de demain' : ''}.`);
+}
+const NEWS_KIND = { mois: 'Que faire ce mois-ci', semaine: 'Nouvelles dates', artiste: 'Annonce' };
+const newsCard = (a) => `<article class="nw-card"><a href="${a.url}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" decoding="async" width="640" height="360">` : '<span class="nw-ph" aria-hidden="true">📰</span>'}<p class="eyebrow">${esc(NEWS_KIND[a.kind])} · ${esc(a.tag)}</p><h3>${esc(a.title)}</h3><p class="nw-date"><time datetime="${a.published}">${esc(DTF('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${a.published}T12:00:00Z`)))}</time></p></a></article>`;
+for (const a of news) {
+  const dFr = (day) => DTF('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00Z`));
+  const items = a.picks.map((e, i) => `<article class="nw-item">
+  <h2><span class="nw-n">${i + 1}.</span> <a href="${e.url}">${esc(e.title)}</a>${a.fresh && a.fresh.has(e) ? ' <span class="nw-new">Nouveau</span>' : ''}</h2>
+  <p class="nw-meta">📅 <time datetime="${esc(e.start)}">${esc(when(e))}</time> · 📍 ${esc(e.venue)}, ${esc(e.city)}${e.price === 0 ? ' · Gratuit' : e.price > 0 ? ` · ${esc(priceOf(e))}` : ''}</p>
+  ${e.image && a.kind !== 'artiste' ? `<a href="${e.url}" class="nw-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360"></a>` : ''}
+  ${e.description && a.kind !== 'artiste' ? `<p>${esc(cutText(e.description.replace(/\s+/g, ' '), 260))}</p>` : ''}
+  <div class="nw-acts"><a class="btn btn-ghost btn-small" href="${e.url}">Voir la fiche</a>${fnacUrl(e) ? `<a class="btn btn-fnac btn-small" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Billets${e.price > 0 ? ` · dès ${esc(euro(e.price))}` : ''}</a>` : e.ticketUrl ? `<a class="btn btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow">Réserver</a>` : ''}</div>
+</article>`).join('\n');
+  const more = a.more && a.more.length ? `<section><h2>Aussi au programme</h2><ol class="mini">${a.more.map((e) => `<li><span>${esc(multiDay(e) ? `Dès le ${fmtDate(e, { day: 'numeric', month: 'short' })}` : fmtDate(e, { weekday: 'short', day: 'numeric', month: 'short' }))}</span> <a href="${e.url}">${esc(e.title)}</a> <small>${esc(e.venue)}${a.kind === 'semaine' ? `, ${esc(e.city)}` : ''}</small></li>`).join('')}</ol></section>` : '';
+  const others = news.filter((o) => o !== a).sort((x, y) => (y.kind === a.kind) - (x.kind === a.kind) || ((y.city && a.city && y.city.slug === a.city.slug) - (x.city && a.city && x.city.slug === a.city.slug))).slice(0, 4);
+  write(a.url, layout({
+    title: pageTitle(a.title),
+    description: a.desc,
+    pathname: a.url,
+    image: a.image,
+    breadcrumbs: [{ name: 'Actualités', url: '/actualites/' }, { name: a.title, url: a.url }],
+    jsonLd: [{
+      '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title.slice(0, 110), description: a.desc,
+      datePublished: `${a.published}T06:00:00+01:00`, dateModified: `${a.updated}T06:00:00+01:00`,
+      ...(a.image && { image: [a.image.startsWith('/') ? abs(a.image) : a.image] }),
+      author: { '@type': 'Organization', name: `La rédaction ${config.name}`, url: abs('/a-propos/') },
+      publisher: { '@type': 'Organization', name: config.name, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png') } },
+      mainEntityOfPage: abs(a.url), inLanguage: 'fr',
+    }, itemList(a.picks)],
+    body: `<p class="eyebrow"><a href="/actualites/">Actualités</a> · ${esc(NEWS_KIND[a.kind])}</p>
+<h1>${esc(a.title)}</h1>
+<p class="nw-by">Par la rédaction ${esc(config.name)} · publié le <time datetime="${a.published}">${dFr(a.published)}</time>${a.updated !== a.published ? ` · mis à jour le <time datetime="${a.updated}">${dFr(a.updated)}</time>` : ''}</p>
+<p class="lead">${a.lead}</p>
+<div class="nw-list">${items}</div>
+${more}
+<section><h2>Pour aller plus loin</h2>${chips(a.links)}</section>
+${others.length ? `<section><h2>Autres actualités</h2><div class="nw-grid">${others.map(newsCard).join('')}</div></section>` : ''}
+<p class="muted"><small>Sélection établie automatiquement à partir de l'agenda ${esc(config.name)} et des billetteries officielles. Les dates et les prix peuvent changer : vérifiez-les sur la fiche de chaque événement avant d'acheter.</small></p>`,
+  }));
+}
+if (news.length) {
+  write('/actualites/', layout({
+    title: pageTitle('Actualités des sorties : nouvelles dates, tournées, incontournables'),
+    description: `Les actualités de l'agenda ${config.name} : nouvelles dates annoncées, tournées, et les sorties à ne pas manquer ce mois-ci à ${joinFr(uniq(news.filter((a) => a.city).map((a) => a.city.name)).slice(0, 4))}.`,
+    pathname: '/actualites/',
+    breadcrumbs: [{ name: 'Actualités', url: '/actualites/' }],
+    head: `<link rel="alternate" type="application/rss+xml" title="Actualités ${esc(config.name)}" href="${abs('/actualites/rss.xml')}">`,
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: news.slice(0, 100).map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(a.url), name: a.title })) }],
+    body: `<p class="eyebrow">Actualités</p>
+<h1>L'actualité <em>des sorties</em></h1>
+<p class="lead">Nouvelles dates annoncées, tournées et sélections du mois, mises à jour chaque jour à partir de l'agenda et des billetteries officielles.</p>
+${['artiste', 'semaine', 'mois'].map((k) => { const l = news.filter((a) => a.kind === k); return l.length ? `<section><h2>${{ artiste: '🎤 Annonces de dates', semaine: '🆕 Nouvelles dates de la semaine', mois: '📅 Que faire ce mois-ci' }[k]}</h2><div class="nw-grid">${l.map(newsCard).join('')}</div></section>` : ''; }).join('\n')}
+<p><a href="/actualites/rss.xml">Flux RSS des actualités</a> · <a href="/alertes/">Recevoir les nouvelles dates par e-mail</a></p>`,
+  }));
+  const rssDate = (day) => new Date(`${day}T06:00:00+01:00`).toUTCString();
+  fs.writeFileSync(path.join(DIST, 'actualites/rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${esc(`Actualités ${config.name}`)}</title><link>${abs('/actualites/')}</link><description>Nouvelles dates, tournées et sorties à ne pas manquer.</description><language>fr</language>
+<atom:link href="${abs('/actualites/rss.xml')}" rel="self" type="application/rss+xml"/>
+${news.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(a.url)}</link><guid isPermaLink="true">${abs(a.url)}</guid><pubDate>${rssDate(a.published)}</pubDate><description>${esc(a.desc)}</description></item>`).join('\n')}
+</channel></rss>
+`);
+}
+fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'assets/news.json'), JSON.stringify(newsMemOut));
+
 // Accueil
 write('/', layout({
   title: `${config.name} — Agenda des concerts, spectacles et sorties`,
@@ -1679,6 +1872,10 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
 ${homeBig.length ? `<section class="rub" id="grands-rendez-vous">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
   <div class="grid">${homeBig.map((e) => card(e)).join('\n')}</div>
+</section>` : ''}
+${news.length ? `<section class="rub" id="actualites">
+  ${rubric('06', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
+  <div class="nw-grid">${news.slice(0, 3).map(newsCard).join('')}</div>
 </section>` : ''}
 ${bookingModule()}
 <section>
@@ -5527,7 +5724,7 @@ const lastmod = Object.fromEntries(pages.map((p) => {
 fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod));
 // Sitemap découpé par type (index /sitemap.xml) : Search Console montre l'indexation de chaque famille de pages.
 {
-  const kindOf = (p) => (/^\/evenement\//.test(p) ? 'evenements' : /^\/en\/event\//.test(p) ? 'events-en' : /^\/it\/evento\//.test(p) ? 'eventi-it'
+  const kindOf = (p) => (/^\/actualites\//.test(p) ? 'actualites' : /^\/evenement\//.test(p) ? 'evenements' : /^\/en\/event\//.test(p) ? 'events-en' : /^\/it\/evento\//.test(p) ? 'eventi-it'
     : /^\/(artiste|en\/artist|it\/artista|it\/squadra)\//.test(p) ? 'artistes'
       : /^\/(lieu|en\/venue|it\/luogo)\//.test(p) ? 'lieux'
         : /^\/(guides|en\/guide|it\/guida)\//.test(p) ? 'guides'
@@ -5567,7 +5764,7 @@ console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pa
     const to = byDay.get(dayKey(e)) || (city ? `/ville/${city.slug}/` : '/');
     lines.push(`/evenement/${e.slug}/ ${to} 301`, `/evenement/${e.slug}/agenda.ics ${to} 301`);
   }
-  fs.writeFileSync(path.join(DIST, '_redirects'), `${lines.slice(0, 1900).join('\n')}\n`);
+  fs.writeFileSync(path.join(DIST, '_redirects'), `${[...newsRedirects.slice(0, 100), ...lines].slice(0, 1900).join('\n')}\n`);
   console.log(`Redirections : ${lines.length / 2} anciennes adresses renvoyées vers une page existante.`);
 }
 // Événements terminés depuis plus de 14 jours : la fiche n'est plus publiée, le Worker renvoie (301) vers la meilleure page.
