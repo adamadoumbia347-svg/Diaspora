@@ -809,3 +809,7 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .card{display:flex;flex-direction:column}
 .card>.card-link{flex:1;height:auto}
 .card>.card-buy{margin:0 16px 16px;text-align:center}
+.card>.card-acts{display:flex;gap:8px;margin:0 16px 16px}
+.card-acts .card-buy{flex:1;margin:0;text-align:center}
+.card-acts .card-hotel{flex:0 0 auto;padding-left:14px;padding-right:14px}
+.card-acts-h .card-hotel{flex:1;text-align:center}

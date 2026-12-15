@@ -563,11 +563,14 @@ function card(e, extra = false) {
 }
 // Bouton « Billets » (lien partenaire Fnac Spectacles / TicketOne) directement sur la carte.
 function cardTix(e, lang) {
-  const url = !e.past && !e.tbc && !e.demo ? fnacUrl(e) : '';
-  if (!url) return '';
-  const w = { fr: ['Billets', 'dès'], it: ['Biglietti', 'da'], en: ['Tickets', 'from'] }[lang];
-  const price = e.price > 0 ? ` · ${w[1]} ${esc(NF({ fr: 'fr-FR', it: 'it-IT', en: 'en-GB' }[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(e.price) ? 0 : 2 }).format(e.price))}` : '';
-  return `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>`;
+  if (e.past || e.tbc || e.demo) return '';
+  const url = fnacUrl(e);
+  const w = { fr: ['Billets', 'dès', 'Hôtels', 'Hôtels près de'], it: ['Biglietti', 'da', 'Hotel', 'Hotel vicino a'], en: ['Tickets', 'from', 'Hotels', 'Hotels near'] }[lang];
+  const price = url && e.price > 0 ? ` · ${w[1]} ${esc(NF({ fr: 'fr-FR', it: 'it-IT', en: 'en-GB' }[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(e.price) ? 0 : 2 }).format(e.price))}` : '';
+  // Hôtels : à côté du bouton Billets, ou seuls pour les grands rendez-vous de l'agenda (matchs, festivals, concerts) ; pas pour les sorties locales des agendas ouverts.
+  const hotel = (url || (!e.source && ['festivals', 'sport', 'concerts'].includes(e.category))) && config.hotels ? hotelUrl({ place: `${e.venue}, ${e.city}`, ...stayOf(e), lang }) : null;
+  if (!url && !hotel) return '';
+  return `<div class="card-acts${url ? '' : ' card-acts-h'}">${url ? `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>` : ''}${hotel ? `<a class="btn btn-ghost btn-small card-hotel" href="${esc(hotel)}" target="_blank" rel="noopener" title="${esc(`${w[3]} ${e.venue}`)}" aria-label="${esc(`${w[3]} ${e.venue}`)}">🏨${url ? '' : ` ${w[2]}`}</a>` : ''}</div>`;
 }
 // Bouton « favori » (enregistré dans le navigateur, voir app.js).
 function favBtn(e, big = false) {
