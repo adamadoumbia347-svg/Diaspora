@@ -984,7 +984,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     try { sessionStorage.setItem('allonsy.langbar', '1'); if (!chosen) localStorage.setItem(KEY, page); } catch (e) {}
   });
   // Accueil : dans le grand bandeau (qui remonte sous l'en-tête) ; ailleurs, en haut du contenu.
-  var hx = document.querySelector('.hx-text, .hz-main');
+  var hx = document.querySelector('.hx-text');
   var main = hx || document.querySelector('main') || document.body;
   if (hx) bar.classList.add('langbar-hx');
   main.insertBefore(bar, main.firstChild);
@@ -1012,7 +1012,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       if (grp) { groups.insertBefore(grp, groups.firstChild); grp.classList.add('mine'); grp.open = true; }
     }
     // Sélections de l'accueil (à l'affiche, tournées, billets, grands rendez-vous) : le pays du visiteur d'abord.
-    if (document.querySelector('.hx, .hz')) {
+    if (document.querySelector('.hx')) {
       document.querySelectorAll('main .rail-track, main .tours, main .rub .grid').forEach(function (box) {
         var kids = Array.prototype.slice.call(box.children);
         var mine = kids.filter(function (k) { return (k.getAttribute('data-cc') || (k.querySelector('[data-cc]') || { getAttribute: function () { return ''; } }).getAttribute('data-cc')) === cc; });

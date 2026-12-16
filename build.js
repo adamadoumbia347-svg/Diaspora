@@ -430,7 +430,7 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
-function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr', bodyClass = '' }) {
+function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
   // Description trop courte (moins de 70 caractères) : Google la remplace souvent par un extrait pris au hasard dans la page.
   // On la complète par une phrase utile, dans la langue de la page.
   if (description && description.length < 70) {
@@ -501,7 +501,7 @@ ${config.travelpayoutsScript ? `<script>
 ${config.cfAnalyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: config.cfAnalyticsToken })}'></script>` : ''}
 ${head}
 </head>
-<body${bodyClass ? ` class="${bodyClass}"` : ''}>
+<body>
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="${T.home}" aria-label="${esc(config.name)} — ${C ? C.logoAria : 'accueil'}"><img src="/assets/logo.svg" alt="" width="34" height="34">${esc(config.name)}<span aria-hidden="true">.</span></a>
@@ -1815,10 +1815,6 @@ ${news.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/news.json'), JSON.stringify(newsMemOut));
 
-// Accueils italien et anglais (nouveau design) : grande photo du soir et score des têtes d'affiche.
-// Paris au crépuscule depuis la tour Montparnasse (auteur et licence lus dans le fichier, Wikimedia Commons).
-const HERO_IMG = { src: '/assets/img/hero-paris-nuit.jpg', credit: 'Benh LIEU SONG — CC BY-SA 4.0, via Wikimedia Commons', page: 'https://commons.wikimedia.org/wiki/File:Paris_Night.jpg' };
-const hScore = (e) => headline(e) + (fnacUrl(e) ? 2 : 0) + (e.image && e.image.startsWith('/assets/') ? 1 : 0);
 // Accueil
 write('/', layout({
   title: `${config.name} — Agenda des concerts, spectacles et sorties`,
@@ -3785,83 +3781,37 @@ if (guides.length) {
       const railL = tixRailOf(H.tix[8], IT ? 'IT' : '');
       const eurL = (n) => NF(U.tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
       const nearL = nearData.filter((c) => okCity.has(c.s)).map((c) => ({ ...c, n: cityName({ slug: c.s, name: c.n }, lang), e: nearEvents.get(c.s).map((e) => ({ t: e.title, u: U.eventUrl(e.slug), i: e.image || '', d: whenL(e, lang), v: e.venue, k: catBySlug[e.category].emoji })) }));
-      // Nouvel accueil (comme le français) : grande photo, recherche en pilule, humeurs, à ne pas manquer, autour de moi.
-      const Z = IT
-        ? { t1: 'Cosa facciamo', t2: 'oggi?', sub: (n) => `Scopri ${n} concerti, spettacoli, partite e mostre vicino a te… e ovunque tu vada.`, q: 'Artista, luogo, evento', any: 'Ovunque', whenL: 'Quando', whenA: 'Quando?', when: ['Oggi', 'Domani', 'Questo weekend', 'Prossimi 7 giorni', 'Prossimi 30 giorni'], catL: 'Categoria', catA: 'Categorie', go: 'Cerca',
-          quick: [['📍', 'Vicino a me', '/carte/'], ['📅', 'Questo weekend', U.weekendUrl], ...(itFree.length ? [['🎁', 'Gratis', U.freeUrl]] : []), ['⭐', 'I miei preferiti', '/favoris/']],
-          stat: (n, c, k) => `eventi in ${c} città italiane`, now: (c) => `Adesso a ${c}`, moods: ['Esplora secondo', 'il tuo umore'], miss: ['Gli eventi', 'da non perdere'], missAll: 'Tutto il weekend', tags: ['Oggi', 'Domani', 'Questo weekend', 'Presto'], from: 'Da', free: 'Gratis',
-          around: 'Intorno a me', map: 'Vedi sulla mappa', mapL: 'Apri la mappa degli eventi', today: 'Oggi', photo: 'Foto', fav: (t) => `Aggiungi « ${t} » ai preferiti`, hero: 'milan' }
-        : { t1: 'What are we doing', t2: 'today?', sub: (n) => `Discover ${n} concerts, shows, matches and exhibitions near you… and wherever you travel.`, q: 'Artist, venue, event', any: 'Anywhere', whenL: 'When', whenA: 'When?', when: ['Today', 'Tomorrow', 'This weekend', 'Next 7 days', 'Next 30 days'], catL: 'Category', catA: 'Categories', go: 'Search',
-          quick: [['📍', 'Near me', '/carte/'], ['📅', 'This weekend', U.weekendUrl], ...(itFree.length >= 3 ? [['🎁', 'Free', U.freeUrl]] : []), ['⭐', 'My favourites', '/favoris/']],
-          stat: (n, c, k) => `events in ${c} cities and ${k} countr${k > 1 ? 'ies' : 'y'}`, now: (c) => `Right now in ${c}`, moods: ['Explore', 'by mood'], miss: ['Events', 'not to miss'], missAll: 'The whole weekend', tags: ['Today', 'Tomorrow', 'This weekend', 'Coming soon'], from: 'From', free: 'Free',
-          around: 'Around me', map: 'See on the map', mapL: 'Open the events map', today: 'Today', photo: 'Photo', fav: (t) => `Add “${t}” to my favourites`, hero: 'paris' };
-      const zCity = itCities.find((c) => c.slug === Z.hero) || itCities[0];
-      const zImg = homeImg(real).filter((e) => !e.tbc);
-      const zNow = zCity && zImg.filter((e) => e.citySlug === zCity.slug && startDay(e) <= addDays(parisDay, 7)).sort((a, b) => hScore(b) - hScore(a))[0];
-      const zMoods = homeCats.map((c) => {
-        const l = zImg.filter((e) => e.category === c.slug);
-        const best = l.find((e) => e.image.startsWith('/assets/')) || l.sort((a, b) => hScore(b) - hScore(a))[0];
-        return { c, n: real.filter((e) => e.category === c.slug).length, img: best && best.image };
-      });
-      const zMiss = (() => {
-        const used = new Set();
-        const best = (l) => l.filter((e) => !used.has(e.slug)).sort((a, b) => hScore(b) - hScore(a))[0];
-        return [todayOf(zImg), tomorrowOf(zImg), weekendOf(zImg), zImg.filter((e) => startDay(e) <= addDays(parisDay, 30))]
-          .map((l, k) => { const e = best(l); if (e) used.add(e.slug); return e && { e, tag: Z.tags[k] }; }).filter(Boolean).slice(0, 3);
-      })();
-      const zAround = zCity ? (() => { const l = real.filter((e) => e.citySlug === zCity.slug && !e.tbc && startDay(e) <= addDays(parisDay, 2)); return [...todayOf(l), ...l].filter((e, k, a) => a.indexOf(e) === k).sort((a, b) => hScore(b) - hScore(a)).slice(0, 3); })() : [];
-      const zFav = (e) => favBtn(e).replace(/aria-label="[^"]*"/, `aria-label="${esc(Z.fav(e.title))}"`);
-      const zCn = (e) => cityName({ slug: e.citySlug, name: e.city }, lang);
-      const zPrice = (e) => (e.price > 0 ? `${Z.from} ${esc(eurL(e.price))}` : e.price === 0 ? Z.free : '');
-      const zDay = (e) => (startDay(e) === parisDay ? Z.today : fmtL(lang, e, e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short' }));
       write(U.home, layout({
         lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home,
-        bodyClass: 'is-home',
-        head: `<link rel="preload" as="image" href="${HERO_IMG.src}" fetchpriority="high">`,
         jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs(U.home), inLanguage: lang }, faqLd(homeFaq)],
-        body: `<section class="hz">
-  <div class="hz-bg" aria-hidden="true"><img src="${HERO_IMG.src}" alt="" width="1920" height="606" fetchpriority="high" decoding="async"><div class="hz-shade"></div></div>
-  <div class="hz-in">
-    <div class="hz-main">
+        body: `<section class="hx" data-spot>
+  <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
+  <div class="hx-in">
+    <div class="hx-text">
       <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
-      <h1 class="hz-title">${Z.t1} <span class="hz-grad">${Z.t2}</span></h1>
-      <p class="hz-sub">${esc(Z.sub(NF(U.tag).format(real.length)))}</p>
-      <form class="hz-search" role="search" action="/recherche/" method="get" data-suggest>
-        <div class="hz-f hz-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr" for="q">${Z.q}</label><input id="q" name="q" type="search" placeholder="${Z.q}…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
-        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><label class="sr" for="f-city">${H.cityL}</label><select id="f-city" name="ville"><option value="">${Z.any}</option>${itCities.map((c) => `<option value="${c.slug}">${esc(cname(c))}</option>`).join('')}</select></div>
-        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><label class="sr" for="f-when">${Z.whenL}</label><select id="f-when" name="quand"><option value="">${Z.whenA}</option>${['today', 'tomorrow', 'weekend', 'week', 'month'].map((v, k) => `<option value="${v}">${Z.when[k]}</option>`).join('')}</select></div>
-        <div class="hz-f"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg><label class="sr" for="f-cat">${Z.catL}</label><select id="f-cat" name="cat"><option value="">${Z.catA}</option>${homeCats.map((c) => `<option value="${c.slug}">${esc(U.cats[c.slug])}</option>`).join('')}</select></div>
-        <button type="submit" class="hz-go" aria-label="${Z.go}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${Z.go}</span></button>
+      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
+      <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
+      <p class="hx-sub">${H.sub}</p>
+      <form class="search" role="search" action="/recherche/" method="get" data-suggest>
+        <label class="sr" for="q">${H.srLabel}</label>
+        <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="${H.ph}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
+        <label class="sr" for="f-city">${H.cityL}</label>
+        <select id="f-city" name="ville"><option value="">${H.allCities}</option>${itCities.map((c) => `<option value="${c.slug}">${esc(cname(c))}</option>`).join('')}</select>
+        <button type="submit" class="btn search-go">${H.go}</button>
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
-      <ul class="hz-quick">${Z.quick.map(([i, l, u]) => `<li><a href="${u}"><span aria-hidden="true">${i}</span><b>${l}</b></a></li>`).join('')}</ul>
+      ${chips(H.quick)}
     </div>
-    <aside class="hz-side">
-      <p class="hz-stat"><span aria-hidden="true">🌍</span><span><strong>${esc(NF(U.tag).format(Math.floor(real.length / 1000) * 1000 || real.length))}${real.length >= 1000 ? '+' : ''}</strong> ${esc(Z.stat(real.length, itCities.length, uniq(real.map((e) => e.country)).length))}</span></p>
-      ${zNow ? `<a class="hz-now" href="${U.eventUrl(zNow.slug)}"><span class="hz-now-h"><i aria-hidden="true"></i>${esc(Z.now(zCn(zNow)))}</span><img src="${esc(zNow.image)}" alt="" width="640" height="360" loading="lazy" decoding="async"><strong>${esc(zNow.title)}</strong><small>${esc(zNow.venue)} · ${esc(whenL(zNow, lang))}</small><span class="hz-arrow" aria-hidden="true">→</span></a>` : ''}
-    </aside>
+    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
-  <p class="hz-credit"><a href="${esc(HERO_IMG.page)}" target="_blank" rel="noopener">${Z.photo}: ${esc(HERO_IMG.credit)}</a></p>
+  <ul class="hx-stats" aria-label="${esc(config.name)} ${H.stats}">
+    <li><strong data-count="${real.length}">${real.length}</strong> ${H.ev}</li>
+    <li><strong data-count="${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}</strong> ${H.places}</li>
+    <li><strong data-count="${itCities.length}">${itCities.length}</strong> ${H.citiesW}</li>
+  </ul>
 </section>
 
 ${top10Html(IT ? top10Of(['IT']) : top10Of(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: stadi e grandi arene, i tour con più date e i big dei prossimi mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: stadiums and big arenas, the biggest tours and headliners of the coming months. Updated every night.' })}
-
-<section class="hz-moods" id="cats" aria-labelledby="moods-h">
-  <header class="hz-h"><h2 id="moods-h"><span aria-hidden="true">✨</span> ${Z.moods[0]} <em>${Z.moods[1]}</em></h2></header>
-  <div class="mood-row">${zMoods.map((m) => `<a class="mood" href="${H.catUrl(m.c.slug)}">${m.img ? `<img src="${esc(m.img)}" alt="" width="400" height="260" loading="lazy" decoding="async">` : ''}<span class="mood-i" aria-hidden="true">${m.c.emoji}</span><b>${esc(U.cats[m.c.slug])}</b><small>${U.event(m.n)}</small></a>`).join('')}</div>
-</section>
-
-${zMiss.length ? `<section class="hz-miss" aria-labelledby="miss-h">
-  <div class="miss-main">
-    <header class="hz-h"><h2 id="miss-h"><span aria-hidden="true">🔥</span> ${Z.miss[0]} <em>${Z.miss[1]}</em></h2><a href="${U.weekendUrl}">${Z.missAll} <span aria-hidden="true">→</span></a></header>
-    <div class="miss-row">${zMiss.map(({ e, tag }) => `<article class="miss"><a href="${U.eventUrl(e.slug)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="420" loading="lazy" decoding="async"><span class="miss-tag">${tag}</span><span class="miss-b"><strong>${esc(e.title)}</strong><small>${esc(e.venue)} – ${esc(zCn(e))}</small></span>${zPrice(e) ? `<span class="miss-p">${zPrice(e)}</span>` : ''}</a>${zFav(e)}</article>`).join('')}</div>
-  </div>
-  ${zAround.length ? `<aside class="around">
-    <header><h2><span aria-hidden="true">📍</span> ${Z.around}</h2><a href="/carte/">${Z.map} <span aria-hidden="true">→</span></a></header>
-    <a class="around-map" href="/carte/" aria-label="${Z.mapL}"><span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span><span class="pin p4"></span><span class="me"></span></a>
-    <ul>${zAround.map((e) => `<li><a href="${U.eventUrl(e.slug)}">${e.image ? `<img src="${esc(e.image)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<span class="around-e" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}<span><strong>${esc(e.title)}</strong><small>${esc(e.venue)} – ${esc(zCn(e))} · ${esc(zDay(e))}</small></span><span class="hz-arrow" aria-hidden="true">→</span></a></li>`).join('')}</ul>
-  </aside>` : ''}
-</section>` : ''}
 
 ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
@@ -3892,6 +3842,10 @@ ${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[
   </div>
 </section>
 
+<section class="rub" id="cats">
+  ${rubric('02', H.r4[0], H.r4[1](homeCats.length))}
+  <div class="bento">${homeCats.map((c, i) => `<a class="tile cat-${c.slug}" href="${H.catUrl(c.slug)}"><span class="tile-n">${String(i + 1).padStart(2, '0')}</span><span class="tile-emoji" aria-hidden="true">${c.emoji}</span><strong>${esc(U.cats[c.slug])}</strong><small>${U.event(real.filter((e) => e.category === c.slug).length)}</small><span class="tile-go" aria-hidden="true">→</span></a>`).join('')}</div>
+</section>
 
 ${wk.length ? `<section class="rub" id="weekend">
   ${rubric('03', H.r3[0], H.r3[1], { url: U.weekendUrl, label: H.r3[2] })}
