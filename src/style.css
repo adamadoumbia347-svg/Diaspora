@@ -907,3 +907,20 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .t10-t b{color:#3b82f6;font-weight:600;font-size:.92rem}
 .t10-note{font-size:.8rem;margin:6px 0 0}
 @media (max-width:640px){.t10-row{grid-auto-columns:78%}}
+
+/* Pages ville : la ville en bref, arrondissements, l'année, lieux incontournables */
+.city-wiki{margin:0 0 14px;padding:14px 18px;border-left:4px solid #6b4dff;background:var(--bg);border-radius:0 14px 14px 0}
+.city-wiki p{margin:0 0 6px}
+.city-wiki footer{font-size:.78rem;color:var(--muted)}
+.arr-list,.must-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.arr-list li,.must-list li{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line,#e7e8ef);border-radius:14px;background:#fff}
+.arr-list small,.must-list small{color:var(--muted);font-size:.8rem}
+.arr-list span{font-size:.88rem;line-height:1.5}
+.must-list span{font-size:.85rem;color:var(--muted)}
+.must-name{font-weight:700}
+.must-go{font-size:.88rem;font-weight:600}
+.year-bars{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px;max-width:560px}
+.year-bars li > *{display:grid;grid-template-columns:130px 1fr 44px;align-items:center;gap:10px;color:inherit;text-decoration:none;font-size:.9rem}
+.year-bars a:hover b{text-decoration:underline}
+.year-bars i{display:block;height:10px;width:var(--w);border-radius:6px;background:linear-gradient(90deg,#6b4dff,#a855f7)}
+.year-bars small{color:var(--muted);text-align:right}
