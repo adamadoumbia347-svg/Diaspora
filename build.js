@@ -1540,7 +1540,7 @@ const BIG_HALL = /\b(stade|stadio|stadium|estadio|arena|ar[eè]ne|dome|palazzo d
 const NOT_TOP = /tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b|immersion|candlelight|dream|show case/i;
 const top10Of = (countries) => {
   const pool = upcoming.filter((e) => !e.demo && !e.tbc && !e.past && e.image && (!countries || countries.includes(e.countryCode))
-    && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category) && (fnacUrl(e) || !e.source)
+    && ['concerts', 'spectacles', 'festivals'].includes(e.category) && (fnacUrl(e) || !e.source)
     && e.startDate - NOW < 240 * 864e5 && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`));
   const dates = new Map();
   for (const e of pool) { const n = performersOf(e)[0]; if (n) dates.set(n, (dates.get(n) || 0) + 1); }
@@ -1551,7 +1551,7 @@ const top10Of = (countries) => {
   const out = [];
   for (const e of pool.sort((x, y) => score(y) - score(x))) {
     const k = slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0]);
-    if (seen.has(k) || out.some((x) => x.image === e.image) || out.filter((x) => x.citySlug === e.citySlug).length >= 4 || (e.category === 'sport' && out.filter((x) => x.category === 'sport').length >= 2)) continue;
+    if (seen.has(k) || out.some((x) => x.image === e.image) || out.filter((x) => x.citySlug === e.citySlug).length >= 4) continue;
     seen.add(k); out.push(e);
     if (out.length === 10) break;
   }
@@ -1853,7 +1853,7 @@ write('/', layout({
   </ul>
 </section>
 
-${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => e.url, city: (e) => e.city, date: (e) => (startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : grandes salles et stades, tournées les plus fournies et têtes d\'affiche des prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
+${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => e.url, city: (e) => e.city, date: (e) => (startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : grandes salles, tournées les plus fournies et têtes d\'affiche des prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
 
 ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billets">
   ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>et les prochains concerts</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
@@ -3811,7 +3811,7 @@ if (guides.length) {
   </ul>
 </section>
 
-${top10Html(IT ? top10Of(['IT']) : top10Of(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: stadi e grandi arene, i tour con più date e i big dei prossimi mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: stadiums and big arenas, the biggest tours and headliners of the coming months. Updated every night.' })}
+${top10Html(IT ? top10Of(['IT']) : top10Of(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: grandi arene, i tour con più date e i big dei prossimi mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: big arenas, the biggest tours and headliners of the coming months. Updated every night.' })}
 
 ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
