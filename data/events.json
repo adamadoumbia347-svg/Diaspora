@@ -1881,5 +1881,117 @@
       "AC Milan"
     ],
     "description": "L'AC Milan reçoit la Juventus à San Siro pour la 22e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Lazio – Venezia, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-01-30",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit Venise au Stadio Olimpico pour la 22e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Cagliari, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-02-06",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter reçoit Cagliari à San Siro pour la 23e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Torino, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-02-06",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit le Torino au Stadio Olimpico pour la 23e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Parma, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-02-13",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit Parme au Stadio Olimpico pour la 24e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Genoa, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-02-21",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit le Genoa à San Siro pour la 25e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Atalanta, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-02-27",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter reçoit l'Atalanta à San Siro pour la 26e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Venezia, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-02-27",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit Venise au Stadio Olimpico pour la 26e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
   }
 ]
