@@ -902,7 +902,13 @@ const nearFile = (lang, data) => {
 };
 // ---------- Écriture des pages ----------
 const pages = []; // pour le sitemap
-function write(pathname, html, { index = true } = {}) {
+// Liens affiliés (Awin) : ils passent par /go/, qui redirige les vrais visiteurs vers la billetterie et refuse les robots
+// (interdit dans robots.txt, robots connus refusés par le Worker). Les robots qui suivent tous les liens gonflaient les clics
+// comptés par Awin (des milliers de clics pour deux ventes). Les données structurées gardent le lien direct.
+const goLink = (u) => `/go/?u=${encodeURIComponent(u)}`;
+const viaGo = (html) => html.replace(/href="(https:\/\/www\.awin1\.com\/[^"]+)"/g, (m, u) => `href="${goLink(u.replace(/&amp;/g, '&'))}"`);
+function write(pathname, html0, { index = true } = {}) {
+  const html = /\.(html?|)$/.test(pathname) || pathname.endsWith('/') ? viaGo(html0) : html0;
   const file = path.join(DIST, pathname, pathname.endsWith('/') ? 'index.html' : '');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
@@ -5942,7 +5948,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname === '/sw.js') return;
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname === '/sw.js' || url.pathname.startsWith('/go/')) return; // /go/ : redirection vers la billetterie, jamais en cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(PAGES).then((c) => c.put(req, copy)).then(() => trim(PAGES, 60)); }
@@ -6121,6 +6127,6 @@ fs.writeFileSync(path.join(DIST, 'assets/indexnow.json'), JSON.stringify({
   key: INDEXNOW_KEY, keyLocation: abs(`/${INDEXNOW_KEY}.txt`), host: new URL(SITE_URL).host,
   urlList: pages.filter((p) => lastmod[p][1] === today).slice(0, 10000).map(abs),
 }));
-fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`);
+fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${abs('/sitemap.xml')}\n`);
 
 console.log(`Site généré : ${events.length} événements, ${cities.length} villes, ${pages.length} pages dans le sitemap.`);

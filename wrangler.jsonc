@@ -20,10 +20,11 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
+    // Adresses /go/ : liens de billetterie affiliés (redirection vers Awin pour les visiteurs, refus pour les robots).
     // Adresses /api/ : traitées par le Worker (ex. /api/geo, ville approximative du visiteur).
     // Adresses /evenement/ et /en/event/ : un événement terminé depuis plus de 14 jours est redirigé (assets/gone.json).
     // Adresses /it/ : le Worker redirige vers la page française les anciennes pages italiennes hors d'Italie.
     // Adresses /lieu/ et /en/venue/ : une ancienne adresse de salle (ville répétée) est redirigée vers la nouvelle.
-    "run_worker_first": ["/api/*", "/it/*", "/evenement/*", "/en/event/*", "/lieu/*", "/en/venue/*"]
+    "run_worker_first": ["/go/*", "/api/*", "/it/*", "/evenement/*", "/en/event/*", "/lieu/*", "/en/venue/*"]
   }
 }

@@ -285,11 +285,17 @@ Organisateur : ${esc(p.ev.organizer)} · contact : ${esc(p.email)} · reçu le $
   const remKeys = await list(env, 'rem:');
   const aeTxt = !ae ? 'pas encore testée' : !ae.keyPresent ? 'AE_API_KEY absente de la construction' : (ae.tries || []).some((t) => t.status === 200) ? '✅ clé acceptée' : `❌ refusée (${esc((ae.tries || [])[0]?.message || (ae.tries || [])[0]?.status || '')})`;
   const cfg = [['RESEND_API_KEY + MAIL_FROM (envoi des e-mails)', env.RESEND_API_KEY && env.MAIL_FROM], ['DEPLOY_HOOK_URL (mise à jour de nuit)', env.DEPLOY_HOOK_URL], ['ADMIN_EMAIL (prévenu des demandes)', env.ADMIN_EMAIL], ['PROMO_PAY_URL (lien de paiement des mises à la une)', env.PROMO_PAY_URL]];
+  const days = [...Array(7)].map((_, i) => new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
+  const clk = await Promise.all(days.map(async (d) => [d, JSON.parse(await env.KV.get(`clk:${d}`) || '{}')]));
+  const clkTot = (k) => clk.reduce((s, [, v]) => s + (v[k] || 0), 0);
   const dash = `<h1>📊 Tableau de bord</h1>
 <article><b>Dernière construction du site :</b> ${esc(built)}<br>
 <b>Événements importés :</b> ${Object.entries(bySrc).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(' · ') || '?'}<br>
 <b>Fiches festivals :</b> ${fests} · <b>Clé AllEvents :</b> ${aeTxt}<br>
 <b>Alertes e-mail :</b> ${subKeys.filter((k) => k.metadata && k.metadata.ok).length} confirmées / ${subKeys.length} inscrites · <b>Rappels la veille :</b> ${remKeys.filter((k) => k.metadata && k.metadata.ok).length} confirmés / ${remKeys.length}</article>
+<article><b>Clics « Acheter les billets » (visiteurs, robots exclus), 7 derniers jours :</b> Fnac Spectacles ${clkTot('fnac')} · TicketOne ${clkTot('ticketone')}<br>
+<small>${clk.map(([d, v]) => `${d.slice(5)} : ${(v.fnac || 0) + (v.ticketone || 0) + (v.autre || 0)}`).join(' · ')}</small><br>
+<small>À comparer avec les clics et ventes du tableau de bord Awin.</small></article>
 <article><b>Réglages Cloudflare</b><br>${cfg.map(([n, ok]) => `${ok ? '✅' : '⚪'} ${n}`).join('<br>')}</article>
 <p><small>Liens utiles : <a href="${SITE}/sitemap.xml" target="_blank" rel="noopener">sitemap</a> · <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> · <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a> · <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a></small></p>`;
   return html(`${dash}
@@ -621,9 +627,34 @@ function itToFr(p) {
   return null;
 }
 
+// ---------- Liens de billetterie affiliés (/go/) ----------
+// Les boutons « Acheter les billets » pointent vers /go/?u=<lien Awin>. Un visiteur est redirigé aussitôt ; un robot
+// (moteur, IA, outil SEO, script) est refusé, pour ne pas fausser les clics comptés par Awin. Seuls les liens Awin sont acceptés
+// (pas de redirection ouverte). Les clics des visiteurs sont comptés par jour et par billetterie (tableau de bord).
+const BOT_UA = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|curl|wget|python|java\/|go-http|httpclient|okhttp|axios|node-fetch|undici|headless|phantom|puppeteer|playwright|lighthouse|pagespeed|gptbot|chatgpt|oai-search|claude|anthropic|perplexity|bytespider|semrush|ahrefs|mj12|dotbot|dataforseo|petal|yandex|baidu|sogou|seznam|ccbot|amazonbot|applebot|duckduck|qwant|ia_archiver|archive\.org|scrapy|monitor|uptime|validator|feedfetcher/i;
+const MERCHANTS = { 12494: 'fnac', 9567: 'ticketone' };
+async function goOut(request, env, ctx, url) {
+  const noIdx = { 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'private, no-store' };
+  let dest = null;
+  try { dest = new URL(url.searchParams.get('u') || ''); } catch { /* adresse invalide */ }
+  if (!dest || dest.protocol !== 'https:' || dest.hostname !== 'www.awin1.com') return new Response('Lien inconnu.', { status: 404, headers: noIdx });
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || BOT_UA.test(ua) || !['GET', 'POST'].includes(request.method)) {
+    return new Response('Ce lien de billetterie est réservé aux visiteurs.', { status: 403, headers: { ...noIdx, 'content-type': 'text/plain; charset=utf-8' } });
+  }
+  const m = MERCHANTS[dest.searchParams.get('m') || dest.searchParams.get('awinmid')] || 'autre';
+  if (env.KV && ctx) ctx.waitUntil((async () => {
+    const k = `clk:${new Date().toISOString().slice(0, 10)}`;
+    const v = JSON.parse(await env.KV.get(k) || '{}');
+    v[m] = (v[m] || 0) + 1;
+    await env.KV.put(k, JSON.stringify(v), { expirationTtl: 120 * 86400 });
+  })().catch(() => {}));
+  return new Response(null, { status: 302, headers: { ...noIdx, location: dest.toString() } });
+}
+
 export default {
   // Les fichiers existants sont servis directement ; seules les adresses /api/ et inconnues arrivent ici.
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
     // Adresse en http:// : redirection définitive vers https://, pour que Google n'indexe pas deux fois la même page
@@ -632,6 +663,7 @@ export default {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
+    if (p === '/go/' || p === '/go') return goOut(request, env, ctx, url);
     // Position approximative du visiteur (ville), déduite par Cloudflare de sa connexion, sans rien enregistrer.
     if (p === '/api/geo') {
       const cf = request.cf || {};
