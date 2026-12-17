@@ -1,6 +1,7 @@
 [
   {
     "title": "Orelsan en concert à l'Accor Arena",
+    "partnerKey": "Orelsan",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -380,6 +381,7 @@
   },
   {
     "title": "Max Pezzali au Palazzo dello Sport",
+    "partnerKey": "Max Forever",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -445,6 +447,7 @@
   },
   {
     "title": "Max Pezzali à l'Unipol Forum",
+    "partnerKey": "Max Forever",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -847,6 +850,7 @@
   },
   {
     "title": "Exposition Kandinsky au Palazzo Bonaparte",
+    "partnerKey": "Kandinsky",
     "category": "expositions",
     "city": "Rome",
     "country": "Italie",
@@ -903,6 +907,7 @@
   },
   {
     "title": "Exposition Picabia au Palazzo Reale",
+    "partnerKey": "Picabia",
     "category": "expositions",
     "city": "Milan",
     "country": "Italie",
@@ -931,6 +936,7 @@
   },
   {
     "title": "Exposition « Oriana » sur Oriana Fallaci au Palazzo Reale",
+    "partnerKey": "Oriana. Solo io posso raccontare",
     "category": "expositions",
     "city": "Milan",
     "country": "Italie",
@@ -959,6 +965,7 @@
   },
   {
     "title": "« Le Lac des cygnes » au Teatro dell'Opera de Rome",
+    "partnerKey": "Il Lago dei Cigni",
     "category": "spectacles",
     "city": "Rome",
     "country": "Italie",
@@ -1014,6 +1021,7 @@
   },
   {
     "title": "Internazionali BNL d'Italia 2027 (tennis) au Foro Italico",
+    "partnerKey": "Internazionali BNL d'Italia 2027",
     "category": "sport",
     "city": "Rome",
     "country": "Italie",
@@ -1365,6 +1373,7 @@
   },
   {
     "title": "U2 au Stade de France",
+    "partnerKey": "U2 - The Greatest Show On Earth",
     "category": "concerts",
     "city": "Paris",
     "country": "France",

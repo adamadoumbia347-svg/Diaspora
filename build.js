@@ -172,6 +172,30 @@ const TBC = new Set();
     }
   }
 }
+// Événements ajoutés à la main aussi vendus chez Fnac Spectacles ou TicketOne : « partnerKey » (data/events.json) donne
+// le nom à chercher dans les catalogues reçus chaque nuit. Même ville ou même salle, dates qui se recoupent → bouton
+// « Acheter les billets » avec le lien affilié du catalogue. Pas trouvé cette nuit-là : pas de bouton (jamais de lien mort).
+{
+  const nrm = (t) => ` ${String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const vkey = (v) => nrm(v).replace(/^ (la|le|les|l|the|il|lo) /, ' ').trim().split(' ').slice(0, 2).join(' ');
+  const day = (x) => (x || '').slice(0, 10);
+  const feed = apiEvents.filter((e) => (e.source === 'fnac' || e.source === 'ticketone') && e.fnacUrl && !e.stale);
+  let found = 0;
+  for (const m of manualEvents) {
+    if (!m.partnerKey || m.fnacUrl) continue;
+    const k = nrm(m.partnerKey);
+    const from = day(m.start), to = day(m.end || m.start);
+    const hits = feed.filter((e) => nrm(`${e.title} ${(e.performers || []).join(' ')}`).includes(k)
+      && (nrm(e.city) === nrm(m.city) || vkey(e.venue) === vkey(m.venue))
+      && day(e.start) <= to && day(e.end || e.start) >= from)
+      .sort((a, b) => (vkey(b.venue) === vkey(m.venue)) - (vkey(a.venue) === vkey(m.venue)) || a.start.localeCompare(b.start));
+    if (!hits.length) continue;
+    m.fnacUrl = hits[0].fnacUrl;
+    m.partnerName = hits[0].partnerName || (hits[0].source === 'ticketone' ? 'TicketOne' : 'Fnac Spectacles');
+    found++;
+  }
+  console.log(`Billets partenaires retrouvés pour ${found} événement(s) ajouté(s) à la main.`);
+}
 const events = [...manualEvents, ...apiEvents].map((e0) => {
   const tbc = TBC.has(e0);
   const e = viaPartner(e0);
