@@ -696,7 +696,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>` : ''}
     <div>
       <strong>Le guide</strong>
-      <ul><li><a href="/barometre/">Baromètre des sorties</a></li><li><a href="/concerts-en-italie/">Concerts en France et en Italie</a></li><li><a href="/y-aller/">Aller au concert : accès aux salles</a></li><li><a href="/idees-cadeaux/">Idées cadeaux : offrir un concert</a></li><li><a href="/week-end-concert/">Week-ends concert en Italie</a></li><li><a href="/presse/">Presse</a></li></ul>
+      <ul><li><a href="/barometre/">Baromètre des sorties</a></li><li><a href="/concerts-en-italie/">Concerts en France et en Italie</a></li><li><a href="/y-aller/">Aller au concert : accès aux salles</a></li><li><a href="/idees-cadeaux/">Idées cadeaux : offrir un concert</a></li><li><a href="/week-end-concert/">Week-ends concert en Italie</a></li><li><a href="/vacances-scolaires/">Vacances scolaires en famille</a></li><li><a href="/presse/">Presse</a></li></ul>
     </div>
   </div>
 </footer>`}
@@ -6633,14 +6633,15 @@ ${p.source ? `<p class="muted">Dates&nbsp;: <a href="${esc(p.source)}" target="_
     }));
     hub.push({ p, n: byCity.length, url: purl });
   }
-  if (hub.length) {
+  {
     write('/vacances-scolaires/', layout({
+      noindex: !hub.length,
       title: pageTitle('Vacances scolaires : que faire en famille, ville par ville'),
       description: `Sorties en famille pendant les vacances scolaires : ${hub.map((h) => h.p.name).join(', ')}. Dates par zone et programme ville par ville.`,
       pathname: '/vacances-scolaires/',
       breadcrumbs: [{ name: 'Vacances scolaires', url: '/vacances-scolaires/' }],
       body: `<h1>Vacances scolaires&nbsp;: <em>que faire en famille&nbsp;?</em></h1>
-${chips(hub.map((h) => ({ url: h.url, label: `${esc(h.p.name)} ${esc(h.p.year || '')} <small>${h.n} villes</small>` })))}`,
+${hub.length ? chips(hub.map((h) => ({ url: h.url, label: `${esc(h.p.name)} ${esc(h.p.year || '')} <small>${h.n} villes</small>` }))) : '<p>Le programme des prochaines vacances scolaires arrive bientôt. En attendant&nbsp;: <a href="/explorer/">toutes les sorties</a>.</p>'}`,
     }));
   }
   console.log(`Vacances scolaires : ${hub.length} période(s)${VAC.length ? '' : ' (data/vacances.json absent)'}.`);

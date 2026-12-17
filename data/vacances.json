@@ -1,0 +1,42 @@
+[
+ {
+  "name": "Vacances d'hiver",
+  "slug": "vacances-d-hiver-2027",
+  "year": "2027",
+  "zones": {
+   "A": [
+    "2027-02-13",
+    "2027-02-28"
+   ],
+   "B": [
+    "2027-02-20",
+    "2027-03-07"
+   ],
+   "C": [
+    "2027-02-06",
+    "2027-02-21"
+   ]
+  },
+  "source": "https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/"
+ },
+ {
+  "name": "Vacances de printemps",
+  "slug": "vacances-de-printemps-2027",
+  "year": "2027",
+  "zones": {
+   "A": [
+    "2027-04-10",
+    "2027-04-25"
+   ],
+   "B": [
+    "2027-04-17",
+    "2027-05-02"
+   ],
+   "C": [
+    "2027-04-03",
+    "2027-04-18"
+   ]
+  },
+  "source": "https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/"
+ }
+]
