@@ -1441,7 +1441,7 @@ const GREETINGS_EN = [
 const cutText = (t, max) => (t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')}…`);
 // L'événement du jour : choisi parmi les prochains événements illustrés, différent chaque jour.
 const dayPick = (() => {
-  const pool = upcoming.filter((e) => e.image && !e.demo && e.description).slice(0, 60);
+  const pool = upcoming.filter((e) => e.image && !e.demo && e.description && ['FR', 'BE', 'CH', 'LU', 'MC'].includes(e.countryCode)).slice(0, 60);
   if (!pool.length) return upcoming[0] || null;
   const n = Math.floor(Date.parse(`${parisDay}T00:00:00Z`) / 864e5);
   return pool[(n * 7) % pool.length];
@@ -1512,9 +1512,11 @@ fs.cpSync(path.join(ROOT, 'src'), path.join(DIST, 'assets'), { recursive: true }
 
 // ---------- Données de l'accueil ----------
 const homeImg = (list) => list.filter((e) => e.image && !e.demo);
+// only : un pays ('IT') ou une liste de pays.
+const inOnly = (e, only) => !only || (Array.isArray(only) ? only.includes(e.countryCode) : e.countryCode === only);
 // À l'affiche : les 30 prochains jours, en alternant les villes pour varier.
 const picksOf = (cc) => {
-  const soon = homeImg(upcoming).filter((e) => !e.tbc && e.startDate - NOW < 30 * 864e5 && (!cc || e.countryCode === cc));
+  const soon = homeImg(upcoming).filter((e) => !e.tbc && e.startDate - NOW < 30 * 864e5 && inOnly(e, cc));
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
   const out = [];
@@ -1524,6 +1526,11 @@ const picksOf = (cc) => {
 const homePicks = picksOf('');
 const homeBig = homeImg(upcoming).filter((e) => !e.source && !homePicks.includes(e)).slice(0, 8);
 const homeReel = homeImg(upcoming).filter((e) => !e.source).slice(0, 14);
+// Accueil français : seulement la France et les pays francophones voisins (pas l'Italie, qui a son accueil).
+const FR_HOME_CC = ['FR', 'BE', 'CH', 'LU', 'MC'];
+const homePicksFr = picksOf(FR_HOME_CC);
+const homeBigFr = homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode) && !homePicksFr.includes(e)).slice(0, 8);
+const homeReelFr = homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode)).slice(0, 14);
 
 // « Billets en vente » (accueil) : grandes tournées et concerts des billetteries partenaires (Fnac Spectacles, TicketOne).
 const tixPool = upcoming.filter((e) => !e.demo && fnacUrl(e) && e.image && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category));
@@ -1531,7 +1538,7 @@ const tixPool = upcoming.filter((e) => !e.demo && fnacUrl(e) && e.image && ['con
 // only : pays retenu (accueil italien : Italie seulement).
 const toursOf = (prefer, only) => {
   const m = new Map();
-  for (const e of tixPool.filter((x) => !only || x.countryCode === only)) for (const n of performersOf(e).slice(0, 1)) {
+  for (const e of tixPool.filter((x) => inOnly(x, only))) for (const n of performersOf(e).slice(0, 1)) {
     if (/^(divers|various|artistes? divers)/i.test(n) || n.length < 2) continue;
     if (!m.has(n)) m.set(n, []);
     m.get(n).push(e);
@@ -1545,7 +1552,7 @@ const toursOf = (prefer, only) => {
 };
 // Concerts en vente dans les 60 prochains jours, en alternant les villes.
 const tixRailOf = (prefer, only) => {
-  const soon = tixPool.filter((e) => (!only || e.countryCode === only) && !e.tbc && e.category === 'concerts' && e.startDate - NOW < 60 * 864e5)
+  const soon = tixPool.filter((e) => inOnly(e, only) && !e.tbc && e.category === 'concerts' && e.startDate - NOW < 60 * 864e5)
     .sort((a, b) => (prefer ? (b.countryCode === prefer) - (a.countryCode === prefer) : 0) || a.startDate - b.startDate);
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
@@ -1581,9 +1588,11 @@ const top10Html = (list, o) => (list.length ? `<section class="rub top10" id="to
   <ol class="t10-row">${list.map((e, i) => `<li class="t10"><a href="${o.url(e)}"><span class="t10-n" aria-hidden="true">${i + 1}</span><span class="t10-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="300" height="300" loading="lazy" decoding="async"></span><span class="t10-t"><strong>${esc(performersOf(e)[0] || e.title.split(' — ')[0])}</strong><small>${esc(o.city(e))} · ${esc(o.date(e))}</small><b>${o.btn}</b></span></a></li>`).join('')}</ol>
   <p class="muted t10-note">${o.note}</p>
 </section>` : '');
-const top10Fr = top10Of(['FR', 'BE', 'CH', 'LU']);
-const toursFr = toursOf('');
-const tixRailFr = tixRailOf('');
+// Accueil français : France, Belgique, Suisse, Luxembourg et Monaco seulement (l'Italie a son propre accueil).
+const FR_HOME = ['FR', 'BE', 'CH', 'LU', 'MC'];
+const top10Fr = top10Of(FR_HOME);
+const toursFr = toursOf('', FR_HOME);
+const tixRailFr = tixRailOf('', FR_HOME);
 const ccMain = (l) => Object.entries(l.reduce((m, e) => ({ ...m, [e.countryCode]: (m[e.countryCode] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0];
 const toursHtml = (tours, o) => `<div class="tours">${tours.map((t) => `<a class="tour" data-cc="${ccMain(t.list)}" href="${o.url(t)}"><img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" width="400" height="500"><span class="tour-in"><strong>${esc(t.name)}</strong><small>${o.dates(t)}</small></span></a>`).join('')}</div>`;
 // Villes regroupées par pays (le plus fourni d'abord), avec le drapeau tiré du code pays.
@@ -1862,7 +1871,7 @@ write('/', layout({
       </form>
       ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }])}
     </div>
-    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
+    <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReelFr.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
   <ul class="hx-stats" aria-label="${esc(config.name)} en chiffres">
     <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
@@ -1886,7 +1895,7 @@ ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billet
 </section>` : ''}
 <div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
 
-${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBig.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBigFr.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
 
 <section class="rub near" data-near hidden>
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
@@ -1900,7 +1909,7 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
   ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
-    <div class="rail-track">${homePicks.map((e) => card(e)).join('\n')}</div>
+    <div class="rail-track">${homePicksFr.map((e) => card(e)).join('\n')}</div>
     <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
   </div>
 </section>
@@ -1942,9 +1951,9 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
   ${cgroupsHtml(homeCities.slice(9), { ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
 </section>
 
-${homeBig.length ? `<section class="rub" id="grands-rendez-vous">
+${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
-  <div class="grid">${homeBig.map((e) => card(e)).join('\n')}</div>
+  <div class="grid">${homeBigFr.map((e) => card(e)).join('\n')}</div>
 </section>` : ''}
 ${news.length ? `<section class="rub" id="actualites">
   ${rubric('06', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
