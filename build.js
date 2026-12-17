@@ -696,7 +696,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>` : ''}
     <div>
       <strong>Le guide</strong>
-      <ul><li><a href="/barometre/">Baromètre des sorties</a></li><li><a href="/concerts-en-italie/">Concerts en France et en Italie</a></li><li><a href="/y-aller/">Aller au concert : accès aux salles</a></li></ul>
+      <ul><li><a href="/barometre/">Baromètre des sorties</a></li><li><a href="/concerts-en-italie/">Concerts en France et en Italie</a></li><li><a href="/y-aller/">Aller au concert : accès aux salles</a></li><li><a href="/idees-cadeaux/">Idées cadeaux : offrir un concert</a></li><li><a href="/week-end-concert/">Week-ends concert en Italie</a></li><li><a href="/presse/">Presse</a></li></ul>
     </div>
   </div>
 </footer>`}
@@ -767,7 +767,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}<li><a href="/it/concerti-in-francia/">Concerti in Francia</a></li>${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${PROMO_URLS.it}">⭐ Per gli organizzatori</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}<li><a href="/it/concerti-in-francia/">Concerti in Francia</a></li><li><a href="/it/idee-regalo/">Idee regalo: concerti</a></li>${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${PROMO_URLS.it}">⭐ Per gli organizzatori</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
     </div>
   </div>
 </footer>`;
@@ -1716,6 +1716,24 @@ const tixRailOf = (prefer, only) => {
 // de la tournée, prix des billets, grands événements suivis à la main). Pas de chiffres de ventes : on ne parle pas de « plus vendus ».
 const BIG_HALL = /\b(stade|stadio|stadium|estadio|arena|ar[eè]ne|dome|palazzo dello sport|palasport|pala[a-z]+|z[eé]nith|accor|d[eé]fense|olimpico|san siro|meazza|v[eé]lodrome|parc des princes|ippodromo|autodromo|forum|o2|uber|ziggo|movistar|madison square)\b/i;
 const NOT_TOP = /tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b|immersion|candlelight|dream|show case/i;
+// Week-ends concert en Italie (pages /week-end-concert/, liées depuis les fiches) : grands concerts en stade ou aréna.
+const WEEKEND = [];
+{
+  const f = config.flights;
+  const cand = upcoming.filter((e) => !e.demo && !e.tbc && e.countryCode === 'IT' && ['concerts', 'festivals'].includes(e.category)
+    && BIG_HALL.test(e.venue || '') && !/teatr|th[ée][âa]tre|auditorium/i.test(e.venue || '') && performersOf(e).length && (fnacUrl(e) || e.ticketUrl) && e.startDate - NOW > 7 * 864e5
+    && !NOT_TOP.test(`${e.title} ${performersOf(e)[0]}`) && f && f.iata[e.citySlug]);
+  const dates = cand.reduce((m, e) => m.set(performersOf(e)[0], (m.get(performersOf(e)[0]) || 0) + 1), new Map());
+  const score = (e) => (/\b(stadio|san siro|meazza|olimpico|ippodromo|autodromo|circo massimo)\b/i.test(e.venue) ? 6 : 0) + (e.image ? 2 : 0) + (!e.source ? 3 : 0) + Math.min(3, (dates.get(performersOf(e)[0]) || 1) / 2) + Math.min(3, (e.price || 0) / 30);
+  const seen = new Set();
+  for (const e of cand.sort((a, b) => score(b) - score(a))) {
+    const k = `${slugify(performersOf(e)[0])}|${e.citySlug}`;
+    if (seen.has(k)) continue;
+    seen.add(k); WEEKEND.push(e);
+    if (WEEKEND.length >= 40) break;
+  }
+}
+const WEEKEND_SET = new Set(WEEKEND.map((e) => e.slug));
 const top10Of = (countries) => {
   const pool = upcoming.filter((e) => !e.demo && !e.tbc && !e.past && e.image && (!countries || countries.includes(e.countryCode))
     && ['concerts', 'spectacles', 'festivals'].includes(e.category) && (fnacUrl(e) || !e.source)
@@ -3574,6 +3592,7 @@ for (const e of events) {
   ${festOf.has(e.slug) ? `<p class="fest-link">🎪 <a href="/festival/${festOf.get(e.slug).slug}/">${esc(festOf.get(e.slug).name)}&nbsp;: toutes les dates, le lieu et les billets</a></p>` : ''}
   ${offersHtml(e)}
   ${abroadLine(e)}
+  ${WEEKEND_SET.has(e.slug) ? `<p class="abroad-line">✈️ <a href="/week-end-concert/${e.slug}/"><strong>Organiser le week-end</strong>&nbsp;: billets, vol depuis la France, hôtel près de la salle</a></p>` : ''}
   <dl class="facts">
     <div><dt>Date</dt><dd><time datetime="${esc(e.start)}">${esc(when(e, true))}</time></dd></div>
     <div><dt>Lieu</dt><dd>${v ? `<a class="plain" href="${venueUrl(e)}">${esc(e.venue)}</a>` : esc(e.venue)}<br><small>${esc(e.address)}</small><br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a>${v && ACCESS[v.slug] ? ` · <a href="/y-aller/${v.slug}/">🚇 Comment y aller</a>` : ''}</dd></div>
@@ -6187,6 +6206,7 @@ write('/hors-ligne/', layout({
   }
   snap.sources = uniq(pool.map((e) => e.source || 'allonsy')).length;
   mem[cur] = snap;
+  globalThis.BARO_SNAP = snap;
   for (const k of Object.keys(mem)) if (!/^\d{4}-\d{2}$/.test(k) || k > cur) delete mem[k];
   fs.writeFileSync(path.join(DIST, 'assets/barometre.json'), JSON.stringify(mem));
   const bar = (n, max) => `<span class="bar" style="--w:${Math.max(2, Math.round((n / max) * 100))}%"></span>`;
@@ -6381,6 +6401,249 @@ ${chips(done.sort((x, y) => x.city.localeCompare(y.city, 'fr') || x.name.localeC
     }));
   }
   console.log(`Guides « Y aller » : ${done.length} salles.`);
+}
+
+// 6. Idées cadeaux : offrir des places (Noël, Saint-Valentin, fête des mères et des pères), billets en vente chez les partenaires.
+{
+  const md = parisDay.slice(5);
+  const SEASON = md >= '11-10' && md <= '12-24' ? { fr: 'pour Noël', it: 'per Natale', key: 'noel' }
+    : md >= '12-26' || md <= '02-14' ? { fr: 'pour la Saint-Valentin', it: 'per San Valentino', key: 'valentin' }
+      : md >= '04-15' && md <= '05-31' ? { fr: 'pour la fête des mères', it: 'per la festa della mamma', key: 'meres' }
+        : md >= '06-01' && md <= '06-21' ? { fr: 'pour la fête des pères', it: 'per la festa del papà', key: 'peres' } : { fr: '', it: '', key: '' };
+  const giftPool = (countries) => upcoming.filter((e) => !e.demo && !e.tbc && fnacUrl(e) && countries.includes(e.countryCode)
+    && ['concerts', 'spectacles', 'festivals', 'expositions'].includes(e.category) && e.startDate - NOW > 5 * 864e5
+    && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`));
+  const tour = (pool) => pool.reduce((m, e) => { const n = performersOf(e)[0]; if (n) m.set(n, (m.get(n) || 0) + 1); return m; }, new Map());
+  const pick = (pool, n, f = () => true) => {
+    const dates = tour(pool);
+    const score = (e) => (BIG_HALL.test(e.venue || '') ? 5 : 0) + Math.min(4, (dates.get(performersOf(e)[0]) || 1) / 3) + (e.image ? 2 : 0) + (performersOf(e).length ? 1 : 0) + Math.min(3, (e.price || 0) / 30);
+    const seen = new Set();
+    const out = [];
+    for (const e of pool.filter(f).sort((x, y) => score(y) - score(x))) {
+      const k = slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0]);
+      if (seen.has(k)) continue;
+      seen.add(k); out.push(e);
+      if (out.length >= n) break;
+    }
+    return out.sort((a, b) => a.startDate - b.startDate);
+  };
+  for (const lang of ['fr', 'it']) {
+    const IT = lang === 'it';
+    const pool = giftPool(IT ? ['IT'] : ['FR', 'BE', 'CH', 'LU', 'MC']);
+    if (pool.length < 20) continue;
+    const url = IT ? '/it/idee-regalo/' : '/idees-cadeaux/';
+    const big = pick(pool, 12, (e) => BIG_HALL.test(e.venue || '') && e.image);
+    const bands = IT ? [['Meno di 30 €', (e) => e.price > 0 && e.price < 30], ['Da 30 a 60 €', (e) => e.price >= 30 && e.price <= 60], ['Più di 60 €', (e) => e.price > 60]]
+      : [['Moins de 30 €', (e) => e.price > 0 && e.price < 30], ['De 30 à 60 €', (e) => e.price >= 30 && e.price <= 60], ['Plus de 60 €', (e) => e.price > 60]];
+    const topCities = Object.entries(pool.reduce((m, e) => ({ ...m, [e.citySlug]: (m[e.citySlug] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => c);
+    const cityName = (slug) => (pool.find((e) => e.citySlug === slug) || {}).city;
+    const minP = minPrice(pool);
+    const faq = IT ? [
+      ['Come regalare dei biglietti per un concerto?', 'Scegli lo spettacolo, acquista i biglietti sulla biglietteria ufficiale (TicketOne, sito dell\'organizzatore) e regala il biglietto elettronico stampato o inoltrato per e-mail. Per i grandi concerti in Italia i biglietti sono nominativi: inserisci il nome della persona a cui li regali.'],
+      ['E se non conosco la data giusta?', 'Scegli uno spettacolo con più date o un\'esposizione: le mostre durano diverse settimane e lasciano libertà sul giorno della visita.'],
+    ] : [
+      ['Comment offrir des places de concert ?', 'Choisissez le spectacle, achetez les billets sur la billetterie officielle (Fnac Spectacles, site de l\'organisateur) puis offrez le billet électronique imprimé ou transféré par e-mail. Pour les grands concerts en Italie, les billets sont nominatifs : indiquez le nom de la personne à qui vous les offrez.'],
+      ['Et si je ne connais pas la bonne date ?', 'Préférez un spectacle qui a plusieurs dates ou une exposition : elle dure plusieurs semaines et laisse le choix du jour de la visite.'],
+      [`Quel budget pour offrir un concert ?`, `Les places des spectacles de cette sélection commencent à ${euro(minP || 0)}. Les grands concerts en stade ou en aréna dépassent souvent 60 €.`],
+    ];
+    const title = IT ? `Idee regalo${SEASON.it ? ` ${SEASON.it}` : ''}: biglietti per concerti e spettacoli ${parisDay.slice(0, 4) === '2026' ? '2027' : ''}`.trim()
+      : `Offrir des places de concert${SEASON.fr ? ` ${SEASON.fr}` : ''} : idées cadeaux ${parisDay.slice(0, 4) === '2026' ? '2027' : ''}`.trim();
+    write(url, layout({
+      lang,
+      title: pageTitle(title),
+      description: IT ? `Idee regalo: ${pool.length} concerti, spettacoli e mostre con biglietti in vendita, da ${euro(minP || 0)}. Per budget e per città, con link diretto alla biglietteria.`
+        : `Idées cadeaux : ${pool.length} concerts, spectacles et expositions avec billets en vente, dès ${euro(minP || 0)}. Par budget et par ville, avec le lien vers la billetterie.`,
+      pathname: url,
+      breadcrumbs: IT ? [] : [{ name: 'Idées cadeaux', url }],
+      jsonLd: [itemList(big), faqLd(faq)],
+      body: `<p class="eyebrow">${IT ? 'Idee regalo' : 'Idées cadeaux'}${SEASON[lang] ? ` · ${SEASON[lang].replace(/^(pour la |pour |per la |per )/, '')}` : ''}</p>
+<h1>${IT ? `Regalare un concerto${SEASON.it ? ` <em>${SEASON.it}</em>` : ''}` : `Offrir des places de concert${SEASON.fr ? ` <em>${SEASON.fr}</em>` : ''}`}</h1>
+<p class="lead">${IT ? `Un ricordo invece di un oggetto: ${pool.length} concerti, spettacoli e mostre con biglietti in vendita, scelti tra i grandi tour, per tutti i budget.` : `Un souvenir plutôt qu'un objet : ${pool.length} concerts, spectacles et expositions avec billets en vente, choisis parmi les grandes tournées, pour tous les budgets.`}</p>
+<section><h2>${IT ? 'I grandi concerti da regalare' : 'Les grands concerts à offrir'}</h2>${grid(big, '')}</section>
+${bands.map(([label, f]) => { const l = pick(pool, 10, f); return l.length ? `<section><h2>🎁 ${label}</h2>${ticketRows(l)}</section>` : ''; }).join('\n')}
+${topCities.map((c) => { const l = pick(pool, 5, (e) => e.citySlug === c); return l.length >= 3 ? `<section><h2>${IT ? `Da regalare a ${esc(cityName(c))}` : `À offrir à ${esc(cityName(c))}`}</h2>${ticketRows(l)}</section>` : ''; }).join('\n')}
+<section class="prose"><h2>${IT ? 'Consigli' : 'Nos conseils'}</h2><ul>${(IT ? ['Controlla la data con la persona (o scegli una mostra, più flessibile).', 'Aggiungi una notte in hotel vicino al luogo: un regalo completo, senza la corsa all\'ultima metro.', 'I biglietti elettronici si possono stampare e mettere in una busta.'] : ['Vérifiez discrètement la date avec la personne (ou choisissez une exposition, plus souple).', 'Ajoutez une nuit d\'hôtel près de la salle : un cadeau complet, sans la course au dernier métro.', 'Les billets électroniques s\'impriment et se glissent dans une enveloppe ou une carte.']).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+<section><h2>${IT ? 'Domande frequenti' : 'Questions fréquentes'}</h2>${faqHtml(faq)}</section>
+<p class="muted">${IT ? 'Link partner: possono farci guadagnare una commissione, senza costi aggiuntivi per te.' : 'Liens partenaires : ils peuvent nous valoir une commission, sans surcoût pour vous.'}</p>`,
+    }));
+  }
+}
+
+// 7. Week-ends concert en Italie : billet, vol depuis la France, hôtel près de la salle, visites, accès.
+{
+  const ORIGINS = [['PAR', 'Paris'], ['LYS', 'Lyon'], ['MRS', 'Marseille'], ['NCE', 'Nice']];
+  const f = config.flights;
+  for (const e of WEEKEND) {
+    const url = `/week-end-concert/${e.slug}/`;
+    const name = performersOf(e)[0];
+    const day = startDay(e);
+    const dep = addDays(day, -1);
+    const ret = addDays(day, 1);
+    const iata = f.iata[e.citySlug];
+    const flights = ORIGINS.map(([o, n]) => ({ n, url: `${config.hotels.site}${f.search}${o}${ddmm(dep)}${iata}${ddmm(ret)}1` }));
+    const hotel = hotelUrl({ place: `${e.venue}, ${e.city}`, from: dep, to: ret, lang: 'fr' });
+    const acts = PARTNERS.filter(([key]) => (config.affiliates || {})[key]).map(([key, label]) => ({ label, ...partnerUrl(key, e.citySlug) })).filter((x) => x.url);
+    const v = venueOf(e);
+    const others = WEEKEND.filter((o) => o !== e && o.citySlug === e.citySlug).slice(0, 6);
+    const dateTxt = fmtDate(e, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const faq = [
+      [`Comment aller à ${e.city} pour le concert de ${name} ?`, `En avion depuis Paris, Lyon, Marseille ou Nice : les liens ci-dessus cherchent un vol aller le ${fmtDate(e, DAY, new Date(`${dep}T12:00:00Z`), dep)} et retour le ${fmtDate(e, DAY, new Date(`${ret}T12:00:00Z`), ret)}.`],
+      ['Les billets de concert sont-ils nominatifs en Italie ?', 'Oui pour les grands concerts : le nom du spectateur figure sur le billet et une pièce d\'identité peut être demandée à l\'entrée. Achetez uniquement sur la billetterie officielle.'],
+      [`Où dormir pour le concert de ${name} ?`, `Le plus simple est un hôtel près de ${e.venue} ou bien relié par le métro, pour rentrer à pied après le concert. Le lien hôtel est pré-rempli pour les nuits du ${fmtDate(e, { day: 'numeric', month: 'long', timeZone: 'UTC' }, new Date(`${dep}T12:00:00Z`), dep)} et du ${fmtDate(e, { day: 'numeric', month: 'long' })}.`],
+    ];
+    write(url, layout({
+      title: pageTitle(`Week-end à ${e.city} pour ${name} (${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })}) : billets, vol, hôtel`),
+      description: clipText(`Concert de ${name} à ${e.city} (${e.venue}) le ${dateTxt} : billets, vols depuis Paris, Lyon, Marseille et Nice, hôtel près de la salle et visites. Le week-end clé en main.`, 158),
+      pathname: url,
+      breadcrumbs: [{ name: 'Week-ends concert', url: '/week-end-concert/' }, { name: `${name} à ${e.city}`, url }],
+      image: e.image,
+      jsonLd: [faqLd(faq)],
+      body: `<p class="eyebrow">Week-end concert · ${esc(e.city)}</p>
+<h1>Week-end à ${esc(e.city)}&nbsp;: <em>${esc(name)} en concert</em></h1>
+<p class="lead">${esc(name)} joue ${esc(e.venue.startsWith('Stadio') || e.venue.startsWith('Ippodromo') ? `au ${e.venue}` : `à ${e.venue}`)} le ${esc(dateTxt)}. Billets, vol, hôtel, visites&nbsp;: tout pour en faire un week-end, en quatre étapes.</p>
+${e.image ? `<p><img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" style="width:100%;max-width:640px;height:auto;border-radius:16px" loading="lazy"></p>` : ''}
+<section><h2>1. 🎟️ Les billets</h2><p>${e.price > 0 ? `Places dès ${esc(euro(e.price))}. ` : ''}<a href="${e.url}">Fiche du concert</a>.</p>
+<p>${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">Acheter les billets <small>${esc(partnerName(e))} · lien partenaire</small></a>` : `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Billetterie officielle</a>`}</p></section>
+<section><h2>2. ✈️ Le vol</h2><p>Aller la veille (${esc(fmtDate(e, { weekday: 'long', day: 'numeric', month: 'long' }, new Date(`${dep}T12:00:00Z`), dep))}), retour le lendemain (${esc(fmtDate(e, { weekday: 'long', day: 'numeric', month: 'long' }, new Date(`${ret}T12:00:00Z`), ret))}). Dates modifiables sur la page de recherche.</p>
+<p class="actions">${flights.map((x) => `<a class="btn btn-ghost btn-small" href="${esc(x.url)}" target="_blank" rel="noopener">Depuis ${x.n}</a>`).join('')}</p></section>
+${hotel ? `<section><h2>3. 🏨 L'hôtel</h2><p>Deux nuits près de ${esc(e.venue)}, pour rentrer à pied après le concert.</p><p><a class="btn btn-ghost" href="${esc(hotel)}" target="_blank" rel="noopener">Voir les hôtels autour de la salle</a></p></section>` : ''}
+<section><h2>4. 🏛️ Sur place</h2>${acts.length ? `<p>Profitez de la journée pour visiter ${esc(e.city)}&nbsp;: musées, visites guidées, billets coupe-file.</p><p class="actions">${acts.map((a) => `<a class="btn btn-ghost btn-small" href="${esc(a.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(a.label)}</a>`).join('')}</p>` : ''}
+${v && ACCESS[v.slug] ? `<p><a href="/y-aller/${v.slug}/">🚇 Aller ${esc(e.venue.startsWith('Stadio') ? 'au' : 'à')} ${esc(e.venue)}&nbsp;: transports et retour après le concert →</a></p>` : ''}
+<p><a href="/ville/${e.citySlug}/">Que faire à ${esc(e.city)}&nbsp;: tout l'agenda →</a></p></section>
+<section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+${others.length ? `<section><h2>Autres week-ends concert à ${esc(e.city)}</h2>${chips(others.map((o) => ({ url: `/week-end-concert/${o.slug}/`, label: `${esc(performersOf(o)[0])} <small>${esc(fmtDate(o, { day: 'numeric', month: 'short' }))}</small>` })))}</section>` : ''}
+<p class="muted">Liens partenaires (vols, hôtels, visites, billetterie) : ils peuvent nous valoir une commission, sans surcoût pour vous.</p>`,
+    }));
+  }
+  if (WEEKEND.length) {
+    const byCity = uniq(WEEKEND.map((e) => e.citySlug));
+    write('/week-end-concert/', layout({
+      title: pageTitle('Week-end concert en Italie : billets, vol et hôtel'),
+      description: `${WEEKEND.length} grands concerts en Italie à transformer en week-end : ${uniq(WEEKEND.map((e) => performersOf(e)[0])).slice(0, 5).join(', ')}… Billets, vols depuis la France, hôtels près de la salle.`,
+      pathname: '/week-end-concert/',
+      breadcrumbs: [{ name: 'Week-ends concert', url: '/week-end-concert/' }],
+      body: `<p class="eyebrow">Week-ends concert</p>
+<h1>Un concert en Italie, <em>un week-end complet</em></h1>
+<p class="lead">Les grands concerts de Milan, Rome ou Bologne, à une heure et demie d'avion de Paris&nbsp;: pour chacun, les billets, le vol depuis la France, l'hôtel près de la salle et les visites.</p>
+${byCity.map((c) => { const l = WEEKEND.filter((e) => e.citySlug === c).sort((a, b) => a.startDate - b.startDate); return `<section><h2>${esc(l[0].city)}</h2>${chips(l.map((e) => ({ url: `/week-end-concert/${e.slug}/`, label: `${esc(performersOf(e)[0])} <small>${esc(fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }))}</small>` })))}</section>`; }).join('\n')}`,
+    }));
+  }
+  console.log(`Week-ends concert : ${WEEKEND.length} pages.`);
+}
+
+// 8. Espace presse : chiffres du baromètre, présentation à reprendre, logos, contact.
+{
+  const sn = globalThis.BARO_SNAP;
+  const F = sn && sn.countries.FR;
+  const I = sn && sn.countries.IT;
+  const nEv = upcoming.filter((e) => !e.demo).length;
+  const boiler = `${config.name} (allonsy.live) est un agenda en ligne des concerts, spectacles, festivals, expositions et matchs, en France et en Italie. Créé en novembre 2026, il réunit chaque nuit les programmes des billetteries Fnac Spectacles et TicketOne, les agendas ouverts des villes et des événements suivis par la rédaction : ${NF('fr-FR').format(nEv)} dates à venir dans ${NF('fr-FR').format(cities.length)} villes.`;
+  write('/presse/', layout({
+    title: pageTitle('Espace presse : chiffres, présentation et logos'),
+    description: `Espace presse ${config.name} : chiffres du baromètre des sorties, présentation à reprendre, logos à télécharger et contact presse.`,
+    pathname: '/presse/',
+    breadcrumbs: [{ name: 'Presse', url: '/presse/' }],
+    body: `<h1>Espace <em>presse</em></h1>
+<p class="lead">Journalistes, blogueurs, créateurs&nbsp;: les chiffres, textes et logos d'${esc(config.name)}, libres de reprise avec un lien vers le site.</p>
+<section class="prose"><h2>${esc(config.name)} en quelques mots</h2><p>${esc(boiler)}</p><p class="actions"><button class="btn btn-ghost btn-small" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('section').querySelector('p').textContent);this.textContent='Copié ✓'">Copier le texte</button></p></section>
+${F ? `<section class="prose"><h2>Les derniers chiffres</h2><ul>
+<li>${NF('fr-FR').format(F.in30)} sorties dans les 30 prochains jours en France, ${NF('fr-FR').format(I.in30)} en Italie.</li>
+${F.cats.concerts.med && I.cats.concerts.med ? `<li>Prix médian d'un concert : ${esc(euro(F.cats.concerts.med))} en France, ${esc(euro(I.cats.concerts.med))} en Italie.</li>` : ''}
+${F.cities[0] ? `<li>Ville la plus active : ${esc(F.cities[0].name)} (${F.cities[0].n} sorties en 30 jours).</li>` : ''}
+</ul><p><a class="btn" href="/barometre/">Baromètre complet et CSV →</a></p></section>` : ''}
+<section><h2>Logos</h2><p class="actions"><a class="btn btn-ghost btn-small" href="/assets/logo.svg" download>Logo SVG</a><a class="btn btn-ghost btn-small" href="/assets/logo-512.png" download>Logo PNG 512 px</a></p>
+<p class="muted">Nom à écrire « Allonsy » ou « Allonsy.live » (et non « Allons-y »).</p></section>
+<section class="prose"><h2>À votre disposition</h2><ul><li><a href="/barometre/">Baromètre mensuel des sorties</a> : chiffres par ville, prix, France et Italie.</li><li><a href="/integrer/">Agenda gratuit à intégrer</a> sur votre site.</li><li><a href="/a-propos/">À propos d'${esc(config.name)}</a>.</li></ul></section>
+${config.legal && config.legal.email ? `<section><h2>Contact presse</h2><p><a href="mailto:${esc(config.legal.email)}">${esc(config.legal.email)}</a></p></section>` : ''}`,
+  }));
+}
+
+// 9. Vacances scolaires (hiver, printemps, Toussaint) : sorties en famille par zone et par ville.
+// Dates officielles dans data/vacances.json (calendrier du ministère de l'Éducation nationale) ; sans ce fichier, aucune page.
+// Zones par département, d'après la répartition des académies (zone A, B, C).
+{
+  const VAC = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/vacances.json'), 'utf8')); } catch { return []; } })();
+  const ZONE_DEP = {
+    A: '25 39 70 90 24 33 40 47 64 03 15 43 63 21 58 71 89 07 26 38 73 74 19 23 87 01 42 69 16 17 79 86',
+    B: '04 05 13 84 02 60 80 59 62 54 55 57 88 44 49 53 72 85 06 83 14 27 50 61 76 18 28 36 37 41 45 08 10 51 52 22 29 35 56 67 68',
+    C: '77 93 94 11 30 34 48 66 75 09 12 31 32 46 65 81 82 78 91 92 95',
+  };
+  const depZone = {};
+  for (const [z, l] of Object.entries(ZONE_DEP)) for (const d of l.split(' ')) depZone[d] = z;
+  const zoneOfCity = new Map();
+  for (const ci of cities) {
+    const deps = upcoming.filter((e) => e.citySlug === ci.slug && e.countryCode === 'FR').map((e) => postalOf(e)).filter((p) => p.length === 5).map((p) => p.slice(0, 2));
+    if (!deps.length) continue;
+    const top = Object.entries(deps.reduce((m, d) => ({ ...m, [d]: (m[d] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0];
+    if (depZone[top]) zoneOfCity.set(ci.slug, depZone[top]);
+  }
+  const kids = (e) => isFamily(e) || (e.category === 'expositions' && !/\b(18 ans|adultes?)\b/i.test(textOf(e)));
+  const MIN = 6;
+  const hub = [];
+  for (const p of VAC.filter((x) => x && x.slug && x.zones)) {
+    const ends = Object.values(p.zones).map((d) => d[1]).sort();
+    if (!ends.length || ends[ends.length - 1] < parisDay) continue;
+    const dateFr = (d) => DTF('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+    const byCity = [];
+    for (const ci of cities) {
+      const z = zoneOfCity.get(ci.slug);
+      const span = z && p.zones[z];
+      if (!span || span[1] < parisDay) continue;
+      const from = Date.parse(`${span[0]}T00:00:00Z`);
+      const to = Date.parse(`${span[1]}T23:59:59Z`);
+      const list = upcoming.filter((e) => e.citySlug === ci.slug && !e.demo && kids(e) && e.startDate.getTime() <= to && e.until >= from
+        && !(e.endDate && e.endDate - e.startDate > 200 * 864e5)).sort((a, b) => a.startDate - b.startDate);
+      if (list.length >= MIN) byCity.push({ ci, z, span, list });
+    }
+    if (!byCity.length) continue;
+    for (const { ci, z, span, list } of byCity) {
+      const url = `/vacances-scolaires/${p.slug}/${ci.slug}/`;
+      const free = list.filter((e) => e.price === 0).length;
+      const faq = [
+        [`Quand sont les ${lower(p.name)} à ${ci.name} ?`, `${ci.name} est en zone ${z} : les ${lower(p.name)} vont du ${dateFr(span[0])} au ${dateFr(span[1])}${p.year ? ` ${p.year}` : ''}.`],
+        [`Que faire avec les enfants à ${ci.name} pendant les vacances ?`, `${plural(list.length, 'sortie')} en famille au programme, dont ${list.slice(0, 4).map((e) => e.title).join(', ')}.`],
+        ...(free ? [[`Y a-t-il des sorties gratuites ?`, `Oui, ${plural(free, 'sortie gratuite')} : ${list.filter((e) => e.price === 0).slice(0, 3).map((e) => e.title).join(', ')}.`]] : []),
+      ];
+      write(url, layout({
+        title: pageTitle(`${p.name} ${p.year || ''} à ${ci.name} : que faire avec les enfants ?`.replace(/\s+/g, ' ')),
+        description: clipText(`${p.name} à ${ci.name} (zone ${z}, du ${dateFr(span[0])} au ${dateFr(span[1])}) : ${plural(list.length, 'sortie')} en famille, spectacles jeune public, expositions${free ? `, dont ${free} gratuites` : ''}.`, 158),
+        pathname: url,
+        breadcrumbs: [{ name: 'Vacances scolaires', url: '/vacances-scolaires/' }, { name: p.name, url: `/vacances-scolaires/${p.slug}/` }, { name: ci.name, url }],
+        jsonLd: [itemList(list.slice(0, 30)), faqLd(faq)],
+        body: `<p class="eyebrow">Zone ${z} · du ${esc(dateFr(span[0]))} au ${esc(dateFr(span[1]))}</p>
+<h1>${esc(p.name)} à ${esc(ci.name)}&nbsp;: <em>que faire avec les enfants&nbsp;?</em></h1>
+<p class="lead">${plural(list.length, 'sortie')} à partager en famille pendant les ${esc(lower(p.name))} à ${esc(ci.name)}&nbsp;: spectacles jeune public, cirque, contes, expositions${free ? `, dont ${plural(free, 'sortie gratuite')}` : ''}.</p>
+${grid(list.filter((e) => e.image).slice(0, 12), '')}
+<section><h2>Tout le programme des vacances</h2>${ticketRows(list, { showCity: false, max: 60 })}</section>
+<section><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>
+<p><a href="/ville/${ci.slug}/en-famille/">Toutes les sorties en famille à ${esc(ci.name)} →</a></p>
+${p.source ? `<p class="muted">Dates des vacances&nbsp;: <a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">calendrier scolaire officiel</a>.</p>` : ''}`,
+      }));
+    }
+    const purl = `/vacances-scolaires/${p.slug}/`;
+    write(purl, layout({
+      title: pageTitle(`${p.name} ${p.year || ''} : dates par zone et sorties en famille`.replace(/\s+/g, ' ')),
+      description: clipText(`${p.name} : ${Object.entries(p.zones).map(([z, d]) => `zone ${z} du ${dateFr(d[0])} au ${dateFr(d[1])}`).join(', ')}. Les sorties en famille ville par ville.`, 158),
+      pathname: purl,
+      breadcrumbs: [{ name: 'Vacances scolaires', url: '/vacances-scolaires/' }, { name: p.name, url: purl }],
+      body: `<h1>${esc(p.name)} ${esc(p.year || '')}&nbsp;: <em>que faire en famille&nbsp;?</em></h1>
+<table class="sheet"><thead><tr><th scope="col">Zone</th><th scope="col">Dates</th></tr></thead><tbody>${Object.entries(p.zones).map(([z, d]) => `<tr><th scope="row">Zone ${z}</th><td>du ${esc(dateFr(d[0]))} au ${esc(dateFr(d[1]))}</td></tr>`).join('')}</tbody></table>
+${['A', 'B', 'C'].map((z) => { const l = byCity.filter((x) => x.z === z); return l.length ? `<section><h2>Zone ${z}</h2>${chips(l.sort((a, b) => b.list.length - a.list.length).map((x) => ({ url: `${purl}${x.ci.slug}/`, label: `${esc(x.ci.name)} <small>${x.list.length}</small>` })))}</section>` : ''; }).join('\n')}
+${p.source ? `<p class="muted">Dates&nbsp;: <a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">calendrier scolaire officiel</a>.</p>` : ''}`,
+    }));
+    hub.push({ p, n: byCity.length, url: purl });
+  }
+  if (hub.length) {
+    write('/vacances-scolaires/', layout({
+      title: pageTitle('Vacances scolaires : que faire en famille, ville par ville'),
+      description: `Sorties en famille pendant les vacances scolaires : ${hub.map((h) => h.p.name).join(', ')}. Dates par zone et programme ville par ville.`,
+      pathname: '/vacances-scolaires/',
+      breadcrumbs: [{ name: 'Vacances scolaires', url: '/vacances-scolaires/' }],
+      body: `<h1>Vacances scolaires&nbsp;: <em>que faire en famille&nbsp;?</em></h1>
+${chips(hub.map((h) => ({ url: h.url, label: `${esc(h.p.name)} ${esc(h.p.year || '')} <small>${h.n} villes</small>` })))}`,
+    }));
+  }
+  console.log(`Vacances scolaires : ${hub.length} période(s)${VAC.length ? '' : ' (data/vacances.json absent)'}.`);
 }
 
 // Nombre de fichiers publiés : Cloudflare en accepte 100 000 au plus (Workers Paid). Écrit dans /assets/build-diag.json.
