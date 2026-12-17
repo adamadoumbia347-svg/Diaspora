@@ -6125,7 +6125,9 @@ console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pa
     const to = (kept && bySrc.get(srcKey(kept))) || byDay.get(dayKey(e)) || (city ? `/ville/${city.slug}/` : '/');
     lines.push(`/evenement/${e.slug}/ ${to} 301`, `/evenement/${e.slug}/agenda.ics ${to} 301`);
   }
-  fs.writeFileSync(path.join(DIST, '_redirects'), `${[...cityLines, ...newsRedirects.slice(0, 100), ...lines].slice(0, 1900).join('\n')}\n`);
+  // Cloudflare : 100 règles dynamiques (avec *) au plus, et toute règle placée après une règle dynamique
+  // compte comme dynamique. Les règles fixes d'abord, les règles « ville/* » à la fin.
+  fs.writeFileSync(path.join(DIST, '_redirects'), `${[...[...newsRedirects.slice(0, 100), ...lines].slice(0, 1900), ...cityLines.slice(0, 90)].join('\n')}\n`);
   console.log(`Redirections : ${lines.length} lignes pour d'anciennes adresses, ${cityLines.length} pour ${CITY_RENAMED.size} villes renommées, ${DUP_OF.size} doublons écartés.`);
 }
 // Événements terminés depuis plus de 14 jours : la fiche n'est plus publiée, le Worker renvoie (301) vers la meilleure page.
