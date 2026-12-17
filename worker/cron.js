@@ -626,6 +626,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
+    // Adresse en http:// : redirection définitive vers https://, pour que Google n'indexe pas deux fois la même page
+    // (la Search Console listait des fiches en http://). Le réglage « Always Use HTTPS » de Cloudflare couvre les autres adresses.
+    if (url.protocol === 'http:' && !p.startsWith('/api/')) {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
     // Position approximative du visiteur (ville), déduite par Cloudflare de sa connexion, sans rien enregistrer.
     if (p === '/api/geo') {
       const cf = request.cf || {};
