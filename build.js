@@ -6331,6 +6331,25 @@ n.addEventListener('change',upd);t.addEventListener('change',upd);document.getEl
     fr: { h1: (n) => `Aller ${aFr(n)}`, short: 'accès, retour et hôtels', sub: 'transports, retour après le concert, hôtels', tr: 'En transports en commun', route: 'Calculer mon itinéraire en transports', back: 'Après le concert : rentrer', sleep: 'Dormir à côté', hotels: 'Voir les hôtels autour de la salle', air: 'Arriver de l\'aéroport', airBtn: 'Réserver un transfert', next: 'Prochains événements', src: (t, u) => `Accès d'après Wikipédia (article « <a href="${u}" target="_blank" rel="noopener">${t}</a> », licence CC BY-SA 4.0). Les lignes et horaires peuvent changer : vérifiez sur le site du réseau de transport avant de partir.`, all: 'Fiche et programme complet de la salle →' },
     it: { h1: (n) => `Come arrivare ${/^Stadio /.test(n) ? 'allo' : /^[AEIOU]/.test(n) ? "all'" : 'a'}${/^[AEIOU]/.test(n) ? '' : ' '}${n}`, short: 'trasporti e hotel', sub: 'trasporti, ritorno dopo il concerto, hotel', tr: 'Con i mezzi pubblici', route: 'Calcola il percorso con i mezzi', back: 'Dopo il concerto: tornare a casa', sleep: 'Dormire vicino', hotels: 'Vedi gli hotel vicino alla struttura', air: 'Arrivare dall\'aeroporto', airBtn: 'Prenota un transfer', next: 'Prossimi eventi', src: (t, u) => `Accesso secondo Wikipedia (voce «<a href="${u}" target="_blank" rel="noopener">${t}</a>», licenza CC BY-SA). Linee e orari possono cambiare: verifica sul sito dell'azienda di trasporto prima di partire.`, all: 'Scheda e programma completo →' },
   };
+  // Bars et restaurants ouverts tard autour de la salle : données OpenStreetMap (ODbL), relevées dans data/apres.json.
+  const APRES = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/apres.json'), 'utf8')); } catch { return { venues: {} }; } })();
+  const DAY_FR = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+  const TYPE_FR = { bar: 'Bar', pub: 'Pub', restaurant: 'Restaurant', fast_food: 'Restauration rapide' };
+  const hourFr = (m) => { const h = Math.floor(m / 60) % 24; const mn = m % 60; return h === 0 && !mn ? 'minuit' : `${h} h${mn ? ` ${String(mn).padStart(2, '0')}` : ''}`; };
+  const daysFr = (d) => (d.length === 7 ? 'tous les jours' : `(${d.map((i) => DAY_FR[i]).join(', ')})`);
+  const apresHtml = (slug, name) => {
+    const l = (APRES.venues || {})[slug];
+    if (!l || l.length < 3) return { html: '', faq: null };
+    const rows = l.map((x) => `<li><strong>${esc(x.name)}</strong> <small class="muted">${TYPE_FR[x.type] || ''} · ${x.dist} m</small><br>Ouvert jusqu'à ${hourFr(x.end)} ${daysFr(x.days)}${x.check ? ` <small class="muted">(horaires vérifiés le ${esc(x.check.split('-').reverse().join('/'))})</small>` : ''} · <a href="https://www.openstreetmap.org/${esc(x.osm)}" target="_blank" rel="noopener nofollow">voir sur la carte</a></li>`).join('');
+    const late = l.filter((x) => x.end >= 24 * 60);
+    return {
+      html: `<section><h2>🍻 Après le concert&nbsp;: boire un verre ou manger tard</h2>
+<p>${l.length} adresses à moins de ${Math.ceil(Math.max(...l.map((x) => x.dist)) / 100) * 100} m ${deV(name)} dont les horaires vont au moins jusqu'à 23 h${late.length ? `, ${late.length} jusqu'à minuit ou plus tard` : ''}.</p>
+<ul class="access-list">${rows}</ul>
+<p class="muted">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (licence ODbL), relevées le ${esc(String(APRES.fetched || '').split('-').reverse().join('/'))}. Les horaires peuvent changer, surtout les soirs de concert : appelez avant de vous déplacer.</p></section>`,
+      faq: [`Où boire un verre après un concert ${aFr(name)} ?`, `Près ${deV(name)}, ${l.slice(0, 3).map((x) => `${x.name} (${x.dist} m, jusqu'à ${hourFr(x.end)})`).join(', ')} affichent des horaires tardifs sur OpenStreetMap. Vérifiez-les avant de partir.`],
+    };
+  };
   for (const [slug, a] of Object.entries(ACCESS)) {
     const v = venuePages.get(slug);
     if (!v || !a.transit || !a.transit.length) continue;
@@ -6366,6 +6385,8 @@ n.addEventListener('change',upd);t.addEventListener('change',upd);document.getEl
         [`Comment rentrer après un concert ${aFr(name)} ?`, `${backTips[0]} ${backTips[1]}`],
         [`Où dormir près ${deV(name)} ?`, `Les hôtels autour ${deV(name)} sont comparés sur escale.live, avec les prix en direct sur une carte.`],
       ];
+      const apres = lang === 'fr' ? apresHtml(slug, name) : { html: '', faq: null };
+      if (apres.faq) faq.splice(3, 0, apres.faq);
       write(url, layout({
         lang,
         title: pageTitle(`${T.h1(name)} : ${T.short}`),
@@ -6380,6 +6401,7 @@ n.addEventListener('change',upd);t.addEventListener('change',upd);document.getEl
 <p><a class="btn" href="${routeUrl}" target="_blank" rel="noopener nofollow">🗺️ ${T.route}</a></p>
 <p class="muted">${T.src(esc(a.sourceTitle), esc(a.source))}</p></section>
 <section class="prose"><h2>🌙 ${T.back}</h2><ul>${backTips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+${apres.html}
 ${hotel ? `<section><h2>🏨 ${T.sleep}</h2><p><a class="btn btn-ghost" href="${esc(hotel)}" target="_blank" rel="noopener">${T.hotels}</a></p></section>` : ''}
 ${transfer && transfer.local ? `<section><h2>✈️ ${T.air}</h2><p><a class="btn btn-ghost" href="${esc(transfer.url)}" target="_blank" rel="sponsored nofollow noopener">${T.airBtn}</a></p><p class="partner-note">${lang === 'it' ? 'Link partner.' : 'Lien partenaire : il peut nous valoir une commission, sans surcoût pour vous.'}</p></section>` : ''}
 ${list.length ? `<section><h2>🎟️ ${T.next}</h2>${ticketRows(list, { showVenue: false, showCity: false })}</section>` : ''}

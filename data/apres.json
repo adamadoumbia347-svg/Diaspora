@@ -1,0 +1,823 @@
+{
+ "source": "OpenStreetMap",
+ "fetched": "2026-12-17",
+ "venues": {
+  "accor-arena-paris": [
+   {
+    "name": "Le Paris Bercy",
+    "type": "bar",
+    "dist": 130,
+    "end": 1410,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/11601797769"
+   },
+   {
+    "name": "Terrasse Bercy",
+    "type": "restaurant",
+    "cuisine": "french;pizza;burger",
+    "dist": 160,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/4870366124",
+    "check": "2026-11-01"
+   },
+   {
+    "name": "Bolmi Café",
+    "type": "bar",
+    "cuisine": "asian",
+    "dist": 170,
+    "end": 1410,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/3393772956",
+    "check": "2026-01-24"
+   },
+   {
+    "name": "Talya",
+    "type": "restaurant",
+    "cuisine": "lebanese",
+    "dist": 190,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/2229130616",
+    "check": "2026-01-24"
+   },
+   {
+    "name": "Belle Napoli",
+    "type": "restaurant",
+    "cuisine": "italian;pizza",
+    "dist": 210,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/473827193",
+    "check": "2026-06-03"
+   },
+   {
+    "name": "Chicago Factory",
+    "type": "fast_food",
+    "cuisine": "burger;american",
+    "dist": 260,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/3689296448",
+    "check": "2025-11-19"
+   },
+   {
+    "name": "Café Lola",
+    "type": "restaurant",
+    "dist": 320,
+    "end": 1380,
+    "days": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/6251359927",
+    "check": "2025-11-20"
+   },
+   {
+    "name": "Patty",
+    "type": "pub",
+    "dist": 420,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "osm": "node/1939417434",
+    "check": "2026-01-23"
+   },
+   {
+    "name": "JMT - Jon Mat Taeng Paris",
+    "type": "restaurant",
+    "cuisine": "korean",
+    "dist": 430,
+    "end": 1500,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/8944210377"
+   },
+   {
+    "name": "Les Mauvais Joueurs Austerlitz",
+    "type": "bar",
+    "dist": 490,
+    "end": 1500,
+    "days": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/5035357849"
+   }
+  ],
+  "stade-de-france-paris": [
+   {
+    "name": "Events",
+    "type": "restaurant",
+    "dist": 190,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/1035459563"
+   },
+   {
+    "name": "KFC",
+    "type": "fast_food",
+    "cuisine": "chicken",
+    "dist": 200,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/3204532838"
+   },
+   {
+    "name": "La 3e Mi-Temps",
+    "type": "restaurant",
+    "dist": 230,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/1218277012"
+   },
+   {
+    "name": "Le France",
+    "type": "restaurant",
+    "dist": 240,
+    "end": 1439,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/1035459648"
+   },
+   {
+    "name": "Quick",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 250,
+    "end": 1560,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/1030117396",
+    "check": "2026-09-09"
+   },
+   {
+    "name": "New Marahaja Grill",
+    "type": "restaurant",
+    "cuisine": "indian;pakistani",
+    "dist": 350,
+    "end": 1410,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/1370513106"
+   }
+  ],
+  "plenitude-arena-paris": [
+   {
+    "name": "Mesita",
+    "type": "restaurant",
+    "dist": 140,
+    "end": 1439,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/11601955269",
+    "check": "2026-09-04"
+   },
+   {
+    "name": "Le Monte Cassino",
+    "type": "restaurant",
+    "cuisine": "italian",
+    "dist": 480,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/4341202906",
+    "check": "2026-05-14"
+   },
+   {
+    "name": "Brasao",
+    "type": "restaurant",
+    "cuisine": "chicken",
+    "dist": 490,
+    "end": 1440,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/4341202907"
+   },
+   {
+    "name": "Carmina",
+    "type": "restaurant",
+    "cuisine": "italian",
+    "dist": 510,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/2304085794",
+    "check": "2026-09-03"
+   },
+   {
+    "name": "Atelier Bey",
+    "type": "restaurant",
+    "cuisine": "turkish",
+    "dist": 560,
+    "end": 1410,
+    "days": [
+     5
+    ],
+    "osm": "node/163740844",
+    "check": "2026-09-03"
+   }
+  ],
+  "la-cigale-paris": [
+   {
+    "name": "Au Rendez-Vous des Artistes",
+    "type": "restaurant",
+    "dist": 80,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/1236682811",
+    "check": "2026-05-29"
+   },
+   {
+    "name": "Fantomas",
+    "type": "bar",
+    "dist": 110,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/10815188612",
+    "check": "2024-09-24"
+   },
+   {
+    "name": "Abuela",
+    "type": "bar",
+    "cuisine": "spanish",
+    "dist": 110,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/11618284269"
+   },
+   {
+    "name": "Vivide",
+    "type": "restaurant",
+    "dist": 120,
+    "end": 1440,
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/13525621101"
+   },
+   {
+    "name": "Le Bon Bock",
+    "type": "restaurant",
+    "cuisine": "french",
+    "dist": 140,
+    "end": 1410,
+    "days": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/4887706720",
+    "check": "2024-05-12"
+   },
+   {
+    "name": "Subway",
+    "type": "fast_food",
+    "cuisine": "sandwich",
+    "dist": 140,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/7995599838"
+   },
+   {
+    "name": "L'Hélice Bar",
+    "type": "bar",
+    "dist": 150,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/3716024170",
+    "check": "2024-07-06"
+   },
+   {
+    "name": "KFC",
+    "type": "fast_food",
+    "cuisine": "chicken",
+    "dist": 150,
+    "end": 1500,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/11899686559",
+    "check": "2026-05-29"
+   },
+   {
+    "name": "McDonald's",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 170,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/1919225886",
+    "check": "2026-05-29"
+   },
+   {
+    "name": "Débonnaire",
+    "type": "bar",
+    "dist": 210,
+    "end": 1439,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/11614879870",
+    "check": "2026-05-29"
+   }
+  ],
+  "ldlc-arena-lyon": [
+   {
+    "name": "McDonald's",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 250,
+    "end": 1500,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/8303473566"
+   },
+   {
+    "name": "McDonald's",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 370,
+    "end": 1560,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/1887922155"
+   },
+   {
+    "name": "My Beers",
+    "type": "pub",
+    "dist": 450,
+    "end": 1380,
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/11167741813"
+   },
+   {
+    "name": "Mix'",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 500,
+    "end": 1440,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/2922037745"
+   },
+   {
+    "name": "KFC",
+    "type": "fast_food",
+    "cuisine": "chicken",
+    "dist": 590,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "way/1192032592",
+    "check": "2024-06-15"
+   }
+  ],
+  "halle-tony-garnier-lyon": [
+   {
+    "name": "Shawerman",
+    "type": "fast_food",
+    "cuisine": "kebab",
+    "dist": 240,
+    "end": 1440,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/4753309324"
+   },
+   {
+    "name": "L'Autre Monde",
+    "type": "restaurant",
+    "dist": 410,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/5860936683"
+   },
+   {
+    "name": "El Bar Debourg",
+    "type": "restaurant",
+    "cuisine": "local",
+    "dist": 420,
+    "end": 1440,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/5914556392"
+   },
+   {
+    "name": "Nomi Public House",
+    "type": "restaurant",
+    "dist": 420,
+    "end": 1500,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/9575139018"
+   },
+   {
+    "name": "Zappo Gerland",
+    "type": "restaurant",
+    "cuisine": "pizza",
+    "dist": 460,
+    "end": 1410,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/4890501549"
+   }
+  ],
+  "zenith-de-lille": [
+   {
+    "name": "Quick",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 510,
+    "end": 1380,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/13397927936"
+   },
+   {
+    "name": "Pitaya",
+    "type": "fast_food",
+    "cuisine": "thai",
+    "dist": 510,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/13397927937"
+   },
+   {
+    "name": "Wingstop",
+    "type": "fast_food",
+    "cuisine": "wings",
+    "dist": 520,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/13398512163"
+   },
+   {
+    "name": "Le Versailles",
+    "type": "restaurant",
+    "dist": 560,
+    "end": 1560,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/6093871632",
+    "check": "2025-10-29"
+   },
+   {
+    "name": "McDonald's",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 570,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "way/1166326541"
+   },
+   {
+    "name": "L'Express",
+    "type": "bar",
+    "dist": 580,
+    "end": 1500,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "node/4442146053",
+    "check": "2026-04-13"
+   },
+   {
+    "name": "Burger King",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 590,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "osm": "node/3319409334",
+    "check": "2025-08-02"
+   }
+  ],
+  "zenith-de-nantes-metropole-nantes": [
+   {
+    "name": "McDonald's",
+    "type": "fast_food",
+    "cuisine": "burger",
+    "dist": 320,
+    "end": 1500,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "way/228286727",
+    "check": "2026-07-26"
+   },
+   {
+    "name": "Hippopotamus",
+    "type": "restaurant",
+    "cuisine": "steak_house",
+    "dist": 550,
+    "end": 1380,
+    "days": [
+     4,
+     5
+    ],
+    "osm": "way/134669607",
+    "check": "2026-07-26"
+   },
+   {
+    "name": "Café Charbon",
+    "type": "restaurant",
+    "cuisine": "french",
+    "dist": 620,
+    "end": 1380,
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "osm": "node/4495676666",
+    "check": "2026-07-26"
+   }
+  ]
+ }
+}
