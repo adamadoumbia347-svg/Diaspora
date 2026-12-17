@@ -71,17 +71,20 @@ async function sendMail(env, messages) {
 const ML = {
   fr: { pages: ['/alertes/', 'merci', 'confirme', 'desabonne'], why: 'Vous recevez cet e-mail car vous vous êtes inscrit sur', stop: 'Se désabonner',
     cSubject: 'Confirmez votre inscription aux alertes Allonsy', cTitle: 'Une dernière étape', cText: 'Touchez le bouton pour confirmer votre inscription', cBtn: 'Confirmer mon inscription',
-    cIgnore: 'Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail.', toArtist: (n) => ` aux nouvelles dates de <b>${n}</b>`, toCity: ' au programme du week-end',
+    cIgnore: 'Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail.', toArtist: (n) => ` aux nouvelles dates de <b>${n}</b>`, toCity: ' au programme du week-end', toTicket: (n) => ` à l'alerte de mise en vente des billets de <b>${n}</b>`,
+    tSubject: (n) => `Billets en vente : ${n}`, tTitle: 'Les billets sont en vente', tText: 'Vous nous aviez demandé de vous prévenir&nbsp;: les billets sont maintenant en vente.', tBtn: 'Voir les billets',
     weekend: (n) => `${n} ce week-end`, all: 'Tout le programme du week-end →', sArtists: 'Nouvelles dates de vos artistes', sWeek: (w) => `Que faire ce week-end ? ${w || ''}`.trim(),
     bad: 'Adresse e-mail invalide.', back: 'Retour', tooMany: 'Trop d\'inscriptions aujourd\'hui depuis cette connexion. Réessayez demain.' },
   it: { pages: ['/it/avvisi/', 'grazie', 'confermato', 'disiscritto'], why: 'Ricevi questa e-mail perché ti sei iscritto su', stop: 'Disiscriviti',
     cSubject: 'Conferma la tua iscrizione agli avvisi Allonsy', cTitle: 'Un ultimo passo', cText: 'Tocca il pulsante per confermare la tua iscrizione', cBtn: 'Conferma l\'iscrizione',
-    cIgnore: 'Se non hai fatto tu questa richiesta, ignora questa e-mail.', toArtist: (n) => ` alle nuove date di <b>${n}</b>`, toCity: ' al programma del weekend',
+    cIgnore: 'Se non hai fatto tu questa richiesta, ignora questa e-mail.', toArtist: (n) => ` alle nuove date di <b>${n}</b>`, toCity: ' al programma del weekend', toTicket: (n) => ` all'avviso di apertura delle vendite per <b>${n}</b>`,
+    tSubject: (n) => `Biglietti in vendita: ${n}`, tTitle: 'I biglietti sono in vendita', tText: 'Ci avevi chiesto di avvisarti: i biglietti sono ora in vendita.', tBtn: 'Vedi i biglietti',
     weekend: (n) => `${n} questo weekend`, all: 'Tutto il programma del weekend →', sArtists: 'Nuove date dei tuoi artisti', sWeek: () => 'Cosa fare questo weekend?',
     bad: 'Indirizzo e-mail non valido.', back: 'Indietro', tooMany: 'Troppe iscrizioni oggi da questa connessione. Riprova domani.' },
   en: { pages: ['/en/alerts/', 'thanks', 'confirmed', 'unsubscribed'], why: 'You are receiving this e-mail because you signed up on', stop: 'Unsubscribe',
     cSubject: 'Confirm your Allonsy alerts', cTitle: 'One last step', cText: 'Tap the button to confirm your subscription', cBtn: 'Confirm my subscription',
-    cIgnore: 'If you did not make this request, please ignore this e-mail.', toArtist: (n) => ` to new <b>${n}</b> dates`, toCity: ' to the weekend programme',
+    cIgnore: 'If you did not make this request, please ignore this e-mail.', toArtist: (n) => ` to new <b>${n}</b> dates`, toCity: ' to the weekend programme', toTicket: (n) => ` to the ticket sale alert for <b>${n}</b>`,
+    tSubject: (n) => `Tickets on sale: ${n}`, tTitle: 'Tickets are on sale', tText: 'You asked us to let you know: tickets are now on sale.', tBtn: 'See the tickets',
     weekend: (n) => `${n} this weekend`, all: 'The full weekend programme →', sArtists: 'New dates from your artists', sWeek: () => 'What\'s on this weekend?',
     bad: 'Invalid e-mail address.', back: 'Back', tooMany: 'Too many sign-ups from this connection today. Please try again tomorrow.' },
 };
@@ -428,11 +431,19 @@ async function subscribe(request, env) {
   const city = clean(f.get('ville'), 40).replace(/[^a-z0-9-]/g, '');
   const artist = clean(f.get('artiste'), 80).replace(/[^a-z0-9-]/g, '');
   const artistName = clean(f.get('artiste-nom'), 80);
+  // Alerte « billets en vente » : fiche sans billetterie pour l'instant (assets/onsale.json, vérifié chaque nuit).
+  const billet = clean(f.get('billet'), 140).replace(/[^a-z0-9-]/g, '');
+  const billetName = clean(f.get('billet-nom'), 140);
   const id = await sha(`allonsy:${email}`);
   const cur = await env.KV.getWithMetadata(`sub:${id}`);
   const m = cur.metadata || { e: email, c: [], a: [], ok: 0, t: token(), d: new Date().toISOString().slice(0, 10) };
   if (city && !m.c.includes(city)) m.c = [...m.c, city].slice(-5);
   if (artist && !m.a.includes(artist)) m.a = [...m.a, artist].slice(-15);
+  // Fiches suivies dans une clé à part (bil:<id>) : les métadonnées KV sont limitées à 1 024 octets.
+  if (billet) {
+    const cur = JSON.parse((await env.KV.get(`bil:${id}`)) || '[]');
+    if (!cur.some((x) => x.s === billet)) await env.KV.put(`bil:${id}`, JSON.stringify([...cur, { s: billet, n: billetName || billet }].slice(-20)));
+  }
   m.l = l; // langue de la dernière inscription : e-mails et pages de retour dans cette langue
   // Dates déjà annoncées de l'artiste : seules les nouvelles seront envoyées.
   let seen = JSON.parse(cur.value || '[]');
@@ -443,7 +454,7 @@ async function subscribe(request, env) {
       if (ar) seen = [...new Set([...seen, ...ar.events.map((e) => e.u)])].slice(-300);
     } catch { /* sans données, toutes les dates seront envoyées */ }
   }
-  if (!m.ok) m.cs = (await sendMail(env, [confirmMail(id, m, artistName ? T.toArtist(esc(artistName)) : city ? T.toCity : '')])) ? 1 : 0;
+  if (!m.ok) m.cs = (await sendMail(env, [confirmMail(id, m, artistName ? T.toArtist(esc(artistName)) : billet ? T.toTicket(esc(billetName || billet)) : city ? T.toCity : '')])) ? 1 : 0;
   await env.KV.put(`sub:${id}`, JSON.stringify(seen), { metadata: m });
   return back(m.ok ? 'deja=1' : 'ok=1');
 }
@@ -458,7 +469,7 @@ async function confirm(url, env, stop) {
   const t = clean(url.searchParams.get('t'), 64);
   const cur = await env.KV.getWithMetadata(`sub:${id}`);
   if (!cur.metadata || !sameKey(t, cur.metadata.t)) return redirect('/alertes/');
-  if (stop) { await env.KV.delete(`sub:${id}`); return redirect(alertPage(cur.metadata.l, 3)); }
+  if (stop) { await env.KV.delete(`sub:${id}`); await env.KV.delete(`bil:${id}`); return redirect(alertPage(cur.metadata.l, 3)); }
   await env.KV.put(`sub:${id}`, cur.value || '[]', { metadata: { ...cur.metadata, ok: 1 } });
   return redirect(alertPage(cur.metadata.l, 2));
 }
@@ -535,6 +546,37 @@ async function reminders(env) {
     else await env.KV.delete(name);
   }
   console.log(`Rappels : ${out.length} e-mail(s) pour le ${tomorrow}.`);
+}
+
+// Chaque nuit : billets mis en vente pour une fiche suivie (« Prévenez-moi quand les billets sont en vente »).
+async function ticketAlerts(env) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
+  const r = await env.ASSETS.fetch(new Request(`${SITE}/assets/onsale.json`));
+  if (!r.ok) return;
+  const onsale = await r.json();
+  const out = [];
+  const upd = [];
+  for (const k of await list(env, 'bil:')) {
+    const id = k.name.slice(4);
+    const items = JSON.parse((await env.KV.get(k.name)) || '[]');
+    const due = items.filter((x) => onsale[x.s]);
+    if (!due.length) continue;
+    const sub = await env.KV.getWithMetadata(`sub:${id}`);
+    const m = sub.metadata;
+    if (!m) { await env.KV.delete(k.name); continue; } // désabonné
+    if (!m.ok) continue; // pas encore confirmé : on attend
+    const T = ML[langOf(m.l)];
+    const stop = `${SITE}/api/alerte/stop?id=${id}&t=${m.t}`;
+    for (const x of due) {
+      const [t, u] = onsale[x.s];
+      out.push({ to: m.e, subject: T.tSubject(t), headers: { 'List-Unsubscribe': `<${stop}>` },
+        html: mailShell(`🎟️ ${T.tTitle}`, `<p>${T.tText}</p><p style="font-size:17px;font-weight:700">${esc(t)}</p><p><a href="${SITE}${u}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${T.tBtn}</a></p>`, stop, m.l) });
+    }
+    upd.push([k.name, items.filter((x) => !onsale[x.s])]);
+  }
+  if (out.length && !(await sendMail(env, out))) return;
+  for (const [name, rest] of upd) { if (rest.length) await env.KV.put(name, JSON.stringify(rest)); else await env.KV.delete(name); }
+  console.log(`Billets en vente : ${out.length} e-mail(s).`);
 }
 
 // Programme du jeudi : week-end de chaque ville suivie et nouvelles dates des artistes suivis.
@@ -730,6 +772,7 @@ export default {
     if (event.cron === WEEKLY_CRON) { ctx.waitUntil(weekly(env)); return; }
     ctx.waitUntil(indexNow(env).catch((err) => console.log(`IndexNow : ${err.message}`)));
     ctx.waitUntil(reminders(env).catch((err) => console.log(`Rappels : ${err.message}`)));
+    ctx.waitUntil(ticketAlerts(env).catch((err) => console.log(`Billets en vente : ${err.message}`)));
     if (!env.DEPLOY_HOOK_URL) {
       console.log('Mise à jour de nuit : secret DEPLOY_HOOK_URL absent, rien à faire.');
       return;

@@ -924,3 +924,14 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .year-bars a:hover b{text-decoration:underline}
 .year-bars i{display:block;height:10px;width:var(--w);border-radius:6px;background:linear-gradient(90deg,#6b4dff,#a855f7)}
 .year-bars small{color:var(--muted);text-align:right}
+/* Comparateur de billetteries, France ↔ Italie, agendas abonnables, baromètre, guides « Y aller » */
+.offers{margin:18px 0}.offers .sheet td,.offers .sheet th{vertical-align:middle}.offers .best{display:inline-block;margin-left:6px;color:#0a7a45;font-weight:700}
+.abroad,.subcal,.cite{background:#fff;border-radius:var(--r);box-shadow:0 0 0 1px var(--line);padding:16px 18px;margin:18px 0}
+.abroad-l{margin:8px 0;padding-left:18px}.abroad-line{background:#f3f0ff;border-radius:12px;padding:10px 14px}
+.subcal-h{font-weight:800;margin:0 0 4px}.subcal .actions{margin:8px 0 0}
+.baro-t .num{display:inline-block;min-width:3ch;font-weight:700}.baro-t .bar{display:inline-block;vertical-align:middle;height:8px;width:calc(var(--w) * 1.4);max-width:140px;margin-left:8px;border-radius:4px;background:#7c5cff}
+.baro-key li{margin:0 0 6px}.baro-l li{margin:0 0 4px}.cite code{white-space:normal;font-size:14px}
+.access-list li{margin:0 0 8px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.tscroll .sheet{min-width:520px}
+.abroad-t{display:block;overflow-x:auto}
+.widget-gen input,.widget-gen select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}.widget-gen #wg-q{width:100%;max-width:480px}.widget-gen textarea{border:1px solid var(--line);border-radius:10px;padding:10px}

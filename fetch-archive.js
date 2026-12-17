@@ -44,6 +44,17 @@ async function main() {
   } catch (err) {
     console.log(`Actualités : mémoire précédente indisponible (${err.message}).`);
   }
+  // Baromètre des sorties : chiffres des mois précédents (une page figée par mois).
+  try {
+    const res = await fetch(`${SITE}/assets/barometre.json`, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const mem = await res.json();
+    if (!mem || typeof mem !== 'object' || Array.isArray(mem)) throw new Error('format inattendu');
+    fs.writeFileSync(path.join(__dirname, 'data/barometre.live.json'), JSON.stringify(mem));
+    console.log(`Baromètre : ${Object.keys(mem).length} mois récupérés.`);
+  } catch (err) {
+    console.log(`Baromètre : mémoire précédente indisponible (${err.message}).`);
+  }
   // Dates de modification des pages (pour le sitemap) : seulement si la copie publiée est lisible.
   try {
     const res = await fetch(`${SITE}/assets/lastmod.json`, { signal: AbortSignal.timeout(60000) });

@@ -1,0 +1,148 @@
+{
+ "accor-arena-paris": {
+  "operator": "RATP / Île-de-France Mobilités",
+  "source": "https://fr.wikipedia.org/wiki/Bercy_(métro_de_Paris)",
+  "sourceTitle": "Bercy (métro de Paris)",
+  "transit": [
+   "Métro lignes 6 et 14 : station Bercy, sortie n° 1 « Place du Bataillon du Pacifique – Arena »"
+  ]
+ },
+ "stade-de-france-paris": {
+  "operator": "RATP / Île-de-France Mobilités",
+  "source": "https://fr.wikipedia.org/wiki/Stade_de_France",
+  "sourceTitle": "Stade de France",
+  "intro": "La voiture est déconseillée : le stade n'a qu'environ 3 000 places de stationnement.",
+  "transit": [
+   "Métro 13 et tram T8 : station Saint-Denis – Porte de Paris, à 300 m au nord du stade (passerelle de l'écluse)",
+   "RER B : gare La Plaine – Stade de France, à 500 m au sud du stade",
+   "RER D : gare Stade de France – Saint-Denis, à environ 1,1 km",
+   "Métro 14 : station Saint-Denis Pleyel, à environ 1,5 km (franchissement urbain Pleyel)",
+   "Métro 12 : station Front populaire, à plus de 2 km"
+  ]
+ },
+ "plenitude-arena-paris": {
+  "operator": "RATP / Île-de-France Mobilités",
+  "source": "https://fr.wikipedia.org/wiki/Plenitude_Arena",
+  "sourceTitle": "Plenitude Arena",
+  "transit": [
+   "RER A : gare de Nanterre-Préfecture, à 400 m",
+   "RER E : gare de Nanterre-La Folie",
+   "Pôle de La Défense (RER A et E, Transilien L et U…), à 800 m"
+  ]
+ },
+ "la-cigale-paris": {
+  "operator": "RATP / Île-de-France Mobilités",
+  "source": "https://fr.wikipedia.org/wiki/La_Cigale",
+  "sourceTitle": "La Cigale",
+  "transit": [
+   "Métro : stations Anvers et Pigalle"
+  ]
+ },
+ "ldlc-arena-lyon": {
+  "operator": "TCL",
+  "source": "https://fr.wikipedia.org/wiki/LDLC_Arena",
+  "sourceTitle": "LDLC Arena",
+  "transit": [
+   "Tramway T7 : station Décines OL Vallée",
+   "Bus 85 : arrêt Décines OL Vallée"
+  ],
+  "name": "LDLC Arena"
+ },
+ "halle-tony-garnier-lyon": {
+  "operator": "TCL",
+  "source": "https://fr.wikipedia.org/wiki/Halle_Tony-Garnier",
+  "sourceTitle": "Halle Tony-Garnier",
+  "transit": [
+   "Métro B : arrêt Debourg",
+   "Tramways T1 et T10 : arrêt Halle Tony Garnier",
+   "Bus 34 et 60 : arrêt Halle Tony Garnier",
+   "Vélo'v : stations Halle Tony-Garnier et Place de l'École"
+  ]
+ },
+ "zenith-de-lille": {
+  "operator": "Ilévia",
+  "source": "https://fr.wikipedia.org/wiki/Zénith_de_Lille",
+  "sourceTitle": "Zénith de Lille",
+  "transit": [
+   "Métro ligne 2 : arrêts Mairie de Lille et Lille Grand Palais",
+   "Gares Lille-Europe et Lille-Flandres à proximité",
+   "Plusieurs lignes de bus"
+  ]
+ },
+ "zenith-de-nantes-metropole-nantes": {
+  "operator": "Naolib",
+  "source": "https://fr.wikipedia.org/wiki/Zénith_Nantes_Métropole",
+  "sourceTitle": "Zénith Nantes Métropole",
+  "transit": [
+   "Tramway ligne 1 : stations Schœlcher et Tourmaline, puis passerelle piétonne au-dessus de la RD 201",
+   "Chronobus C3 et bus 71 : arrêt Zénith",
+   "Bus 50 : arrêt Saulzaie"
+  ]
+ },
+ "stadio-san-siro-giuseppe-meazza-milan": {
+  "name": "San Siro",
+  "operator": "ATM (Milan)",
+  "source": "https://en.wikipedia.org/wiki/San_Siro",
+  "sourceTitle": "San Siro",
+  "transit": [
+   "Métro M5 : station San Siro Stadio, juste devant le stade",
+   "Métro M5 : station San Siro Ippodromo",
+   "Métro M1 : station Lotto",
+   "Tram 16 : arrêt San Siro Stadio",
+   "Bus 49 : arrêt San Siro Stadio"
+  ],
+  "it": {
+   "name": "San Siro",
+   "transit": [
+    "Metro M5: fermata San Siro Stadio, proprio davanti allo stadio",
+    "Metro M5: fermata San Siro Ippodromo",
+    "Metro M1: fermata Lotto",
+    "Tram 16: fermata San Siro Stadio",
+    "Bus 49: fermata San Siro Stadio"
+   ]
+  }
+ },
+ "unipol-forum-milan": {
+  "operator": "ATM (Milan)",
+  "source": "https://en.wikipedia.org/wiki/Assago_Milanofiori_Forum_(Milan_Metro)",
+  "sourceTitle": "Assago Milanofiori Forum (Milan Metro)",
+  "intro": "La station de métro est souvent bondée à la sortie des concerts.",
+  "transit": [
+   "Métro M2 : station Assago Milanofiori Forum (terminus sud de la ligne)"
+  ],
+  "it": {
+   "intro": "La fermata della metro è spesso affollata all'uscita dei concerti.",
+   "transit": [
+    "Metro M2: fermata Assago Milanofiori Forum (capolinea sud della linea)"
+   ]
+  }
+ },
+ "stadio-olimpico-rome": {
+  "operator": "ATAC",
+  "source": "https://en.wikipedia.org/wiki/Stadio_Olimpico",
+  "sourceTitle": "Stadio Olimpico",
+  "transit": [
+   "Tram 2 (ATAC)",
+   "Bus 32, 69, 168, 188, 200, 226, 280, 301, 446, 628, 910 et 911"
+  ],
+  "it": {
+   "transit": [
+    "Tram 2 (ATAC)",
+    "Bus 32, 69, 168, 188, 200, 226, 280, 301, 446, 628, 910 e 911"
+   ]
+  }
+ },
+ "unipol-arena-bologne": {
+  "operator": "TPER / Trenitalia",
+  "source": "https://en.wikipedia.org/wiki/Unipol_Arena",
+  "sourceTitle": "Unipol Arena",
+  "transit": [
+   "Train : gare de Casalecchio Palasport"
+  ],
+  "it": {
+   "transit": [
+    "Treno: stazione di Casalecchio Palasport"
+   ]
+  }
+ }
+}
