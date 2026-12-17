@@ -66,6 +66,60 @@ const abs = (p) => SITE_URL + p;
 const PARTNERS = [['tiqets', 'Tiqets'], ['klook', 'Klook']];
 const catBySlug = Object.fromEntries(config.categories.map((c) => [c.slug, c]));
 
+// ---------- Noms de villes ----------
+// Les catalogues écrivent souvent les villes sans accents ni traits d'union (« St Brieuc », « Joue les Tours ») :
+// une même ville peut alors avoir deux pages, et le nom ne correspond pas à ce que les gens cherchent.
+// L'adresse (slug) de chaque fiche reste calculée sur le nom d'origine : aucune fiche ne change d'adresse.
+const CITY_FIX = {
+  'Aix les Bains': 'Aix-les-Bains', Amneville: 'Amnéville', Angouleme: 'Angoulême', 'Bourg en Bresse': 'Bourg-en-Bresse',
+  'Bourg les Valence': 'Bourg-lès-Valence', 'Brive la Gaillarde': 'Brive-la-Gaillarde', 'Caluire et Cuire': 'Caluire-et-Cuire',
+  Chambery: 'Chambéry', 'Chasseneuil du Poitou': 'Chasseneuil-du-Poitou', Chateauroux: 'Châteauroux',
+  "Cournon D'auvergne": "Cournon-d'Auvergne", 'Cournon Dauvergne': "Cournon-d'Auvergne", Epernay: 'Épernay', Evreux: 'Évreux',
+  'Joue les Tours': 'Joué-lès-Tours', Labege: 'Labège', Maxeville: 'Maxéville', Merignac: 'Mérignac', 'Mont de Marsan': 'Mont-de-Marsan',
+  Montlucon: 'Montluçon', 'Mouilleron le Captif': 'Mouilleron-le-Captif', Perigueux: 'Périgueux', 'Ramonville St Agne': 'Ramonville-Saint-Agne',
+  'St Brieuc': 'Saint-Brieuc', 'St Gregoire': 'Saint-Grégoire', 'St Nazaire': 'Saint-Nazaire',
+  'Bitritto - Bari': 'Bitritto', 'Meran-Merano': 'Merano', 'Figline Valdarno': 'Figline e Incisa Valdarno', 'Cervere Fraz. Grinzano': 'Cervere',
+  "L'aquila": "L'Aquila",
+};
+// Vienne (Isère) et Vienne (Autriche) partageaient la même page.
+const fixCity = (city, cc) => {
+  let c = CITY_FIX[city] || city;
+  if (c === 'Vienne' && cc === 'FR') return 'Vienne (Isère)';
+  // Italie : particules en minuscules (« Bassano del Grappa », « Romano d'Ezzelino », « Trezzo sull'Adda »).
+  if (cc === 'IT') c = c.replace(/ (Di|Del|Della|Dei|E|A|Al|In|Sul)(?= )| (Sull'|D')(?=[A-Za-zÀ-ÿ])/g, (m, w, x) => ` ${(w || x).toLowerCase()}`)
+    .replace(/([dl]')([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+  return c;
+};
+const CITY_RENAMED = new Map(); // ancienne adresse de ville → nouvelle
+// Fiches « Tournée » du catalogue Fnac : ni ville ni salle (le nom du spectacle est mis à leur place) → écartées.
+const NO_PLACE = (e) => e.source === 'fnac' && /^tourn[ée]e$/i.test(e.city || '');
+// Doublons entre catalogues ou dans un même catalogue (« Spectacle — Salle » et « Spectacle - Salle ») :
+// même ville, même heure, même salle et même titre une fois retiré le nom de la salle. On garde la fiche
+// qui a un lien de billetterie partenaire, sinon celle qui a une image, sinon la première.
+const DUP_OF = new Map(); // fiche écartée → fiche gardée
+{
+  const vn = (v) => slugify(String(v || '').replace(/^(la|le|les|l'|the|th[ée][âa]tre|salle)\s*/i, '')).replace(/-/g, '').slice(0, 8);
+  const tn = (e) => {
+    let t = String(e.title || '');
+    const m = t.match(/^(.*\S)\s[—–-]\s(.+)$/);
+    if (m && vn(m[2]) && vn(m[2]).slice(0, 5) === vn(e.venue).slice(0, 5)) t = m[1];
+    return slugify(t).replace(/-/g, '');
+  };
+  const groups = new Map();
+  for (const e of apiEvents) {
+    if (!e.start || !e.title || !e.venue) continue;
+    const k = `${slugify(fixCity(e.city || '', e.countryCode))}|${e.start.slice(0, 16)}|${vn(e.venue)}|${tn(e)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+  const rank = (e) => (e.fnacUrl || /ticketone\.it|fnacspectacles\.com/.test(e.ticketUrl || '') ? 4 : 0) + (e.image ? 2 : 0) + (e.stale ? 0 : 1);
+  for (const l of groups.values()) {
+    if (l.length < 2) continue;
+    const keep = [...l].sort((a, b) => rank(b) - rank(a))[0];
+    for (const e of l) if (e !== keep) DUP_OF.set(e, keep);
+  }
+}
+
 // ---------- Préparation des données ----------
 const seen = new Set();
 const dayKeys = new Set(); // titre + ville + jour, pour écarter les doublons venus de l'API
@@ -129,7 +183,7 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
   if (e.source === 'fnac' || e.source === 'ticketone') delete e.body;
   if (e.source === 'fnac' && ['FR', 'BE', 'CH', 'LU'].includes(e.countryCode)) { e.venue = accentFr(e.venue); e.title = accentFr(e.title); }
   if ((e.source === 'fnac' || e.source === 'ticketone') && e.category === 'sport' && /teatr|th[ée][âa]tre|auditorium|cin[ée]ma|cabaret|com[ée]die/i.test(e.venue || '')) e.category = 'spectacles';
-  if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)))) return null;
+  if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)) || DUP_OF.has(e0) || NO_PLACE(e))) return null;
   // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
   if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
   dayKeys.add(dayKey(e));
@@ -141,6 +195,8 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
   if (e.source && seen.has(slug)) slug += `-${slugify(e.sourceId || e.venue)}`;
   if (seen.has(slug)) throw new Error(`Deux événements ont la même adresse : ${slug}`);
   seen.add(slug);
+  const dk = dayKey(e);
+  { const c = fixCity(e.city, e.countryCode); if (c !== e.city) { if (slugify(c) !== slugify(e.city)) CITY_RENAMED.set(slugify(e.city), slugify(c)); e.city = c; } }
   // Photos libres de droits (Wikimedia Commons) : artiste, lieu, ou à défaut photo d'illustration de la ville.
   const pic = !e.image && (PHOTOS.events[e.title] || PHOTOS.venues[`${e.city}|${e.venue}`]
     || pickOne(PHOTOS.cities[slugify(e.city)], e.sourceId || e.title));
@@ -151,6 +207,7 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
     ...(thumb && { image: `/assets/img/paris/${e.sourceId}.jpg` }),
     ...(pic && { image: `/assets/img/photos/${pic.file}`, imageCredit: `${pic.kind ? `${pic.kind} — ` : ''}Photo : ${pic.artist} — ${pic.license}, via Wikimedia Commons`, imageSource: pic.page }),
     citySlug: slugify(e.city),
+    dk,
     allDay: e.start.length === 10, // date sans heure : "2027-01-14"
     until: (end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0), // fin (ms)
     past: new Date((end || start).getTime() + ((e.end || e.start).length === 10 ? 864e5 : 0)) < NOW,
@@ -5970,17 +6027,38 @@ console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pa
 // n'est plus générée (doublon écarté, catégorie ou durée hors critères) renvoie vers l'événement gardé
 // le même jour, sinon vers sa ville. Plus de page introuvable pour une adresse que Google connaît.
 {
-  const byDay = new Map(events.map((e) => [dayKey(e), e.url]));
+  const byDay = new Map(events.map((e) => [e.dk || dayKey(e), e.url]));
+  const bySrc = new Map(events.filter((e) => e.source).map((e) => [srcKey(e), e.url]));
+  // Villes renommées (accents, traits d'union) : l'ancienne page ville et ses sous-pages renvoient vers la nouvelle.
+  const cityLines = [];
+  for (const [from, to] of CITY_RENAMED) {
+    if (!cities.some((ci) => ci.slug === to) || cities.some((ci) => ci.slug === from)) continue;
+    cityLines.push(`/ville/${from}/* /ville/${to}/:splat 301`);
+    if (intlCities.some((ci) => ci.slug === to)) cityLines.push(`/en/city/${from}/* /en/city/${to}/:splat 301`, ...(intlCitiesIT.some((ci) => ci.slug === to) ? [`/it/citta/${from}/* /it/citta/${to}/:splat 301`] : []));
+  }
   const lines = [];
+  // Salles des villes renommées : l'adresse finit par la ville (« …-st-brieuc » → « …-saint-brieuc »).
+  for (const [from, to] of CITY_RENAMED) {
+    for (const f of fs.existsSync(path.join(DIST, 'lieu')) ? fs.readdirSync(path.join(DIST, 'lieu')) : []) {
+      if (!f.endsWith(`-${to}`)) continue;
+      const old = `${f.slice(0, -to.length)}${from}`;
+      if (fs.existsSync(path.join(DIST, 'lieu', old))) continue;
+      lines.push(`/lieu/${old}/ /lieu/${f}/ 301`);
+      if (fs.existsSync(path.join(DIST, 'en/venue', f))) lines.push(`/en/venue/${old}/ /en/venue/${f}/ 301`);
+      if (fs.existsSync(path.join(DIST, 'it/luogo', f))) lines.push(`/it/luogo/${old}/ /it/luogo/${f}/ 301`);
+    }
+  }
   for (const e of apiEvents) {
     if (!e.slug || seen.has(e.slug)) continue;
     if (Date.now() - Date.parse((e.end || e.start).slice(0, 10)) > ARCHIVE_DAYS * 864e5) continue;
-    const city = cities.find((ci) => ci.slug === slugify(e.city));
-    const to = byDay.get(dayKey(e)) || (city ? `/ville/${city.slug}/` : '/');
+    const fc = slugify(fixCity(e.city || '', e.countryCode));
+    const city = cities.find((ci) => ci.slug === fc);
+    const kept = DUP_OF.get(e);
+    const to = (kept && bySrc.get(srcKey(kept))) || byDay.get(dayKey(e)) || (city ? `/ville/${city.slug}/` : '/');
     lines.push(`/evenement/${e.slug}/ ${to} 301`, `/evenement/${e.slug}/agenda.ics ${to} 301`);
   }
-  fs.writeFileSync(path.join(DIST, '_redirects'), `${[...newsRedirects.slice(0, 100), ...lines].slice(0, 1900).join('\n')}\n`);
-  console.log(`Redirections : ${lines.length / 2} anciennes adresses renvoyées vers une page existante.`);
+  fs.writeFileSync(path.join(DIST, '_redirects'), `${[...cityLines, ...newsRedirects.slice(0, 100), ...lines].slice(0, 1900).join('\n')}\n`);
+  console.log(`Redirections : ${lines.length} lignes pour d'anciennes adresses, ${cityLines.length} pour ${CITY_RENAMED.size} villes renommées, ${DUP_OF.size} doublons écartés.`);
 }
 // Événements terminés depuis plus de 14 jours : la fiche n'est plus publiée, le Worker renvoie (301) vers la meilleure page.
 {
