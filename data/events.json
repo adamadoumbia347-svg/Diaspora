@@ -42,6 +42,7 @@
   },
   {
     "title": "Danakil à l'Olympia",
+    "partnerKey": "Danakil",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -81,6 +82,7 @@
   },
   {
     "title": "Florent Pagny — 65 Tour",
+    "partnerKey": "Florent Pagny",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -157,6 +159,7 @@
   },
   {
     "title": "Hellfest 2027",
+    "partnerKey": "Hellfest",
     "category": "festivals",
     "city": "Clisson",
     "country": "France",
@@ -404,6 +407,7 @@
   },
   {
     "title": "Sfera Ebbasta au Palazzo dello Sport",
+    "partnerKey": "Sfera Ebbasta",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -426,6 +430,7 @@
   },
   {
     "title": "Sfera Ebbasta à l'Unipol Dome",
+    "partnerKey": "Sfera Ebbasta",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -527,6 +532,7 @@
   },
   {
     "title": "Foire du Livre de Bruxelles 2027",
+    "partnerKey": "Foire du Livre",
     "category": "expositions",
     "city": "Bruxelles",
     "country": "Belgique",
@@ -669,6 +675,7 @@
   },
   {
     "title": "Jean-Michel Jarre aux Nuits de Fourvière",
+    "partnerKey": "Jean-Michel Jarre",
     "category": "concerts",
     "city": "Lyon",
     "country": "France",
@@ -865,6 +872,7 @@
   },
   {
     "title": "Exposition « Dalí et la mode » au Palazzo Reale",
+    "partnerKey": "Dalí",
     "category": "expositions",
     "city": "Milan",
     "country": "Italie",
@@ -879,6 +887,7 @@
   },
   {
     "title": "Exposition Keith Haring au Palazzo Braschi",
+    "partnerKey": "Keith Haring",
     "category": "expositions",
     "city": "Rome",
     "country": "Italie",
@@ -893,6 +902,7 @@
   },
   {
     "title": "Exposition « Matisse. Le monde dans une pièce » au Mudec",
+    "partnerKey": "Matisse",
     "category": "expositions",
     "city": "Milan",
     "country": "Italie",
@@ -922,6 +932,7 @@
   },
   {
     "title": "Exposition Pontormo aux Scuderie del Quirinale",
+    "partnerKey": "Pontormo",
     "category": "expositions",
     "city": "Rome",
     "country": "Italie",
@@ -980,6 +991,7 @@
   },
   {
     "title": "« Andrea Chénier » au Teatro dell'Opera de Rome",
+    "partnerKey": "Andrea Chénier",
     "category": "spectacles",
     "city": "Rome",
     "country": "Italie",
@@ -1008,6 +1020,7 @@
   },
   {
     "title": "Simple Minds à l'Unipol Forum",
+    "partnerKey": "Simple Minds",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1036,6 +1049,7 @@
   },
   {
     "title": "Vasco Rossi au Stadio Olimpico (10 dates)",
+    "partnerKey": "Vasco Rossi",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1050,6 +1064,7 @@
   },
   {
     "title": "Annalisa au Stade San Siro",
+    "partnerKey": "Annalisa",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1068,6 +1083,7 @@
   },
   {
     "title": "blink-182 aux I-Days Milano (Ippodromo SNAI San Siro)",
+    "partnerKey": "blink-182",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1081,6 +1097,7 @@
   },
   {
     "title": "Slash feat. Myles Kennedy and The Conspirators à Rock in Roma",
+    "partnerKey": "Slash",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1094,6 +1111,7 @@
   },
   {
     "title": "Achille Lauro au Stade San Siro",
+    "partnerKey": "Achille Lauro",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1107,6 +1125,7 @@
   },
   {
     "title": "Pinguini Tattici Nucleari au Stade San Siro",
+    "partnerKey": "Pinguini Tattici Nucleari",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1120,6 +1139,7 @@
   },
   {
     "title": "Fontaines D.C. à Rock in Roma",
+    "partnerKey": "Fontaines D.C.",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1133,6 +1153,7 @@
   },
   {
     "title": "Fontaines D.C. aux I-Days Milano (Ippodromo SNAI San Siro)",
+    "partnerKey": "Fontaines D.C.",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1146,6 +1167,7 @@
   },
   {
     "title": "Ultimo au Stade San Siro",
+    "partnerKey": "Ultimo",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1159,6 +1181,7 @@
   },
   {
     "title": "Olly au Stade San Siro",
+    "partnerKey": "Olly",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1172,6 +1195,7 @@
   },
   {
     "title": "Olly au Stadio Olimpico",
+    "partnerKey": "Olly",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1185,6 +1209,7 @@
   },
   {
     "title": "Laura Pausini au Stadio Olimpico",
+    "partnerKey": "Laura Pausini",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1198,6 +1223,7 @@
   },
   {
     "title": "U2 au Stade San Siro",
+    "partnerKey": "U2",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1213,6 +1239,7 @@
   },
   {
     "title": "Pinguini Tattici Nucleari au Stadio Olimpico",
+    "partnerKey": "Pinguini Tattici Nucleari",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1226,6 +1253,7 @@
   },
   {
     "title": "Sombr aux I-Days Milano (Ippodromo SNAI San Siro)",
+    "partnerKey": "Sombr",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1239,6 +1267,7 @@
   },
   {
     "title": "Oasis au Stadio Olimpico",
+    "partnerKey": "Oasis",
     "category": "concerts",
     "city": "Rome",
     "country": "Italie",
@@ -1253,6 +1282,7 @@
   },
   {
     "title": "Stray Kids au Stade San Siro",
+    "partnerKey": "Stray Kids",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",
@@ -1314,6 +1344,7 @@
   },
   {
     "title": "Niska au Stade de France",
+    "partnerKey": "Niska",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1336,6 +1367,7 @@
   },
   {
     "title": "Sofiane Pamart au Stade de France",
+    "partnerKey": "Sofiane Pamart",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1352,6 +1384,7 @@
   },
   {
     "title": "SCH au Stade de France",
+    "partnerKey": "SCH",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1396,6 +1429,7 @@
   },
   {
     "title": "Kaaris au Stade de France",
+    "partnerKey": "Kaaris",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1412,6 +1446,7 @@
   },
   {
     "title": "SDM au Stade de France",
+    "partnerKey": "SDM",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1446,6 +1481,7 @@
   },
   {
     "title": "Oasis au Stade de France",
+    "partnerKey": "Oasis",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1467,6 +1503,7 @@
   },
   {
     "title": "Ninho au Stade de France",
+    "partnerKey": "Ninho",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1493,6 +1530,7 @@
   },
   {
     "title": "Triangle des Bermudes au Stade de France",
+    "partnerKey": "Triangle des Bermudes",
     "category": "concerts",
     "city": "Paris",
     "country": "France",
@@ -1509,6 +1547,7 @@
   },
   {
     "title": "Karol G au Stade San Siro",
+    "partnerKey": "Karol G",
     "category": "concerts",
     "city": "Milan",
     "country": "Italie",

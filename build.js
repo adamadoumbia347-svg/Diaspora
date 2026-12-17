@@ -180,12 +180,14 @@ const TBC = new Set();
   const vkey = (v) => nrm(v).replace(/^ (la|le|les|l|the|il|lo) /, ' ').trim().split(' ').slice(0, 2).join(' ');
   const day = (x) => (x || '').slice(0, 10);
   const feed = apiEvents.filter((e) => (e.source === 'fnac' || e.source === 'ticketone') && e.fnacUrl && !e.stale);
+  const TRIBUTE = /tribute|tributo|omaggio|hommage|cover|addiction|experience\b|the music of|plays the music|a night of|una notte per|legacy|forever young|celebrat/i;
   let found = 0;
   for (const m of manualEvents) {
     if (!m.partnerKey || m.fnacUrl) continue;
     const k = nrm(m.partnerKey);
     const from = day(m.start), to = day(m.end || m.start);
-    const hits = feed.filter((e) => nrm(`${e.title} ${(e.performers || []).join(' ')}`).includes(k)
+    // Jamais un hommage ou un groupe de reprises (« U2 Addiction », « Oasis tribute ») à la place de l'artiste.
+    const hits = feed.filter((e) => nrm(`${e.title} ${(e.performers || []).join(' ')}`).includes(k) && !TRIBUTE.test(e.title)
       && (nrm(e.city) === nrm(m.city) || vkey(e.venue) === vkey(m.venue))
       && day(e.start) <= to && day(e.end || e.start) >= from)
       .sort((a, b) => (vkey(b.venue) === vkey(m.venue)) - (vkey(a.venue) === vkey(m.venue)) || a.start.localeCompare(b.start));
