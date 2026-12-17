@@ -83,6 +83,7 @@ const CITY_FIX = {
 };
 // Vienne (Isère) et Vienne (Autriche) partageaient la même page.
 const fixCity = (city, cc) => {
+  if (typeof city !== 'string' || !city) return city;
   let c = CITY_FIX[city] || city;
   if (c === 'Vienne' && cc === 'FR') return 'Vienne (Isère)';
   // Italie : particules en minuscules (« Bassano del Grappa », « Romano d'Ezzelino », « Trezzo sull'Adda »).
