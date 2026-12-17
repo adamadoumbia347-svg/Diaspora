@@ -1900,14 +1900,26 @@ ${news.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/news.json'), JSON.stringify(newsMemOut));
 
+// Marque : « Allonsy » se confond avec l'expression « allons-y ». Les moteurs reçoivent le nom, ses variantes
+// (« Allonsy.live »), une description et, dès qu'ils existent, les profils officiels (site.config.json → sameAs).
+const BRAND_ALT = ['Allonsy.live', 'allonsy live', 'Allonsy Live'];
+const BRAND_DESC = 'Allonsy.live est un agenda en ligne des concerts, spectacles, festivals, expositions et matchs, en France d\'abord et en Italie, mis à jour chaque nuit.';
+const BRAND_SAME = (config.sameAs || []).filter((u) => /^https:\/\//.test(u));
+const ORG_LD = {
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': abs('/#organization'), name: config.name, alternateName: BRAND_ALT,
+  url: abs('/'), logo: abs('/assets/logo-512.png'), email: 'contact@allonsy.live', description: BRAND_DESC, foundingDate: '2026-11',
+  ...(BRAND_SAME.length && { sameAs: BRAND_SAME }),
+};
+const SITE_LD = (lang, url) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': abs(`${url}#website`), name: config.name, alternateName: BRAND_ALT, url: abs(url), inLanguage: lang, publisher: { '@id': abs('/#organization') } });
+
 // Accueil
 write('/', layout({
-  title: `${config.name} — Agenda des concerts, spectacles et sorties en France`,
+  title: 'Allonsy.live — Agenda des concerts, spectacles et sorties en France',
   description: 'Agenda des concerts, spectacles, festivals, expositions et matchs en France : que faire ce soir ou ce week-end à Paris, Lyon, Toulouse… Dates, lieux, billets.',
   pathname: '/',
   jsonLd: [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs('/'), inLanguage: 'fr' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: config.name, url: abs('/'), logo: abs('/assets/logo-512.png'), email: 'contact@allonsy.live' },
+    SITE_LD('fr', '/'),
+    ORG_LD,
     faqLd(content.home.faq),
   ],
   body: `<section class="hx" data-spot>
@@ -3595,25 +3607,48 @@ write('/publier/merci/', layout({
 }
 
 // Pages d'information
-write('/a-propos/', layout({
-  title: `À propos de ${config.name}, l'agenda des sorties et événements`,
-  description: `${config.name} est un agenda en ligne des concerts, matchs, festivals, spectacles et expositions en Europe et en Amérique du Nord. Découvrez comment les événements sont sélectionnés.`,
+{
+  const NFR = NF('fr-FR');
+  const real = upcoming.filter((e) => !e.demo);
+  const nCountries = uniq(real.map((e) => e.countryCode)).length;
+  const nVenues = uniq(real.map((e) => (venueOf(e) || {}).slug).filter(Boolean)).length;
+  const nArtists = [...artists.keys()].length;
+  const topCities = cities.map((ci) => [ci, real.filter((e) => e.citySlug === ci.slug).length]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const bySrc = (s) => real.filter((e) => e.source === s).length;
+  write('/a-propos/', layout({
+  title: 'À propos d\'Allonsy.live, l\'agenda des concerts et spectacles',
+  description: `Allonsy.live (prononcez « allons-y ») : agenda en ligne de ${NFR.format(real.length)} concerts, spectacles, festivals et expositions dans ${cities.length} villes, en France et en Italie. Qui sommes-nous, d'où viennent les données.`,
   pathname: '/a-propos/',
   breadcrumbs: [{ name: 'À propos', url: '/a-propos/' }],
-  body: `<div class="prose"><h1>À propos de ${esc(config.name)}</h1>
-${paras(content.home.about)}
+  jsonLd: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'À propos d\'Allonsy.live', url: abs('/a-propos/'), inLanguage: 'fr', about: { '@id': abs('/#organization') } }, ORG_LD],
+  body: `<div class="prose"><h1>À propos d'Allonsy.live</h1>
+<p class="lead"><strong>Allonsy.live</strong> (on prononce «&nbsp;allons-y&nbsp;») est un agenda en ligne des sorties&nbsp;: concerts, spectacles, humour, festivals, expositions et matchs. Il est pensé d'abord pour la France, avec une version italienne pour l'Italie et une version anglaise pour les visiteurs étrangers.</p>
+<p>Le site a été lancé en novembre 2026. Son but est simple&nbsp;: trouver en une recherche quoi faire ce soir, ce week-end ou pendant un voyage, sans passer d'une billetterie à l'autre.</p>
+<h2>Allonsy.live en chiffres</h2>
+<ul class="tips">
+<li>${NFR.format(real.length)} événements à venir</li>
+<li>${cities.length} villes dans ${nCountries} pays</li>
+<li>${NFR.format(nVenues)} salles et lieux avec leur programme</li>
+<li>${NFR.format(nArtists)} artistes avec leurs prochaines dates</li>
+<li>Mise à jour automatique chaque nuit</li>
+</ul>
+<p>Les villes les plus suivies&nbsp;: ${joinFr(topCities.map(([ci]) => `<a href="/ville/${ci.slug}/">${esc(ci.name)}</a>`))}. <a href="/villes/">Toutes les villes</a>.</p>
 <h2>D'où viennent les informations&nbsp;?</h2>
-<p>Chaque fiche est rédigée à partir des informations rendues publiques par les organisateurs, les salles et les billetteries officielles&nbsp;: date, lieu, adresse et, lorsqu'il est connu, prix d'entrée. Un lien renvoie vers le site officiel, qui reste la référence.</p>
-<p>Un événement peut être reporté, déplacé ou annulé. Avant d'acheter un billet ou de voyager, vérifiez toujours les informations auprès de l'organisateur.</p>
-<p>À Paris, une partie de l'agenda provient des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Ces fiches sont mises à jour automatiquement et indiquent leur source.</p>
+<ul class="tips">
+${bySrc('fnac') + bySrc('ticketone') ? `<li><strong>Billetteries partenaires</strong>&nbsp;: catalogues de Fnac Spectacles (France, Belgique, Suisse, Luxembourg) et de TicketOne (Italie), via le programme d'affiliation Awin. Quand vous achetez un billet par nos liens, la billetterie nous verse une commission, sans surcoût pour vous.</li>` : ''}
+<li><strong>Données ouvertes</strong>&nbsp;: agendas publics de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;», licence ODbL), de Nantes, de Madrid et de Bologne, et agendas publiés sur OpenAgenda. Chaque fiche indique sa source et sa licence.</li>
+<li><strong>Organisateurs</strong>&nbsp;: les salles et organisateurs peuvent <a href="/publier/">publier leurs événements</a> gratuitement. Chaque proposition est relue avant publication.</li>
+<li><strong>Rédaction</strong>&nbsp;: les grands rendez-vous (stades, grandes salles, festivals) sont ajoutés et vérifiés à la main.</li>
+</ul>
+<p>Allonsy.live ne vend pas de billets. Chaque fiche renvoie vers la billetterie ou le site officiel, seuls à même de confirmer les horaires, les prix et les places disponibles. Un événement peut être reporté, déplacé ou annulé&nbsp;: vérifiez toujours avant d'acheter ou de vous déplacer.</p>
 <h2>Les photos</h2>
-<p>Les photos proviennent de Wikimedia Commons et sont publiées sous licence libre. Elles illustrent l'artiste, le lieu ou une édition précédente de l'événement. L'auteur et la licence sont indiqués sous chaque image.</p>
-<h2>Ce que vous trouverez sur ${esc(config.name)}</h2>
+<p>Les visuels viennent des organisateurs et des billetteries, ou de Wikimedia Commons sous licence libre. Pour ces dernières, l'auteur et la licence sont indiqués sous chaque image.</p>
+<h2>Ce que vous trouverez sur Allonsy.live</h2>
 ${tipsHtml(config.categories.map((c) => `${c.name} : ${c.intro}`))}
-<p>${esc(config.name)} couvre actuellement ${plural(cities.length, 'ville')}&nbsp;: ${esc(joinFr(cities.map((c) => c.name)))}.</p>
 <h2>Une erreur, une suggestion&nbsp;?</h2>
 <p>Écrivez-nous à <a href="mailto:contact@allonsy.live">contact@allonsy.live</a>. Si vous signalez une erreur, indiquez l'adresse de la page concernée.</p></div>`,
-}));
+  }));
+}
 
 write('/contact/', layout({
   title: `Contacter ${config.name} : questions, partenariats, événements`,
@@ -3967,7 +4002,7 @@ if (guides.length) {
       const nearL = nearData.filter((c) => okCity.has(c.s)).map((c) => ({ ...c, n: cityName({ slug: c.s, name: c.n }, lang), e: nearEvents.get(c.s).map((e) => ({ t: e.title, u: U.eventUrl(e.slug), i: e.image || '', d: whenL(e, lang), v: e.venue, k: catBySlug[e.category].emoji })) }));
       write(U.home, layout({
         lang, title: T.homeTitle, description: T.homeDesc, pathname: U.home,
-        jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: config.name, url: abs(U.home), inLanguage: lang }, faqLd(homeFaq)],
+        jsonLd: [SITE_LD(lang, U.home), ORG_LD, faqLd(homeFaq)],
         body: `<section class="hx" data-spot>
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
