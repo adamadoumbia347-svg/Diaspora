@@ -2201,5 +2201,133 @@
       "SS Lazio"
     ],
     "description": "La Lazio reçoit le Torino au Stadio Olimpico pour la 31e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Lazio, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-04-17",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit la Lazio au Stadio Olimpico pour le derby della Capitale (33e journée de Serie A). Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Napoli, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-04-18",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit le Napoli à San Siro pour la 32e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Bologna, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-04-24",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter reçoit Bologne à San Siro pour la 33e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Lazio – Como, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-04-24",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit Côme au Stadio Olimpico pour la 33e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Napoli, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-05-01",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "L'AS Roma reçoit le Napoli au Stadio Olimpico pour le derby del Sole (34e journée de Serie A). Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Lecce, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-05-08",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter reçoit Lecce à San Siro pour la 35e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Lazio – Sassuolo, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-05-08",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit Sassuolo au Stadio Olimpico pour la 35e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Roma, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-05-16",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit l'AS Roma à San Siro pour la 36e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
   }
 ]
