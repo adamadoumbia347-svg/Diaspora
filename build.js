@@ -2027,6 +2027,24 @@ const ORG_LD = {
 const SITE_LD = (lang, url) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': abs(`${url}#website`), name: config.name, alternateName: BRAND_ALT, url: abs(url), inLanguage: lang, publisher: { '@id': abs('/#organization') } });
 
 // Accueil
+// Saison des cadeaux (Noël, Saint-Valentin, fête des mères, fête des pères) : page /idees-cadeaux/ et bandeau d'accueil.
+const GIFT_SEASON = (() => {
+  const md = parisDay.slice(5);
+  return md >= '11-10' && md <= '12-24' ? { fr: 'pour Noël', it: 'per Natale', key: 'noel' }
+    : md >= '12-26' || md <= '02-14' ? { fr: 'pour la Saint-Valentin', it: 'per San Valentino', key: 'valentin' }
+      : md >= '04-15' && md <= '05-31' ? { fr: 'pour la fête des mères', it: 'per la festa della mamma', key: 'meres' }
+        : md >= '06-01' && md <= '06-21' ? { fr: 'pour la fête des pères', it: 'per la festa del papà', key: 'peres' } : { fr: '', it: '', key: '' };
+})();
+const giftPool = (countries) => upcoming.filter((e) => !e.demo && !e.tbc && fnacUrl(e) && countries.includes(e.countryCode)
+  && ['concerts', 'spectacles', 'festivals', 'expositions'].includes(e.category) && e.startDate - NOW > 5 * 864e5
+  && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`));
+const giftBand = (lang) => {
+  if (!GIFT_SEASON.key || !['fr', 'it'].includes(lang)) return '';
+  // Pas de bandeau si la page cadeaux n'est pas publiée (moins de 20 billets disponibles).
+  if (giftPool(lang === 'it' ? ['IT'] : ['FR', 'BE', 'CH', 'LU', 'MC']).length < 20) return '';
+  const it = lang === 'it';
+  return `<p class="hx-gift"><a href="${it ? '/it/idee-regalo/' : '/idees-cadeaux/'}">🎁 <span>${it ? `Regala un concerto ${GIFT_SEASON.it}` : `Offrir un concert ${GIFT_SEASON.fr}`}</span> <small>${it ? 'idee regalo e biglietti' : 'idées cadeaux et billets'} →</small></a></p>`;
+};
 write('/', layout({
   title: 'Allonsy.live — Agenda des concerts, spectacles et sorties en France',
   description: 'Agenda des concerts, spectacles, festivals, expositions et matchs en France : que faire ce soir ou ce week-end à Paris, Lyon, Toulouse… Dates, lieux, billets.',
@@ -2041,6 +2059,7 @@ write('/', layout({
   <div class="hx-in">
     <div class="hx-text">
       <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
+      ${giftBand('fr')}
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['en France', 'à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>en France</b></span></span></h1>
       <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
@@ -4187,6 +4206,7 @@ if (guides.length) {
   <div class="hx-in">
     <div class="hx-text">
       <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
+      ${giftBand(lang)}
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
       <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
       <p class="hx-sub">${H.sub}</p>
@@ -6427,14 +6447,7 @@ ${chips(done.sort((x, y) => x.city.localeCompare(y.city, 'fr') || x.name.localeC
 
 // 6. Idées cadeaux : offrir des places (Noël, Saint-Valentin, fête des mères et des pères), billets en vente chez les partenaires.
 {
-  const md = parisDay.slice(5);
-  const SEASON = md >= '11-10' && md <= '12-24' ? { fr: 'pour Noël', it: 'per Natale', key: 'noel' }
-    : md >= '12-26' || md <= '02-14' ? { fr: 'pour la Saint-Valentin', it: 'per San Valentino', key: 'valentin' }
-      : md >= '04-15' && md <= '05-31' ? { fr: 'pour la fête des mères', it: 'per la festa della mamma', key: 'meres' }
-        : md >= '06-01' && md <= '06-21' ? { fr: 'pour la fête des pères', it: 'per la festa del papà', key: 'peres' } : { fr: '', it: '', key: '' };
-  const giftPool = (countries) => upcoming.filter((e) => !e.demo && !e.tbc && fnacUrl(e) && countries.includes(e.countryCode)
-    && ['concerts', 'spectacles', 'festivals', 'expositions'].includes(e.category) && e.startDate - NOW > 5 * 864e5
-    && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`));
+  const SEASON = GIFT_SEASON;
   const tour = (pool) => pool.reduce((m, e) => { const n = performersOf(e)[0]; if (n) m.set(n, (m.get(n) || 0) + 1); return m; }, new Map());
   const pick = (pool, n, f = () => true) => {
     const dates = tour(pool);

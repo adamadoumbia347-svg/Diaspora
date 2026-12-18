@@ -865,6 +865,10 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .hx-org a:hover,.hx-org a:focus-visible{background:rgba(255,255,255,.18)}
 .hx-org a.hx-org-star{background:#fff;border-color:#fff;color:#12131f}
 .hx-org a.hx-org-star:hover{background:#fff3c4}
+.hx-gift{margin:0 0 18px}
+.hx-gift a{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 18px;border-radius:14px;background:linear-gradient(90deg,#c8102e,#e8436a);color:#fff;text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 6px 20px rgba(200,16,46,.35)}
+.hx-gift a small{font-weight:500;opacity:.92;font-size:.88rem}
+.hx-gift a:hover,.hx-gift a:focus-visible{filter:brightness(1.08)}
 @media (max-width:560px){.hx-org{font-size:.85rem;gap:6px;margin-bottom:14px}.hx-org a{padding:6px 11px}}
 /* Actualités */
 .nw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin:14px 0}
