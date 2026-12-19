@@ -1,4 +1,4 @@
-// Carte des sorties (/carte/) : points colorés par catégorie, filtres ville, catégorie et gratuité.
+// Carte des sorties (/carte/, /it/mappa/) : points colorés par catégorie, filtres ville, catégorie et gratuité.
 (function () {
   var el = document.getElementById('map');
   if (!el || !window.L) return;
@@ -11,9 +11,11 @@
   map.on('focus', function () { map.scrollWheelZoom.enable(); });
   var layer = L.layerGroup().addTo(map);
   var cities = JSON.parse(el.getAttribute('data-cities') || '{}');
+  var param = el.getAttribute('data-param') || 'ville';
+  var freeTxt = el.getAttribute('data-free-label') || 'Gratuit';
   var params = new URLSearchParams(location.search);
   var sel = document.querySelector('[data-city-select]');
-  var fromUrl = cities[params.get('ville')] ? params.get('ville') : null;
+  var fromUrl = cities[params.get(param)] ? params.get(param) : null;
   var city = fromUrl || (sel && sel.value);
   var cats = {};
   document.querySelectorAll('[data-cat]').forEach(function (b) { cats[b.getAttribute('data-cat')] = true; });
@@ -28,7 +30,7 @@
     data.forEach(function (e) {
       if (e.c !== city || !cats[e.k] || (freeOnly && !e.f) || e.n < now) return;
       var m = L.circleMarker([e.a, e.o], { radius: 8, color: '#fff', weight: 2, fillColor: COLORS[e.k] || '#6b4dff', fillOpacity: 0.9 });
-      m.bindPopup('<p class="map-pop-k">' + esc(e.e) + ' ' + esc(e.d) + '</p><p class="map-pop-t"><a href="' + esc(e.u) + '">' + esc(e.t) + '</a></p><p class="map-pop-v">' + esc(e.v) + (e.f ? ' · Gratuit' : '') + '</p>');
+      m.bindPopup('<p class="map-pop-k">' + esc(e.e) + ' ' + esc(e.d) + '</p><p class="map-pop-t"><a href="' + esc(e.u) + '">' + esc(e.t) + '</a></p><p class="map-pop-v">' + esc(e.v) + (e.f ? ' · ' + esc(freeTxt) : '') + '</p>');
       m.addTo(layer);
       pts.push([e.a, e.o]);
     });
@@ -37,7 +39,7 @@
   function pick(c, save) {
     city = c;
     if (sel) sel.value = c;
-    if (save) history.replaceState(null, '', '?ville=' + c);
+    if (save) history.replaceState(null, '', '?' + param + '=' + c);
     draw(true);
   }
   if (sel) {
@@ -49,8 +51,8 @@
   });
   var fb = document.querySelector('[data-free]');
   if (fb) fb.addEventListener('click', function () { freeOnly = !freeOnly; press(fb, freeOnly); draw(false); });
-  map.setView([48.8566, 2.3522], 12);
-  fetch('/assets/map.json').then(function (r) { return r.json(); }).then(function (d) {
+  map.setView((el.getAttribute('data-center') || '48.8566,2.3522').split(',').map(Number), 12);
+  fetch(el.getAttribute('data-src') || '/assets/map.json').then(function (r) { return r.json(); }).then(function (d) {
     data = d;
     draw(true);
     if (fromUrl) return;

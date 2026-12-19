@@ -653,7 +653,7 @@ ${head}
       ${lang === 'it' ? `<a href="${T.weekendUrl}">${T.weekend}</a><a href="/it/esplora/">Esplora</a><a href="/it/citta/">Città</a><a href="/it/categorie/">Categorie</a>${intlArtists.size ? '<a href="/it/artisti/">Artisti e luoghi</a>' : ''}<a href="/it/notizie/">Notizie</a>${guidesIT.length ? '<a href="/it/guida/">Guide</a>' : ''}` : lang === 'en' ? `<a href="${T.weekendUrl}">${T.weekend}</a>${['concerts', 'expositions', 'spectacles'].filter((c) => itCats.some((x) => x.slug === c)).map((c) => `<a href="${T.catUrl(c)}">${T.cats[c]}</a>`).join('')}<a href="/carte/" hreflang="fr">${T.map}</a>` : lang === 'fr' ? `<a href="/ce-week-end/">Ce week-end</a><a href="/explorer/">Explorer</a><a href="/villes/">Villes</a><a href="/categories/">Catégories</a><a href="/artistes/">Artistes et lieux</a>${HAS_NEWS ? '<a href="/actualites/">Actualités</a>' : ''}${guides.length ? '<a href="/guides/">Guides</a>' : ''}` : `<a href="${T.home}">${T.navHome}</a><a href="${T.weekendUrl}">${T.weekend}</a><a href="/carte/">${T.map}</a>`}
     </nav>
     <div class="top-tools">
-      ${altsAll ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(altsAll).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
+      ${altsAll ? `<nav class="lang-switch" aria-label="Langue / Language">${Object.entries(altsAll).map(([l, u]) => `<a href="${u}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : SECONDARY.has(u) ? ' rel="nofollow"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>` : ''}
       <a class="icon-btn" href="/favoris/" aria-label="${C ? C.fav : 'Mon calendrier : mes événements gardés'}" title="${C ? C.fav : 'Mon calendrier'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="fav-count" hidden></span></a>
       <button type="button" class="search-btn" data-search-open aria-label="${T.search}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${T.search}</span></button>
     </div>
@@ -1389,6 +1389,15 @@ for (const x of itCatMonthPages) {
   const fr = catMonthPages.find((y) => y.ci === x.ci && y.c === x.c && y.m === x.m);
   if (fr) setAlt({ ...(ALTS.get(fr.url) || {}), fr: fr.url, it: x.url });
 }
+// Fiches festivals en italien (/it/festival/slug/) : festivals avec des dates à venir en Italie.
+// Les slugs qui ressemblent à une page mois/saison de la catégorie (/it/festival/luglio-2027/) sont écartés.
+const FEST_IT_SKIP = /^(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|estate|inverno|primavera|autunno)(?:-\d{4})?$|^\d{4}$/;
+const FEST_IT = new Map([...festivals.values()]
+  .filter((f) => !FEST_IT_SKIP.test(f.slug) && f.next.some((e) => IT_ONLY(e) && !e.tbc && !e.demo))
+  .map((f) => [f.slug, f]));
+for (const s of FEST_IT.keys()) setAlt({ ...(ALTS.get(`/festival/${s}/`) || {}), fr: `/festival/${s}/`, it: `/it/festival/${s}/` });
+const MAP_IT = upcoming.filter((e) => e.lat && e.lon && !e.demo && IT_ONLY(e));
+if (MAP_IT.length >= 20) setAlt({ fr: '/carte/', it: '/it/mappa/' });
 const itCatMonthChips = (ci, c) => itCatMonthPages.filter((x) => x.ci === ci && x.c === c)
   .map((x) => ({ url: x.url, label: `${esc(UI.it.cats[c.slug])} a ${esc(itMonthLabel(x.m))}` }));
 const matchSides = (e) => { const m = /^(.+?)\s+[–-]\s+(.+?),/.exec(e.title); return m && { home: m[1].trim(), away: m[2].trim() }; };
@@ -4330,7 +4339,7 @@ if (guides.length) {
       it: { greet: GREETINGS_IT, live: (n, c) => `${n} eventi in programma · ${c} città`, l1: "L'agenda", l2: 'delle tue uscite', rot: ['in Italia', 'a Milano', 'stasera', 'a Roma', 'questo weekend', 'a Bologna', 'a Firenze', 'in famiglia', 'a Torino', 'gratis', 'a Napoli'],
         sub: 'Concerti, partite, spettacoli, mostre e festival: tutto quello che succede vicino a te o dove stai andando, con date, luoghi e biglietti ufficiali.',
         srLabel: 'Cerca un evento, una città, un luogo', ph: 'Es.: concerti a Milano questo weekend', cityL: 'Città', allCities: 'Tutte le città', go: 'Cerca',
-        quick: [{ url: '/it/stasera/', label: '🌙 Stasera' }, { url: U.weekendUrl, label: '📅 Questo weekend' }, { url: '/it/calendario/', label: '🗓️ Calendario' }, ...guidesIT.slice(0, 2).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...tourPages.filter((p) => p.it).map((p) => ({ url: p.url, label: `🎤 Tour ${p.y}` })), ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null, 'IT') ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), { url: '/carte/', label: '🗺️ Mappa' }],
+        quick: [{ url: '/it/stasera/', label: '🌙 Stasera' }, { url: U.weekendUrl, label: '📅 Questo weekend' }, { url: '/it/calendario/', label: '🗓️ Calendario' }, ...guidesIT.slice(0, 2).map((g) => ({ url: g.url, label: `✨ ${esc(g.name)}` })), ...tourPages.filter((p) => p.it).map((p) => ({ url: p.url, label: `🎤 Tour ${p.y}` })), ...(itFree.length ? [{ url: U.freeUrl, label: '🎁 Gratis' }] : []), ...(famOK(null, 'IT') ? [{ url: INTENT_URL.it.fam(null), label: '👨‍👩‍👧 Con i bambini' }] : []), ...(cheapOK(null) ? [{ url: INTENT_URL.it.cheap(null), label: '💶 Economici' }] : []), ...(MAP_IT.length >= 20 ? [{ url: '/it/mappa/', label: '🗺️ Mappa' }] : [])],
         stats: 'in cifre', ev: 'eventi', places: 'luoghi', citiesW: 'città', near: 'Vicino a te', nearH: 'Uscire a', nearAll: 'Tutto il programma', nearPrecise: 'Non è la tua città? Usa la mia posizione', nearNone: 'Nessuna grande città coperta vicino a te per ora.', nearFoot: `<a href="${U.weekendUrl}">📅 Questo weekend</a> · {c} eventi in programma`,
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
@@ -4492,7 +4501,7 @@ ${promoBox(promosIn(ci.slug).filter((e) => setOf(lang).events.includes(e)), (l) 
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
 ${IT ? chips([...(itDayCities.includes(ci) ? [{ url: IT_TONIGHT(ci), label: '🌙 Stasera' }, { url: IT_WKND(ci), label: `📅 Questo weekend a ${esc(name)}` }] : []), ...itGuidesOf(ci).map((g) => ({ url: IT_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} a ${esc(name)}` })), ...teamsIT.filter((t) => t.home[0].citySlug === ci.slug).map((t) => ({ url: t.url, label: `⚽ ${esc(t.name)}: biglietti` }))]) : chips(enGuidesOf(ci).map((g) => ({ url: EN_GUIDE_URL(g, ci), label: `✨ ${esc(g.short)} in ${esc(name)}` })))}
 ${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci && x.langs.includes(lang)).map((x) => ({ url: intentUrlOf(lang, x), label: x.kind === 'fam' ? (lang === 'it' ? '👨‍👩‍👧 Con i bambini' : '👨‍👩‍👧 With kids') : x.kind === 'cheap' ? (lang === 'it' ? '💶 Economici' : '💶 Cheap') : `${x.c.emoji} ${lang === 'it' ? 'Gratis' : 'Free'}: ${esc(U.cats[x.c.slug].toLowerCase())}` }))) : ''}
-${list.some((e) => e.lat) ? `<p><a href="/carte/?ville=${ci.slug}">${esc(T.mapLink(name))}</a></p>` : ''}
+${list.some((e) => e.lat) ? `<p><a href="${IT && MAP_IT.length >= 20 ? `/it/mappa/?citta=${ci.slug}` : `/carte/?ville=${ci.slug}`}">${esc(T.mapLink(name))}</a></p>` : ''}
 <section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
 ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang)}
 <section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(list, lang), lang)))}</p>${frBack(`/ville/${ci.slug}/`)}</section>
@@ -4606,6 +4615,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   ${evAlertL(e, 'it', ital(e))}
   ${promoCta(e, 'it')}
   ${offersHtml(e, 'it')}
+  ${(() => { const fe = festOf.get(e.slug); return fe && FEST_IT.has(fe.slug) ? `<p class="fest-link">🎪 <a href="/it/festival/${fe.slug}/">${esc(fe.name)}: tutte le date, i luoghi e i biglietti</a></p>` : ''; })()}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <section class="prose">
   ${e.schedule ? `<h2>Date e orari</h2>\n  <ul>${e.schedule.map((t) => `<li>${esc(scheduleIt(t))}</li>`).join('')}</ul>` : ''}
@@ -4648,6 +4658,7 @@ ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gr
 <p class="lead">${esc(catText[c.slug])}: ${list.length} eventi in programma, aggiornati ogni giorno.</p>
 ${gridL(list.slice(0, 60), lang)}
 ${itCatMonthChips(null, c).length || itYearChips(null, c).length || specialChips(c, true).length ? `<section><h2>${esc(name)} mese per mese</h2>${chips([...itYearChips(null, c), ...specialChips(c, true), ...itCatMonthChips(null, c)])}</section>` : ''}
+${c.slug === 'festivals' && FEST_IT.size ? `<section><h2>Le schede dei festival</h2>${chips([...FEST_IT.values()].sort((x, y) => x.next[0].startDate - y.next[0].startDate).map((f) => ({ url: `/it/festival/${f.slug}/`, label: `🎪 ${esc(f.name)}` })))}</section>` : ''}
 ${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.map((ci) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${esc(name)} a ${esc(cityName(ci, 'it'))}` })))}</section>` : ''}
 <section><h2>Altre categorie</h2>${chips(itCats.filter((x) => x !== c).map((x) => ({ url: U.catUrl(x.slug), label: `${x.emoji} ${esc(U.cats[x.slug])}` })))}</section>`,
       }));
@@ -4773,8 +4784,9 @@ ${chips([{ url: '/it/stasera/', label: '🌙 Stasera' }, { url: '/it/domani/', l
         ['Quando', [{ url: '/it/stasera/', label: '🌙 Stasera' }, { url: '/it/domani/', label: 'Domani' }, { url: U.weekendUrl, label: '📅 Questo weekend' }, { url: '/it/calendario/', label: '🗓️ Calendario mese per mese' }]],
         ['Cosa', [{ url: '/it/categorie/', label: '🎭 Tutte le categorie' }, ...itCats.map((c) => ({ url: U.catUrl(c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))]],
         ['Dove', [{ url: '/it/citta/', label: '🏙️ Tutte le città' }, ...intlCities.slice(0, 10).map((ci) => ({ url: U.cityUrl(ci.slug), label: esc(cityName(ci, 'it')) }))]],
+        ['Festival', [...FEST_IT.values()].sort((x, y) => x.next[0].startDate - y.next[0].startDate).slice(0, 12).map((f) => ({ url: `/it/festival/${f.slug}/`, label: `🎪 ${esc(f.name)}` }))],
         ['Chi', [...(intlArtists.size ? [{ url: ARTS_IDX.it, label: '🎤 Artisti' }] : []), ...(intlVenues.size ? [{ url: VENS_IDX.it, label: '🏟️ Luoghi' }] : [])]],
-        ['Idee', [{ url: '/it/notizie/', label: '📰 Notizie' }, { url: '/it/idee-regalo/', label: '🎁 Idee regalo' }, { url: '/it/concerti-in-francia/', label: '🇫🇷 Concerti in Francia' }, { url: '/carte/', label: '🗺️ Mappa' }, { url: ALERT_URLS.it, label: '🔔 Avvisi e-mail' }]],
+        ['Idee', [{ url: '/it/notizie/', label: '📰 Notizie' }, { url: '/it/idee-regalo/', label: '🎁 Idee regalo' }, { url: '/it/concerti-in-francia/', label: '🇫🇷 Concerti in Francia' }, ...(MAP_IT.length >= 20 ? [{ url: '/it/mappa/', label: '🗺️ Mappa' }] : []), { url: ALERT_URLS.it, label: '🔔 Avvisi e-mail' }]],
       ];
       write('/it/esplora/', layout({
         lang, pathname: '/it/esplora/',
@@ -4786,6 +4798,115 @@ ${chips([{ url: '/it/stasera/', label: '🌙 Stasera' }, { url: '/it/domani/', l
 ${ex.filter(([, l]) => l.length).map(([h, l]) => `<section><h2>${h}</h2>${chips(l)}</section>`).join('\n')}`,
       }));
       console.log(`Pages italiennes en plus : stasera/domani (${1 + bigItCities.length} × 2), calendario (${calMonths.length} mesi), categorie, esplora.`);
+    }
+
+    // ---------- Carte en italien (/it/mappa/) : événements en Italie, fiches italiennes ----------
+    if (MAP_IT.length >= 20) {
+      fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(DIST, 'assets/map-it.json'), JSON.stringify(MAP_IT.map((e) => ({
+        t: e.title, u: U.eventUrl(e.slug), k: e.category, e: catBySlug[e.category].emoji, d: whenL(e, 'it'), v: venueIt(e.venue), c: e.citySlug,
+        a: Math.round(e.lat * 1e5) / 1e5, o: Math.round(e.lon * 1e5) / 1e5, f: e.price === 0 ? 1 : 0, n: e.until,
+      }))));
+      const mc = [...new Map(MAP_IT.map((e) => [e.citySlug, e])).values()]
+        .map((e) => ({ slug: e.citySlug, name: ital(e), n: MAP_IT.filter((x) => x.citySlug === e.citySlug).length })).sort((a, b) => b.n - a.n);
+      const mcats = config.categories.filter((c) => MAP_IT.some((e) => e.category === c.slug));
+      const first = MAP_IT.find((e) => e.citySlug === mc[0].slug);
+      write('/it/mappa/', layout({
+        lang, pathname: '/it/mappa/',
+        title: pageTitle('Mappa interattiva degli eventi in Italia'),
+        description: cutText(`Mappa interattiva di ${MAP_IT.length} eventi in arrivo a ${joinL(mc.slice(0, 6).map((c) => c.name), 'it')}: concerti, mostre, spettacoli, festival… Scopri cosa succede vicino a te.`, 158),
+        head: '<link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">',
+        jsonLd: [itCrumbLd([{ name: 'Mappa', url: '/it/mappa/' }])],
+        body: `${crumbNav([{ name: 'Mappa', url: '/it/mappa/' }])}
+<p class="eyebrow">Intorno a te</p>
+<h1>La mappa degli <em>eventi</em></h1>
+<p class="lead">${MAP_IT.length} eventi in arrivo in Italia sulla mappa. Tocca un punto per vedere data e luogo e aprire la scheda.</p>
+<div class="map-tools">
+  <label class="map-city"><span>📍 Città</span><select data-city-select aria-label="Città">${mc.map((c) => `<option value="${c.slug}">${esc(c.name)} (${c.n})</option>`).join('')}</select></label>
+  <div class="map-cats" role="group" aria-label="Categorie">${mcats.map((c) => `<button type="button" class="map-chip on" data-cat="${c.slug}" aria-pressed="true">${c.emoji} ${esc(U.cats[c.slug])}</button>`).join('')}<button type="button" class="map-chip" data-free aria-pressed="false">🎁 Gratis</button></div>
+</div>
+<div id="map" class="map" data-src="/assets/map-it.json" data-param="citta" data-free-label="Gratis" data-center="${first.lat},${first.lon}" data-cities='${esc(JSON.stringify(Object.fromEntries(mc.map((c) => [c.slug, 1]))))}'><noscript><p>La mappa ha bisogno di JavaScript. <a href="/it/calendario/">Vedi il calendario</a>.</p></noscript></div>
+<p class="muted map-note">Mappa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributori di OpenStreetMap</a>. Posizioni fornite dagli organizzatori e dalle biglietterie.</p>
+<section>
+  <h2>Gli eventi per città</h2>
+  ${chips(mc.map((c) => { const ci = intlCitiesIT.find((x) => x.slug === c.slug); return { url: ci ? U.cityUrl(ci.slug) : `/it/mappa/?citta=${c.slug}`, label: `${esc(c.name)} <small>${c.n}</small>` }; }))}
+</section>
+<script src="/assets/vendor/leaflet/leaflet.js" defer></script>
+<script src="/assets/map.js" defer></script>`,
+      }));
+      console.log(`Carte italienne : ${MAP_IT.length} événements, ${mc.length} villes.`);
+    }
+
+    // ---------- Fiches festivals en italien (/it/festival/slug/) ----------
+    if (FEST_IT.size) {
+      const dIt = (iso, o) => DTF('it-IT', { timeZone: 'UTC', ...o }).format(new Date(`${iso}T12:00:00Z`)).replace(/^1 /, '1° ');
+      const joinI = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`);
+      const infoIt = (f) => {
+        const nx = f.next.filter((e) => IT_ONLY(e) && !e.tbc && !e.demo);
+        const from = nx[0].start.slice(0, 10);
+        const to = nx.map((e) => (e.end || e.start).slice(0, 10)).sort().pop();
+        const sameY = from.slice(0, 4) === to.slice(0, 4);
+        const range = from === to ? `il ${dIt(from, { day: 'numeric', month: 'long', year: 'numeric' })}`
+          : `dal ${dIt(from, sameY ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' })} al ${dIt(to, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+        const cs = uniq(nx.map((e) => ital(e)));
+        const vs = uniq(nx.map((e) => e.venue).filter((v) => v && v !== 'Multi-lieux'));
+        const place = cs.length > 1 ? `in ${cs.length} città (${joinI(cs.slice(0, 5))}${cs.length > 5 ? '…' : ''})`
+          : vs.length === 1 ? `a ${vs[0]}, ${cs[0]}` : vs.length > 1 ? `in ${vs.length} luoghi a ${cs[0]}` : `a ${cs[0]}`;
+        const prices = nx.map((e) => e.price).filter((x) => x > 0);
+        const min = prices.length ? Math.min(...prices) : null;
+        const year = sameY ? from.slice(0, 4) : `${from.slice(0, 4)}-${to.slice(2, 4)}`;
+        return { nx, from, to, range, place, cs, vs, min, year, buy: nx.find((e) => fnacUrl(e)), free: nx.every((e) => e.price === 0) };
+      };
+      const allIt = [...FEST_IT.values()].map((f) => ({ f, I: infoIt(f) })).sort((a, b) => a.I.nx[0].startDate - b.I.nx[0].startDate);
+      const short = (I) => I.range.replace(/^il |^dal /, '');
+      for (const { f, I } of allIt) {
+        const url = `/it/festival/${f.slug}/`;
+        const name = esc(f.name);
+        const first = I.nx[0];
+        const others = allIt.filter((o) => o.f !== f && o.I.cs.some((c) => I.cs.includes(c))).slice(0, 8);
+        const sameMonth = allIt.filter((o) => o.f !== f && !others.includes(o) && o.I.from.slice(0, 7) === I.from.slice(0, 7)).slice(0, 8 - others.length);
+        const ci = intlCitiesIT.find((x) => x.slug === first.citySlug);
+        const titles = joinI(I.nx.map((e) => e.title.replace(/\s(?:aux|à|au|a|al|allo|alla)\s.*$/, '')).slice(0, 6));
+        const faq = [
+          f.partial ? [`Quali concerti di ${f.name} ${I.year} sono annunciati?`, `${titles} (${I.range}). Il programma completo è pubblicato sul sito ufficiale del festival.`]
+            : [`Quando si svolge ${f.name} ${I.year}?`, `${f.name} ${I.year} si svolge ${I.range}${I.nx.length > 1 ? `, con ${I.nx.length} date in programma` : ''}.`],
+          [`Dove si svolge ${f.name}?`, `${f.name} si svolge ${I.place}.`],
+          ...(I.min ? [[`Quanto costano i biglietti per ${f.name}?`, `I biglietti partono da ${euro(I.min)} a seconda della data e della formula scelta, secondo la biglietteria ufficiale.`]] : I.free ? [[`${f.name} è gratuito?`, `Sì, l'ingresso è annunciato come gratuito. Alcuni eventi possono richiedere la prenotazione: verifica sul sito ufficiale.`]] : []),
+          ...(I.buy ? [[`Dove comprare i biglietti per ${f.name}?`, `Su ${partnerName(I.buy)}, biglietteria ufficiale, con il pulsante «Biglietti» di questa pagina (link partner, senza costi aggiuntivi).`]] : []),
+          ...(config.hotels ? [[`Dove dormire vicino a ${f.name}?`, `Il pulsante «Hotel nelle vicinanze» mostra gli hotel intorno ${I.vs.length === 1 ? `a ${I.vs[0]}` : 'al festival'}, per la notte che preferisci.`]] : []),
+        ];
+        const hotel = hotelOf(first, 'it');
+        write(url, layout({
+          lang, pathname: url,
+          title: [`${f.name} ${I.year}: date, luogo e biglietti`, `${f.name} ${I.year}: date e biglietti`, `${f.name} ${I.year}`].map(pageTitle).find((t) => t.length <= 65) || `${f.name} ${I.year}`,
+          description: cutText(`${f.name} ${I.year} ${I.range} ${I.place}. ${I.nx.length > 1 ? `${I.nx.length} date, ` : ''}${I.min ? `biglietti da ${euro(I.min)}, ` : ''}programma, come arrivare e hotel vicini.`, 158),
+          image: (I.nx.find((e) => e.image) || {}).image,
+          jsonLd: [itemList(I.nx), faqLd(faq), itCrumbLd([{ name: 'Festival', url: U.catUrl('festivals') }, { name: f.name, url }])],
+          body: `${crumbNav([{ name: 'Festival', url: U.catUrl('festivals') }, { name: f.name, url }])}
+<p class="eyebrow">Festival · ${esc(joinI(I.cs.slice(0, 3)))}</p>
+<h1>${name} <em>${esc(I.year)}</em></h1>
+<p class="lead">${f.partial ? `${I.nx.length > 1 ? `${I.nx.length} concerti` : 'Un concerto'} di ${name} ${esc(I.year)} in calendario, <strong>${esc(I.range)}</strong> ${esc(I.place)}. Il programma completo è sul sito ufficiale del festival.` : `${name} ${esc(I.year)} si svolge <strong>${esc(I.range)}</strong> ${esc(I.place)}${I.nx.length > 1 ? `, con ${I.nx.length} date in programma` : ''}. Date, luoghi, prezzi e biglietteria ufficiale, aggiornati ogni giorno.`}</p>
+${I.buy || hotel ? `<div class="tixbox">
+  <div><p class="tix-k">Biglietti</p><p class="tix-v">${esc(I.min ? `Da ${euro(I.min)}` : I.free ? 'Gratis' : 'Prezzi online')}</p><p class="tix-s">${esc(short(I))}</p></div>
+  <div class="tix-buy">${I.buy ? `<a class="btn btn-fnac" href="${esc(fnacUrl(I.buy))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti <small>${esc(partnerName(I.buy))} · link partner</small></a>` : ''}${hotel ? `<a class="btn btn-ghost" href="${esc(hotel)}" target="_blank" rel="noopener nofollow sponsored">🏨 Hotel nelle vicinanze</a>` : ''}</div>
+</div>` : ''}
+<section>
+  <h2>${I.nx.length > 1 ? `Le ${I.nx.length} date di ${name} ${esc(I.year)}` : `${name} ${esc(I.year)}: la data`}</h2>
+  ${gridL(I.nx, lang)}
+</section>
+${others.length || sameMonth.length ? `<section>
+  <h2>${others.length ? `Altri festival ${I.cs.length === 1 ? `a ${esc(I.cs[0])}` : 'in queste città'}` : `Altri festival a ${esc(dIt(I.from, { month: 'long', year: 'numeric' }))}`}</h2>
+  ${chips([...others, ...sameMonth].map((o) => ({ url: `/it/festival/${o.f.slug}/`, label: `🎪 ${esc(o.f.name)} <small>${esc(short(o.I))}</small>` })))}
+</section>` : ''}
+<section>
+  <h2>Domande frequenti</h2>
+  ${faqHtml(faq)}
+</section>
+<p>${chips([{ url: U.catUrl('festivals'), label: '🎪 Tutti i festival' }, ...(ci ? [{ url: U.cityUrl(ci.slug), label: `📍 Eventi a ${esc(cityName(ci, 'it'))}` }] : [])])}</p>`,
+        }));
+      }
+      globalThis.FEST_IT_LIST = allIt.map(({ f, I }) => ({ slug: f.slug, name: f.name, when: short(I) }));
+      console.log(`Fiches festivals en italien : ${allIt.length}.`);
     }
 
     // ---------- Guides de saison en italien (Natale, Capodanno, vacanze con i bambini) ----------
