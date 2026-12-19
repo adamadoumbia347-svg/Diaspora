@@ -7255,6 +7255,36 @@ const lastmod = Object.fromEntries(pages.map((p) => {
   return [p, [h, prev && prev[0] === h ? prev[1] : today]];
 }));
 fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod));
+// Sitemap « priorité » : un site jeune n'a qu'un petit budget d'exploration chez Google. Le sitemap ne lui signale donc
+// que les pages qui durent et comptent : villes, artistes en tournée, salles actives, guides, et les grands événements
+// (stades, arénas, festivals, matchs, grandes tournées, fiches de la rédaction) ou les expositions qui durent.
+// Les autres fiches restent en ligne, indexables et liées depuis le site : Google les trouve en suivant les liens.
+const SITEMAP_SKIP = new Set();
+{
+  // Grande tournée : un même artiste dans au moins trois villes (une pièce jouée tous les soirs au même endroit ne compte pas).
+  const tourC = new Map();
+  for (const e of upcoming) for (const n of performersOf(e)) { if (!tourC.has(n)) tourC.set(n, new Set()); tourC.get(n).add(e.citySlug); }
+  const tourN = new Map([...tourC].map(([n, c]) => [n, c.size]));
+  const DAY_MS = 864e5;
+  const bigEv = (e) => !e.source || BIG_HALL.test(e.venue || '') || ['festivals', 'sport'].includes(e.category) || WEEKEND_SET.has(e.slug)
+    || (!NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && performersOf(e).some((n) => (tourN.get(n) || 0) >= 3));
+  const keepEv = (e) => !e.past && !e.tbc && (bigEv(e) ? (e.until || e.startDate) - NOW > 2 * DAY_MS || !e.source
+    : e.category === 'expositions' && e.endDate && e.endDate - NOW > 21 * DAY_MS);
+  const evOf = new Map();
+  for (const e of events) { evOf.set(e.url, e); evOf.set(UI.it.eventUrl(e.slug), e); evOf.set(UI.en.eventUrl(e.slug), e); }
+  const artN = new Map([...artists].map(([n, l]) => [artistUrl(n), l.filter((e) => !e.past && !e.tbc).length]));
+  const venN = new Map([...venuePages.values()].map((v) => [`/lieu/${v.slug}/`, v.list.filter((e) => !e.past && !e.tbc).length]));
+  const st = { ev: 0, evKeep: 0, art: 0, ven: 0 };
+  for (const p of pages) {
+    if (/^\/(evenement|it\/evento|en\/event)\//.test(p)) {
+      st.ev++;
+      const e = evOf.get(p);
+      if (e && keepEv(e)) st.evKeep++; else SITEMAP_SKIP.add(p);
+    } else if (artN.has(p) && artN.get(p) < 2) { SITEMAP_SKIP.add(p); st.art++; }
+    else if (venN.has(p) && venN.get(p) < 5) { SITEMAP_SKIP.add(p); st.ven++; }
+  }
+  console.log(`Sitemap priorité : ${st.evKeep} fiches d'événements gardées sur ${st.ev} ; écartées du sitemap (toujours en ligne) : ${st.ev - st.evKeep} fiches, ${st.art} artistes à une date, ${st.ven} salles peu actives.`);
+}
 // Sitemap découpé par type (index /sitemap.xml) : Search Console montre l'indexation de chaque famille de pages.
 {
   const kindOf = (p) => (/^\/actualites\//.test(p) ? 'actualites' : /^\/evenement\//.test(p) ? 'evenements' : /^\/en\/event\//.test(p) ? 'events-en' : /^\/it\/evento\//.test(p) ? 'eventi-it'
@@ -7264,7 +7294,7 @@ fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod)
           : /^\/(ville|villes|en\/city|it\/citta)\//.test(p) ? 'villes'
             : /\/20\d\d\/$|-20\d\d\/$/.test(p) ? 'periodes' : 'pages');
   const groups = new Map();
-  for (const p of pages) { const k = kindOf(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  for (const p of pages) { if (SITEMAP_SKIP.has(p)) continue; const k = kindOf(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
   for (const f of fs.readdirSync(DIST)) if (/^sitemap-.*\.xml$/.test(f)) fs.unlinkSync(path.join(DIST, f));
   const files = [];
   for (const [k, list] of groups) {
