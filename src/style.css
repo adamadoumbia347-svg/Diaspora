@@ -939,3 +939,8 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.tscroll .sheet{min-width:520px}
 .abroad-t{display:block;overflow-x:auto}
 .widget-gen input,.widget-gen select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:100%}.widget-gen #wg-q{width:100%;max-width:480px}.widget-gen textarea{border:1px solid var(--line);border-radius:10px;padding:10px}
+/* Liste compacte « Les plus attendus » / « Les grands rendez-vous » */
+.prio-l{list-style:none;padding:0;margin:12px 0;columns:2 320px;column-gap:28px}
+.prio-l li{break-inside:avoid;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18);line-height:1.35}
+.prio-l a{font-weight:600;text-decoration:none}
+.prio-l small{display:block;opacity:.7}

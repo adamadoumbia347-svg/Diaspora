@@ -1745,6 +1745,33 @@ const WEEKEND = [];
   }
 }
 const WEEKEND_SET = new Set(WEEKEND.map((e) => e.slug));
+// Événements prioritaires pour Google (sitemap, liens depuis l'accueil et les pages ville) : grands événements à venir
+// (stades, arénas, festivals, matchs, grandes tournées, fiches de la rédaction) ou expositions qui durent.
+// Grande tournée : un même artiste dans au moins trois villes (une pièce jouée tous les soirs au même endroit ne compte pas).
+const TOUR_N = (() => {
+  const c = new Map();
+  for (const e of upcoming) for (const n of performersOf(e)) { if (!c.has(n)) c.set(n, new Set()); c.get(n).add(e.citySlug); }
+  return new Map([...c].map(([n, x]) => [n, x.size]));
+})();
+const DAY_MS = 864e5;
+const bigEv = (e) => !e.source || BIG_HALL.test(e.venue || '') || ['festivals', 'sport'].includes(e.category) || WEEKEND_SET.has(e.slug)
+  || (!NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && performersOf(e).some((n) => (TOUR_N.get(n) || 0) >= 3));
+const keepEv = (e) => !e.past && !e.tbc && (bigEv(e) ? (e.until || e.startDate) - NOW > 2 * DAY_MS || !e.source
+  : e.category === 'expositions' && e.endDate && e.endDate - NOW > 21 * DAY_MS);
+const PRIO = upcoming.filter((e) => !e.demo && bigEv(e) && keepEv(e) && e.startDate >= NOW).sort((a, b) => a.startDate - b.startDate);
+// Accueil : les vrais grands rendez-vous (grandes salles, grandes tournées, sélection de la rédaction), une date par artiste.
+const STAR_HALL = /\b(z[eé]nith|arena|ar[eè]nes?|stade|stadium|accor|la d[eé]fense|dome|olympia|parc des princes|v[eé]lodrome|ldlc|u arena|halle tony garnier|palais des sports|palais nikaïa)\b/i;
+const HOME_PRIO_FR = (() => {
+  const seen = new Set();
+  return PRIO.filter((e) => FR_HOME_CC.includes(e.countryCode) && e.category !== 'sport' && ['concerts', 'festivals', 'spectacles'].includes(e.category)
+    && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && !/one night of|so floyd|k-?pop forever|ciné-concert|cine-concert/i.test(e.title)
+    && (!e.source || WEEKEND_SET.has(e.slug) || STAR_HALL.test(e.venue || '') || (e.category === 'concerts' && performersOf(e).some((n) => (TOUR_N.get(n) || 0) >= 5))))
+    .filter((e) => { const k = [slugify(performersOf(e)[0] || e.title), slugify(e.title.split(' — ')[0])]; if (k.some((x) => seen.has(x))) return false; k.forEach((x) => seen.add(x)); return true; });
+})();
+// Liste compacte de liens (légère) vers les grands événements.
+const prioList = (list, title, foot = '') => (list.length >= 3 ? `<section class="prio"><h2>${title}</h2>
+  <ul class="prio-l">${list.map((e) => `<li><a href="${e.url}">${esc(e.title)}</a> <small>${esc(e.city)} · ${esc(fmtDate(e, DAY))}</small></li>`).join('')}</ul>${foot}
+</section>` : '');
 const top10Of = (countries) => {
   const pool = upcoming.filter((e) => !e.demo && !e.tbc && !e.past && e.image && (!countries || countries.includes(e.countryCode))
     && ['concerts', 'spectacles', 'festivals'].includes(e.category) && (fnacUrl(e) || !e.source)
@@ -2333,6 +2360,7 @@ ${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
   <div class="grid">${homeBigFr.map((e) => card(e)).join('\n')}</div>
 </section>` : ''}
+${prioList(HOME_PRIO_FR.filter((e) => !homeBigFr.includes(e)).slice(0, 40), 'Les plus attendus <em>en France</em>', `<p><a href="/concerts/">Tous les concerts →</a> · <a href="/festival/">Tous les festivals →</a></p>${(() => { const w = homeCities.filter((c) => wkCities.some((x) => x.slug === c.slug)).slice(0, 8); return w.length ? `<p>📅 Ce week-end à ${w.map((c) => `<a href="/ville/${c.slug}/ce-week-end/">${esc(c.name)}</a>`).join(' · ')}</p>` : ''; })()}`)}
 ${news.length ? `<section class="rub" id="actualites">
   ${rubric('06', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
   <div class="nw-grid">${news.slice(0, 3).map(newsCard).join('')}</div>
@@ -2587,6 +2615,7 @@ ${(() => {
   <p class="muted tix-note">Billets vendus par ${esc(joinFr(uniq(r.map((e) => partnerName(e)))))}, billetterie officielle (lien partenaire, sans surcoût).</p>
 </section>` : '';
 })()}
+${prioList(PRIO.filter((e) => e.citySlug === ci.slug && !list.slice(0, GRID_CAP).includes(e)).slice(0, 20), `Les grands rendez-vous à venir à ${esc(ci.name)}`)}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`, GRID_CAP, CITY_MINI_CAP)}
 <section>
   <h2>Explorer ${esc(ci.name)} par envie ou par date</h2>
@@ -2880,7 +2909,7 @@ for (const ci of wkCities) {
     startLabel: 'Ça commence ce week-end', ongoingLabel: 'Toujours à l\'affiche',
     empty: '',
     nav: '',
-    extra: `${canAlertCity(ci.slug) ? cityAlert(ci) : ''}${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
+    extra: `${prioList(PRIO.filter((e) => e.citySlug === ci.slug && !list.includes(e)).slice(0, 12), `Et plus tard à ${esc(ci.name)} : les grands rendez-vous`)}${canAlertCity(ci.slug) ? cityAlert(ci) : ''}${hotelBlock(null, ci)}<section><h2>Voir aussi</h2>${chips([{ url: `/ville/${ci.slug}/`, label: `Tout l'agenda de ${esc(ci.name)}` }, { url: '/ce-week-end/', label: 'Ce week-end, toutes les villes' }, ...cityMonths(ci.slug).map((m) => ({ url: `/ville/${ci.slug}/${m.slug}/`, label: `${esc(ci.name)} en ${esc(m.label)}` }))])}</section>`,
   });
 }
 
@@ -7382,15 +7411,6 @@ fs.writeFileSync(path.join(DIST, 'assets/lastmod.json'), JSON.stringify(lastmod)
 // Les autres fiches restent en ligne, indexables et liées depuis le site : Google les trouve en suivant les liens.
 const SITEMAP_SKIP = new Set();
 {
-  // Grande tournée : un même artiste dans au moins trois villes (une pièce jouée tous les soirs au même endroit ne compte pas).
-  const tourC = new Map();
-  for (const e of upcoming) for (const n of performersOf(e)) { if (!tourC.has(n)) tourC.set(n, new Set()); tourC.get(n).add(e.citySlug); }
-  const tourN = new Map([...tourC].map(([n, c]) => [n, c.size]));
-  const DAY_MS = 864e5;
-  const bigEv = (e) => !e.source || BIG_HALL.test(e.venue || '') || ['festivals', 'sport'].includes(e.category) || WEEKEND_SET.has(e.slug)
-    || (!NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && performersOf(e).some((n) => (tourN.get(n) || 0) >= 3));
-  const keepEv = (e) => !e.past && !e.tbc && (bigEv(e) ? (e.until || e.startDate) - NOW > 2 * DAY_MS || !e.source
-    : e.category === 'expositions' && e.endDate && e.endDate - NOW > 21 * DAY_MS);
   const evOf = new Map();
   for (const e of events) { evOf.set(e.url, e); evOf.set(UI.it.eventUrl(e.slug), e); evOf.set(UI.en.eventUrl(e.slug), e); }
   const artN = new Map([...artists].map(([n, l]) => [artistUrl(n), l.filter((e) => !e.past && !e.tbc).length]));
@@ -7405,6 +7425,21 @@ const SITEMAP_SKIP = new Set();
     else if (venN.has(p) && venN.get(p) < 5) { SITEMAP_SKIP.add(p); st.ven++; }
   }
   console.log(`Sitemap priorité : ${st.evKeep} fiches d'événements gardées sur ${st.ev} ; écartées du sitemap (toujours en ligne) : ${st.ev - st.evKeep} fiches, ${st.art} artistes à une date, ${st.ven} salles peu actives.`);
+}
+// Petites fiches hors sitemap (petites dates, artistes à une seule date) : noindex, follow. Elles restent en ligne
+// et liées pour les visiteurs, mais Google ne les met plus dans sa file d'attente : son temps de visite va aux pages principales.
+{
+  const NOINDEX_RE = /^\/(evenement|it\/evento|en\/event|artiste)\//;
+  const drop = new Set();
+  for (const p of SITEMAP_SKIP) {
+    if (!NOINDEX_RE.test(p)) continue;
+    const f = path.join(DIST, p, 'index.html');
+    const h = fs.readFileSync(f, 'utf8');
+    const h2 = h.replace(/<link rel="canonical" href="[^"]*">/, '<meta name="robots" content="noindex, follow">');
+    if (h2 !== h) { fs.writeFileSync(f, h2); drop.add(p); }
+  }
+  for (let i = pages.length - 1; i >= 0; i--) if (drop.has(pages[i])) pages.splice(i, 1);
+  console.log(`Petites fiches passées en noindex : ${drop.size}.`);
 }
 // Sitemap découpé par type (index /sitemap.xml) : Search Console montre l'indexation de chaque famille de pages.
 {
