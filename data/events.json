@@ -2329,5 +2329,47 @@
       "AC Milan"
     ],
     "description": "L'AC Milan reçoit l'AS Roma à San Siro pour la 36e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Italie – Irlande, Tournoi des Six Nations 2027",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "ticketUrl": "https://turismoroma.it/it/eventi/guinness-6-nations-rugby-2027",
+    "start": "2027-02-13T15:10:00+01:00",
+    "description": "L'Italie reçoit l'Irlande au Stadio Olimpico de Rome pour la deuxième journée du Tournoi des Six Nations 2027. Coup d'envoi prévu à 15 h 10."
+  },
+  {
+    "title": "Italie – France, Tournoi des Six Nations 2027",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "ticketUrl": "https://turismoroma.it/it/eventi/guinness-6-nations-rugby-2027",
+    "start": "2027-03-06T15:10:00+01:00",
+    "performers": [
+      "XV de France"
+    ],
+    "description": "Le XV de France se déplace au Stadio Olimpico de Rome pour affronter l'Italie lors de la quatrième journée du Tournoi des Six Nations 2027. Coup d'envoi prévu à 15 h 10."
+  },
+  {
+    "title": "Italie – Galles, Tournoi des Six Nations 2027",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "ticketUrl": "https://turismoroma.it/it/eventi/guinness-6-nations-rugby-2027",
+    "start": "2027-03-13T15:10:00+01:00",
+    "description": "L'Italie reçoit le pays de Galles au Stadio Olimpico de Rome pour la dernière journée du Tournoi des Six Nations 2027. Coup d'envoi prévu à 15 h 10."
   }
 ]
