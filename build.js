@@ -1829,6 +1829,7 @@ const rubric = (n, eyebrow, title, more) => `<header class="rh"><span class="rh-
 // Mémoire (assets/news.json, récupérée par fetch-archive.js) : premier jour où chaque événement a été vu,
 // date de première publication de chaque article, anciennes adresses (renvoyées vers la rubrique).
 const news = [];
+const newsIt = [];
 const newsRedirects = [];
 var newsMemOut = {};
 {
@@ -1838,6 +1839,9 @@ var newsMemOut = {};
   const arts0 = (mem && mem.articles) || {};
   const evKey = (e) => crypto.createHash('sha1').update(e.source ? `${e.source}|${e.sourceId}` : `c|${e.slug}`).digest('base64').slice(0, 10);
   const pool = upcoming.filter((e) => !e.demo && hasEventPage(e));
+  // Actualités en français : France et pays francophones voisins ; l'Italie a ses propres articles en italien (/it/notizie/).
+  const poolFr = pool.filter((e) => FR_HOME_CC.includes(e.countryCode));
+  const poolIt = pool.filter((e) => e.countryCode === 'IT');
   // Premier jour vu : '' = déjà là avant la création de la rubrique (jamais présenté comme une nouveauté).
   const seen = {};
   for (const e of events.filter((x) => !x.demo && !x.past)) { const k = evKey(e); seen[k] = k in seen0 ? seen0[k] : (firstRun ? '' : parisDay); }
@@ -1866,11 +1870,11 @@ var newsMemOut = {};
   const catTxt = (list) => joinFr(catCount(list).slice(0, 4).map(([c, n]) => `${n} ${lower(catBySlug[c].name)}`));
 
   // 1. Les incontournables du mois, par ville.
-  const bigCities = [...new Map(pool.map((e) => [e.citySlug, e])).values()].map((e) => ({ slug: e.citySlug, name: e.city, n: pool.filter((x) => x.citySlug === e.citySlug).length }))
+  const bigCities = [...new Map(poolFr.map((e) => [e.citySlug, e])).values()].map((e) => ({ slug: e.citySlug, name: e.city, n: poolFr.filter((x) => x.citySlug === e.citySlug).length }))
     .sort((a, b) => b.n - a.n).slice(0, 12);
   for (const m of months.slice(0, 2)) {
     for (const ci of bigCities) {
-      const list = monthStarting(pool.filter((e) => e.citySlug === ci.slug), m);
+      const list = monthStarting(poolFr.filter((e) => e.citySlug === ci.slug), m);
       if (list.length < 10) continue;
       const picks = pickVaried(list, 10);
       if (picks.length < 6) continue;
@@ -1892,7 +1896,7 @@ var newsMemOut = {};
   const weeks = [0, 1, 2, 3].map((i) => addDays(mondayOf(parisDay), -7 * i));
   for (const w of weeks) {
     const end = addDays(w, 6);
-    const list = pool.filter((e) => { const s = seenOf(e); return s && s >= w && s <= end; });
+    const list = poolFr.filter((e) => { const s = seenOf(e); return s && s >= w && s <= end; });
     if (list.length < 6) continue;
     const picks = pickVaried(list, 16);
     const slug = `nouvelles-dates-semaine-${w}`;
@@ -1910,7 +1914,7 @@ var newsMemOut = {};
   // 3. Un artiste annonce de nouvelles dates (au moins trois en 14 jours).
   const recent = addDays(parisDay, -13);
   const byArtist = new Map();
-  for (const e of pool) { const n = performersOf(e)[0]; if (!n || !['concerts', 'spectacles', 'festivals'].includes(e.category)) continue; if (!byArtist.has(n)) byArtist.set(n, []); byArtist.get(n).push(e); }
+  for (const e of poolFr) { const n = performersOf(e)[0]; if (!n || !['concerts', 'spectacles', 'festivals'].includes(e.category)) continue; if (!byArtist.has(n)) byArtist.set(n, []); byArtist.get(n).push(e); }
   const tours = [];
   const nDates = (n) => `${n} nouvelle${n > 1 ? 's' : ''} date${n > 1 ? 's' : ''}`;
   for (const [name, list] of byArtist) {
@@ -1931,6 +1935,93 @@ var newsMemOut = {};
     });
   }
   news.push(...tours.sort((a, b) => b.n - a.n).slice(0, 12));
+  // ---- Notizie in italiano : les mêmes trois types d'articles, avec les événements en Italie seulement.
+  {
+    const itM = (m) => DTF('it-IT', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${m.first}T12:00:00Z`));
+    const itD = (day, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => DTF('it-IT', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
+    const itE = (e, opts) => DTF('it-IT', { timeZone: e.start.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(e.startDate);
+    const cnI = (e) => cityName({ slug: e.citySlug, name: e.city }, 'it');
+    const catI = (c) => (UI.it.cats[c] || c).toLowerCase();
+    const joinIt = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l[l.length - 1]}`);
+    const catTxtI = (list) => joinIt(catCount(list).slice(0, 4).map(([c, n]) => `${n} ${catI(c)}`));
+    const aCity = (n) => (/^[AEIOU]/i.test(n) ? `ad ${n}` : `a ${n}`);
+    const bigI = [...new Map(poolIt.map((e) => [e.citySlug, e])).values()].map((e) => ({ slug: e.citySlug, name: cnI(e), n: poolIt.filter((x) => x.citySlug === e.citySlug).length }))
+      .sort((x, y) => y.n - x.n).slice(0, 8);
+    for (const m of months.slice(0, 2)) {
+      for (const ci of bigI) {
+        const list = monthStarting(poolIt.filter((e) => e.citySlug === ci.slug), m);
+        if (list.length < 10) continue;
+        const picks = pickVaried(list, 10);
+        if (picks.length < 6) continue;
+        const mm = itM(m);
+        const slug = `cosa-fare-${slugify(ci.name)}-${slugify(mm)}`;
+        newsIt.push({
+          kind: 'mois', slug, url: `/it/notizie/${slug}/`, picks, more: list.filter((e) => !picks.includes(e)).sort((x, y) => score(y) - score(x)).slice(0, 12).sort((x, y) => x.startDate - y.startDate),
+          title: `Cosa fare ${aCity(ci.name)} a ${mm}: ${picks.length} eventi da non perdere`,
+          tag: ci.name,
+          lead: `${capF(mm)} ${aCity(esc(ci.name))}: ${list.length} eventi in programma (${catTxtI(list)}). Ecco la nostra selezione di ${picks.length} appuntamenti da non perdere, con date, luoghi e biglietti.`,
+          desc: `${capF(mm)} ${aCity(ci.name)}: ${[...picks].sort((x, y) => score(y) - score(x)).slice(0, 3).map((e) => performersOf(e)[0] || e.title.split(' — ')[0]).join(', ')}… ${picks.length} eventi da non perdere tra ${list.length}, con date, luoghi e biglietti.`,
+          links: [{ url: UI.it.cityUrl(ci.slug), label: `Uscire ${aCity(esc(ci.name))}` }, { url: '/it/questo-weekend/', label: 'Questo weekend' }],
+          city: ci,
+        });
+      }
+    }
+    const mondayOf = (day) => { const d = new Date(`${day}T12:00:00Z`); return addDays(day, -((d.getUTCDay() + 6) % 7)); };
+    for (const w of [0, 1, 2, 3].map((i) => addDays(mondayOf(parisDay), -7 * i))) {
+      const end = addDays(w, 6);
+      const list = poolIt.filter((e) => { const x = seenOf(e); return x && x >= w && x <= end; });
+      if (list.length < 6) continue;
+      const picks = pickVaried(list, 16);
+      const slug = `nuove-date-settimana-${w}`;
+      newsIt.push({
+        kind: 'semaine', slug, url: `/it/notizie/${slug}/`, picks, more: list.filter((e) => !picks.includes(e)).sort((x, y) => score(y) - score(x)).slice(0, 30).sort((x, y) => x.startDate - y.startDate),
+        title: `Nuove date annunciate: la settimana del ${itD(w)}`,
+        tag: 'Novità',
+        lead: `${list.length} ${list.length > 1 ? 'nuovi eventi sono arrivati' : 'nuovo evento è arrivato'} in agenda tra il ${itD(w, { day: 'numeric', month: 'long' })} e il ${itD(end, { day: 'numeric', month: 'long' })}, in ${uniq(list.map((e) => e.city)).length} città: ${catTxtI(list)}.`,
+        desc: `Nuove date annunciate la settimana del ${itD(w, { day: 'numeric', month: 'long' })}: ${picks.slice(0, 3).map((e) => e.title).join(', ')}… ${list.length} nuovi eventi in Italia.`,
+        links: [{ url: '/it/avvisi/', label: '🔔 Ricevi le nuove date' }],
+        since: w,
+      });
+    }
+    const recentI = addDays(parisDay, -13);
+    const byA = new Map();
+    for (const e of poolIt) { const n = performersOf(e)[0]; if (!n || !['concerts', 'spectacles', 'festivals'].includes(e.category)) continue; if (!byA.has(n)) byA.set(n, []); byA.get(n).push(e); }
+    const toursI = [];
+    for (const [name, list] of byA) {
+      const fresh = list.filter((e) => { const x = seenOf(e); return x && x >= recentI; });
+      if (fresh.length < 3) continue;
+      const first = fresh.map(seenOf).sort()[0];
+      const prev = Object.keys((mem && mem.articlesIt) || {}).find((k) => k.startsWith(`${slugify(name)}-nuove-date-`) && mem.articlesIt[k].p >= addDays(parisDay, -60));
+      const slug = prev || `${slugify(name)}-nuove-date-${first.slice(0, 7)}`;
+      const cs = uniq(fresh.map(cnI));
+      const nd = (k) => `${k} ${k > 1 ? 'nuove date' : 'nuova data'}`;
+      toursI.push({
+        kind: 'artiste', slug, url: `/it/notizie/${slug}/`, picks: [...list].sort((x, y) => x.startDate - y.startDate), fresh: new Set(fresh), n: fresh.length,
+        title: `${name}: ${nd(fresh.length)} ${fresh.length > 1 ? 'annunciate' : 'annunciata'}${cs.length > 1 ? ` (${joinIt(cs.slice(0, 3))}${cs.length > 3 ? '…' : ''})` : ` ${aCity(cs[0])}`}`,
+        tag: name,
+        lead: `${esc(name)} aggiunge ${fresh.length} ${fresh.length > 1 ? 'date' : 'data'} al calendario: ${esc(joinIt(fresh.slice(0, 5).map((e) => `${cnI(e)} (${itE(e, { day: 'numeric', month: 'long', year: 'numeric' })})`)))}${fresh.length > 5 ? '…' : '.'} In tutto, ${list.length} ${list.length > 1 ? 'date' : 'data'} in programma in Italia.`,
+        desc: `${name} annuncia ${nd(fresh.length)}: ${cs.slice(0, 4).join(', ')}. Calendario completo, luoghi e biglietti ufficiali.`,
+        links: [...(artL('it', name) ? [{ url: artL('it', name), label: `Tutte le date di ${esc(name)}` }] : []), { url: '/it/avvisi/', label: '🔔 Avviso nuove date' }],
+      });
+    }
+    newsIt.push(...toursI.sort((x, y) => y.n - x.n).slice(0, 12));
+    const artsI0 = (mem && mem.articlesIt) || {};
+    const artsI = {};
+    for (const x of newsIt) {
+      const h = crypto.createHash('sha1').update(`${x.title}|${x.picks.map((e) => e.slug).join(',')}`).digest('base64').slice(0, 10);
+      const o = artsI0[x.slug];
+      x.published = (o && o.p) || parisDay;
+      x.updated = o && o.h === h ? o.u : parisDay;
+      x.image = (x.picks.find((e) => e.image) || {}).image;
+      artsI[x.slug] = { p: x.published, u: x.updated, h };
+    }
+    newsIt.sort((x, y) => y.published.localeCompare(x.published) || y.updated.localeCompare(x.updated) || (x.kind === 'mois') - (y.kind === 'mois'));
+    const goneI = {};
+    for (const [k, o] of Object.entries({ ...((mem && mem.goneIt) || {}), ...artsI0 })) if (!artsI[k] && (o.g || parisDay) >= addDays(parisDay, -365)) goneI[k] = { g: o.g || parisDay };
+    for (const k of Object.keys(goneI)) newsRedirects.push(`/it/notizie/${k}/ /it/notizie/ 301`);
+    globalThis.NEWS_IT_MEM = { articlesIt: artsI, goneIt: goneI };
+    console.log(`Notizie (IT) : ${newsIt.length} articoli.`);
+  }
   // Dates de publication et de mise à jour : la première publication est gardée ; la mise à jour change avec le contenu.
   const arts = {};
   for (const a of news) {
@@ -1946,7 +2037,7 @@ var newsMemOut = {};
   const gone = {};
   for (const [s, o] of Object.entries({ ...((mem && mem.gone) || {}), ...arts0 })) if (!arts[s] && (o.g || parisDay) >= addDays(parisDay, -365)) gone[s] = { g: o.g || parisDay };
   for (const s of Object.keys(gone)) newsRedirects.push(`/actualites/${s}/ /actualites/ 301`);
-  newsMemOut = { seen, articles: arts, gone };
+  newsMemOut = { seen, articles: arts, gone, ...globalThis.NEWS_IT_MEM };
   HAS_NEWS = news.length > 0;
   console.log(`Actualités : ${news.length} articles (${news.filter((a) => a.kind === 'mois').length} villes × mois, ${news.filter((a) => a.kind === 'semaine').length} semaines, ${news.filter((a) => a.kind === 'artiste').length} artistes)${firstRun ? ' — première construction : les nouveautés seront repérées à partir de demain' : ''}.`);
 }
@@ -2010,6 +2101,80 @@ ${['artiste', 'semaine', 'mois'].map((k) => { const l = news.filter((a) => a.kin
 ${news.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(a.url)}</link><guid isPermaLink="true">${abs(a.url)}</guid><pubDate>${rssDate(a.published)}</pubDate><description>${esc(a.desc)}</description></item>`).join('\n')}
 </channel></rss>
 `);
+}
+// Notizie in italiano : articles /it/notizie/…, page de rubrique et flux RSS.
+const NEWS_KIND_IT = { mois: 'Cosa fare questo mese', semaine: 'Nuove date', artiste: 'Annuncio' };
+const itDayLong = (day) => DTF('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00Z`));
+const newsCardIt = (a) => `<article class="nw-card"><a href="${a.url}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" decoding="async" width="640" height="360">` : '<span class="nw-ph" aria-hidden="true">📰</span>'}<p class="eyebrow">${esc(NEWS_KIND_IT[a.kind])} · ${esc(a.tag)}</p><h3>${esc(a.title)}</h3><p class="nw-date"><time datetime="${a.published}">${esc(itDayLong(a.published))}</time></p></a></article>`;
+{
+  const evIt = (e) => `/it/evento/${e.slug}/`;
+  const whenIt = (e) => {
+    const f = (d, iso, opts) => DTF('it-IT', { timeZone: iso.length === 10 ? 'UTC' : e.timezone || 'UTC', ...opts }).format(d);
+    if (multiDay(e)) return `${f(e.startDate, e.start, { day: 'numeric', month: 'short' })} – ${f(e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const d = f(e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    return e.allDay || e.start.length === 10 ? d : `${d} · ${f(e.startDate, e.start, { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  const eurIt = (n) => NF('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+  const cnI = (e) => cityName({ slug: e.citySlug, name: e.city }, 'it');
+  for (const a of newsIt) {
+    const items = a.picks.map((e, i) => `<article class="nw-item">
+  <h2><span class="nw-n">${i + 1}.</span> <a href="${evIt(e)}">${esc(e.title)}</a>${a.fresh && a.fresh.has(e) ? ' <span class="nw-new">Novità</span>' : ''}</h2>
+  <p class="nw-meta">📅 <time datetime="${esc(e.start)}">${esc(whenIt(e))}</time> · 📍 ${esc(e.venue)}, ${esc(cnI(e))}${e.price === 0 ? ' · Gratis' : e.price > 0 ? ` · da ${esc(eurIt(e.price))}` : ''}</p>
+  ${e.image && a.kind !== 'artiste' ? `<a href="${evIt(e)}" class="nw-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360"></a>` : ''}
+  <div class="nw-acts"><a class="btn btn-ghost btn-small" href="${evIt(e)}">Vedi la scheda</a>${fnacUrl(e) ? `<a class="btn btn-fnac btn-small" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Biglietti${e.price > 0 ? ` · da ${esc(eurIt(e.price))}` : ''}</a>` : e.ticketUrl ? `<a class="btn btn-small" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow">Prenota</a>` : ''}</div>
+</article>`).join('\n');
+    const more = a.more && a.more.length ? `<section><h2>Anche in programma</h2><ol class="mini">${a.more.map((e) => `<li><span>${esc(whenIt(e).split(' · ')[0])}</span> <a href="${evIt(e)}">${esc(e.title)}</a> <small>${esc(e.venue)}${a.kind === 'semaine' ? `, ${esc(cnI(e))}` : ''}</small></li>`).join('')}</ol></section>` : '';
+    const others = newsIt.filter((o) => o !== a).sort((x, y) => (y.kind === a.kind) - (x.kind === a.kind)).slice(0, 4);
+    write(a.url, layout({
+      lang: 'it',
+      title: pageTitle(a.title),
+      description: a.desc,
+      pathname: a.url,
+      image: a.image,
+      breadcrumbs: [],
+      jsonLd: [{
+        '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title.slice(0, 110), description: a.desc,
+        datePublished: `${a.published}T06:00:00+01:00`, dateModified: `${a.updated}T06:00:00+01:00`,
+        ...(a.image && { image: [a.image.startsWith('/') ? abs(a.image) : a.image] }),
+        author: { '@type': 'Organization', name: `La redazione ${config.name}`, url: abs('/a-propos/') },
+        publisher: { '@type': 'Organization', name: config.name, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png') } },
+        mainEntityOfPage: abs(a.url), inLanguage: 'it',
+      }],
+      body: `<p class="eyebrow"><a href="/it/notizie/">Notizie</a> · ${esc(NEWS_KIND_IT[a.kind])}</p>
+<h1>${esc(a.title)}</h1>
+<p class="nw-by">A cura della redazione ${esc(config.name)} · pubblicato il <time datetime="${a.published}">${itDayLong(a.published)}</time>${a.updated !== a.published ? ` · aggiornato il <time datetime="${a.updated}">${itDayLong(a.updated)}</time>` : ''}</p>
+<p class="lead">${a.lead}</p>
+<div class="nw-list">${items}</div>
+${more}
+<section><h2>Per saperne di più</h2>${chips(a.links)}</section>
+${others.length ? `<section><h2>Altre notizie</h2><div class="nw-grid">${others.map(newsCardIt).join('')}</div></section>` : ''}
+<p class="muted"><small>Selezione stabilita automaticamente a partire dall'agenda ${esc(config.name)} e dalle biglietterie ufficiali. Date e prezzi possono cambiare: verificali sulla scheda di ogni evento.</small></p>`,
+    }));
+  }
+  if (newsIt.length) {
+    write('/it/notizie/', layout({
+      lang: 'it',
+      title: pageTitle('Notizie: nuove date, tour e eventi da non perdere in Italia'),
+      description: `Le notizie di ${config.name}: nuove date annunciate, tour e gli eventi da non perdere questo mese in Italia${(() => { const l = uniq(newsIt.filter((a) => a.city).map((a) => a.city.name)).slice(0, 4); return l.length ? ` (${l.join(', ')})` : ''; })()}.`,
+      pathname: '/it/notizie/',
+      breadcrumbs: [],
+      head: `<link rel="alternate" type="application/rss+xml" title="Notizie ${esc(config.name)}" href="${abs('/it/notizie/rss.xml')}">`,
+      jsonLd: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: newsIt.slice(0, 100).map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(a.url), name: a.title })) }],
+      body: `<p class="eyebrow">Notizie</p>
+<h1>Le notizie <em>degli eventi</em></h1>
+<p class="lead">Nuove date annunciate, tour e selezioni del mese in Italia, aggiornate ogni giorno a partire dall'agenda e dalle biglietterie ufficiali.</p>
+${['artiste', 'semaine', 'mois'].map((k) => { const l = newsIt.filter((a) => a.kind === k); return l.length ? `<section><h2>${{ artiste: '🎤 Annunci di date', semaine: '🆕 Nuove date della settimana', mois: '📅 Cosa fare questo mese' }[k]}</h2><div class="nw-grid">${l.map(newsCardIt).join('')}</div></section>` : ''; }).join('\n')}
+<p><a href="/it/notizie/rss.xml">Feed RSS delle notizie</a> · <a href="/it/avvisi/">Ricevi le nuove date via e-mail</a></p>`,
+    }));
+    const rssDate = (day) => new Date(`${day}T06:00:00+01:00`).toUTCString();
+    fs.writeFileSync(path.join(DIST, 'it/notizie/rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${esc(`Notizie ${config.name}`)}</title><link>${abs('/it/notizie/')}</link><description>Nuove date, tour ed eventi da non perdere in Italia.</description><language>it</language>
+<atom:link href="${abs('/it/notizie/rss.xml')}" rel="self" type="application/rss+xml"/>
+${newsIt.slice(0, 50).map((a) => `<item><title>${esc(a.title)}</title><link>${abs(a.url)}</link><guid isPermaLink="true">${abs(a.url)}</guid><pubDate>${rssDate(a.published)}</pubDate><description>${esc(a.desc)}</description></item>`).join('\n')}
+</channel></rss>
+`);
+  }
 }
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'assets/news.json'), JSON.stringify(newsMemOut));
@@ -2097,7 +2262,7 @@ ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billet
 </section>` : ''}
 <div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
 
-${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBigFr.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBigFr.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], news.length && ['actualites', '📰 Actualités'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
 
 <section class="rub near" data-near hidden>
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
@@ -4242,7 +4407,7 @@ ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   <p class="muted tix-note">${H.tix[7]}</p>
 </section>` : ''}
 
-${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], ['faq', H.nav[5]]], H.navL)}
+${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], IT && newsIt.length && ['notizie', '📰 Notizie'], ['faq', H.nav[5]]], H.navL)}
 
 <section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
@@ -4279,6 +4444,10 @@ ${wk.length ? `<section class="rub" id="weekend">
 ${homeBig.length ? `<section class="rub" id="big">
   ${rubric('05', H.r5[0], H.r5[1], { url: H.catUrl('concerts'), label: H.r5[2] })}
   ${gridL(homeBig, lang)}
+</section>` : ''}
+${IT && newsIt.length ? `<section class="rub" id="notizie">
+  ${rubric('06', 'Notizie', 'Nuove date <em>e selezioni del mese</em>', { url: '/it/notizie/', label: 'Tutte le notizie' })}
+  <div class="nw-grid">${newsIt.slice(0, 3).map(newsCardIt).join('')}</div>
 </section>` : ''}
 
 ${bookingModule(null, lang)}
