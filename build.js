@@ -6691,7 +6691,7 @@ write('/hors-ligne/', layout({
       pathname: url,
       breadcrumbs: [{ name: 'Baromètre', url: '/barometre/' }, ...(isCur ? [] : [{ name: label, url }])],
       jsonLd: [{ '@context': 'https://schema.org', '@type': 'Dataset', name: `Baromètre des sorties Allonsy — ${label}`, description: key.join(' '), url: abs(url),
-        temporalCoverage: `${k}`, spatialCoverage: ['France', 'Italie'], creator: { '@id': `${abs('/')}#organization` }, license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true,
+        temporalCoverage: `${k}`, spatialCoverage: ['France', 'Italie'], creator: { '@type': 'Organization', '@id': `${abs('/')}#organization`, name: config.name, url: abs('/') }, license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true,
         distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: abs(`${url}${csvName}`) }] }],
       body: `<p class="eyebrow">Baromètre des sorties · ${esc(label)}</p>
 <h1>Le baromètre des sorties&nbsp;: <em>${esc(label)}</em></h1>
@@ -7142,7 +7142,7 @@ ${hub.length ? chips(hub.map((h) => ({ url: h.url, label: `${esc(h.p.name)} ${es
       title: pageTitle(`Barometro degli eventi ${label}: concerti, prezzi e città`),
       description: clipText(`Barometro Allonsy di ${label}: ${key.slice(0, 2).join(' ')}`, 158),
       jsonLd: [{ '@context': 'https://schema.org', '@type': 'Dataset', name: `Barometro degli eventi Allonsy — ${label}`, description: key.join(' '), url: abs('/it/barometro/'), inLanguage: 'it',
-        temporalCoverage: sn.month, spatialCoverage: ['Italia', 'Francia'], creator: { '@id': `${abs('/')}#organization` }, license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true,
+        temporalCoverage: sn.month, spatialCoverage: ['Italia', 'Francia'], creator: { '@type': 'Organization', '@id': `${abs('/')}#organization`, name: config.name, url: abs('/') }, license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true,
         distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: abs(`/barometre/allonsy-barometre-${sn.month}.csv`) }] }],
       body: `<p class="eyebrow">Barometro degli eventi · ${esc(label)}</p>
 <h1>Il barometro degli eventi: <em>${esc(label)}</em></h1>
