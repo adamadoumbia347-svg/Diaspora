@@ -410,12 +410,20 @@ const venueCanon = new Map([...venueNames].map(([k, names]) => {
   const name = [...names].sort((x, y) => CUT_NAME.test(x[0]) - CUT_NAME.test(y[0]) || y[1] - x[1] || y[0].length - x[0].length)[0][0];
   return [k, { name, total }];
 }));
+// Pages qui ont déjà des impressions dans Google (export Search Console, data/gsc-keep.json) : jamais retirées,
+// jamais passées en noindex, toujours dans le sitemap. On ne casse pas ce qui marche.
+const GSC_KEEP = new Set((() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gsc-keep.json'), 'utf8')).paths || []; } catch { return []; } })());
+// Grandes salles : page gardée tant qu'elles ont au moins une date à venir, même « à confirmer ».
+const BIG_VENUE = /\b(z[eé]nith|arena|ar[eè]nes?|stade|stadium|stadio|accor|dome|olympia|palais des sports|palasport|halle tony garnier|forum|v[eé]lodrome)\b/i;
+const venueLive = new Set(events.filter((e) => !e.past && !e.stale && e.venue && !VAGUE_VENUE.test(e.venue)).map(venueKey));
 const venueOf = (e) => {
   if (!e.venue) return null;
   const info = details.venues[e.venue] || null;
   const canon = venueCanon.get(venueKey(e));
-  if (!info && (!canon || canon.total < VENUE_MIN)) return null;
-  const name = info ? e.venue : canon.name;
+  const keepSlug = (n) => { const b0 = slugify(n); const c0 = slugify(e.city); return b0 === c0 || b0.endsWith(`-${c0}`) ? b0 : `${b0}-${c0}`; };
+  if (!info && (!canon || canon.total < VENUE_MIN)
+    && !(venueLive.has(venueKey(e)) && !VAGUE_VENUE.test(e.venue) && (BIG_VENUE.test(canon ? canon.name : e.venue) || GSC_KEEP.has(`/lieu/${keepSlug(canon ? canon.name : e.venue)}/`)))) return null;
+  const name = info ? e.venue : canon ? canon.name : e.venue;
   // Adresse « salle + ville », sans répéter la ville quand elle termine déjà le nom (« Comédie de Metz » → comedie-de-metz).
   const base = slugify(name);
   const cs = slugify(e.city);
@@ -3480,7 +3488,7 @@ for (const [name, list] of artists) {
       : `${name} : les dernières dates de concert et les prochaines annonces.`,
     pathname: artistUrl(name),
     // Une seule date : la fiche événement suffit (page artiste trop proche, hors index).
-    noindex: next.length < 2,
+    noindex: !next.length || (next.length < 2 && !GSC_KEEP.has(artistUrl(name)) && !next.some((e) => bigEv(e))),
     breadcrumbs: [{ name: 'Artistes', url: '/artistes/' }, { name, url: artistUrl(name) }],
     jsonLd: [
       { '@context': 'https://schema.org', '@type': globalThis.PERSON_NAMES.has(name) ? 'Person' : 'PerformingGroup', name, url: abs(artistUrl(name)), ...(next.length && { [globalThis.PERSON_NAMES.has(name) ? 'performerIn' : 'event']: next.map((e) => eventLd(e, { context: false })).filter(Boolean) }) },
@@ -3587,7 +3595,7 @@ for (const v of venuePages.values()) {
       ...(geo && { geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lon } }),
     }, ...(v.list.length ? [itemList(v.list)] : []), faqLd(vfaq)],
     body: `<h1>${esc(v.name)}${v.name.includes(v.city) ? '' : ` <small>${esc(v.city)}</small>`}</h1>
-<p class="lead">${esc(about)}${nextUp ? ` Prochain rendez-vous&nbsp;: <a href="${nextUp.url}">${esc(nextUp.title)}</a>, ${esc(lower(when(nextUp, true)))}.` : ''}</p>
+<p class="lead">${esc(about)}${nextUp ? ` Prochain rendez-vous&nbsp;: ${hasEventPage(nextUp) ? `<a href="${nextUp.url}">${esc(nextUp.title)}</a>` : esc(nextUp.title)}, ${esc(lower(when(nextUp, true)))}.` : ''}</p>
 <dl class="facts">
   <div><dt>Adresse</dt><dd>${esc(v.address)}<br><a href="${mapUrl}" target="_blank" rel="noopener nofollow">Voir sur la carte</a></dd></div>
   ${info.transit ? `<div><dt>Accès</dt><dd>${esc(info.transit)}</dd></div>` : ''}
@@ -7417,6 +7425,7 @@ const SITEMAP_SKIP = new Set();
   const venN = new Map([...venuePages.values()].map((v) => [`/lieu/${v.slug}/`, v.list.filter((e) => !e.past && !e.tbc).length]));
   const st = { ev: 0, evKeep: 0, art: 0, ven: 0 };
   for (const p of pages) {
+    if (GSC_KEEP.has(p)) continue;
     if (/^\/(evenement|it\/evento|en\/event)\//.test(p)) {
       st.ev++;
       const e = evOf.get(p);
@@ -7426,13 +7435,13 @@ const SITEMAP_SKIP = new Set();
   }
   console.log(`Sitemap priorité : ${st.evKeep} fiches d'événements gardées sur ${st.ev} ; écartées du sitemap (toujours en ligne) : ${st.ev - st.evKeep} fiches, ${st.art} artistes à une date, ${st.ven} salles peu actives.`);
 }
-// Petites fiches hors sitemap (petites dates, artistes à une seule date) : noindex, follow. Elles restent en ligne
+// Petites fiches d'événements hors sitemap : noindex, follow. Elles restent en ligne
 // et liées pour les visiteurs, mais Google ne les met plus dans sa file d'attente : son temps de visite va aux pages principales.
 {
-  const NOINDEX_RE = /^\/(evenement|it\/evento|en\/event|artiste)\//;
+  const NOINDEX_RE = /^\/(evenement|it\/evento|en\/event)\//;
   const drop = new Set();
   for (const p of SITEMAP_SKIP) {
-    if (!NOINDEX_RE.test(p)) continue;
+    if (!NOINDEX_RE.test(p) || GSC_KEEP.has(p)) continue;
     const f = path.join(DIST, p, 'index.html');
     const h = fs.readFileSync(f, 'utf8');
     const h2 = h.replace(/<link rel="canonical" href="[^"]*">/, '<meta name="robots" content="noindex, follow">');
