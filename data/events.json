@@ -2371,5 +2371,85 @@
     "ticketUrl": "https://turismoroma.it/it/eventi/guinness-6-nations-rugby-2027",
     "start": "2027-03-13T15:10:00+01:00",
     "description": "L'Italie reçoit le pays de Galles au Stadio Olimpico de Rome pour la dernière journée du Tournoi des Six Nations 2027. Coup d'envoi prévu à 15 h 10."
+  },
+  {
+    "title": "Lazio – Udinese, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-05-15",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit l'Udinese au Stadio Olimpico pour la 36e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Inter – Lazio, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-05-22",
+    "ticketUrl": "https://www.inter.it/",
+    "performers": [
+      "Inter Milan"
+    ],
+    "description": "L'Inter reçoit la Lazio à San Siro pour l'avant-dernière journée (37e) de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Roma – Como, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-05-22",
+    "ticketUrl": "https://www.asroma.com/",
+    "performers": [
+      "AS Roma"
+    ],
+    "description": "La Roma reçoit Côme au Stadio Olimpico pour la 37e journée de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "Lazio – Fiorentina, Serie A",
+    "category": "sport",
+    "city": "Rome",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio Olimpico",
+    "address": "Viale dei Gladiatori, 00135 Rome",
+    "start": "2027-05-29",
+    "ticketUrl": "https://www.sslazio.it/",
+    "performers": [
+      "SS Lazio"
+    ],
+    "description": "La Lazio reçoit la Fiorentina au Stadio Olimpico pour la dernière journée (38e) de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
+  },
+  {
+    "title": "AC Milan – Udinese, Serie A",
+    "category": "sport",
+    "city": "Milan",
+    "country": "Italie",
+    "countryCode": "IT",
+    "timezone": "Europe/Rome",
+    "venue": "Stadio San Siro (Giuseppe Meazza)",
+    "address": "Piazzale Angelo Moratti, 20151 Milan",
+    "start": "2027-05-30",
+    "ticketUrl": "https://www.acmilan.com/",
+    "performers": [
+      "AC Milan"
+    ],
+    "description": "L'AC Milan reçoit l'Udinese à San Siro pour la dernière journée (38e) de Serie A. Date et horaire exacts à confirmer par la Lega Serie A."
   }
 ]
