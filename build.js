@@ -869,6 +869,52 @@ function cardTix(e, lang) {
   if (!url && !hotel) return '';
   return `<div class="card-acts${url ? '' : ' card-acts-h'}">${url ? `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>` : ''}${hotel ? `<a class="btn btn-ghost btn-small card-hotel" href="${esc(hotel)}" target="_blank" rel="noopener" title="${esc(`${w[3]} ${e.venue}`)}" aria-label="${esc(`${w[3]} ${e.venue}`)}">🏨${url ? '' : ` ${w[2]}`}</a>` : ''}</div>`;
 }
+// Billets en vente dans une ville : les grands concerts d'abord (salle, artiste), une seule date par spectacle, puis par date.
+let tixByCity = null;
+const tixCityAll = (slug) => {
+  if (!tixByCity) { tixByCity = new Map(); for (const e of tixPool) if (!e.tbc && !e.soldOut) { if (!tixByCity.has(e.citySlug)) tixByCity.set(e.citySlug, []); tixByCity.get(e.citySlug).push(e); } }
+  return tixByCity.get(slug) || [];
+};
+const tixOnce = (list) => { const s = new Set(); return list.filter((e) => { const k = slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0]); return !s.has(k) && s.add(k); }); };
+const tixCityTop = (slug, keep = () => true, n = 12) => {
+  const score = (e) => (e.category === 'concerts' ? 3 : e.category === 'festivals' ? 2 : 0) + (e.category === 'sport' ? -2 : hallSize(e.venue)) + (performersOf(e).length ? 1 : 0) - (NOT_TOP.test(e.title) ? 3 : 0) - Math.max(0, (e.startDate - NOW) / (45 * 864e5));
+  return tixOnce(tixCityAll(slug).filter(keep).sort((a, b) => score(b) - score(a) || a.startDate - b.startDate)).slice(0, n).sort((a, b) => a.startDate - b.startDate);
+};
+// Fiche sans billets partenaires (gratuit, terminé, complet…) : trois spectacles en vente dans la même ville, du même genre et proches en date.
+const ALT_T = {
+  fr: { h: (c) => `Concerts et spectacles en vente à ${c}`, from: 'dès', buy: 'Acheter', note: 'Liens partenaires (Fnac Spectacles ou TicketOne). Le prix ne change pas pour vous.', tag: 'fr-FR' },
+  it: { h: (c) => `Concerti e spettacoli in vendita a ${c}`, from: 'da', buy: 'Acquista', note: 'Link partner (TicketOne o Fnac Spectacles). Il prezzo per te non cambia.', tag: 'it-IT' },
+  en: { h: (c) => `Concerts and shows on sale in ${c}`, from: 'from', buy: 'Buy', note: 'Partner links (Fnac Spectacles or TicketOne). The price is the same for you.', tag: 'en-GB' },
+};
+const altSets = {};
+function altTix(e, lang = 'fr', city = e.city) {
+  if (e.demo || (fnacUrl(e) && !e.soldOut)) return '';
+  const T = ALT_T[lang];
+  if (lang !== 'fr' && !altSets[lang]) altSets[lang] = new Set(setOf(lang).events.map((x) => x.slug));
+  const ref = Math.max(NOW, e.startDate);
+  const far = (o) => Math.abs(o.startDate - ref) / 864e5 + (o.category === e.category ? 0 : 20) + (o.category === 'concerts' ? 0 : 10);
+  const own = slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0]);
+  const list = tixOnce(tixCityAll(e.citySlug).filter((o) => o.slug !== e.slug && o.startDate > NOW && (lang === 'fr' || altSets[lang].has(o.slug)) && slugify(performersOf(o)[0] || o.title.split(/ [—–-] | : /)[0]) !== own)
+    .sort((a, b) => far(a) - far(b))).slice(0, 3);
+  if (!list.length) return '';
+  const d = (o, f) => esc(DTF(T.tag, { timeZone: o.start.length === 10 ? 'UTC' : o.timezone || 'UTC', ...f }).format(o.startDate));
+  const eur = (o) => NF(T.tag, { style: 'currency', currency: o.currency || 'EUR', maximumFractionDigits: Number.isInteger(o.price) ? 0 : 2 }).format(o.price);
+  return `<aside class="alt-tix"><h2>🎟️ ${esc(T.h(city))}</h2><ol class="tix-list">${list.map((o) => `<li class="tix-row">
+  <time class="tix-date" datetime="${esc(o.start)}"><b>${d(o, { day: 'numeric' })}</b><small>${d(o, { month: 'short' }).replace('.', '')}</small></time>
+  <div class="tix-info"><a href="${lang === 'fr' ? o.url : UI[lang].eventUrl(o.slug)}">${esc(cutText(o.title.split(' — ')[0], 60))}</a><small>${esc(o.venue)}${o.price > 0 ? ` · <b>${T.from} ${esc(eur(o))}</b>` : ''}</small></div>
+  <a class="btn btn-fnac btn-small" href="${esc(fnacUrl(o))}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(`${T.buy} : ${o.title}`)}">${T.buy}</a>
+</li>`).join('')}</ol><p class="muted tix-note">${T.note}</p></aside>`;
+}
+// Page artiste : bouton « Billets dès … » en haut. Une seule date en vente : la billetterie ; plusieurs : la liste des dates.
+const artistBuy = (next, lang, w) => {
+  const on = next.filter((e) => fnacUrl(e) && !e.soldOut);
+  if (!on.length) return '';
+  const pr = on.filter((e) => e.price > 0 && (e.currency || 'EUR') === 'EUR').map((e) => e.price);
+  const min = pr.length ? Math.min(...pr) : 0;
+  const label = `🎟️ ${w[0]}${min ? ` ${w[1]} ${esc(NF(ALT_T[lang].tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(min) ? 0 : 2 }).format(min))}` : ''}`;
+  return on.length === 1 ? `<a class="btn btn-fnac" href="${esc(fnacUrl(on[0]))}" target="_blank" rel="noopener nofollow sponsored">${label} <small>${esc(partnerName(on[0]))} · ${w[2]}</small></a> `
+    : `<a class="btn btn-fnac" href="#dates">${label} <small>${on.length} ${w[3]}</small></a> `;
+};
 // Bouton « favori » (enregistré dans le navigateur, voir app.js).
 function favBtn(e, big = false) {
   const c = catBySlug[e.category];
@@ -1858,8 +1904,8 @@ const top10Of = (countries) => {
 const starName = (e) => { const n = performersOf(e)[0] || e.title.split(' — ')[0]; return n.replace(/\s+(- (stadi|tour|live|world)\b|world tour|paris 20\d\d|20\d\d$).*$/i, '').trim() || n; };
 const top10Html = (list, o) => (list.length ? `<section class="rub top10" id="top10" aria-labelledby="top10-h">
   <header class="rh"><span class="rh-n" aria-hidden="true">🏆</span><div><p class="eyebrow">${o.eyebrow}</p><h2 id="top10-h">${o.title}</h2></div></header>
-  <ol class="t10-row">${list.map((e, i) => `<li class="t10"><a href="${o.url(e)}"><span class="t10-n" aria-hidden="true">${i + 1}</span><span class="t10-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="300" height="300" loading="lazy" decoding="async"></span><span class="t10-t"><strong>${esc(starName(e))}</strong><small>${esc(o.city(e))} · ${esc(o.date(e))}</small><b>${o.btn}</b></span></a></li>`).join('')}</ol>
-  <p class="muted t10-note">${o.note}</p>
+  <ol class="t10-row">${list.map((e, i) => `<li class="t10"><a href="${o.url(e)}"><span class="t10-n" aria-hidden="true">${i + 1}</span><span class="t10-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="300" height="300" loading="lazy" decoding="async"></span><span class="t10-t"><strong>${esc(starName(e))}</strong><small>${esc(o.city(e))} · ${esc(o.date(e))}</small>${fnacUrl(e) ? '' : `<b>${o.btn}</b>`}</span></a>${fnacUrl(e) ? `<a class="btn btn-fnac btn-small t10-buy" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(`${o.btn} : ${starName(e)}`)}">🎟️ ${o.btn}${e.price > 0 ? ` · ${o.from[0]} ${esc(NF(o.from[1], { style: 'currency', currency: e.currency || 'EUR', maximumFractionDigits: Number.isInteger(e.price) ? 0 : 2 }).format(e.price))}` : ''}</a>` : ''}</li>`).join('')}</ol>
+  <p class="muted t10-note">${o.note} ${o.from[2]}</p>
 </section>` : '');
 // Accueil français : France, Belgique, Suisse, Luxembourg et Monaco seulement (l'Italie a son propre accueil).
 const FR_HOME = ['FR', 'BE', 'CH', 'LU', 'MC'];
@@ -2419,7 +2465,7 @@ ${rubNav([['top10', '🏆 Top 10'], attendusFr.length >= 4 && ['attendus', '🎤
   <script type="application/json" id="near-data" data-src="${nearFile('fr', nearData)}"></script>
 </section>
 
-${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => (e.tbc ? artistUrl(performersOf(e)[0]) : e.url), city: (e) => e.city, date: (e) => (e.tbc ? `d'ici ${DTF('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(e.tourEnd))}` : startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : taille de la salle, nombre de villes de la tournée, prix des billets et nombre de soirs, sur les neuf prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
+${top10Html(top10Fr, { from: ['dès', 'fr-FR', 'Boutons Billets : liens partenaires.'], eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => (e.tbc ? artistUrl(performersOf(e)[0]) : e.url), city: (e) => e.city, date: (e) => (e.tbc ? `d'ici ${DTF('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(e.tourEnd))}` : startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : taille de la salle, nombre de villes de la tournée, prix des billets et nombre de soirs, sur les neuf prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
 
 ${attendusHtml(attendusFr)}
 
@@ -2697,11 +2743,8 @@ for (const ci of cities) {
 <p class="lead">${list.length
     ? `${plural(list.length, 'événement')} à venir à ${esc(ci.name)}, ${esc(ci.country)}. Prochain rendez-vous&nbsp;: <a href="${next.url}">${esc(next.title)}</a>, ${esc(lower(when(next, true)))}.`
     : `Tous les événements et sorties à venir à ${esc(ci.name)}, ${esc(ci.country)}.`}</p>
-${canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
-${icsFeed(`/ville/${ci.slug}/`, `Sorties à ${ci.name} (${config.name})`, list.filter((e) => ['concerts', 'spectacles', 'festivals', 'sport', 'expositions'].includes(e.category)), `des sorties à ${ci.name}`)}
-${promoBox(promosIn(ci.slug), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
 ${(() => {
-  const r = tixPool.filter((e) => e.citySlug === ci.slug && !e.tbc).sort((a, b) => a.startDate - b.startDate).slice(0, 12);
+  const r = tixCityTop(ci.slug);
   return r.length >= 3 ? `<section class="tix-city">
   <h2>🎟️ Billets en vente à ${esc(ci.name)}</h2>
   <div class="rail" data-rail>
@@ -2712,6 +2755,9 @@ ${(() => {
   <p class="muted tix-note">Billets vendus par ${esc(joinFr(uniq(r.map((e) => partnerName(e)))))}, billetterie officielle (lien partenaire, sans surcoût).</p>
 </section>` : '';
 })()}
+${canAlertCity(ci.slug) ? alertForm({ city: ci.slug, compact: true, title: `📬 Le programme du week-end à ${esc(ci.name)}, chaque jeudi`, text: `Les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail. Gratuit.` }) : ''}
+${icsFeed(`/ville/${ci.slug}/`, `Sorties à ${ci.name} (${config.name})`, list.filter((e) => ['concerts', 'spectacles', 'festivals', 'sport', 'expositions'].includes(e.category)), `des sorties à ${ci.name}`)}
+${promoBox(promosIn(ci.slug), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
 ${prioList(PRIO.filter((e) => e.citySlug === ci.slug && !list.slice(0, GRID_CAP).includes(e)).slice(0, 20), `Les grands rendez-vous à venir à ${esc(ci.name)}`)}
 ${gridMore(list, `Aucun événement à venir à ${esc(ci.name)} pour le moment.`, `voir les rubriques et l'agenda par mois ci-dessous`, GRID_CAP, CITY_MINI_CAP)}
 <section>
@@ -3587,8 +3633,8 @@ for (const [name, list] of artists) {
     body: `<p class="eyebrow">Artiste</p>
 <h1>${esc(name)}&nbsp;: <em>${ARTIST_H1[dom] || 'dates'}</em></h1>
 <p class="lead">${next.length ? `${plural(next.length, 'date')} à venir pour ${esc(name)}, ${esc(joinFr(uniq(next.map((e) => e.city))))}. Prochain rendez-vous&nbsp;: ${next[0].tbc ? esc(next[0].title) : `<a href="${next[0].url}">${esc(next[0].title)}</a>`}, ${esc(lower(when(next[0], true)))}.` : `Aucune date à venir pour ${esc(name)} pour le moment.`}</p>
-<p><a class="btn btn-alert" href="#alerte">🔔 M'alerter des nouvelles dates</a></p>
-${next.length ? `<section><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
+<p class="art-acts">${artistBuy(next, 'fr', ['Billets', 'dès', 'lien partenaire', 'dates en vente'])}<a class="btn btn-alert" href="#alerte">🔔 M'alerter des nouvelles dates</a></p>
+${next.length ? `<section id="dates"><h2>${esc(name)}&nbsp;: toutes les dates et les billets</h2>${ticketRows(next)}</section>
 ${tourText.length ? `<section class="prose"><h2>${dom === 'sport' ? `Les prochains matchs ${esc(deFr(name))}` : `La tournée ${esc(deFr(name))} en bref`}</h2><p>${tourText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>Calendrier&nbsp;:</strong> ${cal.map((m) => `${esc(m.label)} (${plural(m.n, 'date')})`).join(' · ')}</p>` : ''}</section>` : ''}
 ${alertForm({ artist: name, title: `🔔 Nouvelles dates ${esc(deFr(name))}`, text: `Recevez un e-mail dès qu'une nouvelle date ${esc(deFr(name))} est annoncée.` })}
 ${icsFeed(artistUrl(name), `${name} — dates (${config.name})`, next, deFr(name))}
@@ -3903,6 +3949,7 @@ for (const e of events) {
   </div>` : ''}
   <p class="card-meta"><a href="/${c.slug}/">${esc(c.name)}</a> · <a href="/ville/${e.citySlug}/">${esc(e.city)}</a></p>
   <h1>${esc(e.title)}</h1>
+  ${e.past || e.stale || e.soldOut ? altTix(e) : ''}
   ${e.past || e.tbc ? '' : `<p class="countdown" data-countdown="${esc(e.start)}" hidden></p>`}
   ${e.tbc && !e.past ? `<p class="notice">📅 <strong>Date à confirmer.</strong> Le catalogue de ${esc(partnerName(e))} indique la période de la tournée (jusqu'au ${esc(fmtDate(e, DAY, tourEndDate(e), e.tourEnd))}) mais pas le jour du spectacle à ${esc(e.city)}&nbsp;: la date exacte et l'horaire figurent sur la page de réservation.</p>` : ''}
   ${fnacUrl(e) ? `<div class="tixbox" data-tixbox>
@@ -3922,6 +3969,7 @@ for (const e of events) {
   </dl>
   <p class="actions">${!fnacUrl(e) && hotelOf(e) ? `<a class="btn btn-ghost" href="${esc(hotelOf(e))}" target="_blank" rel="noopener">${HOTEL_BTN.fr.btn}</a>` : ''}${fnacUrl(e) ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Réserver sur ${esc(partnerName(e))} <small>lien partenaire</small></a>` : ''}${e.ticketUrl && !e.past && e.ticketUrl !== fnacUrl(e) ? `<a class="btn${fnacUrl(e) ? ' btn-ghost' : ''}" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">${fnacUrl(e) ? 'Site officiel de l\'événement' : 'Billetterie et infos officielles'}</a>` : ''}${e.past ? '' : `${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Ajouter à mon agenda</a><a class="btn btn-ghost" href="/favoris/#rappel" data-remind rel="nofollow">📧 Me le rappeler la veille</a>`}${favBtn(e, true)}`}${alertWho ? `<a class="btn btn-alert" href="#alerte">🔔 ${alertWho.artist ? 'M\'alerter des nouvelles dates' : `Le programme du week-end à ${esc(e.city)}`}</a>` : ''}</p>
   ${shareBar(e, abs(e.url), 'fr')}
+  ${e.past || e.stale || e.soldOut ? '' : altTix(e)}
   ${tixAlert(e)}
   ${alertWho ? alertForm({ ...alertWho, compact: true }) : ''}
   <h2>À propos de l'événement</h2>
@@ -4535,7 +4583,7 @@ ${rubNav([['top10', '🏆 Top 10'], ['top', H.nav[0]], ['cats', H.nav[1]], wk.le
   <script type="application/json" id="near-data" data-src="${nearFile(lang, nearL)}"></script>
 </section>
 
-${top10Html(IT ? top10Big(['IT']) : top10Big(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: capienza del luogo, numero di città del tour, prezzo dei biglietti e numero di serate, nei prossimi nove mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: venue size, number of cities on the tour, ticket price and number of nights, over the next nine months. Updated every night.' })}
+${top10Html(IT ? top10Big(['IT']) : top10Big(null), { from: IT ? ['da', 'it-IT', 'Pulsanti Biglietti: link partner.'] : ['from', 'en-GB', 'Tickets buttons: partner links.'], eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: capienza del luogo, numero di città del tour, prezzo dei biglietti e numero di serate, nei prossimi nove mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: venue size, number of cities on the tour, ticket price and number of nights, over the next nine months. Updated every night.' })}
 
 ${toursL.length ? `<section class="rub tix-home" id="tickets">
   ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
@@ -4621,6 +4669,19 @@ ${frBack('/ce-week-end/')}`,
         body: `<p class="eyebrow">${esc(ci.country)}</p>
 <h1>${T.cityH1(esc(name))}</h1>
 <p class="lead">${esc(T.cityLead(name, list.length, free.length))}</p>
+${(() => {
+  const inL = new Set(list.map((e) => e.slug));
+  const r = tixCityTop(ci.slug, (e) => inL.has(e.slug));
+  return r.length >= 3 ? `<section class="tix-city">
+  <h2>🎟️ ${lang === 'it' ? `Biglietti in vendita a ${esc(name)}` : `Tickets on sale in ${esc(name)}`}</h2>
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="${lang === 'it' ? 'Precedente' : 'Previous'}">←</button>
+    <div class="rail-track">${r.map((e) => cardL(e, lang)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="${lang === 'it' ? 'Successivo' : 'Next'}">→</button>
+  </div>
+  <p class="muted tix-note">${ALT_T[lang].note}</p>
+</section>` : '';
+})()}
 ${canAlertCity(ci.slug) ? alertForm({ lang, city: ci.slug, compact: true, ...ALERT_L[lang].city(name) }) : ''}
 ${promoBox(promosIn(ci.slug).filter((e) => setOf(lang).events.includes(e)), (l) => gridL(l, lang), lang)}
 ${U.cityCatUrl ? chips(itCityCats.filter((x) => x.ci === ci).map(({ c }) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${c.emoji} ${esc(U.cats[c.slug])}` }))) : ''}
@@ -4736,6 +4797,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
   ${e.tbc ? `<p class="notice">📅 <strong>Data da confermare.</strong> Il catalogo di ${esc(partnerName(e))} indica il periodo del tour ma non il giorno dello spettacolo a ${esc(ital(e))}: data e orario esatti sono sulla pagina di acquisto.</p>` : ''}
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Acquista i biglietti <small>${esc(partnerName(e))} · link partner</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Biglietti e info ufficiali</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Aggiungi al calendario</a>`}</p>
   ${shareBar(e, abs(url), 'it')}
+  ${altTix(e, 'it', ital(e))}
   ${tixAlert(e, 'it')}
   ${evAlertL(e, 'it', ital(e))}
   ${promoCta(e, 'it')}
@@ -5898,8 +5960,8 @@ ${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l
 <p class="eyebrow">${T.artist}</p>
 <h1>${T.h1(name, kind)}</h1>
 <p class="lead">${T.lead(name, next.length, joinL(cityList.slice(0, 8), lang) + (cityList.length > 8 ? '…' : ''), nxTxt)}</p>
-<p><a class="btn btn-alert" href="#alerte">🔔 ${ALERT_L[lang].btn}</a></p>
-<section><h2>${T.allH(name)}</h2>${rowsL(next)}</section>
+<p class="art-acts">${artistBuy(next, lang, lang === 'it' ? ['Biglietti', 'da', 'link partner', 'date in vendita'] : ['Tickets', 'from', 'partner link', 'dates on sale'])}<a class="btn btn-alert" href="#alerte">🔔 ${ALERT_L[lang].btn}</a></p>
+<section id="dates"><h2>${T.allH(name)}</h2>${rowsL(next)}</section>
 ${alertForm({ lang, artist: name, compact: true, ...ALERT_L[lang].art(name) })}
 <section class="prose"><h2>${T.tourH(name)}</h2><p>${tourText.map(esc).join(' ')}</p>${cal.length > 1 ? `<p><strong>${T.calH}:</strong> ${cal.map((m) => `${esc(m.label)} (${T.dates(m.n)})`).join(' · ')}</p>` : ''}</section>
 <dl class="facts">
@@ -6102,6 +6164,7 @@ ${byCity.map(({ c, list }) => `<section><h2>${intlCities.includes(c) ? `<a class
   ${e.tbc ? `<p class="notice">📅 <strong>Date to be confirmed.</strong> The ${esc(partnerName(e))} catalogue gives the tour period but not the day of the show in ${esc(cityEn(e))}: the exact date and time are on the booking page.</p>` : ''}
   <p class="actions">${fnacUrl(e) && e.past ? `<a class="btn btn-fnac" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored">🎟️ Buy tickets <small>${esc(partnerName(e))} · partner link</small></a>` : ''}${e.ticketUrl && e.ticketUrl !== fnacUrl(e) ? `<a class="btn" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener nofollow sponsored">Official tickets &amp; info</a>` : ''}${e.tbc ? '' : `<a class="btn btn-ghost" href="${e.url}agenda.ics" download="${e.slug}.ics">Add to calendar</a>`}</p>
   ${shareBar(e, abs(url), 'en')}
+  ${altTix(e, 'en', cityEn(e))}
   ${evAlertL(e, 'en', cityEn(e))}
   ${promoCta(e, 'en')}
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>

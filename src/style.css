@@ -1000,3 +1000,13 @@ a.cat-card small{color:var(--muted,#5d6275)}
 @media (max-width:900px){.hx-in{grid-template-columns:minmax(0,1fr)}}
 .cgroups{grid-template-columns:minmax(0,1fr)}
 .hx-text,.cgroup{min-width:0}
+/* Billets mieux placés : Top 10, pages artistes, fiches sans billetterie */
+.t10{display:flex;flex-direction:column}
+.t10-buy{align-self:flex-end;margin:8px 2px 0;white-space:nowrap}
+.art-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#dates{scroll-margin-top:120px}
+.alt-tix{margin:22px 0;padding:16px 18px 6px;border:1px solid #f3d58a;border-radius:18px;background:#fffaf0}
+.alt-tix h2{margin:0;font-size:1.15rem}
+.alt-tix .tix-list{margin:12px 0 6px}
+.alt-tix .tix-row{grid-template-columns:56px 1fr auto}
+@media (max-width:560px){.alt-tix{padding:14px 12px 4px}.alt-tix .tix-row{gap:10px;padding:10px}.alt-tix .tix-row .btn{grid-column:auto;padding-left:14px;padding-right:14px}}
