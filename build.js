@@ -100,6 +100,39 @@ const NO_PLACE = (e) => e.source === 'fnac' && /^tourn[ée]e$/i.test(e.city || '
 // même ville, même heure, même salle et même titre une fois retiré le nom de la salle. On garde la fiche
 // qui a un lien de billetterie partenaire, sinon celle qui a une image, sinon la première.
 const DUP_OF = new Map(); // fiche écartée → fiche gardée
+// Dates exactes des grandes tournées (data/dates-tournees.json) : le catalogue Fnac Spectacles ne donne souvent que la
+// période de la tournée. La date n'est posée que si elle tombe dans cette période : si la tournée est décalée,
+// la fiche redevient « date à confirmer » d'elle-même. Aucun événement n'est ajouté ici.
+{
+  const { tours = {} } = readJson(path.join(ROOT, 'data/dates-tournees.json'));
+  const known = new Map();
+  for (const [who, t] of Object.entries(tours)) for (const [place, d] of Object.entries(t.dates)) known.set(slugify(`${who} ${place}`), d.split('/'));
+  const shows = new Map();
+  const perCity = new Map();
+  for (const e of apiEvents) perCity.set(e.city, (perCity.get(e.city) || 0) + 1);
+  let n = 0;
+  for (const e of apiEvents) {
+    if (e.source !== 'fnac' || !e.end || !(e.performers || []).length || e.start.slice(0, 10) === e.end.slice(0, 10)) continue;
+    const d = known.get(slugify(`${e.performers[0]} ${e.city} ${e.venue}`));
+    if (!d || d[0] < e.start.slice(0, 10) || (d[1] || d[0]) > e.end.slice(0, 10)) continue;
+    e.start = d[0];
+    if (d[1]) e.end = d[1]; else delete e.end;
+    e.dated = true;
+    delete e.slug; // l'adresse calculée avec le premier jour de la tournée n'a jamais été publiée
+    e.description = `${e.performers[0]} sur scène à ${e.city} (${e.venue}).${e.price > 0 ? ` Billets à partir de ${String(e.price).replace('.', ',')} € sur Fnac Spectacles.` : ''}`;
+    n++;
+    // Même concert rangé dans deux communes par le catalogue (Poitiers et Chasseneuil-du-Poitou) : une seule fiche.
+    const k = `${slugify(e.performers[0])}|${d.join('|')}|${slugify(e.venue)}`;
+    const o = shows.get(k);
+    if (!o) shows.set(k, e);
+    else if (!e.stale && !o.stale) {
+      const keep = perCity.get(e.city) > perCity.get(o.city) ? e : o;
+      DUP_OF.set(keep === e ? o : e, keep);
+      shows.set(k, keep);
+    } else if (o.stale) shows.set(k, e);
+  }
+  console.log(`Dates exactes posées sur ${n} fiche(s) de tournée.`);
+}
 // Comparateur de billetteries : les fiches écartées comme doublons gardent leur billetterie et leur prix,
 // affichés sur la fiche gardée (« Où acheter ? ») quand au moins deux vendeurs officiels proposent le même événement.
 const ALT_OFFERS = new Map(); // clé du jour (dayKey de la fiche gardée) → fiches écartées
@@ -118,7 +151,7 @@ function altOffer(keep, e) {
   };
   const groups = new Map();
   for (const e of apiEvents) {
-    if (!e.start || !e.title || !e.venue) continue;
+    if (!e.start || !e.title || !e.venue || DUP_OF.has(e)) continue;
     const k = `${slugify(fixCity(e.city || '', e.countryCode))}|${e.start.slice(0, 16)}|${vn(e.venue)}|${tn(e)}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(e);
@@ -169,7 +202,7 @@ const TBC = new Set();
 {
   const groups = new Map();
   for (const e of apiEvents) {
-    if (e.source !== 'fnac' || !e.end || ['expositions', 'festivals'].includes(e.category)) continue;
+    if (e.source !== 'fnac' || !e.end || e.dated || ['expositions', 'festivals'].includes(e.category)) continue;
     const who = slugify((e.performers && e.performers[0]) || e.title.split(/ — | à /)[0]);
     const k = `${who}|${e.start.slice(0, 10)}|${e.end.slice(0, 10)}`;
     if (!groups.has(k)) groups.set(k, []);
@@ -1990,6 +2023,10 @@ const tileCredits = (list, label) => {
   const l = list.filter((c) => c.pic);
   return l.length ? `<details class="tile-credit"><summary>${label}</summary><p>${l.map((c) => `<a href="${esc(c.pic.page)}" target="_blank" rel="noopener nofollow">${esc(c.name)}</a> : ${esc(c.pic.artist)}, ${esc(c.pic.license)}`).join(' · ')}</p></details>` : '';
 };
+// Chiffres de l'accueil français : seulement les pays de cet accueil (France, Belgique, Suisse, Luxembourg, Monaco),
+// pas l'agenda italien, qui a son propre accueil.
+const frHomeCount = upcoming.filter((e) => FR_HOME.includes(e.countryCode)).length;
+const frHomeCities = new Set(upcoming.filter((e) => FR_HOME.includes(e.countryCode)).map((e) => e.citySlug)).size;
 const homeTilesFr = homeCities.filter((c) => c.country === 'France').slice(0, 9);
 // « Près de chez vous » : coordonnées de chaque ville (médiane des événements géolocalisés) et prochaines sorties.
 const median = (xs) => { const v = [...xs].sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
@@ -2438,7 +2475,7 @@ write('/', layout({
   <div class="hx-in">
     <div class="hx-text">
       ${giftBand('fr')}
-      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
+      <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${frHomeCount} sorties à l'affiche · ${frHomeCities} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['en France', 'à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Lyon', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Marseille']))}'><b>en France</b></span></span></h1>
       <p class="hx-sub">Concerts, spectacles, expos, festivals et matchs&nbsp;: les dates, les lieux et les billets officiels.</p>
       <form class="search" role="search" action="/recherche/" method="get" data-suggest>
@@ -2497,7 +2534,7 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
   ${rubric('03', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
   <div class="ctiles">${homeTilesFr.map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
   ${tileCredits(homeTilesFr, 'Crédits photos (Wikimedia Commons, images recadrées)')}
-  ${cgroupsHtml(homeCities.filter((c) => c.country === 'France' && !homeTilesFr.includes(c)), { first: 'France', ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
+  ${cgroupsHtml(homeCities.filter((c) => c.country === 'France' && !homeTilesFr.includes(c)), { first: 'France', ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes, tous pays (${homeCities.length})` })}
 </section>
 
 ${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
@@ -2516,7 +2553,7 @@ ${bookingModule()}
 <section class="prose">
   <h2>${esc(config.name)}, l'agenda de toutes vos sorties</h2>
   ${paras(content.home.about)}
-  <p>En ce moment, ${esc(config.name)} référence ${plural(upcoming.length, 'événement')} à venir dans ${plural(homeCities.length, 'ville')}. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
+  <p>En ce moment, ${esc(config.name)} référence ${plural(frHomeCount, 'événement')} à venir dans ${plural(frHomeCities, 'ville')} de France, de Belgique, de Suisse et du Luxembourg. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
 </section>
 <section id="faq">
   <h2>Questions fréquentes</h2>
@@ -4244,8 +4281,12 @@ ${[
 <p>La présentation du site, son logo et ses textes éditoriaux sont la propriété de ${esc(L.company || config.name)}. Les noms, marques et logos des événements, artistes, salles et organisateurs cités appartiennent à leurs propriétaires respectifs et ne sont mentionnés qu'à titre d'information.</p>
 <p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Les événements de Madrid proviennent du portail de données ouvertes de la mairie de Madrid (datos.madrid.es, Ayuntamiento de Madrid). Ceux de Bologne proviennent du portail de données ouvertes de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0). Ceux de Nantes proviennent de l'agenda des événements de Nantes Métropole (data.nantesmetropole.fr, Licence Ouverte Etalab). Ceux de Toulouse, Bordeaux, Lille, Rennes, Marseille et Dijon proviennent d'agendas officiels publiés sur OpenAgenda (villes, office de tourisme, bibliothèques, métropoles) (openagenda.com), réutilisés sous Licence Ouverte (Etalab) ; l'agenda d'origine est cité sur chaque fiche.</p>
 <p>Une partie des concerts et spectacles provient des catalogues de Fnac Spectacles et de TicketOne, diffusés à leurs partenaires via le réseau d'affiliation Awin ; les visuels de ces fiches sont ceux fournis par ces billetteries.</p>
+<h2>Financement du site</h2>
+<p>${esc(config.name)} est financé de deux façons&nbsp;:</p>
+<ul><li><strong>Des liens partenaires rémunérés</strong>&nbsp;: billetteries (Fnac Spectacles et TicketOne via Awin), hôtels, activités et transports. Si vous réservez après avoir suivi l'un de ces liens, ${esc(config.name)} peut recevoir une commission, sans surcoût pour vous. Le détail figure sur la page <a href="/confidentialite/">Confidentialité</a>.</li>
+<li><strong>Des mises en avant payantes</strong>, proposées aux organisateurs dans l'<a href="/organisateurs/">Espace organisateur</a>. Elles portent toujours la mention «&nbsp;Sponsorisé&nbsp;».</li></ul>
 <h2>Responsabilité</h2>
-<p>${esc(config.name)} est un agenda d'information et ne vend pas de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
+<p>${esc(config.name)} est un agenda d'information et ne vend pas lui-même de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
 <p>Le site contient des liens vers des sites tiers, dont le contenu et les conditions de vente relèvent de la seule responsabilité de leurs éditeurs.</p>
 <h2>Signaler un contenu</h2>
 <p>Pour signaler une erreur, demander la modification d'une fiche ou le retrait d'une image, écrivez à <a href="mailto:${esc(L.email || 'contact@allonsy.live')}">${esc(L.email || 'contact@allonsy.live')}</a>.</p>
@@ -6416,7 +6457,7 @@ write('/explorer/', layout({
 </section>
 <section>
   <h2>📍 Par ville</h2>
-  ${chips([...homeCities.slice(0, 18).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })), { url: '/villes/', label: `Toutes les villes (${homeCities.length}) →` }])}
+  ${chips([...homeCities.slice(0, 18).map((c) => ({ url: `/ville/${c.slug}/`, label: `${esc(c.name)} <small>${c.n}</small>` })), { url: '/villes/', label: `Toutes les villes, tous pays (${homeCities.length}) →` }])}
 </section>
 <section>
   <h2>🎭 Par catégorie</h2>

@@ -1,0 +1,1216 @@
+{
+ "_note": "Dates exactes des grandes tournées dont le catalogue Fnac Spectacles ne donne que la période. Relevé unique du 22/12/2026. Ce fichier n'ajoute aucun événement : il complète une fiche du catalogue seulement si la date tombe dans la période annoncée par Fnac Spectacles.",
+ "tours": {
+  "Laurent Gerra": {
+   "source": "https://www.jds.fr/artistes/laurent-gerra-4985_N",
+   "dates": {
+    "Aix-en-Provence|Arena du Pays Daix": "2027-11-19",
+    "Bourg en Bresse|Ekinox": "2027-04-28",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-04-24",
+    "Annecy|Arcadium": "2027-12-04",
+    "Chambery|Le Phare": "2027-05-21",
+    "Lyon|Bourse du Travail": "2027-11-18",
+    "Lille|Zénith Arena de Lille": "2027-11-10",
+    "Caen|Zénith de Caen Normandie": "2027-10-29",
+    "Auxerre|Auxerrexpo": "2027-12-15",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-02-11",
+    "Toulouse|Zénith Toulouse Métropole": "2027-12-09",
+    "Rennes|Le Liberte": "2027-02-10",
+    "Besançon|Micropolis": "2027-03-12",
+    "Mouilleron le Captif|Vendespace": "2027-03-26",
+    "Bourges|Le Palais Dauron": "2027-11-05",
+    "Dijon|Zénith de Dijon": "2027-03-11",
+    "Grenoble|Summum": "2027-12-03",
+    "Montpellier|Zénith Sud": "2027-12-08",
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-12-18",
+    "Metz|Metz Congrès Robert Schuman": "2027-04-08",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-11-17",
+    "Angers|Amphitea Parc des Expositions": "2027-04-02",
+    "Tours|Palais des Congrès de Tours": "2027-02-12",
+    "Bordeaux|Théâtre Femina": "2027-03-24/2027-03-25",
+    "Nice|Théâtre de Verdure": "2027-07-31"
+   }
+  },
+  "Romuald Maufras": {
+   "source": "https://www.jds.fr/artistes/romuald-maufras-124_N",
+   "dates": {
+    "Caen|Théâtre A Louest": "2027-01-24",
+    "Dijon|Le Darcy Comédie": "2026-12-31",
+    "Nantes|La Compagnie du Cafe Théâtre": "2027-03-04/2027-03-06",
+    "Toulouse|Les 3t": "2027-01-14",
+    "Aix-en-Provence|Théâtre de la Fontaine Dargent": "2027-01-27/2027-01-28",
+    "Limoges|Centre Culturel Jean Gagnant": "2027-01-16",
+    "Angoulême|Espace Franquin": "2027-02-27",
+    "Cournon-d'Auvergne|La Baie des Singes": "2027-01-09",
+    "Tours|Comédie de Tours": "2027-02-05",
+    "Rouen|Théâtre A Louest": "2027-01-21/2027-01-22",
+    "Annecy|Salle Pierre Lamy": "2027-02-03",
+    "Montpellier|Kawa Théâtre": "2027-04-03",
+    "Le Mans|Comédie": "2027-03-26",
+    "La Rochelle|Comédie": "2027-02-19/2027-02-20"
+   }
+  },
+  "One Night of Queen": {
+   "source": "https://www.jds.fr/artistes/one-night-of-queen-2443_N",
+   "dates": {
+    "Aix-en-Provence|Arena du Pays Daix": "2027-01-10",
+    "Auxerre|Auxerrexpo": "2027-10-17",
+    "Épernay|Le Millesium": "2027-01-31",
+    "Le Mans|Antares Arena": "2027-09-26",
+    "Metz|Les Arènes de Metz": "2027-10-05",
+    "Lyon|Halle Tony Garnier": "2027-01-13",
+    "Orléans|Zénith": "2027-01-27",
+    "Caen|Zénith de Caen Normandie": "2027-09-30",
+    "Nantes|Zénith de Nantes Métropole": "2027-01-21",
+    "Montpellier|Zénith Sud": "2027-10-13",
+    "Bordeaux|Arkea Arena": "2027-10-12",
+    "Paris|Zénith Paris la Villette": "2027-01-26",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-01-15",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-10-15",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-10-16",
+    "Toulon|Zénith de Toulon": "2027-01-08",
+    "Brest|Brest Arena": "2027-10-01",
+    "Angers|Amphitea Parc des Expositions": "2027-10-02",
+    "Nice|Palais Nikaia": "2027-01-09",
+    "Dijon|Zénith de Dijon": "2027-01-30"
+   }
+  },
+  "Florent Pagny": {
+   "source": "https://www.jds.fr/artistes/florent-pagny-2676_N",
+   "dates": {
+    "Nantes|Zénith de Nantes Métropole": "2027-01-11/2027-01-12",
+    "Lyon|Ldlc Arena": "2027-01-15",
+    "Paris|Accor Arena": "2027-01-06/2027-01-07"
+   }
+  },
+  "Akim Omiri": {
+   "source": "https://www.jds.fr/artistes/akim-omiri-10829_N",
+   "dates": {
+    "Perpignan|Palais des Congrès": "2027-01-16",
+    "Avignon|Confluence Spectacles": "2027-03-04",
+    "Grenoble|Summum": "2027-02-12",
+    "Lille|Théâtre Sebastopol": "2027-02-18",
+    "Saint-Grégoire|Lemc2": "2027-03-24",
+    "Annecy|Arcadium": "2027-03-06",
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-03-31",
+    "Belfort|Maison du Peuple": "2027-03-19",
+    "Besançon|Kursaal": "2027-03-18",
+    "Toulouse|Casino Barriere": "2027-03-11",
+    "Marseille|Le Cepac Silo": "2027-02-25",
+    "Biarritz|Gare du Midi": "2027-03-12",
+    "Clermont-Ferrand|Maison de la Culture": "2027-02-26"
+   }
+  },
+  "Hubert Félix Thiefaine": {
+   "source": "https://www.jds.fr/artistes/hubert-felix-thiefaine-1123_N",
+   "dates": {
+    "Amnéville|Le Galaxie": "2027-04-04",
+    "Biarritz|Gare du Midi": "2027-01-08",
+    "Annecy|Arcadium": "2027-02-13",
+    "Grenoble|Summum": "2027-02-14",
+    "Marseille|Le Cepac Silo": "2027-03-06",
+    "Montpellier|Le Corum": "2027-03-07",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-03-17",
+    "Dunkerque|Kursaal": "2027-03-18",
+    "Orléans|Zénith": "2027-04-10",
+    "Le Mans|Antares Arena": "2027-04-11",
+    "Caen|Zénith de Caen Normandie": "2027-04-16",
+    "Toulouse|Zénith Toulouse Métropole": "2027-04-24",
+    "Bordeaux|Arkea Arena": "2027-04-25",
+    "Dijon|Zénith de Dijon": "2027-05-14",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-05-15",
+    "Lyon|Ldlc Arena": "2027-05-16",
+    "Lille|Zénith Arena de Lille": "2027-05-20",
+    "Paris|Zénith Paris la Villette": "2027-05-21/2027-05-22",
+    "Nantes|Zénith de Nantes Métropole": "2027-05-28",
+    "Rennes|Le Liberte": "2027-05-29",
+    "Brest|Brest Arena": "2027-05-30",
+    "Amiens|Zénith Amiens Métropole": "2027-06-04",
+    "Reims|Reims Arena": "2027-06-05"
+   }
+  },
+  "Laurent Voulzy": {
+   "source": "https://www.jds.fr/artistes/laurent-voulzy-3681_N",
+   "dates": {
+    "Montpellier|Le Corum": "2027-06-13",
+    "Metz|Metz Congrès Robert Schuman": "2027-01-16",
+    "Paris|Le Grand Rex": "2027-01-29",
+    "Clermont-Ferrand|Maison de la Culture": "2027-01-21",
+    "Tours|Palais des Congrès de Tours": "2027-01-23",
+    "Toulouse|Casino Barriere": "2027-03-05",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-01-27",
+    "Chasseneuil-du-Poitou|Palais des Congrès du Futuroscope": "2027-01-22",
+    "Caluire-et-Cuire|Radiant Bellevue": "2027-01-13"
+   }
+  },
+  "Anne Roumanoff": {
+   "source": "https://www.jds.fr/artistes/anne-roumanoff-51_N",
+   "dates": {
+    "Avignon|Théâtre le Paris": "2027-03-09/2027-03-11",
+    "Muret|Salle Horizon Pyrenees": "2027-06-19",
+    "Toulon|Palais Neptune": "2027-12-17",
+    "St Gregoire|Lemc2": "2027-06-03",
+    "Arras|Casino": "2027-01-26",
+    "Beauvais|Elispace": "2027-01-29",
+    "Lille|Théâtre Sebastopol": "2027-01-27",
+    "Bourg les Valence|Théâtre le Rhone": "2027-03-16",
+    "Perpignan|Palais des Congrès": "2027-05-11",
+    "Le Havre|Théâtre le Normandy": "2027-04-01",
+    "Orléans|Comet Palais des Congrès": "2027-12-04",
+    "Clermont-Ferrand|Maison de la Culture": "2027-02-18",
+    "Joue les Tours|Espace Malraux": "2027-03-20"
+   }
+  },
+  "Vérino": {
+   "source": "https://www.jds.fr/artistes/verino-149_N",
+   "dates": {
+    "Lille|Théâtre Sebastopol": "2027-05-14/2027-05-15",
+    "Toulouse|Casino Barriere": "2027-05-28/2027-05-29",
+    "Bordeaux|Théâtre Femina": "2027-06-04/2027-06-05",
+    "Paris|Le Grand Rex": "2027-02-26/2027-02-27",
+    "Marseille|Le Cepac Silo": "2027-01-08",
+    "Amiens|Auditorium": "2027-05-22",
+    "Bourges|Le Palais Dauron": "2027-03-12",
+    "Belfort|Maison du Peuple": "2027-02-10",
+    "Rennes|Le Liberte": "2027-05-21",
+    "Tours|Palais des Congrès de Tours": "2027-03-19",
+    "Pau|Le Zénith": "2027-04-02",
+    "Angers|Centre des Congrès": "2027-02-17",
+    "Orléans|Comet Palais des Congrès": "2027-01-23"
+   }
+  },
+  "Chantal Goya": {
+   "source": "https://www.jds.fr/artistes/chantal-goya-1233_N",
+   "dates": {
+    "Beauvais|Elispace": "2027-02-21",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-03-21"
+   }
+  },
+  "Thomas Marty": {
+   "source": "https://www.jds.fr/artistes/thomas-marty-50_N",
+   "dates": {
+    "Lyon|Bourse du Travail": "2027-01-09",
+    "Maxeville|Le Zénith Nancy": "2027-02-07",
+    "Marseille|Le Dome": "2027-03-14",
+    "Limoges|Zénith de Limoges Métropole": "2027-01-24",
+    "Lille|Zénith Arena de Lille": "2027-01-31",
+    "Amneville|Le Galaxie": "2027-02-05",
+    "Bourges|Le Palais Dauron": "2027-05-14",
+    "Dijon|Zénith de Dijon": "2027-02-12",
+    "Cournon Dauvergne|Zénith Dauvergne Clermont Ferrand": "2027-01-14",
+    "Caen|Zénith de Caen Normandie": "2027-01-29",
+    "Orléans|Zénith": "2027-01-28",
+    "Nice|Palais Nikaia": "2027-03-12",
+    "Toulon|Zénith de Toulon": "2027-03-11",
+    "Perpignan|Palais des Congrès": "2027-01-20",
+    "Besançon|Micropolis": "2027-02-11",
+    "Annecy|Arcadium": "2027-10-07",
+    "Brest|Brest Arena": "2027-03-19",
+    "Pau|Le Zénith": "2027-01-21",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-01-16",
+    "Rennes|Le Liberte": "2027-06-05",
+    "Angers|Amphitea Parc des Expositions": "2027-06-04",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-02-06",
+    "Reims|Reims Arena": "2027-02-13",
+    "Grenoble|Summum": "2027-10-08",
+    "Montpellier|Zénith Sud": "2027-03-13",
+    "Toulouse|Zénith Toulouse Métropole": "2027-01-22",
+    "Bordeaux|Arkea Arena": "2027-01-23",
+    "Biarritz|Gare du Midi": "2027-03-26",
+    "Nantes|Zénith de Nantes Métropole": "2027-03-20"
+   }
+  },
+  "Génération Céline": {
+   "source": "https://www.jds.fr/artistes/generation-celine-15239_N",
+   "dates": {
+    "Pau|Le Zénith": "2027-09-19",
+    "Angers|Amphitea Parc des Expositions": "2027-10-03",
+    "Chambéry|Le Phare": "2027-09-26",
+    "Mouilleron-le-Captif|Vendespace": "2027-01-17",
+    "Rennes|Le Liberte": "2027-01-13",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-09-30",
+    "Montpellier|Zénith Sud": "2027-09-23",
+    "Limoges|Zénith de Limoges Métropole": "2027-09-21",
+    "Toulouse|Zénith Toulouse Métropole": "2027-09-22",
+    "Besançon|Micropolis": "2027-01-19",
+    "Lyon|Halle Tony Garnier": "2027-09-29",
+    "Nantes|Zénith de Nantes Métropole": "2027-01-14",
+    "Aix-en-Provence|Arena du Pays Daix": "2027-09-25",
+    "Épernay|Le Millesium": "2027-01-09",
+    "Lille|Zénith Arena de Lille": "2027-10-09",
+    "Nice|Palais Nikaia": "2027-09-24",
+    "Bordeaux|Arkea Arena": "2027-09-18",
+    "Amiens|Zénith Amiens Métropole": "2027-10-08",
+    "Dijon|Zénith de Dijon": "2027-10-01",
+    "Metz|Les Arènes de Metz": "2027-01-23"
+   }
+  },
+  "Marine Leonardi": {
+   "source": "https://www.jds.fr/artistes/marine-leonardi-10463_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-01-13/2027-01-14",
+    "Paris|Adidas Arena": "2027-03-05",
+    "Amiens|Zénith Amiens Métropole": "2027-01-31",
+    "Montpellier|Zénith Sud": "2027-02-14",
+    "Le Havre|Carré des Docks": "2027-01-17",
+    "Reims|Reims Arena": "2027-02-07",
+    "Annecy|Arcadium": "2027-02-11",
+    "Pau|Le Zénith": "2027-01-22",
+    "Toulouse|Zénith Toulouse Métropole": "2027-01-23",
+    "Orléans|Zénith": "2027-01-09",
+    "Bordeaux|Arkea Arena": "2027-01-21",
+    "Amnéville|Le Galaxie": "2027-02-04",
+    "Nice|Palais Nikaia": "2027-02-19",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-02-03",
+    "Nantes|Zénith de Nantes Métropole": "2027-01-29",
+    "Dijon|Zénith de Dijon": "2027-02-26",
+    "Rennes|Le Liberte": "2027-01-30",
+    "Grenoble|Summum": "2027-02-13",
+    "Besançon|Micropolis": "2027-02-27",
+    "Marseille|Le Dome": "2027-02-20"
+   }
+  },
+  "Fabrice Eboué": {
+   "source": "https://www.jds.fr/artistes/fabrice-eboue-39_N",
+   "dates": {
+    "Paris|L'Olympia": "2027-01-12/2027-01-16",
+    "Rennes|Le Liberte": "2027-02-12/2027-02-13",
+    "Bordeaux|Théâtre Femina": "2027-02-24/2027-02-25",
+    "Paris|Zénith Paris la Villette": "2027-03-24/2027-03-25",
+    "Caen|Zénith de Caen Normandie": "2027-02-14",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-01-29",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-17",
+    "Maxéville|Le Zénith Nancy": "2027-03-05",
+    "Angers|Amphitea Parc des Expositions": "2027-03-11",
+    "Nantes|Zénith de Nantes Métropole": "2027-01-30",
+    "Toulon|Zénith de Toulon": "2027-03-19",
+    "Besançon|Micropolis": "2027-04-02",
+    "Grenoble|Summum": "2027-04-01",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-01-23",
+    "Mouilleron-le-Captif|Vendespace": "2027-03-12",
+    "Brest|Brest Arena": "2027-02-11",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-03-06",
+    "Amiens|Zénith Amiens Métropole": "2027-02-06",
+    "Nice|Palais Nikaia": "2027-03-20",
+    "Marseille|Le Dome": "2027-03-18",
+    "Limoges|Zénith de Limoges Métropole": "2027-01-28",
+    "Dijon|Zénith de Dijon": "2027-02-03",
+    "Clermont-Ferrand|Maison de la Culture": "2027-04-06",
+    "Reims|Reims Arena": "2027-04-03",
+    "Lyon|Ldlc Arena": "2027-03-31",
+    "Tours|Palais des Congrès de Tours": "2027-04-07",
+    "Biarritz|Gare du Midi": "2027-02-26"
+   }
+  },
+  "Christophe Maé": {
+   "source": "https://www.jds.fr/artistes/christophe-mae-2483_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-02-14",
+    "Le Mans|Antares Arena": "2027-02-07",
+    "Rennes|Le Liberte": "2027-01-31",
+    "Aix-en-Provence|Arena du Pays Daix": "2027-01-14",
+    "Paris|Accor Arena": "2027-02-16/2027-02-17",
+    "Mouilleron-le-Captif|Vendespace": "2027-03-19",
+    "Orléans|Orleans Arena": "2027-01-20",
+    "Limoges|Zénith de Limoges Métropole": "2027-01-21",
+    "Pau|Le Zénith": "2027-03-18",
+    "Lyon|Ldlc Arena": "2027-02-11",
+    "Caen|Zénith de Caen Normandie": "2027-01-27",
+    "Albertville|Halle Olympique": "2027-01-15",
+    "Douai|Gayant Expo": "2027-01-26",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-02-04",
+    "Marseille|Le Dome": "2027-03-17",
+    "Beauvais|Elispace": "2027-02-06",
+    "Toulouse|Zénith Toulouse Métropole": "2027-02-02",
+    "Épernay|Le Millesium": "2027-03-26",
+    "Dijon|Zénith de Dijon": "2027-02-09",
+    "Montpellier|Zénith Sud": "2027-01-13",
+    "Chasseneuil-du-Poitou|Futuroscope Arena de Poitiers": "2027-02-04"
+   }
+  },
+  "Blandine Lehout": {
+   "source": "https://www.jds.fr/artistes/blandine-lehout-696_N",
+   "dates": {
+    "La Rochelle|Espace Encan": "2027-10-30",
+    "Bordeaux|Théâtre Femina": "2027-03-27",
+    "Lille|Théâtre Sebastopol": "2027-11-05/2027-11-06",
+    "St Gregoire|Lemc2": "2027-01-29/2027-01-30",
+    "Joue les Tours|Espace Malraux": "2027-04-07",
+    "Arras|Casino": "2027-04-30",
+    "Grenoble|Lauditorium Alpexpo": "2027-03-13",
+    "Amiens|Megacite": "2027-11-27",
+    "Marseille|Le Cepac Silo": "2027-12-03",
+    "Lorient|Palais des Congrès": "2027-03-20",
+    "Perpignan|Palais des Congrès": "2027-02-06",
+    "Muret|Salle Horizon Pyrenees": "2027-11-25",
+    "Angers|Centre des Congrès": "2027-05-29",
+    "Biarritz|Gare du Midi": "2027-05-05",
+    "Clermont-Ferrand|Maison de la Culture": "2027-05-20",
+    "Vierzon|Théâtre Mac Nab": "2027-01-20"
+   }
+  },
+  "Garou": {
+   "source": "https://www.jds.fr/artistes/garou-2258_N",
+   "dates": {
+    "Paris|Casino de Paris": "2027-01-17",
+    "Amiens|Megacite": "2027-11-14",
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-12-14",
+    "Muret|Salle Horizon Pyrenees": "2027-12-04",
+    "Lyon|Bourse du Travail": "2027-11-24",
+    "Évreux|Le Cadran le Tangram": "2027-12-11",
+    "Paris|Le Grand Rex": "2027-11-13",
+    "Beauvais|Elispace": "2027-12-10",
+    "Belfort|Maison du Peuple": "2027-01-21",
+    "Le Havre|Théâtre le Normandy": "2027-12-17",
+    "Toulon|Palais Neptune": "2027-11-26",
+    "Aix-en-Provence|Pasino Grand": "2027-02-10",
+    "Aix-en-Provence|Pasino Grand Aix en Provence": "2027-02-10"
+   }
+  },
+  "Marguerite": {
+   "source": "https://www.jds.fr/artistes/marguerite-23643_N",
+   "dates": {
+    "Strasbourg|La Laiterie": "2027-01-15",
+    "Paris|Zénith Paris la Villette": "2027-05-28",
+    "La Rochelle|La Sirene": "2027-03-27",
+    "Rennes|Le Mem": "2027-02-05",
+    "Marseille|Le Cepac Silo": "2027-03-16",
+    "Nîmes|Paloma Smac de Nimes Métropole": "2027-03-17",
+    "Nancy|Lautre Canal": "2027-01-29",
+    "Ramonville-Saint-Agne|Le Bikini": "2027-01-23"
+   }
+  },
+  "Zaoui": {
+   "source": "https://www.jds.fr/artistes/zaoui-5637_N",
+   "dates": {
+    "Montpellier|Le Rockstore": "2027-01-15",
+    "Strasbourg|La Laiterie": "2027-01-23",
+    "Marseille|Espace Julien": "2027-01-14",
+    "Grenoble|La Belle Electrique": "2027-03-05",
+    "Paris|Lolympia": "2027-02-04",
+    "Rennes|Le Mem": "2027-01-28",
+    "Ramonville-Saint-Agne|Le Bikini": "2027-01-16"
+   }
+  },
+  "Gauvain Sers": {
+   "source": "https://www.jds.fr/artistes/gauvain-sers-1314_N",
+   "dates": {
+    "Limoges|Opéra de Limoges": "2027-03-18/2027-03-19",
+    "Rouen|Le 106": "2027-10-16",
+    "Lille|Théâtre Sebastopol": "2027-03-06",
+    "Clermont-Ferrand|La Cooperative de Mai": "2027-02-05",
+    "Roubaix|Le Colisee": "2027-10-15",
+    "Besançon|Théâtre Ledoux": "2027-01-14",
+    "Toulouse|Casino Barriere": "2027-02-03",
+    "Mérignac|Le Pin Galant": "2027-02-04"
+   }
+  },
+  "Claudio Capéo": {
+   "source": "https://www.jds.fr/artistes/claudio-capeo-1403_N",
+   "dates": {
+    "Limoges|Zénith de Limoges Métropole": "2027-11-13",
+    "Lyon|Ldlc Arena": "2027-01-14",
+    "Toulon|Zénith de Toulon": "2027-11-26",
+    "Reims|Reims Arena": "2027-11-11",
+    "Chambéry|Le Phare": "2027-11-27",
+    "Montpellier|Sud de France Arena": "2027-01-15",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-01-30",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-01-16",
+    "Le Mans|Antares Arena": "2027-01-22",
+    "Paris|Zénith Paris la Villette": "2027-01-23",
+    "Lille|Zénith Arena de Lille": "2027-01-28",
+    "Amnéville|Le Galaxie": "2027-01-29",
+    "Orléans|Zénith": "2027-02-05",
+    "Nantes|Zénith de Nantes Métropole": "2027-11-18",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-11-19",
+    "Chasseneuil-du-Poitou|Futuroscope Arena de Poitiers": "2027-11-19",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-11-25",
+    "Caen|Zénith de Caen Normandie": "2027-12-02",
+    "Amiens|Zénith Amiens Métropole": "2027-12-03"
+   }
+  },
+  "Robot Rock Alive": {
+   "source": "https://www.jds.fr/artistes/robot-rock-alive-26842_N",
+   "dates": {
+    "Nice|Palais Nikaia": "2028-01-07",
+    "Amnéville|Le Galaxie": "2027-01-23",
+    "Montpellier|Zénith Sud": "2028-01-08",
+    "Bordeaux|Arkea Arena": "2027-01-28",
+    "Rennes|Le Liberte": "2027-01-20",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-11-26",
+    "Grenoble|Summum": "2027-01-15",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-04-01",
+    "Caen|Zénith de Caen Normandie": "2027-04-02",
+    "Dijon|Zénith de Dijon": "2027-01-14",
+    "Annecy|Arcadium": "2027-01-16"
+   }
+  },
+  "Camille": {
+   "source": "https://www.jds.fr/artistes/camille-10681_N",
+   "dates": {
+    "Biarritz|Gare du Midi": "2027-12-15",
+    "Lille|Théâtre Sebastopol": "2027-01-20",
+    "Toulouse|Halle aux Grains": "2027-10-16",
+    "Roubaix|Le Colisee": "2027-12-01",
+    "Tours|Palais des Congrès de Tours": "2027-11-20",
+    "Paris|Le Grand Rex": "2027-11-08",
+    "Grenoble|La Belle Electrique": "2027-10-09",
+    "Montpellier|Le Corum": "2027-11-27"
+   }
+  },
+  "Frédéric François": {
+   "source": "https://www.jds.fr/artistes/frederic-francois-1798_N",
+   "dates": {
+    "Lille|Théâtre Sebastopol": "2027-05-30",
+    "Lyon|Bourse du Travail": "2027-06-13",
+    "Paris|Lolympia": "2028-01-15",
+    "Mouilleron-le-Captif|Vendespace": "2027-01-16",
+    "Besançon|Théâtre Ledoux": "2027-02-06",
+    "Arras|Casino": "2027-05-29",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-06-12",
+    "Clermont-Ferrand|Maison de la Culture": "2027-04-10"
+   }
+  },
+  "Les Chevaliers du Fiel": {
+   "source": "https://www.jds.fr/artistes/les-chevaliers-du-fiel-31_N",
+   "dates": {
+    "Paris|Les Folies Bergere": "2027-03-02/2027-03-03",
+    "Aix-en-Provence|Arena du Pays Daix": "2027-03-27",
+    "Nice|Palais Nikaia": "2027-03-28",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-02-07",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-06",
+    "Aurillac|Le Prisme": "2027-01-29",
+    "Bayonne|Salle Lauga": "2027-04-02",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-01-30",
+    "Albi|Le Scenith": "2027-01-23",
+    "Dijon|Zénith de Dijon": "2027-03-10",
+    "Perpignan|Palais des Congrès": "2027-02-23",
+    "Bourges|Le Palais Dauron": "2027-03-04"
+   }
+  },
+  "Julien Clerc": {
+   "source": "https://www.jds.fr/artistes/julien-clerc-4385_N",
+   "dates": {
+    "Aix-en-Provence|Arena du Pays Daix": "2027-09-19",
+    "Nantes|Zénith de Nantes Métropole": "2027-09-12",
+    "Rennes|Le Liberte": "2027-09-26",
+    "Lille|Zénith Arena de Lille": "2027-10-03",
+    "Toulouse|Zénith Toulouse Métropole": "2027-09-18",
+    "Arras|Casino": "2027-04-05",
+    "Bordeaux|Arkea Arena": "2027-09-17",
+    "Dijon|Zénith de Dijon": "2027-09-23",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-09-25",
+    "Lyon|Ldlc Arena": "2027-09-24",
+    "Paris|Accor Arena": "2027-10-09",
+    "Vierzon|Théâtre Mac Nab": "2027-03-20"
+   }
+  },
+  "Ninho": {
+   "source": "https://www.jds.fr/artistes/ninho-5446_N",
+   "dates": {
+    "Le Mans|Antares Arena": "2027-02-21",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-03-07",
+    "Bordeaux|Arkea Arena": "2027-03-24/2027-03-25",
+    "Amiens|Zénith Amiens Métropole": "2027-03-03",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-11",
+    "Caen|Zénith de Caen Normandie": "2027-01-28",
+    "Montpellier|Sud de France Arena": "2027-03-19"
+   }
+  },
+  "Sarah Schwab": {
+   "source": "https://www.jds.fr/artistes/sarah-schwab-536_N",
+   "dates": {
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-04-16",
+    "Lyon|Bourse du Travail": "2027-03-02",
+    "Besançon|Kursaal": "2027-03-23",
+    "Tours|Palais des Congrès de Tours": "2027-04-20",
+    "Lille|Théâtre Sebastopol": "2027-05-27",
+    "Grenoble|Lauditorium Alpexpo": "2027-03-31",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-06-03",
+    "Metz|Metz Congrès Robert Schuman": "2027-05-22",
+    "Belfort|Maison du Peuple": "2027-02-11",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-06-01",
+    "Lorient|Palais des Congrès": "2027-01-20",
+    "Aix-en-Provence|Pasino Grand": "2027-04-27",
+    "Clermont-Ferrand|Maison de la Culture": "2027-03-04",
+    "Toulouse|Casino Barriere": "2027-04-07",
+    "Bordeaux|Théâtre Femina": "2027-04-09",
+    "Biarritz|Gare du Midi": "2027-04-22",
+    "Saint-Grégoire|Lemc2": "2027-01-22"
+   }
+  },
+  "Thylacine": {
+   "source": "https://www.jds.fr/artistes/thylacine-4005_N",
+   "dates": {
+    "Strasbourg|La Laiterie": "2027-02-19",
+    "Paris|Lolympia": "2027-03-24/2027-03-25",
+    "Grenoble|La Belle Electrique": "2027-03-22/2027-03-23",
+    "Marseille|Le Cepac Silo": "2027-03-04",
+    "Rennes|Le Mem": "2027-01-21",
+    "Rouen|Le 106": "2027-01-23",
+    "La Rochelle|La Sirene": "2027-03-06",
+    "Clermont-Ferrand|La Cooperative de Mai": "2027-03-05",
+    "Ramonville-Saint-Agne|Le Bikini": "2027-01-27/2027-01-28"
+   }
+  },
+  "Pomme": {
+   "source": "https://www.jds.fr/artistes/pomme-1412_N",
+   "dates": {
+    "Strasbourg|La Laiterie": "2027-01-22",
+    "Rouen|Le 106": "2027-02-18",
+    "Paris|Lolympia": "2027-03-04/2027-03-05",
+    "Marseille|Le Cepac Silo": "2027-02-27",
+    "Montpellier|Zénith Sud": "2027-12-02",
+    "Grenoble|La Belle Electrique": "2027-01-21",
+    "Toulouse|Zénith Toulouse Métropole": "2027-12-01",
+    "Paris|Accor Arena": "2027-12-08",
+    "Lyon|Halle Tony Garnier": "2027-12-16",
+    "Grenoble|Summum": "2027-12-15",
+    "Nantes|Zénith de Nantes Métropole": "2027-11-26",
+    "Rennes|Le Liberte": "2027-11-27",
+    "Bordeaux|Arkea Arena": "2027-11-30",
+    "Lille|Zénith Arena de Lille": "2027-11-24",
+    "Clermont-Ferrand|La Cooperative de Mai": "2027-02-26",
+    "Nancy|Lautre Canal": "2027-03-12"
+   }
+  },
+  "Skip The Use": {
+   "source": "https://www.jds.fr/artistes/skip-the-use-2030_N",
+   "dates": {
+    "Rouen|Le 106": "2027-01-21",
+    "Strasbourg|La Laiterie": "2027-02-04",
+    "Nancy|Lautre Canal": "2027-02-05",
+    "Rennes|Le Mem": "2027-03-06",
+    "Grenoble|La Belle Electrique": "2027-03-13",
+    "Dijon|La Vapeur": "2027-02-11",
+    "Lille|Laeronef": "2027-01-22",
+    "Clermont-Ferrand|La Cooperative de Mai": "2027-01-28",
+    "Saint-Étienne|Le Fil": "2027-01-29",
+    "Nîmes|Paloma Smac de Nimes Métropole": "2027-03-12",
+    "Aix-en-Provence|6mic": "2027-03-11"
+   }
+  },
+  "Grand Corps Malade": {
+   "source": "https://www.jds.fr/artistes/grand-corps-malade-3103_N",
+   "dates": {
+    "Paris|Adidas Arena": "2027-03-12/2027-03-13",
+    "Chambéry|Le Phare": "2027-03-20",
+    "Lyon|Ldlc Arena": "2027-03-19",
+    "Brest|Brest Arena": "2027-01-28",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-02-05",
+    "Pau|Le Zénith": "2027-12-04",
+    "Bordeaux|Arkea Arena": "2027-01-22",
+    "Toulon|Zénith de Toulon": "2027-12-02",
+    "Amnéville|Le Galaxie": "2027-04-02",
+    "Caen|Zénith de Caen Normandie": "2027-01-30",
+    "Dijon|Zénith de Dijon": "2027-03-24",
+    "Lille|Zénith Arena de Lille": "2027-04-03",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-02-04",
+    "Marseille|Le Dome": "2027-12-03",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-11-27",
+    "Toulouse|Zénith Toulouse Métropole": "2027-01-21",
+    "Orléans|Zénith": "2027-01-23",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-04-01",
+    "Amiens|Zénith Amiens Métropole": "2027-03-25",
+    "Montpellier|Sud de France Arena": "2027-03-18",
+    "Grenoble|Palais des Sports": "2027-11-26",
+    "Rennes|Le Liberte": "2027-01-29",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-06"
+   }
+  },
+  "Sam Sauvage": {
+   "source": "https://www.jds.fr/artistes/sam-sauvage-18061_N",
+   "dates": {
+    "Rennes|Le Mem": "2027-03-11",
+    "Joué-lès-Tours|Espace Malraux": "2027-01-21",
+    "Nîmes|Paloma Smac de Nimes Métropole": "2027-03-05",
+    "Brest|La Carene": "2027-03-12",
+    "Perpignan|Larchipel": "2027-03-06",
+    "Ramonville-Saint-Agne|Le Bikini": "2027-03-04"
+   }
+  },
+  "Bernard Lavilliers": {
+   "source": "https://www.jds.fr/artistes/bernard-lavilliers-5229_N",
+   "dates": {
+    "Aix-en-Provence|Arena du Pays Daix": "2027-04-23",
+    "Chambéry|Le Phare": "2027-12-15",
+    "Dijon|Zénith de Dijon": "2027-02-18",
+    "Metz|Les Arènes de Metz": "2027-02-19",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-05",
+    "Bordeaux|Arkea Arena": "2027-05-28",
+    "Toulouse|Zénith Toulouse Métropole": "2027-05-29",
+    "Caen|Zénith de Caen Normandie": "2027-02-13",
+    "Toulon|Zénith de Toulon": "2027-04-24",
+    "Nice|Palais Nikaia": "2027-10-16",
+    "Annecy|Arcadium": "2027-06-04",
+    "Montpellier|Zénith Sud": "2027-03-25",
+    "Orléans|Zénith": "2027-05-22",
+    "Brest|Brest Arena": "2027-02-04",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-12",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-03-18",
+    "Lyon|Halle Tony Garnier": "2027-03-17",
+    "Le Mans|Antares Arena": "2027-04-07",
+    "Besançon|Micropolis": "2027-11-25",
+    "Pau|Le Zénith": "2027-11-20"
+   }
+  },
+  "Valentina": {
+   "source": "https://www.jds.fr/artistes/valentina-22283_N",
+   "dates": {
+    "Paris|Lolympia": "2027-09-15",
+    "Muret|Salle Horizon Pyrenees": "2027-04-11",
+    "Lille|Théâtre Sebastopol": "2027-04-24",
+    "Perpignan|Palais des Congrès": "2027-03-26",
+    "Saint-Grégoire|Lemc2": "2027-02-26",
+    "Angers|Centre des Congrès": "2027-04-23",
+    "Joué-lès-Tours|Espace Malraux": "2027-03-05",
+    "Caluire-et-Cuire|Radiant Bellevue": "2027-02-03"
+   }
+  },
+  "Arnaud Tsamère": {
+   "source": "https://www.jds.fr/artistes/arnaud-tsamere-110_N",
+   "dates": {
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-04-03",
+    "Bordeaux|Théâtre Femina": "2027-12-01/2027-12-02",
+    "Tours|Palais des Congrès de Tours": "2027-12-04",
+    "Marseille|Le Cepac Silo": "2027-11-20",
+    "Angers|Centre des Congrès": "2027-05-22",
+    "Amiens|Auditorium": "2027-02-13",
+    "Lyon|Bourse du Travail": "2027-03-06",
+    "Montpellier|Le Corum": "2027-02-26",
+    "Belfort|Maison du Peuple": "2027-11-26",
+    "Lille|Zénith Arena de Lille": "2027-12-10",
+    "Perpignan|Palais des Congrès": "2027-02-25",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-02-12",
+    "Rennes|Le Liberte": "2027-10-07",
+    "Caen|Zénith de Caen Normandie": "2027-04-24",
+    "St Gregoire|Lemc2": "2027-03-11",
+    "Biarritz|Gare du Midi": "2027-02-17",
+    "Clermont-Ferrand|Maison de la Culture": "2027-03-03",
+    "Nice|Palais Nikaia": "2027-01-28",
+    "Annecy|Arcadium": "2027-11-05"
+   }
+  },
+  "Nino Arial": {
+   "source": "https://www.jds.fr/artistes/nino-arial-7030_N",
+   "dates": {
+    "Tours|Palais des Congrès de Tours": "2027-09-11/2027-09-12",
+    "Amiens|Zénith Amiens Métropole": "2027-12-19",
+    "Auxerre|Auxerrexpo": "2027-12-12",
+    "Marseille|Le Dome": "2027-05-30",
+    "Toulouse|Zénith Toulouse Métropole": "2027-04-18",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-10-16",
+    "Maxeville|Le Zénith Nancy": "2027-11-19",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-09-18",
+    "Orléans|Zénith": "2027-09-17",
+    "Caen|Zénith de Caen Normandie": "2027-12-16",
+    "Brest|Brest Arena": "2027-01-29",
+    "Grenoble|Summum": "2027-03-26",
+    "Amneville|Le Galaxie": "2027-12-11",
+    "Cournon Dauvergne|Zénith Dauvergne Clermont Ferrand": "2027-10-15",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-12-18",
+    "Lille|Zénith Arena de Lille": "2027-03-19",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-11-20",
+    "Reims|Reims Arena": "2027-12-10",
+    "Nice|Palais Nikaia": "2027-05-29",
+    "Dijon|Zénith de Dijon": "2027-11-03",
+    "Bordeaux|Arkea Arena": "2027-04-24",
+    "Rennes|Le Liberte": "2027-01-28",
+    "Besançon|Micropolis": "2027-11-05",
+    "Toulon|Zénith de Toulon": "2027-05-28",
+    "Montpellier|Sud de France Arena": "2027-05-27",
+    "Pau|Le Zénith": "2027-04-25",
+    "Annecy|Arcadium": "2027-03-25",
+    "Nantes|Zénith de Nantes Métropole": "2027-09-10",
+    "Biarritz|Gare du Midi": "2027-02-18"
+   }
+  },
+  "Jimmy Sax": {
+   "source": "https://www.jds.fr/artistes/jimmy-sax-3958_N",
+   "dates": {
+    "Paris|Les Folies Bergere": "2027-01-28/2027-01-29",
+    "Bourges|Le Palais Dauron": "2027-10-23",
+    "Lille|Le Nouveau Siecle": "2027-10-30",
+    "Muret|Salle Horizon Pyrenees": "2027-11-04",
+    "Montpellier|Le Corum": "2027-11-05",
+    "Joué-lès-Tours|Espace Malraux": "2027-10-21",
+    "Biarritz|Gare du Midi": "2027-10-15",
+    "Grenoble|Lauditorium Alpexpo": "2028-01-15",
+    "Annecy|Arcadium": "2028-01-13",
+    "Rennes|Le Liberte": "2027-10-20"
+   }
+  },
+  "Kyo": {
+   "source": "https://www.jds.fr/artistes/kyo-2159_N",
+   "dates": {
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-02-21",
+    "Dijon|Zénith de Dijon": "2027-01-31",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-02-27",
+    "Rennes|Le Liberte": "2027-02-04",
+    "Bordeaux|Arkea Arena": "2027-02-05",
+    "Amnéville|Le Galaxie": "2027-02-19",
+    "Lyon|Ldlc Arena": "2027-02-28",
+    "Lille|Zénith Arena de Lille": "2027-01-29",
+    "Paris|Plenitude Arena": "2027-03-13"
+   }
+  },
+  "Feu! Chatterton": {
+   "source": "https://www.jds.fr/artistes/feu-chatterton-3701_N",
+   "dates": {
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-01-31",
+    "Paris|Accor Arena": "2027-02-08/2027-02-09",
+    "Lyon|Ldlc Arena": "2027-02-02",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-04"
+   }
+  },
+  "Redouane Bougheraba": {
+   "source": "https://www.jds.fr/artistes/redouane-bougheraba-43_N",
+   "dates": {
+    "Paris|Dome de Paris": "2027-02-03/2027-02-06",
+    "Marseille|Le Dome": "2027-02-17/2027-02-18",
+    "Toulon|Zénith de Toulon": "2027-02-19"
+   }
+  },
+  "Hoshi": {
+   "source": "https://www.jds.fr/artistes/hoshi-4006_N",
+   "dates": {
+    "Le Mans|Antares Arena": "2027-02-14",
+    "Aix-en-Provence|Arena du Pays Daix": "2027-02-04",
+    "Maxéville|Le Zénith Nancy": "2027-11-26",
+    "Paris|Accor Arena": "2027-11-18",
+    "Toulouse|Zénith Toulouse Métropole": "2027-02-26",
+    "Montpellier|Zénith Sud": "2027-02-25",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-11-27",
+    "Bordeaux|Arkea Arena": "2027-03-12",
+    "Reims|Reims Arena": "2027-04-02",
+    "Lyon|Ldlc Arena": "2027-02-05",
+    "Dijon|Zénith de Dijon": "2027-10-22",
+    "Chambéry|Le Phare": "2027-10-23",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-04-03",
+    "Caen|Zénith de Caen Normandie": "2027-02-18",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-19",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-13",
+    "Amiens|Zénith Amiens Métropole": "2027-03-19"
+   }
+  },
+  "La Fève": {
+   "source": "https://www.jds.fr/artistes/la-feve-12677_N",
+   "dates": {
+    "Paris|Accor Arena": "2027-12-11",
+    "Bordeaux|Arkea Arena": "2027-02-04",
+    "Lyon|Ldlc Arena": "2027-02-12",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-26",
+    "Lille|Zénith Arena de Lille": "2027-03-18"
+   }
+  },
+  "Yanns": {
+   "source": "https://www.jds.fr/artistes/yanns-1593_N",
+   "dates": {
+    "Dijon|Zénith de Dijon": "2027-11-21",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-11-28",
+    "Marseille|Le Cepac Silo": "2027-04-04",
+    "Paris|Dome de Paris": "2027-06-19",
+    "Lille|Zénith Arena de Lille": "2027-11-13",
+    "Amnéville|Le Galaxie": "2027-06-12",
+    "Toulouse|Halle aux Grains": "2027-04-10"
+   }
+  },
+  "Marine": {
+   "source": "https://www.jds.fr/artistes/marine-13509_N",
+   "dates": {
+    "Nantes|Zénith de Nantes Métropole": "2027-03-21",
+    "Tours|Palais des Congrès de Tours": "2027-10-24",
+    "Paris|Zénith Paris la Villette": "2027-03-07",
+    "Aurillac|Le Prisme": "2027-11-14",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-14",
+    "Dijon|Zénith de Dijon": "2027-11-28",
+    "Dunkerque|Kursaal": "2027-10-29",
+    "Marseille|Le Cepac Silo": "2027-11-12",
+    "Caen|Zénith de Caen Normandie": "2027-11-26",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-11-19",
+    "Grenoble|Summum": "2027-11-20",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-12-04",
+    "Lyon|Halle Tony Garnier": "2027-03-05",
+    "Rennes|Le Liberte": "2027-03-20",
+    "Lille|Zénith Arena de Lille": "2027-03-26",
+    "Montpellier|Le Corum": "2027-11-13",
+    "Reims|Reims Arena": "2027-11-27"
+   }
+  },
+  "Magic System": {
+   "source": "https://www.jds.fr/artistes/magic-system-29642_N",
+   "dates": {
+    "Nantes|Zénith de Nantes Métropole": "2027-03-14",
+    "Dijon|Zénith de Dijon": "2027-02-07",
+    "Lille|Zénith Arena de Lille": "2027-02-21",
+    "Bordeaux|Arkea Arena": "2027-02-28",
+    "Marseille|Le Dome": "2027-02-14",
+    "Paris|Accor Arena": "2027-03-21",
+    "Reims|Reims Arena": "2027-02-20",
+    "Rennes|Le Liberte": "2027-03-13",
+    "Orléans|Zénith": "2027-02-27",
+    "Lyon|Ldlc Arena": "2027-02-13",
+    "Amiens|Zénith Amiens Métropole": "2027-02-05",
+    "Caen|Zénith de Caen Normandie": "2027-03-12"
+   }
+  },
+  "Assassin": {
+   "source": "https://www.jds.fr/artistes/assassin-29247_N",
+   "dates": {
+    "Nantes|Warehouse": "2027-03-20",
+    "Montpellier|Le Rockstore": "2027-04-09",
+    "Paris|La Cigale": "2027-03-13",
+    "Évreux|Le Kubb le Tangram": "2027-03-25",
+    "Clermont-Ferrand|La Cooperative de Mai": "2027-04-02",
+    "Orléans|Lastrolabe": "2027-02-25",
+    "Auxerre|Le Silex": "2027-02-27",
+    "Biarritz|Atabal": "2027-04-16",
+    "Aix-en-Provence|6mic": "2027-04-10",
+    "Perpignan|Larchipel": "2027-04-08",
+    "Rennes|Letage": "2027-02-20"
+   }
+  },
+  "Lio": {
+   "source": "https://www.jds.fr/artistes/lio-4473_N",
+   "dates": {
+    "Aix-en-Provence|6mic": "2027-02-07",
+    "Amiens|Megacite": "2027-04-08",
+    "Arras|Casino": "2027-04-07",
+    "Bourges|Le Palais Dauron": "2027-03-02",
+    "Montpellier|Le Corum": "2027-02-06",
+    "Metz|Metz Congrès Robert Schuman": "2027-03-12",
+    "Saint-Grégoire|Lemc2": "2027-02-17",
+    "Nantes|Salle Paul Fort": "2027-02-13",
+    "Bordeaux|Théâtre Femina": "2027-02-18",
+    "Biarritz|Gare du Midi": "2027-02-20",
+    "Muret|Salle Horizon Pyrenees": "2027-02-19"
+   }
+  },
+  "Typhee": {
+   "source": "https://www.jds.fr/artistes/typhee-32296_N",
+   "dates": {
+    "Nantes|Le Ferrailleur": "2027-02-14",
+    "Marseille|Le Cepac Silo": "2027-10-28",
+    "Montpellier|Le Rockstore": "2027-03-04",
+    "Lyon|Le Sucre": "2027-03-06",
+    "Paris|Lolympia": "2027-09-11",
+    "Lille|Le Flow": "2027-03-26",
+    "Rennes|Letage": "2027-03-02",
+    "Paris|La Cigale": "2027-02-23",
+    "Périgueux|Le Sans Reserve": "2027-02-26",
+    "Marseille|Espace Julien": "2027-02-19",
+    "Biarritz|Atabal": "2027-02-27"
+   }
+  },
+  "Gaëtan Roussel": {
+   "source": "https://www.jds.fr/artistes/gaetan-roussel-7546_N",
+   "dates": {
+    "Brest|Brest Arena": "2027-02-18",
+    "Paris|Zénith Paris la Villette": "2027-02-25",
+    "Nantes|Zénith de Nantes Métropole": "2027-02-17",
+    "Metz|Les Arènes de Metz": "2027-02-12"
+   }
+  },
+  "Gilbert Montagné": {
+   "source": "https://www.jds.fr/artistes/gilbert-montagne-5724_N",
+   "dates": {
+    "Lyon|Bourse du Travail": "2027-05-02",
+    "Saint-Grégoire|Lemc2": "2027-06-25",
+    "Perpignan|Palais des Congrès": "2027-05-31",
+    "Marseille|Le Cepac Silo": "2027-05-22",
+    "Bordeaux|Théâtre Femina": "2027-06-20",
+    "Paris|Dome de Paris": "2027-02-14",
+    "Muret|Salle Horizon Pyrenees": "2027-03-09",
+    "Lille|Théâtre Sebastopol": "2027-06-06",
+    "Biarritz|Gare du Midi": "2027-03-08",
+    "Joué-lès-Tours|Espace Malraux": "2027-03-04"
+   }
+  },
+  "Le Choeur du Sud": {
+   "source": "https://www.jds.fr/artistes/le-choeur-du-sud-2744_N",
+   "dates": {
+    "Toulon|Zénith de Toulon": "2027-06-05",
+    "Pau|Le Zénith": "2027-06-06",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-06-13",
+    "Amiens|Zénith Amiens Métropole": "2027-05-29"
+   }
+  },
+  "Marc Lavoine": {
+   "source": "https://www.jds.fr/artistes/marc-lavoine-1323_N",
+   "dates": {
+    "Orléans|Comet Palais des Congrès": "2027-04-04",
+    "Pau|Le Zénith": "2027-02-28",
+    "Paris|Théâtre de Latelier": "2027-06-01/2027-06-02",
+    "Paris|Lolympia": "2027-12-14",
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-03-17",
+    "Saint-Grégoire|Lemc2": "2027-11-18",
+    "Angers|Centre des Congrès": "2027-11-17",
+    "Belfort|Maison du Peuple": "2027-10-15",
+    "Lille|Théâtre Sebastopol": "2027-03-22",
+    "Chartres|Théâtre de Chartres": "2027-02-23",
+    "Joué-lès-Tours|Espace Malraux": "2027-11-16",
+    "Toulon|Palais Neptune": "2027-05-21",
+    "Biarritz|Gare du Midi": "2027-11-26",
+    "Muret|Salle Horizon Pyrenees": "2027-02-27"
+   }
+  },
+  "The U2 Experience": {
+   "source": "https://www.jds.fr/artistes/the-u2-experience-27379_N",
+   "dates": {
+    "Toulouse|Casino Barriere": "2027-03-14",
+    "Rennes|Le Liberte": "2027-03-07",
+    "Annecy|Arcadium": "2027-03-19",
+    "Caen|Zénith de Caen Normandie": "2027-03-03",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-10",
+    "Roubaix|Le Colisee": "2027-03-05",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-03-04",
+    "Toulon|Zénith de Toulon": "2027-03-16",
+    "Mouilleron-le-Captif|Vendespace": "2027-03-11",
+    "Maxéville|Le Zénith Nancy": "2027-03-20",
+    "Marseille|Le Cepac Silo": "2027-03-17",
+    "Grenoble|Lauditorium Alpexpo": "2027-03-18"
+   }
+  },
+  "Abba Gold": {
+   "source": "https://www.jds.fr/artistes/abba-gold-10081_N",
+   "dates": {
+    "Bordeaux|Théâtre Femina": "2027-03-14",
+    "Avignon|Confluence Spectacles": "2027-03-24",
+    "Marseille|Le Cepac Silo": "2027-03-18",
+    "Toulon|Zénith de Toulon": "2027-03-23",
+    "Rennes|Le Liberte": "2027-03-10",
+    "Biarritz|Gare du Midi": "2027-03-16",
+    "Caen|Zénith de Caen Normandie": "2027-03-11",
+    "Annecy|Arcadium": "2027-03-20",
+    "Lille|Théâtre Sebastopol": "2027-03-05",
+    "Paris|Salle Pleyel": "2027-03-09",
+    "Toulouse|Casino Barriere": "2027-03-17"
+   }
+  },
+  "Sdm": {
+   "source": "https://www.jds.fr/artistes/sdm-3459_N",
+   "dates": {
+    "Dijon|Zénith de Dijon": "2027-04-25",
+    "Bordeaux|Arkea Arena": "2027-03-28",
+    "Aix-en-Provence|Arena du Pays Daix": "2027-04-02",
+    "Lille|Zénith Arena de Lille": "2027-03-03/2027-03-04",
+    "Montpellier|Sud de France Arena": "2027-03-20",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-27",
+    "Amnéville|Le Galaxie": "2027-03-13",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-31",
+    "Nice|Palais Nikaia": "2027-03-19",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-03-12",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-04-03",
+    "Lyon|Ldlc Arena": "2027-03-18",
+    "Nantes|Zénith de Nantes Métropole": "2027-04-07",
+    "Caen|Zénith de Caen Normandie": "2027-04-15",
+    "Reims|Reims Arena": "2027-04-09"
+   }
+  },
+  "Légende Balavoine": {
+   "source": "https://www.jds.fr/artistes/legende-balavoine-20905_N",
+   "dates": {
+    "Avignon|Confluence Spectacles": "2027-04-04",
+    "Lille|Théâtre Sebastopol": "2027-03-23",
+    "Pau|Le Zénith": "2027-03-20",
+    "Dijon|Zénith de Dijon": "2027-03-25",
+    "Muret|Salle Horizon Pyrenees": "2027-03-19",
+    "Besançon|Micropolis": "2027-04-06",
+    "Chambéry|Le Phare": "2027-03-30",
+    "Paris|Salle Pleyel": "2027-03-24",
+    "Mondorf-les-Bains|Casino 2000 Chapito": "2027-04-01"
+   }
+  },
+  "L2b": {
+   "source": "https://www.jds.fr/artistes/l2b-11006_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-04-09",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-05",
+    "Bordeaux|Arkea Arena": "2027-03-13",
+    "Montpellier|Sud de France Arena": "2027-03-06",
+    "Amnéville|Le Galaxie": "2027-04-10",
+    "Lyon|Ldlc Arena": "2027-04-02",
+    "Marseille|Le Dome": "2027-04-03",
+    "Amiens|Zénith Amiens Métropole": "2027-03-26",
+    "Nantes|Zénith de Nantes Métropole": "2027-03-12"
+   }
+  },
+  "Patrick Fiori": {
+   "source": "https://www.jds.fr/artistes/patrick-fiori-2743_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-03-21",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-04-04",
+    "Bordeaux|Arkea Arena": "2027-11-28",
+    "Reims|Reims Arena": "2027-04-11",
+    "Pau|Le Zénith": "2027-03-28",
+    "Aix-en-Provence|Arena du Pays Daix": "2028-04-08",
+    "Nice|Palais Nikaia": "2027-11-12",
+    "Limoges|Zénith de Limoges Métropole": "2027-03-13",
+    "Amnéville|Le Galaxie": "2027-04-09",
+    "Marseille|Le Dome": "2027-11-05",
+    "Montpellier|Zénith Sud": "2027-04-24",
+    "Toulon|Zénith de Toulon": "2027-11-10",
+    "Brest|Brest Arena": "2028-03-24",
+    "Saint-Étienne|Zénith de Saint Etienne": "2027-12-16",
+    "Nantes|Zénith de Nantes Métropole": "2027-03-10",
+    "Rennes|Le Liberte": "2028-03-25",
+    "Chambéry|Le Phare": "2027-04-17",
+    "Paris|Zénith Paris la Villette": "2027-12-09",
+    "Orléans|Zénith": "2027-11-19",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-12-03",
+    "Amiens|Zénith Amiens Métropole": "2027-03-20",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-27",
+    "Caen|Zénith de Caen Normandie": "2027-11-20",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-11-27",
+    "Maxéville|Le Zénith Nancy": "2027-12-04",
+    "Dijon|Zénith de Dijon": "2027-12-02",
+    "Lyon|Halle Tony Garnier": "2027-04-03"
+   }
+  },
+  "Tayc": {
+   "source": "https://www.jds.fr/artistes/tayc-2594_N",
+   "dates": {
+    "Paris|Accor Arena": "2027-06-01/2027-06-03",
+    "Lille|Zénith Arena de Lille": "2027-03-24/2027-03-25",
+    "Nantes|Zénith de Nantes Métropole": "2027-04-15/2027-04-16",
+    "Bordeaux|Arkea Arena": "2027-04-18",
+    "Amnéville|Le Galaxie": "2027-03-26",
+    "Montpellier|Sud de France Arena": "2027-04-29",
+    "Toulouse|Zénith Toulouse Métropole": "2027-04-30",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-04-17",
+    "Nice|Palais Nikaia": "2027-04-21",
+    "Eckbolsheim|Zénith de Strasbourg Europe": "2027-03-27",
+    "Cournon-d'Auvergne|Zénith Dauvergne Clermont Ferrand": "2027-04-22",
+    "Lyon|Ldlc Arena": "2027-04-23",
+    "Marseille|Le Dome": "2027-04-28",
+    "Orléans|Orleans Arena": "2027-04-14",
+    "Amiens|Zénith Amiens Métropole": "2027-04-03"
+   }
+  },
+  "Plk": {
+   "source": "https://www.jds.fr/artistes/plk-4507_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-06-04/2027-06-05",
+    "Lyon|Ldlc Arena": "2027-05-30",
+    "Caen|Zénith de Caen Normandie": "2027-05-27",
+    "Dijon|Zénith de Dijon": "2027-05-29",
+    "Le Mans|Antares Arena": "2027-05-21",
+    "Toulouse|Zénith Toulouse Métropole": "2027-05-15",
+    "Amiens|Zénith Amiens Métropole": "2027-06-03",
+    "Marseille|Le Dome": "2027-05-16",
+    "Bordeaux|Arkea Arena": "2027-05-14",
+    "Limoges|Zénith de Limoges Métropole": "2027-05-28",
+    "Amnéville|Le Galaxie": "2027-05-22"
+   }
+  },
+  "Gims": {
+   "source": "https://www.jds.fr/artistes/gims-2486_N",
+   "dates": {
+    "Nantes|Zénith de Nantes Métropole": "2028-01-05/2028-01-07",
+    "Paris|Plenitude Arena": "2027-12-21/2027-12-22",
+    "Orléans|Orleans Arena": "2027-12-10/2027-12-11",
+    "Lyon|Ldlc Arena": "2027-12-03/2027-12-04"
+   },
+   "sourceLyon": "https://www.jds.fr/actu/gims-reporte-tous-ses-concerts-de-fin-2026-voici-les-nouvelles-dates-et-les-conditions-de-remboursement-1819139_A"
+  },
+  "David Sun": {
+   "source": "https://www.jds.fr/artistes/david-sun-11314_N",
+   "dates": {
+    "Metz|Cameo Comédie Club": "2027-02-20",
+    "Le Havre|Théâtre le Normandy": "2027-01-29",
+    "Lille|Le Splendid": "2027-03-19",
+    "Besançon|Kursaal": "2027-02-25",
+    "Strasbourg|La Scène de Strasbourg": "2027-02-26",
+    "Toulouse|Les 3t": "2027-03-04",
+    "Toulon|Théâtre le Colbert": "2027-03-26",
+    "Clermont-Ferrand|La Comédie des Volcans": "2027-09-30",
+    "Dijon|Bistrot de la Scène": "2027-10-01",
+    "Montpellier|Kawa Théâtre": "2027-05-13",
+    "Caen|Théâtre A Louest": "2027-11-04"
+   }
+  },
+  "Sniper": {
+   "source": "https://www.jds.fr/artistes/sniper-5682_N",
+   "dates": {
+    "La Rochelle|La Sirene": "2027-03-28",
+    "Strasbourg|La Laiterie": "2027-03-17",
+    "Nancy|Lautre Canal": "2027-03-18",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-04-02",
+    "Amiens|Zénith Amiens Métropole": "2027-03-11",
+    "Marseille|Le Cepac Silo": "2027-03-25"
+   }
+  },
+  "Théa": {
+   "source": "https://www.jds.fr/artistes/thea-13891_N",
+   "dates": {
+    "Strasbourg|La Laiterie": "2027-03-25",
+    "Paris|Zénith Paris la Villette": "2027-03-19",
+    "Paris|Accor Arena": "2028-04-14",
+    "Rouen|Le 106": "2027-04-02",
+    "Roubaix|La Condition Publique": "2027-04-03",
+    "Rennes|Le Mem": "2027-04-01"
+   }
+  },
+  "Keblack": {
+   "source": "https://www.jds.fr/artistes/keblack-6562_N",
+   "dates": {
+    "Montpellier|Zénith Sud": "2027-03-14",
+    "Nantes|Zénith de Nantes Métropole": "2027-03-19",
+    "Lyon|Ldlc Arena": "2027-03-30",
+    "Bordeaux|Arkea Arena": "2027-03-31",
+    "Toulouse|Zénith Toulouse Métropole": "2027-04-01",
+    "Rennes|Le Liberte": "2027-03-18",
+    "Caen|Zénith de Caen Normandie": "2027-03-17",
+    "Marseille|Le Dome": "2027-03-13",
+    "Paris|Accor Arena": "2027-03-25",
+    "Lille|Zénith Arena de Lille": "2027-03-27"
+   }
+  },
+  "Zazie": {
+   "source": "https://www.jds.fr/artistes/zazie-2471_N",
+   "dates": {
+    "Angers|Centre des Congrès": "2027-03-28",
+    "Beauvais|Elispace": "2027-06-03",
+    "Brest|Brest Arena": "2027-05-14",
+    "Paris|Lolympia": "2027-06-09",
+    "Annecy|Arcadium": "2027-04-24",
+    "Grenoble|Lauditorium Alpexpo": "2027-04-23",
+    "Tours|Palais des Congrès de Tours": "2027-03-26",
+    "Biarritz|Gare du Midi": "2027-04-09"
+   }
+  },
+  "Ibrahim Maalouf": {
+   "source": "https://www.jds.fr/artistes/ibrahim-maalouf-1203_N",
+   "dates": {
+    "Lille|Zénith Arena de Lille": "2027-04-02",
+    "Poitiers|Futuroscope Arena de Poitiers": "2027-03-31",
+    "Pau|Le Zénith": "2027-03-24",
+    "Nantes|Zénith de Nantes Métropole": "2027-04-01",
+    "Toulouse|Zénith Toulouse Métropole": "2027-03-25",
+    "Montpellier|Zénith Sud": "2027-03-27",
+    "Paris|Plenitude Arena": "2027-04-10",
+    "Bordeaux|Arkea Arena": "2027-03-26"
+   }
+  },
+  "Amine Radi": {
+   "source": "https://www.jds.fr/artistes/amine-radi-531_N",
+   "dates": {
+    "Amiens|Megacite": "2027-03-14",
+    "Metz|Metz Congrès Robert Schuman": "2027-05-30",
+    "Aix les Bains|Théâtre du Casino Grand Cercle": "2027-11-20",
+    "Nancy|Salle Poirel": "2027-01-09",
+    "Besançon|Kursaal": "2027-05-12",
+    "Annecy|Théâtre Bonlieu Scène Nationale": "2027-05-21",
+    "Arras|Casino": "2027-04-15",
+    "Angers|Centre des Congrès": "2027-10-20",
+    "Bourges|Le Palais Dauron": "2027-01-16",
+    "Perpignan|Palais des Congrès": "2027-01-30",
+    "Aix-en-Provence|Pasino Grand": "2027-06-16",
+    "Biarritz|Gare du Midi": "2027-03-30",
+    "Le Havre|Carré des Docks le Havre Normandie": "2027-06-04",
+    "Clermont-Ferrand|Maison de la Culture": "2027-05-19",
+    "Toulon|Palais Neptune": "2027-01-19"
+   }
+  }
+ }
+}
