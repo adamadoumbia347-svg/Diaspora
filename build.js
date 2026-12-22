@@ -206,10 +206,40 @@ const TBC = new Set();
     m.fnacUrl = hits[0].fnacUrl;
     m.partnerName = hits[0].partnerName || (hits[0].source === 'ticketone' ? 'TicketOne' : 'Fnac Spectacles');
     if (hits[0].price > 0) m.partnerPrice = hits[0].price;
+    if (!m.image && !PHOTOS.events[m.title] && m.category !== 'sport') { const im = hits.find((e) => e.image); if (im) m.image = im.image; }
     found++;
+  }
+  // Fiche sans photo : celle du même artiste sur une autre date du catalogue.
+  const perfImg = new Map();
+  for (const e of feed) if (e.image && !TRIBUTE.test(e.title)) for (const n of (e.performers || []).slice(0, 1)) if (!perfImg.has(nrm(n))) perfImg.set(nrm(n), e.image);
+  for (const m of manualEvents) {
+    if (m.image || PHOTOS.events[m.title] || m.category === 'sport') continue;
+    const n = ((details.events[m.title] || {}).performers || m.performers || [])[0];
+    if (n && perfImg.has(nrm(n))) m.image = perfImg.get(nrm(n));
   }
   console.log(`Billets partenaires retrouvés pour ${found} événement(s) ajouté(s) à la main.`);
 }
+// Photo du lieu à défaut de celle de l'événement. Un stade photographié pendant un match n'illustre que le sport :
+// un concert sans photo de l'artiste garde le visuel neutre de sa catégorie.
+const venuePic = (e) => (e.category !== 'sport' && /\b(stade|stadio)\b/i.test(e.venue || '') ? null : PHOTOS.venues[`${e.city}|${e.venue}`]);
+// Titres reçus tout en majuscules (« LE PORTEUR D'HISTOIRE ») : casse normale à l'affichage, adresse de la page inchangée.
+// Un nom d'un seul mot (nom de scène) et les sigles courts restent tels quels.
+const CAPS_SMALL = new Set('à a au aux avec al alle allo and avec con d da de dei del della des di du e ed en et for i il in l la le les lo of on or ou par per pour s sa se ses sous sui sul sulla sur the to un una une vs y x'.split(' '));
+const CAPS_KEEP = /^(DJ|AFP|K-POP|TV|BD|USA|UK|NBA|MC|VIP|II|III|IV|VI|VII|VIII|IX|XX|XXI|[A-Z]?\d.*)$/;
+const deCaps = (title) => {
+  const [head, ...rest] = title.split(' — ');
+  const letters = head.replace(/[^\p{L}]/gu, '');
+  if (letters.length < 7 || head.trim().split(/\s+/).length < 2 || letters !== letters.toUpperCase() || letters === letters.toLowerCase()) return title;
+  let first = true;
+  const out = head.replace(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu, (w) => {
+    const lo = w.toLowerCase();
+    const start = first; first = false;
+    if (CAPS_KEEP.test(w)) return w;
+    if (!start && CAPS_SMALL.has(lo)) return lo;
+    return lo.replace(/(^|-)(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  });
+  return [out, ...rest].join(' — ');
+};
 const events = [...manualEvents, ...apiEvents].map((e0) => {
   const tbc = TBC.has(e0);
   const e = viaPartner(e0);
@@ -237,12 +267,13 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
   const dk = dayKey(e);
   { const c = fixCity(e.city, e.countryCode); if (c !== e.city) { if (slugify(c) !== slugify(e.city)) CITY_RENAMED.set(slugify(e.city), slugify(c)); e.city = c; } }
   // Photos libres de droits (Wikimedia Commons) : artiste, lieu, ou à défaut photo d'illustration de la ville.
-  const pic = !e.image && (PHOTOS.events[e.title] || PHOTOS.venues[`${e.city}|${e.venue}`]
+  const pic = !e.image && (PHOTOS.events[e.title] || venuePic(e)
     || pickOne(PHOTOS.cities[slugify(e.city)], e.sourceId || e.title));
   // Photos des fiches parisiennes : vignette légère du dépôt si elle existe, sinon l'image d'origine.
   const thumb = e.source === 'paris' && fs.existsSync(path.join(ROOT, 'src/img/paris', `${e.sourceId}.jpg`));
   return {
     ...e, slug, startDate: start, endDate: end,
+    ...(e.source && !details.events[e.title] && { title: deCaps(e.title) }),
     ...(thumb && { image: `/assets/img/paris/${e.sourceId}.jpg` }),
     ...(pic && { image: `/assets/img/photos/${pic.file}`, imageCredit: `${pic.kind ? `${pic.kind} — ` : ''}Photo : ${pic.artist} — ${pic.license}, via Wikimedia Commons`, imageSource: pic.page }),
     citySlug: slugify(e.city),
@@ -324,7 +355,10 @@ const PERF_CANON = new Map();
     if (!counts.has(k)) counts.set(k, new Map());
     counts.get(k).set(n, (counts.get(k).get(n) || 0) + 1);
   }
-  for (const [k, m] of counts) PERF_CANON.set(k, [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]);
+  // Un sigle (« SDM ») écrit ainsi dans une fiche de la rédaction l'emporte sur « Sdm ».
+  const acro = new Map();
+  for (const e of events) if (!e.source) for (const n of perfOf(e)) if (/^[A-Z0-9]{2,5}$/.test(n)) acro.set(slugify(n), n);
+  for (const [k, m] of counts) PERF_CANON.set(k, acro.get(k) || [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]);
 }
 // Date inconnue (« date à confirmer », catalogue partenaire sans le jour) : pas de fiche ni de place dans les listes,
 // seulement une ligne sur la page de l'artiste avec le lien billetterie. L'ancienne adresse renvoie (301) vers l'artiste.
@@ -692,7 +726,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     <div>
       <strong>Villes</strong>
-      <ul>${cities.map((c) => `<li><a href="/ville/${c.slug}/">${esc(c.name)}</a></li>`).join('')}</ul>
+      <ul>${footCities('FR').map((c) => `<li><a href="/ville/${c.slug}/">${esc(c.name)}</a></li>`).join('')}<li><a href="/villes/"><b>Toutes les villes</b></a></li></ul>
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
@@ -712,7 +746,7 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
   <div class="wrap consent-in">
     <div>
       <p class="consent-t" id="consent-t">${T.consentT || 'Cookies partenaires'}</p>
-      <p>${T.consentP || `Avec votre accord, notre partenaire Travelpayouts utilise des cookies pour savoir que vous venez d'${esc(config.name)} quand vous réservez une activité ou un transfert. Cela nous permet de rester gratuit. Refuser ne change rien à votre visite.`} <a href="/confidentialite/" hreflang="fr">${T.consentMore || 'En savoir plus'}</a></p>
+      <p>${T.consentP || `Avec votre accord, notre partenaire Travelpayouts utilise des cookies pour savoir que votre réservation vient d'${esc(config.name)}. Refuser ne change rien à votre visite.`} <a href="/confidentialite/" hreflang="fr">${T.consentMore || 'En savoir plus'}</a></p>
     </div>
     <div class="consent-b"><button type="button" class="btn btn-ghost" data-consent="no">${T.no || 'Refuser'}</button><button type="button" class="btn btn-ghost" data-consent="yes">${T.yes || 'Accepter'}</button></div>
   </div>
@@ -740,7 +774,7 @@ function footerEn(T) {
     </div>
     <div>
       <strong>${C.citiesH}</strong>
-      <ul>${cities.map((ci) => `<li>${cityLink(ci)}</li>`).join('')}</ul>
+      <ul>${footCities('', intlCities).map((ci) => `<li>${cityLink(ci)}</li>`).join('')}<li><a href="/en/city/"><b>All cities</b></a></li></ul>
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
@@ -771,7 +805,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${C.citiesH}</strong>
-      <ul>${intlCitiesIT.map((ci) => `<li>${cityLink(ci)}</li>`).join('')}</ul>
+      <ul>${footCities('IT', intlCitiesIT).map((ci) => `<li>${cityLink(ci)}</li>`).join('')}<li><a href="/it/citta/"><b>Tutte le città</b></a></li></ul>
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
@@ -789,6 +823,17 @@ function hubTabs(cur) {
 var HAS_FEST_HUB; // fixé plus haut, après le repérage des festivals
 var festMemoryOut = [];
 var HAS_NEWS;
+// Pied de page : les 12 villes les plus fournies (du pays demandé), le reste sur la page « Toutes les villes ».
+const footMemo = {};
+function footCities(cc, from = cities) {
+  const k = `${cc}|${from.length}`;
+  if (!footMemo[k]) {
+    const n = new Map();
+    for (const e of upcoming) if (!e.demo && (!cc || e.countryCode === cc)) n.set(e.citySlug, (n.get(e.citySlug) || 0) + 1);
+    footMemo[k] = from.filter((c) => n.get(c.slug)).sort((a, b) => n.get(b.slug) - n.get(a.slug)).slice(0, 12);
+  }
+  return footMemo[k];
+}
 function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
@@ -1090,7 +1135,7 @@ const UI = {
   fr: { locale: 'fr_FR', home: '/', search: 'Rechercher' },
   en: {
     locale: 'en_GB', tag: 'en-GB', search: 'Search',
-    consentT: 'Partner cookies', consentP: `With your consent, our partner Travelpayouts uses cookies to know you came from ${esc(config.name)} when you book an activity or a transfer. This keeps the site free. Declining changes nothing to your visit.`, consentMore: 'Learn more (in French)', yes: 'Accept', no: 'Decline', home: '/en/', navHome: 'Home', weekend: 'This weekend', weekendUrl: '/en/this-weekend/', map: 'Map', cityUrl: (c) => `/en/city/${c}/`,
+    consentT: 'Partner cookies', consentP: `With your consent, our partner Travelpayouts uses cookies to know your booking came from ${esc(config.name)}. Declining changes nothing to your visit.`, consentMore: 'Learn more (in French)', yes: 'Accept', no: 'Decline', home: '/en/', navHome: 'Home', weekend: 'This weekend', weekendUrl: '/en/this-weekend/', map: 'Map', cityUrl: (c) => `/en/city/${c}/`,
     free: 'Free', from: 'From', cats: { concerts: 'Concerts', sport: 'Sport', cinema: 'Cinema', spectacles: 'Shows', festivals: 'Festivals', expositions: 'Exhibitions', soirees: 'Nightlife', gastronomie: 'Food & drink', conferences: 'Talks' },
     cities: { bologne: 'Bologna', londres: 'London', barcelone: 'Barcelona', bruxelles: 'Brussels', lisbonne: 'Lisbon', vienne: 'Vienna', montreal: 'Montreal',
       rome: 'Rome', turin: 'Turin', naples: 'Naples', florence: 'Florence', verone: 'Verona', genes: 'Genoa', padoue: 'Padua', palerme: 'Palermo', venise: 'Venice', catane: 'Catania', mantoue: 'Mantua', syracuse: 'Syracuse', 'reggio-d-emilie': 'Reggio Emilia', geneve: 'Geneva', bale: 'Basel', berne: 'Bern', cantu: 'Cantù', forli: 'Forlì', 'villaggio-mose': 'Villaggio Mosè', 'trezzo-sull-adda': "Trezzo sull'Adda", 'bassano-del-grappa': 'Bassano del Grappa', 'san-benedetto-del-tronto': 'San Benedetto del Tronto' },
@@ -1109,7 +1154,7 @@ const UI = {
   },
   it: {
     locale: 'it_IT', tag: 'it-IT', search: 'Cerca',
-    consentT: 'Cookie dei partner', consentP: `Con il tuo consenso, il nostro partner Travelpayouts usa dei cookie per sapere che arrivi da ${esc(config.name)} quando prenoti un'attività o un transfer. Così il sito resta gratuito. Rifiutare non cambia nulla alla tua visita.`, consentMore: 'Maggiori informazioni (in francese)', yes: 'Accetta', no: 'Rifiuta', home: '/it/', navHome: 'Home', weekend: 'Questo weekend', weekendUrl: '/it/questo-weekend/', map: 'Mappa', cityUrl: (c) => `/it/citta/${c}/`,
+    consentT: 'Cookie dei partner', consentP: `Con il tuo consenso, il nostro partner Travelpayouts usa dei cookie per sapere che la tua prenotazione arriva da ${esc(config.name)}. Rifiutare non cambia nulla alla tua visita.`, consentMore: 'Maggiori informazioni (in francese)', yes: 'Accetta', no: 'Rifiuta', home: '/it/', navHome: 'Home', weekend: 'Questo weekend', weekendUrl: '/it/questo-weekend/', map: 'Mappa', cityUrl: (c) => `/it/citta/${c}/`,
     free: 'Gratis', from: 'Da', cats: { concerts: 'Concerti', sport: 'Sport', cinema: 'Cinema', spectacles: 'Spettacoli', festivals: 'Festival', expositions: 'Mostre', soirees: 'Serate', gastronomie: 'Gastronomia', conferences: 'Conferenze' },
     cities: { bologne: 'Bologna', londres: 'Londra', barcelone: 'Barcellona', bruxelles: 'Bruxelles', lisbonne: 'Lisbona', vienne: 'Vienna', milan: 'Milano', rome: 'Roma', 'new-york': 'New York', berlin: 'Berlino', amsterdam: 'Amsterdam', montreal: 'Montréal', paris: 'Parigi', lyon: 'Lione',
       turin: 'Torino', naples: 'Napoli', florence: 'Firenze', verone: 'Verona', genes: 'Genova', padoue: 'Padova', palerme: 'Palermo', venise: 'Venezia', catane: 'Catania', mantoue: 'Mantova', syracuse: 'Siracusa', 'reggio-d-emilie': 'Reggio Emilia', bruneck: 'Brunico', marseille: 'Marsiglia', nice: 'Nizza', strasbourg: 'Strasburgo', luxembourg: 'Lussemburgo', madrid: 'Madrid', geneve: 'Ginevra', bale: 'Basilea', zurich: 'Zurigo', berne: 'Berna', cantu: 'Cantù', forli: 'Forlì', 'villaggio-mose': 'Villaggio Mosè', 'trezzo-sull-adda': "Trezzo sull'Adda", 'bassano-del-grappa': 'Bassano del Grappa', 'san-benedetto-del-tronto': 'San Benedetto del Tronto' },
@@ -1691,7 +1736,8 @@ const picksOf = (cc) => {
   const byCity = new Map();
   soon.forEach((e) => { if (!byCity.has(e.citySlug)) byCity.set(e.citySlug, []); byCity.get(e.citySlug).push(e); });
   const out = [];
-  for (let i = 0; out.length < 14 && i < 40; i++) for (const l of byCity.values()) if (l[i] && out.length < 14) out.push(l[i]);
+  // Jamais deux fois la même image.
+  for (let i = 0; out.length < 14 && i < 40; i++) for (const l of byCity.values()) if (l[i] && out.length < 14 && !out.some((e) => e.image === l[i].image)) out.push(l[i]);
   return out;
 };
 const homePicks = picksOf('');
@@ -1700,16 +1746,16 @@ const homeReel = homeImg(upcoming).filter((e) => !e.source).slice(0, 14);
 // Accueil français : seulement la France et les pays francophones voisins (pas l'Italie, qui a son accueil).
 const FR_HOME_CC = ['FR', 'BE', 'CH', 'LU', 'MC'];
 const homePicksFr = picksOf(FR_HOME_CC);
-const homeBigFr = homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode) && !homePicksFr.includes(e)).slice(0, 8);
-const homeReelFr = homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode)).slice(0, 14);
+// Une image n'apparaît qu'une fois par bloc.
+const uniqImg = (list) => { const s = new Set(); return list.filter((e) => !s.has(e.image) && s.add(e.image)); };
 
 // « Billets en vente » (accueil) : grandes tournées et concerts des billetteries partenaires (Fnac Spectacles, TicketOne).
 const tixPool = upcoming.filter((e) => !e.demo && fnacUrl(e) && e.image && ['concerts', 'spectacles', 'festivals', 'sport'].includes(e.category));
 // Tournées : artistes qui ont le plus de dates en vente (au moins 3), avec une photo.
 // only : pays retenu (accueil italien : Italie seulement).
-const toursOf = (prefer, only) => {
+const toursOf = (prefer, only, keep = () => true, pool = tixPool) => {
   const m = new Map();
-  for (const e of tixPool.filter((x) => inOnly(x, only))) for (const n of performersOf(e).slice(0, 1)) {
+  for (const e of pool.filter((x) => inOnly(x, only) && keep(x))) for (const n of performersOf(e).slice(0, 1)) {
     if (/^(divers|various|artistes? divers)/i.test(n) || n.length < 2) continue;
     if (!m.has(n)) m.set(n, []);
     m.get(n).push(e);
@@ -1717,7 +1763,7 @@ const toursOf = (prefer, only) => {
   // Les vraies tournées d'abord : sans hommages ni groupes de reprises, classées par villes × prix médian (les têtes d'affiche coûtent plus cher).
   const med = (l) => { const v = l.filter((e) => e.price > 0).map((e) => e.price).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 20; };
   return [...m].filter(([n, l]) => l.length >= 3 && !/tribute|tributo|omaggio|hommage|reload|cover|a night of|una notte per|celebrat|plays the music|the music of|legacy|experience\b|abba ?dream|dreams? of/i.test(`${n} ${l[0].title} ${l[0].genre || ''}`))
-    .map(([name, l]) => ({ name, list: l, n: l.length, local: prefer ? l.filter((e) => e.countryCode === prefer).length : 0, img: (l.find((e) => !e.source) || l[0]).image, min: Math.min(...l.filter((e) => e.price > 0).map((e) => e.price)), cities: uniq(l.map((e) => e.citySlug)).length }))
+    .map(([name, l]) => ({ name, list: l, n: l.length, local: prefer ? l.filter((e) => e.countryCode === prefer).length : 0, img: (l.find((e) => !e.source) || l[0]).image, min: Math.min(...l.filter((e) => e.price >= med(l) * 0.35).map((e) => e.price)), cities: uniq(l.map((e) => e.citySlug)).length }))
     .sort((a, b) => (b.local > 0) - (a.local > 0) || b.cities * med(b.list) - a.cities * med(a.list))
     .slice(0, 8);
 };
@@ -1774,7 +1820,7 @@ const HOME_PRIO_FR = (() => {
   return PRIO.filter((e) => FR_HOME_CC.includes(e.countryCode) && e.category !== 'sport' && ['concerts', 'festivals', 'spectacles'].includes(e.category)
     && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && !/one night of|so floyd|k-?pop forever|ciné-concert|cine-concert/i.test(e.title)
     && (!e.source || WEEKEND_SET.has(e.slug) || STAR_HALL.test(e.venue || '') || (e.category === 'concerts' && performersOf(e).some((n) => (TOUR_N.get(n) || 0) >= 5))))
-    .filter((e) => { const k = [slugify(performersOf(e)[0] || e.title), slugify(e.title.split(' — ')[0])]; if (k.some((x) => seen.has(x))) return false; k.forEach((x) => seen.add(x)); return true; });
+    .filter((e) => { const k = [slugify(performersOf(e)[0] || e.title), slugify(e.title.split(' — ')[0]), slugify(e.title.split(/ [—–-] | : /)[0])]; if (k.some((x) => seen.has(x))) return false; k.forEach((x) => seen.add(x)); return true; });
 })();
 // Liste compacte de liens (légère) vers les grands événements.
 const prioList = (list, title, foot = '') => (list.length >= 3 ? `<section class="prio"><h2>${title}</h2>
@@ -1807,8 +1853,37 @@ const top10Html = (list, o) => (list.length ? `<section class="rub top10" id="to
 // Accueil français : France, Belgique, Suisse, Luxembourg et Monaco seulement (l'Italie a son propre accueil).
 const FR_HOME = ['FR', 'BE', 'CH', 'LU', 'MC'];
 const top10Fr = top10Of(FR_HOME);
-const toursFr = toursOf('', FR_HOME);
-const tixRailFr = tixRailOf('', FR_HOME);
+// « Les plus attendus » : 12 artistes hors Top 10, classés comme lui (salle, tournée, prix des billets), puis montrés par date.
+const attendusFr = (() => {
+  const top = new Set(top10Fr.map((e) => slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0])));
+  const score = (e) => (STAR_HALL.test(e.venue || '') ? 5 : 0) + (/\b(stade|v[eé]lodrome|parc des princes|la d[eé]fense)\b/i.test(e.venue || '') ? 3 : 0) + (/\b(accor|ldlc|u arena|arena)\b/i.test(e.venue || '') ? 2 : 0)
+    + Math.min(4, (TOUR_N.get(performersOf(e)[0]) || 1) / 3) + Math.min(4, (e.price || 0) / 25) + (!e.source ? 2 : 0) + (e.image ? 2 : 0) + (e.category === 'spectacles' ? -3 : 0);
+  const imgs = new Set(top10Fr.map((e) => e.image));
+  return HOME_PRIO_FR.filter((e) => performersOf(e).length && !top.has(slugify(performersOf(e)[0])))
+    .sort((a, b) => score(b) - score(a) || a.startDate - b.startDate)
+    .filter((e) => !e.image || (!imgs.has(e.image) && imgs.add(e.image)))
+    .slice(0, 12).sort((a, b) => a.startDate - b.startDate);
+})();
+const shownFr = new Set([...top10Fr, ...attendusFr].flatMap((e) => [e.slug, e.image]).filter(Boolean));
+const shownArt = new Set([...top10Fr, ...attendusFr].map((e) => slugify(performersOf(e)[0] || '')).filter(Boolean));
+const homeBigFr = uniqImg(homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode) && !homePicksFr.includes(e) && !shownFr.has(e.slug) && !shownFr.has(e.image))).slice(0, 8);
+const homeReelFr = uniqImg([...homeImg(upcoming).filter((e) => !e.source && FR_HOME_CC.includes(e.countryCode)), ...top10Fr, ...attendusFr.filter((e) => e.image)]).slice(0, 14);
+// Tournées françaises : aussi les dates « à confirmer » (elles sont listées sur la page de l'artiste), sans hommages ni spectacles de reprises.
+const REPRISE = /story of|^(forever|i gotta feeling|so floyd|covertramp|goldmen|robot rock|star academy)|one night of|\bvoix pour\b|g[eé]n[eé]ration|l[eé]gende|abba|the u2|de michel [aà]|nouvel an|orchestre|vivaldi|mozart|beethoven|sandwich|candlelight|gospel/i;
+const toursFr = toursOf('', FR_HOME, (e) => !shownArt.has(slugify(performersOf(e)[0] || '')) && !REPRISE.test(performersOf(e)[0] || ''),
+  events.filter((e) => !e.past && !e.stale && !e.demo && e.category === 'concerts' && e.image && fnacUrl(e))).filter((t) => t.cities >= 4);
+// Billets : les concerts des 90 prochains jours dans les grandes salles d'abord, une date par artiste.
+const tixRailFr = (() => {
+  const seen = new Set([...shownArt]);
+  const l = tixPool.filter((e) => inOnly(e, FR_HOME) && !e.tbc && e.category === 'concerts' && STAR_HALL.test(e.venue || '') && e.startDate > NOW && e.startDate - NOW < 90 * 864e5 && !NOT_TOP.test(e.title))
+    .sort((a, b) => a.startDate - b.startDate).filter((e) => { const k = slugify(performersOf(e)[0] || e.title.split(' — ')[0]); return !seen.has(k) && seen.add(k); }).slice(0, 14);
+  return l.length >= 6 ? l : tixRailOf('', FR_HOME);
+})();
+const attendusHtml = (list) => (list.length >= 4 ? `<section class="rub" id="attendus">
+  ${rubric('🎤', 'Les plus attendus', 'Les concerts <em>à réserver tôt</em>', { url: '/concerts/', label: 'Tous les concerts' })}
+  <div class="tours tours-sm">${list.map((e) => `<a class="tour cat-${e.category}" data-cc="${e.countryCode || ''}" href="${e.url}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="400" height="500">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}<span class="tour-in"><strong>${esc(performersOf(e)[0] || e.title.split(' — ')[0])}</strong><small>${esc(e.city)} · ${esc(fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }))}</small></span></a>`).join('')}</div>
+  <p class="more-links"><a href="/festival/">Tous les festivals →</a>${(() => { const w = homeCities.filter((c) => c.country === 'France' && wkCities.some((x) => x.slug === c.slug)).slice(0, 8); return w.length ? ` · 📅 Ce week-end à ${w.map((c) => `<a href="/ville/${c.slug}/ce-week-end/">${esc(c.name)}</a>`).join(' · ')}` : ''; })()}</p>
+</section>` : '');
 const ccMain = (l) => Object.entries(l.reduce((m, e) => ({ ...m, [e.countryCode]: (m[e.countryCode] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1])[0][0];
 const toursHtml = (tours, o) => `<div class="tours">${tours.map((t) => `<a class="tour" data-cc="${ccMain(t.list)}" href="${o.url(t)}"><img src="${esc(t.img)}" alt="" loading="lazy" decoding="async" width="400" height="500"><span class="tour-in"><strong>${esc(t.name)}</strong><small>${o.dates(t)}</small></span></a>`).join('')}</div>`;
 // Villes regroupées par pays (le plus fourni d'abord), avec le drapeau tiré du code pays.
@@ -1824,6 +1899,8 @@ const homeCities = cities.map((ci) => {
   const pic = homeImg(list).find((e) => !e.source) || homeImg(list)[0];
   return { ...ci, n: list.length, img: pic && pic.image };
 }).filter((c) => c.n).sort((x, y) => y.n - x.n);
+// Grandes tuiles de l'accueil français : des villes françaises seulement, une image différente par tuile.
+const homeTilesFr = homeCities.filter((c) => c.country === 'France').slice(0, 9);
 // « Près de chez vous » : coordonnées de chaque ville (médiane des événements géolocalisés) et prochaines sorties.
 const median = (xs) => { const v = [...xs].sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
 const nearEvents = new Map();
@@ -1847,10 +1924,11 @@ const nearData = cities.map((ci) => {
 const CG_CAP = 12;
 const CG_SHOW = 6;
 const ccId = (country) => (countryCodeOf[country] || 'xx').toLowerCase();
-const cgroupsHtml = (list, o) => `<div class="cgroups">${cityGroups(list).map((g, gi) => {
+// o.first : pays présenté en tête et déjà ouvert.
+const cgroupsHtml = (list, o) => `<div class="cgroups"${o.first ? ` data-first="${countryCodeOf[o.first] || ''}"` : ''}>${cityGroups(list).sort((a, b) => (b.country === o.first) - (a.country === o.first)).map((g, gi) => {
   const top = g.cities.slice(0, CG_CAP);
   const rest = g.cities.length - top.length;
-  return `<details class="cgroup${gi >= CG_SHOW ? ' cg-extra' : ''}" data-cc="${countryCodeOf[g.country] || ''}"><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(o.ctry(g.country))} <small>${o.gN(g.cities.length)} · ${o.ev(g.n)}</small></summary>
+  return `<details class="cgroup${gi >= CG_SHOW ? ' cg-extra' : ''}" data-cc="${countryCodeOf[g.country] || ''}"${g.country === o.first ? ' open' : ''}><summary><span class="cg-flag" aria-hidden="true">${g.flag}</span> ${esc(o.ctry(g.country))} <small>${o.gN(g.cities.length)} · ${o.ev(g.n)}</small></summary>
   ${chips(top.map((c) => ({ url: o.url(c.slug), label: `${esc(o.name(c))} <small>${c.n}</small>` })))}${rest ? `<p class="cg-more"><a href="${o.hub}#${ccId(g.country)}">${o.more(rest, o.ctry(g.country))} <span aria-hidden="true">→</span></a></p>` : ''}</details>`;
 }).join('\n')}</div>
 <p class="cg-all"><a class="btn btn-ghost" href="${o.hub}">${o.all} <span aria-hidden="true">→</span></a></p>`;
@@ -2269,10 +2347,9 @@ write('/', layout({
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
       ${giftBand('fr')}
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
-      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['en France', 'à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Milan', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Madrid']))}'><b>en France</b></span></span></h1>
+      <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['en France', 'à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Lyon', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Marseille']))}'><b>en France</b></span></span></h1>
       <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
       <form class="search" role="search" action="/recherche/" method="get" data-suggest>
         <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
@@ -2283,6 +2360,7 @@ write('/', layout({
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
       ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }])}
+      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReelFr.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
@@ -2295,6 +2373,8 @@ write('/', layout({
 </section>
 
 ${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => e.url, city: (e) => e.city, date: (e) => (startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : grandes salles, tournées les plus fournies et têtes d\'affiche des prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
+
+${attendusHtml(attendusFr)}
 
 ${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billets">
   ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>et les prochains concerts</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
@@ -2360,15 +2440,18 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
 
 <section class="rub" id="villes">
   ${rubric('04', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
-  <div class="ctiles">${homeCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  ${cgroupsHtml(homeCities.slice(9), { ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
+  <div class="ctiles">${homeTilesFr.map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
+  ${cgroupsHtml(homeCities.filter((c) => !homeTilesFr.includes(c)), { first: 'France', ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
 </section>
 
 ${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
   ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
-  <div class="grid">${homeBigFr.map((e) => card(e)).join('\n')}</div>
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
+    <div class="rail-track">${homeBigFr.map((e) => card(e)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
+  </div>
 </section>` : ''}
-${prioList(HOME_PRIO_FR.filter((e) => !homeBigFr.includes(e)).slice(0, 40), 'Les plus attendus <em>en France</em>', `<p><a href="/concerts/">Tous les concerts →</a> · <a href="/festival/">Tous les festivals →</a></p>${(() => { const w = homeCities.filter((c) => wkCities.some((x) => x.slug === c.slug)).slice(0, 8); return w.length ? `<p>📅 Ce week-end à ${w.map((c) => `<a href="/ville/${c.slug}/ce-week-end/">${esc(c.name)}</a>`).join(' · ')}</p>` : ''; })()}`)}
 ${news.length ? `<section class="rub" id="actualites">
   ${rubric('06', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
   <div class="nw-grid">${news.slice(0, 3).map(newsCard).join('')}</div>
@@ -2381,7 +2464,7 @@ ${bookingModule()}
 <section class="prose">
   <h2>${esc(config.name)}, l'agenda de toutes vos sorties</h2>
   ${paras(content.home.about)}
-  <p>En ce moment, ${esc(config.name)} référence ${plural(upcoming.length, 'événement')} à venir dans ${plural(cities.length, 'ville')}. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
+  <p>En ce moment, ${esc(config.name)} référence ${plural(upcoming.length, 'événement')} à venir dans ${plural(homeCities.length, 'ville')}. <a href="/a-propos/">En savoir plus sur ${esc(config.name)}</a>.</p>
 </section>
 <section id="faq">
   <h2>Questions fréquentes</h2>
@@ -4028,7 +4111,7 @@ write('/publier/merci/', layout({
   const bySrc = (s) => real.filter((e) => e.source === s).length;
   write('/a-propos/', layout({
   title: 'À propos d\'Allonsy.live, l\'agenda des concerts et spectacles',
-  description: `Allonsy.live (prononcez « allons-y ») : agenda en ligne de ${NFR.format(real.length)} concerts, spectacles, festivals et expositions dans ${cities.length} villes, en France et en Italie. Qui sommes-nous, d'où viennent les données.`,
+  description: `Allonsy.live (prononcez « allons-y ») : agenda en ligne de ${NFR.format(real.length)} concerts, spectacles, festivals et expositions dans ${homeCities.length} villes, en France et en Italie. Qui sommes-nous, d'où viennent les données.`,
   pathname: '/a-propos/',
   breadcrumbs: [{ name: 'À propos', url: '/a-propos/' }],
   jsonLd: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'À propos d\'Allonsy.live', url: abs('/a-propos/'), inLanguage: 'fr', about: { '@id': abs('/#organization') } }, ORG_LD],
@@ -4038,7 +4121,7 @@ write('/publier/merci/', layout({
 <h2>Allonsy.live en chiffres</h2>
 <ul class="tips">
 <li>${NFR.format(real.length)} événements à venir</li>
-<li>${cities.length} villes dans ${nCountries} pays</li>
+<li>${homeCities.length} villes dans ${nCountries} pays</li>
 <li>${NFR.format(nVenues)} salles et lieux avec leur programme</li>
 <li>${NFR.format(nArtists)} artistes avec leurs prochaines dates</li>
 <li>Mise à jour automatique chaque nuit</li>
@@ -4418,7 +4501,6 @@ if (guides.length) {
   <div class="hx-bg" aria-hidden="true"><div class="aurora"><i></i><i></i><i></i></div><div class="hx-grid"></div><div class="hx-noise"></div></div>
   <div class="hx-in">
     <div class="hx-text">
-      <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
       ${giftBand(lang)}
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${H.live(real.length, itCities.length)}</p>
       <h1 class="hx-title"><span class="ln"><span>${H.l1}</span></span> <span class="ln"><span>${H.l2}</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(H.rot))}'><b>${H.rot[0]}</b></span></span></h1>
@@ -4432,6 +4514,7 @@ if (guides.length) {
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
       ${chips(H.quick)}
+      <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
@@ -4486,7 +4569,7 @@ ${wk.length ? `<section class="rub" id="weekend">
 <section class="rub" id="cities">
   ${rubric('04', H.r1[0], H.r1[1])}
   <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
-  ${cgroupsHtml(itCities.slice(9), { ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, hub: H.hub, more: H.more, all: H.all(itCities.length) })}
+  ${cgroupsHtml(itCities.slice(9), { first: H.main, ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, hub: H.hub, more: H.more, all: H.all(itCities.length) })}
 </section>
 
 ${homeBig.length ? `<section class="rub" id="big">

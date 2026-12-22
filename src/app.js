@@ -1009,7 +1009,9 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
     }
     if (groups) {
       var grp = groups.querySelector('[data-cc="' + cc + '"]');
-      if (grp) { groups.insertBefore(grp, groups.firstChild); grp.classList.add('mine'); grp.open = true; }
+      // Accueils français et italien : leur pays reste en tête, celui du visiteur vient juste après.
+      var lead = groups.querySelector('[data-cc="' + (groups.getAttribute('data-first') || '-') + '"]');
+      if (grp && grp !== lead) { groups.insertBefore(grp, lead ? lead.nextSibling : groups.firstChild); grp.classList.add('mine'); grp.open = true; }
     }
     // Sélections de l'accueil (à l'affiche, tournées, billets, grands rendez-vous) : le pays du visiteur d'abord.
     if (document.querySelector('.hx')) {

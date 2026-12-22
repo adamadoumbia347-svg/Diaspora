@@ -501,7 +501,7 @@ section>.eyebrow:first-child{margin-top:3.2em}
 .hx-live .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(198,255,58,.7);animation:pulse 1.8s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(198,255,58,0)}100%{box-shadow:0 0 0 0 rgba(198,255,58,0)}}
 .hx-title{font-size:clamp(2.6rem,7vw,5.6rem);line-height:.98;letter-spacing:-.035em;margin:0 0 .35em;max-width:none}
-.hx-title .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hx-title .ln{display:block;overflow:hidden;padding-bottom:.24em;margin-bottom:-.18em}
 .hx-title .ln>span{display:inline-block;animation:lineup .9s var(--ease) both}
 .hx-title .ln:nth-child(2)>span{animation-delay:.1s}
 .hx-title .ln:nth-child(3)>span{animation-delay:.2s}
@@ -944,3 +944,21 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .prio-l li{break-inside:avoid;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18);line-height:1.35}
 .prio-l a{font-weight:600;text-decoration:none}
 .prio-l small{display:block;opacity:.7}
+/* Accueil : « Les plus attendus » (12 vignettes), visuel neutre sans photo */
+.tours-sm{grid-template-columns:repeat(6,1fr);margin-bottom:16px}
+.tour>.emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;z-index:-2;padding-bottom:20%}
+.more-links{margin:0;line-height:1.9}
+.hx .hx-org{margin:18px 0 0}
+@media (max-width:1000px) and (min-width:761px){.tours-sm{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){.tours-sm{grid-template-columns:none}}
+/* Bandeau cookies compact sur téléphone : la recherche reste visible */
+@media (max-width:640px){
+  .consent{bottom:8px;width:calc(100% - 16px);border-radius:16px}
+  .consent .wrap{padding:10px 14px}
+  .consent-in{gap:8px}
+  .consent-in>div:first-child{flex:1 1 100%}
+  .consent .consent-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .consent p{font-size:.78rem;line-height:1.35}
+  .consent-b{width:100%;gap:8px}
+  .consent-b .btn{flex:1;min-width:0;min-height:40px;padding:8px 12px;font-size:.88rem}
+}
