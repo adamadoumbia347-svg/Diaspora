@@ -608,6 +608,9 @@ const evAlertL = (e, lang, cityLabel) => {
 // servies par le Worker sur /api/promos.json et écrites dans data/promos.json ([{ path: '/evenement/…/', until: 'AAAA-MM-JJ' }]).
 const PROMO_URLS = { fr: '/mettre-en-avant/', it: '/it/promuovi/', en: '/en/promote/' };
 const PROMO_OFFERS = config.promoOffers || [{ days: 7, price: 15 }, { days: 30, price: 30 }];
+// Offre payante suspendue (« promoPaused » dans site.config.json, et PROMO_PAUSED dans worker/cron.js) : plus aucun tarif, lien
+// ni formulaire de demande sur le site. La publication gratuite continue. Les anciennes adresses affichent un message.
+const PROMO_ON = !config.promoPaused;
 const promoPaths = new Set(readJson(path.join(ROOT, 'data/promos.json')).filter((x) => x && typeof x.path === 'string' && String(x.until) >= new Date().toISOString().slice(0, 10)).map((x) => x.path));
 const promoted = upcoming.filter((e) => !e.demo && promoPaths.has(e.url));
 const promosIn = (citySlug) => promoted.filter((e) => !citySlug || e.citySlug === citySlug).slice(0, 3);
@@ -615,7 +618,7 @@ const PROMO_T = { fr: ['À la une', 'Sponsorisé'], it: ['In evidenza', 'Sponsor
 // Encart « À la une » : cartes sans nom de transition (déjà utilisé par la même carte plus bas dans la page).
 const promoBox = (list, cards, lang = 'fr') => (list.length ? `<section class="promo-box"><h2>⭐ ${PROMO_T[lang][0]} <small class="sponso">${PROMO_T[lang][1]}</small></h2>
 ${cards(list).replace(/ style="view-transition-name:[^"]*"/g, '')}</section>` : '');
-const promoCta = (e, lang = 'fr') => (e.demo || e.past ? '' : `<p class="muted promo-cta">📣 <a href="${PROMO_URLS[lang]}?e=${encodeURIComponent(e.slug)}">${{ fr: 'Vous organisez cet événement ? Mettez-le à la une', it: 'Organizzi questo evento? Mettilo in evidenza', en: 'Organising this event? Feature it' }[lang]}</a></p>`);
+const promoCta = (e, lang = 'fr') => (!PROMO_ON || e.demo || e.past ? '' : `<p class="muted promo-cta">📣 <a href="${PROMO_URLS[lang]}?e=${encodeURIComponent(e.slug)}">${{ fr: 'Vous organisez cet événement ? Mettez-le à la une', it: 'Organizzi questo evento? Mettilo in evidenza', en: 'Organising this event? Feature it' }[lang]}</a></p>`);
 const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme du week-end à ${esc(ci.name)}`, text: `Chaque jeudi, les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail.` });
 
 
@@ -769,7 +772,7 @@ ${lang === 'it' ? footerIt(T) : lang === 'en' ? footerEn(T) : `<footer class="fo
     </div>
     ${config.publish ? `<div>
       <strong>Organisateurs</strong>
-      <ul><li><a href="/organisateurs/">Espace organisateur</a></li><li><a href="/publier/">Publier un événement gratuitement</a></li><li><a href="${PROMO_URLS.fr}">⭐ Mettre un événement à la une</a></li><li><a href="/integrer/">Agenda gratuit pour votre site</a></li></ul>
+      <ul><li><a href="/organisateurs/">Espace organisateur</a></li><li><a href="/publier/">Publier un événement gratuitement</a></li>${PROMO_ON ? `<li><a href="${PROMO_URLS.fr}">⭐ Mettre un événement à la une</a></li>` : ''}<li><a href="/integrer/">Agenda gratuit pour votre site</a></li></ul>
     </div>` : ''}
     <div>
       <strong>Le guide</strong>
@@ -813,7 +816,7 @@ function footerEn(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li><li><a href="${PROMO_URLS.en}">⭐ For organisers</a></li><li><a href="${APP_URLS.en}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li><li><a href="/ce-soir/" hreflang="fr">Tonight (in French)</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Free events</a></li>` : ''}${guidesEN.length ? `<li><a href="/en/guide/">Seasonal guides</a></li>` : ''}<li><a href="${ALERT_URLS.en}">E-mail alerts</a></li>${intlArtists.size ? `<li><a href="${ARTS_IDX.en}">Artists</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.en}">Venues</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">About us (in French)</a></li><li><a href="/contact/" hreflang="fr">Contact</a></li><li><a href="/mentions-legales/" hreflang="fr">Legal notice (in French)</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy (in French)</a></li>${PROMO_ON ? `<li><a href="${PROMO_URLS.en}">⭐ For organisers</a></li>` : '<li><a href="/publier/" hreflang="fr">🎤 Add your event for free (in French)</a></li>'}<li><a href="${APP_URLS.en}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}<li><a href="/" hreflang="fr" lang="fr">Version française du site</a></li></ul>
     </div>
   </div>
 </footer>`;
@@ -844,7 +847,7 @@ function footerIt(T) {
     </div>
     <div>
       <strong>${esc(config.name)}</strong>
-      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}<li><a href="/it/esplora/">Esplora</a></li><li><a href="/it/stasera/">Stasera</a></li><li><a href="/it/calendario/">Calendario mese per mese</a></li><li><a href="/it/categorie/">Categorie</a></li><li><a href="/it/concerti-in-francia/">Concerti in Francia</a></li><li><a href="/it/idee-regalo/">Idee regalo: concerti</a></li><li><a href="/it/weekend-concerto/">Weekend concerto in Francia</a></li><li><a href="/it/notizie/">Notizie</a></li><li><a href="/it/barometro/">Barometro degli eventi</a></li><li><a href="/it/stampa/">Stampa</a></li><li><a href="/it/incorpora/">Agenda da incorporare</a></li>${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li><li><a href="${PROMO_URLS.it}">⭐ Per gli organizzatori</a></li><li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
+      <ul><li><a href="${T.home}">Home</a></li><li><a href="${T.weekendUrl}">${T.weekend}</a></li>${itFree.length >= 3 ? `<li><a href="${T.freeUrl}">Eventi gratuiti</a></li>` : ''}<li><a href="/it/esplora/">Esplora</a></li><li><a href="/it/stasera/">Stasera</a></li><li><a href="/it/calendario/">Calendario mese per mese</a></li><li><a href="/it/categorie/">Categorie</a></li><li><a href="/it/concerti-in-francia/">Concerti in Francia</a></li><li><a href="/it/idee-regalo/">Idee regalo: concerti</a></li><li><a href="/it/weekend-concerto/">Weekend concerto in Francia</a></li><li><a href="/it/notizie/">Notizie</a></li><li><a href="/it/barometro/">Barometro degli eventi</a></li><li><a href="/it/stampa/">Stampa</a></li><li><a href="/it/incorpora/">Agenda da incorporare</a></li>${guidesIT.length ? `<li><a href="/it/guida/">Guide delle feste</a></li>` : ''}${alertCities.some(ciIT) ? `<li><a href="${ALERT_URLS.it}">Avvisi e-mail</a></li>` : ''}${intlArtists.size ? `<li><a href="${ARTS_IDX.it}">Artisti</a></li>` : ''}${intlVenues.size ? `<li><a href="${VENS_IDX.it}">Luoghi</a></li>` : ''}<li><a href="/carte/" hreflang="fr">${T.map}</a></li><li><a href="/a-propos/" hreflang="fr">Chi siamo (in francese)</a></li><li><a href="/contact/" hreflang="fr">Contatti</a></li><li><a href="/mentions-legales/" hreflang="fr">Note legali</a></li><li><a href="/confidentialite/" hreflang="fr">Privacy</a></li><li><a href="/" hreflang="fr" lang="fr">Version française</a></li>${PROMO_ON ? `<li><a href="${PROMO_URLS.it}">⭐ Per gli organizzatori</a></li>` : '<li><a href="/publier/" hreflang="fr">🎤 Pubblica gratis il tuo evento (in francese)</a></li>'}<li><a href="${APP_URLS.it}">📲 ${C.install}</a></li>${config.travelpayoutsScript ? `<li><button type="button" class="linklike" data-consent-open>${C.cookies}</button></li>` : ''}</ul>
     </div>
   </div>
 </footer>`;
@@ -2487,7 +2490,7 @@ write('/', layout({
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
       ${chips([{ url: '/ce-soir/', label: '🌙 Ce soir' }, { url: '/ce-week-end/', label: '📅 Ce week-end' }, { url: '/gratuit/', label: '🎁 Gratuit' }, { url: '/carte/', label: '🗺️ Carte' }])}
-      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> <a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a> <a href="/organisateurs/">Mon espace</a></p>
+      <p class="hx-org"><span>🎤 Organisateurs&nbsp;:</span> <a href="/publier/">Publier gratuitement</a> ${PROMO_ON ? `<a href="${PROMO_URLS.fr}" class="hx-org-star">⭐ Mettre à la une</a>` : ''} <a href="/organisateurs/">Mon espace</a></p>
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReelFr.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
@@ -4104,19 +4107,19 @@ write('/publier/merci/', layout({
     ['Publier un événement sur Allonsy, c\'est payant ?', 'Non. La publication dans l\'agenda est gratuite : remplissez le formulaire « Publier un événement », nous le relisons puis il apparaît sur le site, dans sa ville et sa catégorie.'],
     ['Combien de temps pour la validation ?', 'En général moins de 48 heures. Vous recevez un e-mail dès que l\'événement est validé, avec l\'adresse de sa fiche ; il est en ligne le lendemain matin.'],
     ['Comment me connecter à mon espace ?', 'Saisissez l\'adresse e-mail utilisée pour proposer vos événements : vous recevez un lien de connexion valable 30 minutes. Pas de mot de passe à retenir ; vous restez connecté 30 jours sur cet appareil.'],
-    ['Que puis-je faire dans mon espace ?', 'Suivre vos événements (en attente, en ligne, non retenus), annuler une proposition, retirer un événement de l\'agenda, demander et payer une mise à la une, et voir jusqu\'à quand elle est active.'],
-    ['Comment fonctionne la mise à la une ?', `Votre événement passe en tête de la page de sa ville et de sa catégorie, avec la mention « Sponsorisé ». Tarifs : ${offers}. La mise à la une démarre dès réception du paiement.`],
+    ['Que puis-je faire dans mon espace ?', 'Suivre vos événements (en attente, en ligne, non retenus), annuler une proposition ou retirer un événement de l\'agenda.'],
+    ...(PROMO_ON ? [['Comment fonctionne la mise à la une ?', `Votre événement passe en tête de la page de sa ville et de sa catégorie, avec la mention « Sponsorisé ». Tarifs : ${offers}. La mise à la une démarre dès réception du paiement.`]] : []),
     ['Comment modifier un événement déjà publié ?', 'Écrivez à contact@allonsy.live avec le lien de sa fiche et les changements (horaire, prix, image, description) : nous mettons la fiche à jour.'],
   ];
   write('/organisateurs/', layout({
     title: pageTitle('Espace organisateur : publiez et suivez vos événements'),
-    description: `Organisateurs : publiez gratuitement vos concerts, spectacles et sorties sur ${config.name}, suivez leur validation et mettez-les à la une (${offers}).`,
+    description: `Organisateurs : publiez gratuitement vos concerts, spectacles et sorties sur ${config.name}, suivez leur validation et gérez-les au même endroit${PROMO_ON ? `, ou mettez-les à la une (${offers})` : ''}.`,
     pathname: '/organisateurs/',
     breadcrumbs: [{ name: 'Espace organisateur', url: '/organisateurs/' }],
     jsonLd: [faqLd(faq)],
     body: `<p class="eyebrow">Organisateurs</p>
 <h1>Votre <em>espace organisateur</em></h1>
-<p class="lead">Publiez gratuitement vos événements, suivez leur validation et donnez-leur plus de visibilité, au même endroit.</p>
+<p class="lead">Publiez gratuitement vos événements, suivez leur validation et gérez-les au même endroit.</p>
 <section class="rem-box org-login">
   <h2>Se connecter</h2>
   <p>Saisissez l'adresse e-mail utilisée pour proposer vos événements : vous recevez un <strong>lien de connexion</strong> (valable 30 minutes). Pas de mot de passe.</p>
@@ -4132,13 +4135,13 @@ write('/publier/merci/', layout({
   <h2>Ce que vous pouvez faire</h2>
   <div class="cat-hub">
     <a class="cat-card" href="/publier/"><span aria-hidden="true">➕</span><strong>Publier un événement</strong><small>Gratuit, relu sous 48 h, visible dans sa ville et sa catégorie.</small></a>
-    <a class="cat-card" href="${PROMO_URLS.fr}"><span aria-hidden="true">⭐</span><strong>Mettre à la une</strong><small>En tête de la ville et de la catégorie. ${esc(offers)}.</small></a>
-    <a class="cat-card" href="/api/orga" rel="nofollow"><span aria-hidden="true">📋</span><strong>Suivre mes demandes</strong><small>Validation, mise en ligne, paiement et dates de mise à la une.</small></a>
+    ${PROMO_ON ? `<a class="cat-card" href="${PROMO_URLS.fr}"><span aria-hidden="true">⭐</span><strong>Mettre à la une</strong><small>En tête de la ville et de la catégorie. ${esc(offers)}.</small></a>` : ''}
+    <a class="cat-card" href="/api/orga" rel="nofollow"><span aria-hidden="true">📋</span><strong>Suivre mes demandes</strong><small>Validation, mise en ligne, retrait de l'agenda.</small></a>
   </div>
 </section>
 <section>
   <h2>Comment ça marche&nbsp;?</h2>
-  <ol class="steps"><li><strong>Proposez</strong><span>Remplissez le formulaire avec la date, le lieu, l'adresse et une description.</span></li><li><strong>Nous relisons</strong><span>Vous recevez un e-mail dès la validation, avec l'adresse de la fiche.</span></li><li><strong>C'est en ligne</strong><span>Votre événement apparaît dans l'agenda, la recherche et les pages de sa ville.</span></li><li><strong>Boostez</strong><span>Mettez-le à la une pour le placer en tête de sa ville et de sa catégorie.</span></li></ol>
+  <ol class="steps"><li><strong>Proposez</strong><span>Remplissez le formulaire avec la date, le lieu, l'adresse et une description.</span></li><li><strong>Nous relisons</strong><span>Vous recevez un e-mail dès la validation, avec l'adresse de la fiche.</span></li><li><strong>C'est en ligne</strong><span>Votre événement apparaît dans l'agenda, la recherche et les pages de sa ville.</span></li>${PROMO_ON ? '<li><strong>Boostez</strong><span>Mettez-le à la une pour le placer en tête de sa ville et de sa catégorie.</span></li>' : ''}</ol>
 </section>
 <section id="faq"><h2>Questions fréquentes</h2>${faqHtml(faq)}</section>`,
   }));
@@ -4282,9 +4285,9 @@ ${[
 <p>Les photographies sont publiées avec l'indication de leur auteur et de leur licence, ou de leur source, sous chaque image. Les informations de l'agenda parisien proviennent en partie des données ouvertes de la Ville de Paris («&nbsp;Que faire à Paris&nbsp;?&nbsp;»), réutilisées sous licence ODbL. Les événements de Madrid proviennent du portail de données ouvertes de la mairie de Madrid (datos.madrid.es, Ayuntamiento de Madrid). Ceux de Bologne proviennent du portail de données ouvertes de la commune de Bologne (opendata.comune.bologna.it, licence CC BY 4.0). Ceux de Nantes proviennent de l'agenda des événements de Nantes Métropole (data.nantesmetropole.fr, Licence Ouverte Etalab). Ceux de Toulouse, Bordeaux, Lille, Rennes, Marseille et Dijon proviennent d'agendas officiels publiés sur OpenAgenda (villes, office de tourisme, bibliothèques, métropoles) (openagenda.com), réutilisés sous Licence Ouverte (Etalab) ; l'agenda d'origine est cité sur chaque fiche.</p>
 <p>Une partie des concerts et spectacles provient des catalogues de Fnac Spectacles et de TicketOne, diffusés à leurs partenaires via le réseau d'affiliation Awin ; les visuels de ces fiches sont ceux fournis par ces billetteries.</p>
 <h2>Financement du site</h2>
-<p>${esc(config.name)} est financé de deux façons&nbsp;:</p>
+<p>${esc(config.name)} est financé ${PROMO_ON ? 'de deux façons' : 'par ses liens partenaires'}&nbsp;:</p>
 <ul><li><strong>Des liens partenaires rémunérés</strong>&nbsp;: billetteries (Fnac Spectacles et TicketOne via Awin), hôtels, activités et transports. Si vous réservez après avoir suivi l'un de ces liens, ${esc(config.name)} peut recevoir une commission, sans surcoût pour vous. Le détail figure sur la page <a href="/confidentialite/">Confidentialité</a>.</li>
-<li><strong>Des mises en avant payantes</strong>, proposées aux organisateurs dans l'<a href="/organisateurs/">Espace organisateur</a>. Elles portent toujours la mention «&nbsp;Sponsorisé&nbsp;».</li></ul>
+${PROMO_ON ? `<li><strong>Des mises en avant payantes</strong>, proposées aux organisateurs dans l'<a href="/organisateurs/">Espace organisateur</a>. Elles portent toujours la mention «&nbsp;Sponsorisé&nbsp;».</li>` : ''}</ul>
 <h2>Responsabilité</h2>
 <p>${esc(config.name)} est un agenda d'information et ne vend pas lui-même de billets. Les dates, horaires, lieux et tarifs sont donnés à titre indicatif, d'après les informations publiées par les organisateurs, et peuvent être modifiés sans préavis. Avant tout achat ou déplacement, vérifiez-les auprès de l'organisateur ou de la billetterie officielle.</p>
 <p>Le site contient des liens vers des sites tiers, dont le contenu et les conditions de vente relèvent de la seule responsabilité de leurs éditeurs.</p>
@@ -4609,7 +4612,7 @@ if (guides.length) {
         <div class="suggest" id="q-suggest" role="listbox" hidden></div>
       </form>
       ${chips(H.quick)}
-      <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> <a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a></p>
+      <p class="hx-org"><span>🎤 ${IT ? 'Organizzatori' : 'Organisers'}:</span> ${PROMO_ON ? `<a href="${PROMO_URLS[lang]}" class="hx-org-star">⭐ ${IT ? 'Metti in evidenza il tuo evento' : 'Feature your event'}</a>` : `<a href="/publier/" hreflang="fr">${IT ? 'Pubblica gratis il tuo evento' : 'Add your event for free'}</a>`}</p>
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
@@ -6714,6 +6717,16 @@ write('/hors-ligne/', layout({
   for (const lang of ['fr', 'it', 'en']) {
     const A = PP[lang];
     const url = PROMO_URLS[lang];
+    if (!PROMO_ON) {
+      const [h1, lead, btn] = {
+        fr: ['Mise à la une : offre suspendue', 'La mise à la une payante n\'est pas proposée en ce moment. La publication de vos événements reste gratuite.', 'Publier un événement gratuitement'],
+        it: ['Messa in evidenza: offerta sospesa', 'La messa in evidenza a pagamento non è disponibile al momento. Pubblicare i tuoi eventi resta gratuito.', 'Pubblica gratis il tuo evento (in francese)'],
+        en: ['Featured events: offer paused', 'Paid featuring is not available at the moment. Adding your events is still free.', 'Add your event for free (in French)'],
+      }[lang];
+      write(url, layout({ lang, pathname: url, noindex: true, title: `${h1} | ${config.name}`, description: lead,
+        body: `<h1>${h1}</h1><p class="lead">${esc(lead)}</p><p><a class="btn" href="/publier/"${lang === 'fr' ? '' : ' hreflang="fr"'}>${btn}</a></p>` }), { index: false });
+      continue;
+    }
     write(url, layout({
       lang, pathname: url, title: pageTitle(A.title), description: A.desc,
       ...(lang === 'fr' && { breadcrumbs: [{ name: 'Mettre à la une', url }] }),
@@ -7416,7 +7429,7 @@ ${config.legal && config.legal.email ? `<section><h2>Contatto stampa</h2><p><a h
   ['Le mie date non compaiono?', 'Il riquadro mostra le date pubblicate su Allonsy. Segnala le tue gratuitamente: compaiono nel riquadro dopo la verifica.'],
   ['Funziona con WordPress, Wix o Squarespace?', 'Sì: incolla il codice in un blocco «HTML personalizzato» (WordPress), «Incorpora codice» (Wix) o «Blocco di codice» (Squarespace).'],
 ])}</section>
-<p><a href="${PROMO_URLS.it}">Per gli organizzatori →</a></p>
+<p><a href="${PROMO_ON ? PROMO_URLS.it : '/publier/'}"${PROMO_ON ? '' : ' hreflang="fr"'}>${PROMO_ON ? 'Per gli organizzatori' : 'Pubblica gratis il tuo evento'} →</a></p>
 <script>
 (function(){var all=[],q=document.getElementById('wg-q'),dl=document.getElementById('wg-list'),n=document.getElementById('wg-n'),t=document.getElementById('wg-t'),pv=document.getElementById('wg-prev'),code=document.getElementById('wg-code'),cur=${JSON.stringify(first).replace(/</g, '\\u003c')};
 function upd(){var src=location.origin+cur[0]+'?n='+n.value+(t.value?'&theme='+t.value:'');pv.src=src;var back=cur[0].replace('/it/incorpora/','/it/');code.value='<iframe src="'+src+'" width="100%" height="'+(70+64*n.value)+'" style="border:0;max-width:480px" loading="lazy" title="'+cur[1].replace(/"/g,'')+'"></iframe>\\n<p style="font:13px sans-serif;margin:4px 0 0"><a href="'+location.origin+back+'">Agenda di Allonsy.live</a></p>';}

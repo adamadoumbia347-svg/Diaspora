@@ -143,7 +143,7 @@ function pubMail(p, ok) {
   const btn = (href, label) => `<p><a href="${href}" style="display:inline-block;background:#12131f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${label}</a></p>`;
   return ok
     ? { to: p.email, subject: `✅ Votre événement est validé : ${ev.title}`,
-      html: mailShell('Votre événement est validé', `<p>Bonne nouvelle : <b>${esc(ev.title)}</b> (${esc(ev.venue)}, ${esc(ev.city)}) a été relu et validé.</p><p>Il sera en ligne <b>demain matin</b> à cette adresse, et apparaîtra dans l'agenda de ${esc(ev.city)}, de sa catégorie et du mois, dans la recherche et sur la carte :</p><p><a href="${url}">${url}</a></p><p>Partagez ce lien sur vos réseaux : il donne la date, le lieu, le plan et votre billetterie.</p><hr style="border:0;border-top:1px solid #e7e8ef;margin:20px 0"><p><b>⭐ Envie de plus de visibilité ?</b> Mettez votre événement à la une, en tête de la page de ${esc(ev.city)}, signalé « Sponsorisé ».</p>${btn(`${SITE}/mettre-en-avant/?e=${slug}`, 'Mettre mon événement à la une')}<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="${SITE}/organisateurs/">espace organisateur</a>.</p>`, '') }
+      html: mailShell('Votre événement est validé', `<p>Bonne nouvelle : <b>${esc(ev.title)}</b> (${esc(ev.venue)}, ${esc(ev.city)}) a été relu et validé.</p><p>Il sera en ligne <b>demain matin</b> à cette adresse, et apparaîtra dans l'agenda de ${esc(ev.city)}, de sa catégorie et du mois, dans la recherche et sur la carte :</p><p><a href="${url}">${url}</a></p><p>Partagez ce lien sur vos réseaux : il donne la date, le lieu, le plan et votre billetterie.</p>${PROMO_PAUSED ? '' : `<hr style="border:0;border-top:1px solid #e7e8ef;margin:20px 0"><p><b>⭐ Envie de plus de visibilité ?</b> Mettez votre événement à la une, en tête de la page de ${esc(ev.city)}, signalé « Sponsorisé ».</p>${btn(`${SITE}/mettre-en-avant/?e=${slug}`, 'Mettre mon événement à la une')}`}<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="${SITE}/organisateurs/">espace organisateur</a>.</p>`, '') }
     : { to: p.email, subject: `Votre proposition d'événement : ${ev.title}`,
       html: mailShell('Votre proposition n\'a pas été retenue', `<p>Merci d'avoir proposé <b>${esc(ev.title)}</b>. Après relecture, nous ne pouvons pas la publier telle quelle.</p><p>Nous publions les événements ouverts au public, avec une date, un lieu et une adresse précis, et une description claire de ce qui s'y passe. Les annonces purement commerciales, les événements privés ou les doublons ne sont pas retenus.</p><p>Vous pouvez proposer à nouveau votre événement avec ces informations :</p>${btn(`${SITE}/publier/`, 'Proposer à nouveau')}<p style="color:#5d6275;font-size:14px">Retrouvez tous vos événements et vos demandes dans votre <a href="${SITE}/organisateurs/">espace organisateur</a>.</p>`, '') };
 }
@@ -151,6 +151,8 @@ function pubMail(p, ok) {
 // ---------- Mises en avant « À la une » (payantes, signalées « Sponsorisé ») ----------
 // Demande : promo:wait:<id>. Après paiement, « Activer » sur /api/admin : promo:ok:<id> jusqu'à la date de fin.
 const PROMO_BACK = { fr: '/mettre-en-avant/merci/', it: '/it/promuovi/grazie/', en: '/en/promote/thanks/' };
+// Offre payante suspendue : aucune demande acceptée, aucun lien de paiement affiché ni envoyé (voir aussi « promoPaused » dans site.config.json).
+const PROMO_PAUSED = true;
 const PROMO_ACK = {
   fr: { s: 'Votre demande de mise à la une', t: 'Demande bien reçue', p: (ev, d) => `Merci ! Nous avons bien reçu votre demande de mise à la une de <a href="${ev}">${ev}</a> pour ${d} jours. Nous vérifions l'événement et revenons vers vous rapidement`, pay: 'Vous pouvez aussi régler dès maintenant', amount: 'Montant', note: (ev) => `Dans la note du paiement, indiquez le lien de votre événement : ${ev}`, btn: 'Payer la mise en avant' },
   it: { s: 'La tua richiesta di messa in evidenza', t: 'Richiesta ricevuta', p: (ev, d) => `Grazie! Abbiamo ricevuto la tua richiesta di mettere in evidenza <a href="${ev}">${ev}</a> per ${d} giorni. Verifichiamo l'evento e ti ricontattiamo presto`, pay: 'Puoi anche pagare subito', amount: 'Importo', note: (ev) => `Nella nota del pagamento, indica il link del tuo evento: ${ev}`, btn: 'Paga la messa in evidenza' },
@@ -173,6 +175,7 @@ function payLink(base, price) {
   } catch { return base; }
 }
 async function submitPromo(request, env) {
+  if (PROMO_PAUSED) return redirect('/mettre-en-avant/');
   const f = await request.formData();
   const l = langOf(clean(f.get('lang'), 2));
   if (clean(f.get('site-web'), 10)) return redirect(PROMO_BACK[l]);
@@ -389,14 +392,14 @@ async function orga(request, env) {
     const slug = fiche(ev).split('/')[2];
     return `<article><p style="margin:0 0 6px">${status === 'ok' ? badge(past ? 'Terminé' : '✅ En ligne', past ? '#eef0f7' : '#dcfce7') : status === 'wait' ? badge('⏳ En attente de validation', '#fef3c7') : badge('Non retenu', '#fee2e2')}</p>
 <b>${esc(ev.title)}</b><br><small>${esc(dateFr(ev.start))} · ${esc(ev.venue)}, ${esc(ev.city)}</small>
-<p>${status === 'ok' && !past ? `<a href="${fiche(ev)}" target="_blank" rel="noopener">Voir la fiche</a> · <a href="/mettre-en-avant/?e=${esc(slug)}">⭐ Mettre à la une</a> · ${form(p.id, 'retirer', 'Retirer de l\'agenda', 'Retirer cet événement de l\\\'agenda ?')}` : ''}${status === 'wait' ? `<small>Nous le relisons sous 48 h environ. Vous recevrez un e-mail dès qu'il sera validé.</small><br>${form(p.id, 'annuler', 'Annuler ma proposition', 'Annuler cette proposition ?')}` : ''}${status === 'no' ? `<small>Il manquait sans doute une date, un lieu ou une description précise.</small> <a href="/publier/">Proposer à nouveau</a>` : ''}</p></article>`;
+<p>${status === 'ok' && !past ? `<a href="${fiche(ev)}" target="_blank" rel="noopener">Voir la fiche</a>${PROMO_PAUSED ? '' : ` · <a href="/mettre-en-avant/?e=${esc(slug)}">⭐ Mettre à la une</a>`} · ${form(p.id, 'retirer', 'Retirer de l\'agenda', 'Retirer cet événement de l\\\'agenda ?')}` : ''}${status === 'wait' ? `<small>Nous le relisons sous 48 h environ. Vous recevrez un e-mail dès qu'il sera validé.</small><br>${form(p.id, 'annuler', 'Annuler ma proposition', 'Annuler cette proposition ?')}` : ''}${status === 'no' ? `<small>Il manquait sans doute une date, un lieu ou une description précise.</small> <a href="/publier/">Proposer à nouveau</a>` : ''}</p></article>`;
   };
   const price = (d) => PROMO_PRICE[d];
   const pCard = (p, active) => {
-    const pay = isUrl(env.PROMO_PAY_URL || '') ? payLink(env.PROMO_PAY_URL, price(p.days)) : '';
-    return `<article><p style="margin:0 0 6px">${active ? badge(`⭐ À la une jusqu'au ${esc(dateFr(p.until))}`, '#ede9fe') : badge('⏳ En attente de paiement', '#fef3c7')}</p>
+    const pay = !PROMO_PAUSED && isUrl(env.PROMO_PAY_URL || '') ? payLink(env.PROMO_PAY_URL, price(p.days)) : '';
+    return `<article><p style="margin:0 0 6px">${active ? badge(`⭐ À la une jusqu'au ${esc(dateFr(p.until))}`, '#ede9fe') : badge(PROMO_PAUSED ? '⏸️ Offre suspendue' : '⏳ En attente de paiement', '#fef3c7')}</p>
 <a href="${esc(p.path)}" target="_blank" rel="noopener"><b>${esc(p.path)}</b></a><br><small>Offre ${esc(PROMO_LABEL[p.days] || `${p.days} jours`)}${price(p.days) ? ` · ${price(p.days)} €` : ''} · demandée le ${esc(dateFr(p.at))}</small>
-${active ? '' : `<p>${pay ? `<a href="${esc(pay)}" class="pay" target="_blank" rel="noopener">Payer ${price(p.days) ? `${price(p.days)} €` : ''}</a> <small>Indiquez le lien de l'événement dans la note du paiement.</small><br>` : ''}<small>La mise à la une démarre dès réception du paiement.</small> ${form(p.id, 'pannuler', 'Annuler la demande', 'Annuler cette demande ?')}</p>`}</article>`;
+${active ? '' : `<p>${pay ? `<a href="${esc(pay)}" class="pay" target="_blank" rel="noopener">Payer ${price(p.days) ? `${price(p.days)} €` : ''}</a> <small>Indiquez le lien de l'événement dans la note du paiement.</small><br>` : ''}<small>${PROMO_PAUSED ? 'La mise à la une payante est suspendue : ne réglez rien.' : 'La mise à la une démarre dès réception du paiement.'}</small> ${form(p.id, 'pannuler', 'Annuler la demande', 'Annuler cette demande ?')}</p>`}</article>`;
   };
   const sec = (title, items, empty) => `<h2>${title}</h2>${items.length ? items.join('') : `<p><small>${empty}</small></p>`}`;
   const sortEv = (l) => l.sort((a, b) => b.ev.start.localeCompare(a.ev.start));
@@ -404,9 +407,9 @@ ${active ? '' : `<p>${pay ? `<a href="${esc(pay)}" class="pay" target="_blank" r
 <h1>Mon espace organisateur</h1>
 <p><small>Connecté avec <b>${esc(me)}</b> · <a href="/api/orga?sortir=1">Se déconnecter</a></small></p>
 ${msg ? `<p style="background:#dcfce7;padding:10px 14px;border-radius:12px">${esc(msg)}</p>` : ''}
-<p><a class="cta" href="/publier/">➕ Publier un nouvel événement (gratuit)</a> <a class="cta cta2" href="/mettre-en-avant/">⭐ Mettre un événement à la une</a></p>
+<p><a class="cta" href="/publier/">➕ Publier un nouvel événement (gratuit)</a>${PROMO_PAUSED ? '' : ' <a class="cta cta2" href="/mettre-en-avant/">⭐ Mettre un événement à la une</a>'}</p>
 ${sec(`Mes événements (${wait.length + ok.length + no.length})`, [...sortEv(wait).map((p) => evCard(p, 'wait')), ...sortEv(ok).map((p) => evCard(p, 'ok')), ...sortEv(no).map((p) => evCard(p, 'no'))], 'Aucun événement proposé avec cette adresse pour le moment. Les événements sont rattachés à l\'adresse e-mail saisie dans le formulaire « Publier un événement ».')}
-${sec(`Mes mises à la une (${pWait.length + pOk.length})`, [...pOk.filter((p) => p.until >= today).map((p) => pCard(p, true)), ...pWait.map((p) => pCard(p, false))], 'Aucune demande en cours. Une mise à la une place votre événement en tête de sa ville et de sa catégorie, avec la mention « Sponsorisé ».')}
+${PROMO_PAUSED && !(pWait.length + pOk.length) ? '' : sec(`Mes mises à la une (${pWait.length + pOk.length})`, [...pOk.filter((p) => p.until >= today).map((p) => pCard(p, true)), ...pWait.map((p) => pCard(p, false))], 'Aucune demande en cours. Une mise à la une place votre événement en tête de sa ville et de sa catégorie, avec la mention « Sponsorisé ».')}
 <h2>Besoin d'aide ?</h2><p><small>Pour modifier un événement déjà publié (horaire, prix, image…), écrivez à <a href="mailto:contact@allonsy.live">contact@allonsy.live</a> en indiquant le lien de sa fiche.</small></p>
 <style>a.cta{display:inline-block;background:#12131f;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}a.cta2{background:#fff;color:#12131f;border:1px solid #12131f}a.pay{display:inline-block;background:#ffd23f;color:#12131f;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:700;margin:4px 0}</style>`);
 }

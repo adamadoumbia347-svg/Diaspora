@@ -2,6 +2,7 @@
   "name": "Allonsy",
   "url": "https://allonsy.live",
   "publish": true,
+  "promoPaused": true,
   "promoOffers": [{ "days": 7, "price": 15 }, { "days": 30, "price": 30 }],
   "fnacSpectacles": {
     "awin": "https://www.awin1.com/cread.php?awinmid=12494&awinaffid=3178087&ued=",
@@ -103,7 +104,7 @@
   "legal": {
     "company": "Allonsy",
     "form": "",
-    "status": "Site indépendant édité par un particulier, financé par des liens partenaires rémunérés et des mises en avant payantes",
+    "status": "Site indépendant édité par un particulier, financé par des liens partenaires rémunérés",
     "country": "Italie",
     "address": "",
     "vat": "",
