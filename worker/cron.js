@@ -691,7 +691,21 @@ async function goOut(request, env, ctx, url) {
     v[m] = (v[m] || 0) + 1;
     await env.KV.put(k, JSON.stringify(v), { expirationTtl: 120 * 86400 });
   })().catch(() => {}));
-  return new Response(null, { status: 302, headers: { ...noIdx, location: dest.toString() } });
+  return new Response(null, { status: 302, headers: { ...noIdx, location: withClickref(dest, request, url) } });
+}
+// Marquage Awin : la page d'où part le clic (clickref = fin de l'adresse de la page) et son type (clickref2 = evenement, artiste,
+// ville, lieu, accueil, it-evento…). Visible dans Awin (rapports de transactions et de clics) pour savoir quelles pages rapportent.
+// Placés juste après « cread.php? », avant ued (lien de destination), sans retoucher le reste du lien.
+function withClickref(dest, request, url) {
+  const raw = dest.toString();
+  if (dest.pathname !== '/cread.php' || dest.searchParams.has('clickref')) return raw;
+  let ref = null;
+  try { const r = new URL(request.headers.get('referer') || ''); if (r.host === url.host) ref = r.pathname; } catch { /* pas de page d'origine */ }
+  const seg = (ref || '').split('/').filter(Boolean);
+  const type = ref === null ? 'direct' : !seg.length ? 'accueil' : ['it', 'en'].includes(seg[0]) ? (seg[1] ? `${seg[0]}-${seg[1]}` : `${seg[0]}-accueil`) : seg[0];
+  const page = seg.length > 1 ? seg.slice(['it', 'en'].includes(seg[0]) ? 2 : 1).join('-') || type : type;
+  const clean = (v) => encodeURIComponent(v.replace(/[^a-z0-9-]/gi, '').slice(0, 50));
+  return raw.replace('/cread.php?', `/cread.php?clickref=${clean(page)}&clickref2=${clean(type)}&`);
 }
 
 export default {
