@@ -970,3 +970,33 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .event-banner.sq{position:relative;isolation:isolate}
 .event-banner.sq::before{content:"";position:absolute;inset:-30px;z-index:-1;background:var(--im) center/cover;filter:blur(22px) brightness(.75) saturate(1.2)}
 .card-top.sq{height:190px}
+/* Accueil simplifié */
+.hx{padding-bottom:40px}
+.hx+.rnav{margin-top:0}
+.hx+.rnav~.rub.near{margin-top:28px}
+.rub.top10{margin-top:34px}
+@media (max-width:760px){
+  .hx{padding-top:38px;padding-bottom:22px}
+  .hx .search select{display:block;grid-column:1/-1;order:1;padding:12px 14px;font-size:1rem}
+  .hx .search .search-go{grid-column:1/-1;order:2}
+  .hx-sub{margin-bottom:16px;font-size:1rem}
+  .bento{grid-template-columns:repeat(3,1fr);grid-auto-rows:112px;gap:8px}
+  .bento .tile,.bento .tile:first-child{grid-column:auto;grid-row:auto;padding:12px;min-height:0;border-radius:16px}
+  .bento .tile strong,.bento .tile:first-child strong{font-size:.92rem}
+  .bento .tile small{font-size:.7rem}
+  .bento .tile-n,.bento .tile-go{display:none}
+  .bento .tile-emoji,.bento .tile:first-child .tile-emoji{font-size:1.5rem;top:10px;right:10px}
+  .rub .nw-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-20px;padding-right:20px;scrollbar-width:none}
+  .rub .nw-grid>*{scroll-snap-align:start}
+  .ctiles{grid-auto-rows:124px;gap:10px}
+}
+@media (max-width:760px){
+  .hx .chips,#quand>.chips,.cgroup .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}
+  .cgroup .chips{margin-right:-18px}
+  .hx .chips::-webkit-scrollbar,#quand>.chips::-webkit-scrollbar,.cgroup .chips::-webkit-scrollbar{display:none}
+  .hx .chips>*,#quand>.chips>*,.cgroup .chips>*{flex:none}
+  .hx~.rub .rh-more{border:0;background:none;padding:0;font-size:.92rem;color:var(--brand)}
+}
+@media (max-width:900px){.hx-in{grid-template-columns:minmax(0,1fr)}}
+.cgroups{grid-template-columns:minmax(0,1fr)}
+.hx-text,.cgroup{min-width:0}

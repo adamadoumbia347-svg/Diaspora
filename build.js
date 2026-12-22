@@ -2394,7 +2394,7 @@ write('/', layout({
       ${giftBand('fr')}
       <p class="eyebrow hx-live"><span class="dot" aria-hidden="true"></span>${upcoming.length} sorties à l'affiche · ${homeCities.length} villes</p>
       <h1 class="hx-title"><span class="ln"><span>L'agenda</span></span> <span class="ln"><span>de vos sorties</span></span> <span class="ln"><span class="hx-rot" data-rotate='${esc(JSON.stringify(['en France', 'à Paris', 'ce soir', 'à Toulouse', 'ce week-end', 'à Lyon', 'à Bordeaux', 'en famille', 'à Lille', 'gratuites', 'à Marseille']))}'><b>en France</b></span></span></h1>
-      <p class="hx-sub">Concerts, matchs, spectacles, expos et festivals&nbsp;: tout ce qui se passe près de chez vous ou là où vous partez, avec les dates, les lieux et les billets officiels.</p>
+      <p class="hx-sub">Concerts, spectacles, expos, festivals et matchs&nbsp;: les dates, les lieux et les billets officiels.</p>
       <form class="search" role="search" action="/recherche/" method="get" data-suggest>
         <label class="sr" for="q">Rechercher un événement, une ville, un lieu</label>
         <div class="search-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" name="q" type="search" placeholder="Ex. : jazz à Nantes ce week-end" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-suggest" aria-autocomplete="list"></div>
@@ -2408,31 +2408,9 @@ write('/', layout({
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReelFr.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(catBySlug[e.category].name)} · ${esc(e.city)}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
-  <ul class="hx-stats" aria-label="${esc(config.name)} en chiffres">
-    <li><strong data-count="${upcoming.length}">${upcoming.length}</strong> événements</li>
-    <li><strong data-count="${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(upcoming.map((e) => `${e.venue}|${e.city}`)).length}</strong> lieux</li>
-    <li><strong data-count="${homeCities.length}">${homeCities.length}</strong> villes</li>
-    <li><strong data-count="${config.categories.length}">${config.categories.length}</strong> univers</li>
-  </ul>
 </section>
 
-${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => (e.tbc ? artistUrl(performersOf(e)[0]) : e.url), city: (e) => e.city, date: (e) => (e.tbc ? `d'ici ${DTF('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(e.tourEnd))}` : startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : taille de la salle, nombre de villes de la tournée, prix des billets et nombre de soirs, sur les neuf prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
-
-${attendusHtml(attendusFr)}
-
-${toursFr.length || tixRailFr.length ? `<section class="rub tix-home" id="billets">
-  ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>et les prochains concerts</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
-  ${toursFr.length ? toursHtml(toursFr, { url: (t) => artistUrl(t.name), dates: (t) => `${plural(t.n, 'date')} · ${plural(t.cities, 'ville')}${Number.isFinite(t.min) ? ` · dès ${esc(euro(t.min))}` : ''}` }) : ''}
-  ${tixRailFr.length ? `<div class="rail" data-rail>
-    <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
-    <div class="rail-track">${tixRailFr.map((e) => card(e)).join('\n')}</div>
-    <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
-  </div>` : ''}
-  <p class="muted tix-note">🎟️ Billets vendus par Fnac Spectacles et TicketOne, billetteries officielles (liens partenaires, sans surcoût).</p>
-</section>` : ''}
-<div class="kin" aria-hidden="true">${[0, 1].map((r) => `<div class="kin-row${r ? ' rev' : ''}"><div class="kin-track">${[0, 1].map(() => (r ? [...config.categories].reverse() : config.categories).map((c, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(c.name)}</span><i>✦</i>`).join('')).join('')}</div></div>`).join('')}</div>
-
-${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['quand', '📅 Quand sortir'], ['villes', '🏙️ Par ville'], homeBigFr.length && ['grands-rendez-vous', '🏟️ Grands rendez-vous'], news.length && ['actualites', '📰 Actualités'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+${rubNav([['top10', '🏆 Top 10'], attendusFr.length >= 4 && ['attendus', '🎤 Les plus attendus'], ['quand', '📅 Quand sortir'], ['envies', '🎭 Par envie'], ['villes', '🏙️ Par ville'], news.length && ['actualites', '📰 Actualités'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
 
 <section class="rub near" data-near hidden>
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
@@ -2441,9 +2419,19 @@ ${rubNav([['a-laffiche', '⭐ À l\'affiche'], ['envies', '🎭 Par envie'], ['q
   <script type="application/json" id="near-data" data-src="${nearFile('fr', nearData)}"></script>
 </section>
 
+${top10Html(top10Fr, { eyebrow: 'Top 10 Allonsy', title: 'Les grands rendez-vous <em>à ne pas manquer</em>', url: (e) => (e.tbc ? artistUrl(performersOf(e)[0]) : e.url), city: (e) => e.city, date: (e) => (e.tbc ? `d'ici ${DTF('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(e.tourEnd))}` : startDay(e) < parisDay && e.end ? `jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }, e.endDate, e.end)}` : fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' })), btn: 'Billets', note: 'Classement Allonsy : taille de la salle, nombre de villes de la tournée, prix des billets et nombre de soirs, sur les neuf prochains mois, en France, en Belgique, en Suisse et au Luxembourg. Mis à jour chaque nuit.' })}
+
+${attendusHtml(attendusFr)}
+
+${toursFr.length ? `<section class="rub tix-home" id="billets">
+  ${rubric('🎟️', 'Billets en vente', `Les grandes tournées <em>en vente</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
+  ${toursFr.length ? toursHtml(toursFr, { url: (t) => artistUrl(t.name), dates: (t) => `${plural(t.n, 'date')} · ${plural(t.cities, 'ville')}${Number.isFinite(t.min) ? ` · dès ${esc(euro(t.min))}` : ''}` }) : ''}
+  <p class="muted tix-note">🎟️ Billets vendus par Fnac Spectacles et TicketOne, billetteries officielles (liens partenaires, sans surcoût).</p>
+</section>` : ''}
 ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
-<section class="rub" id="a-laffiche">
-  ${rubric('01', 'À l\'affiche', `Les prochaines <em>sorties à ne pas manquer</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
+<section class="rub" id="quand">
+  ${rubric('01', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
+  ${datesNav()}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
     <div class="rail-track">${homePicksFr.map((e) => card(e)).join('\n')}</div>
@@ -2459,38 +2447,15 @@ ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join(''
   }).join('')}</div>
 </section>
 
-<section class="rub" id="quand">
-  ${rubric('03', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`)}
-  <div class="duo">
-  ${dayPick ? `<a class="today" href="${dayPick.url}">
-    <div class="today-img cat-${dayPick.category}">${dayPick.image ? `<img src="${esc(dayPick.image)}" alt="${esc(dayPick.title)}" loading="lazy" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[dayPick.category].emoji}</span>`}</div>
-    <div class="today-body">
-      <p class="eyebrow">L'événement du jour</p>
-      <h3>${esc(dayPick.title)}</h3>
-      <p>${esc(dayPick.city)} · ${esc(catBySlug[dayPick.category].name)} · ${esc(when(dayPick))}</p>
-      <p class="today-desc">${esc(cutText(dayPick.description || '', 170))}</p>
-      <span class="link-arrow">Découvrir cet événement →</span>
-    </div>
-  </a>` : ''}
-  <div class="surprise">
-    <p class="eyebrow">Envie d'imprévu&nbsp;?</p>
-    <h3>Laissez l'agenda <em>choisir pour vous</em></h3>
-    <p>${upcoming.length} événements, un seul tirage. Touchez le bouton&nbsp;: nous choisissons votre prochaine sortie.</p>
-    <a class="btn" href="/ce-week-end/" data-surprise>🎲 Surprenez-moi</a>
-  </div>
-  </div>
-  ${datesNav()}
-</section>
-
 <section class="rub" id="villes">
-  ${rubric('04', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
+  ${rubric('03', 'Par ville', `Où sortir <em>cette saison&nbsp;?</em>`, { url: '/lieux/', label: 'Salles et lieux' })}
   <div class="ctiles">${homeTilesFr.map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="/ville/${c.slug}/">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(c.country)}</small><strong>${esc(c.name)}</strong><span>${plural(c.n, 'sortie')} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
   ${tileCredits(homeTilesFr, 'Crédits photos (Wikimedia Commons, images recadrées)')}
-  ${cgroupsHtml(homeCities.filter((c) => !homeTilesFr.includes(c)), { first: 'France', ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
+  ${cgroupsHtml(homeCities.filter((c) => c.country === 'France' && !homeTilesFr.includes(c)), { first: 'France', ctry: (c) => c, gN: (n) => plural(n, 'ville'), ev: (n) => plural(n, 'sortie'), url: (s) => `/ville/${s}/`, name: (c) => c.name, hub: '/villes/', more: (n) => (n > 1 ? `Voir les ${n} autres villes` : 'Voir l\'autre ville'), all: `Toutes les villes (${homeCities.length})` })}
 </section>
 
 ${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
-  ${rubric('05', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
+  ${rubric('04', 'Les grands rendez-vous', `Stades, arènes <em>et festivals</em>`, { url: '/concerts/', label: 'Tous les concerts' })}
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
     <div class="rail-track">${homeBigFr.map((e) => card(e)).join('\n')}</div>
@@ -2498,14 +2463,10 @@ ${homeBigFr.length ? `<section class="rub" id="grands-rendez-vous">
   </div>
 </section>` : ''}
 ${news.length ? `<section class="rub" id="actualites">
-  ${rubric('06', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
+  ${rubric('05', 'Actualités', `Nouvelles dates <em>et sélections du mois</em>`, { url: '/actualites/', label: 'Toutes les actualités' })}
   <div class="nw-grid">${news.slice(0, 3).map(newsCard).join('')}</div>
 </section>` : ''}
 ${bookingModule()}
-<section>
-  <h2>Comment ça marche&nbsp;?</h2>
-  <ol class="steps">${content.home.steps.map(([t, d]) => `<li><strong>${esc(t)}</strong><span>${esc(d)}</span></li>`).join('')}</ol>
-</section>
 <section class="prose">
   <h2>${esc(config.name)}, l'agenda de toutes vos sorties</h2>
   ${paras(content.home.about)}
@@ -4509,7 +4470,7 @@ if (guides.length) {
         r1: ['Per città', 'Dove uscire <em>questa stagione?</em>'], gN: (n) => `${n} città`, r2: ['In evidenza', 'I prossimi eventi <em>da non perdere</em>', 'Questo weekend'], prev: 'Precedente', next: 'Successivo',
         r3: ['Quando uscire', 'Questo weekend <em>e oltre</em>', 'Tutto il weekend'], r4: ['Per passione', (n) => `${n} mondi, <em>un'uscita per ognuno</em>`], r5: ['I grandi appuntamenti', 'Stadi, arene <em>e festival</em>', 'Tutti i concerti'],
         catUrl: (c) => U.catUrl(c), main: 'Italie',
-        tix: ['Biglietti in vendita', 'I grandi tour <em>e i prossimi concerti</em>', 'Tutti i concerti', '🎟️ Biglietti in vendita', (n, c) => `${n} date · ${c} città`, 'da', 'Biglietti', '🎟️ Biglietti venduti da TicketOne e Fnac Spectacles, biglietterie ufficiali (link partner, senza costi aggiuntivi).', 'IT'],
+        tix: ['Biglietti in vendita', 'I grandi tour <em>in vendita</em>', 'Tutti i concerti', '🎟️ Biglietti in vendita', (n, c) => `${n} date · ${c} città`, 'da', 'Biglietti', '🎟️ Biglietti venduti da TicketOne e Fnac Spectacles, biglietterie ufficiali (link partner, senza costi aggiuntivi).', 'IT'],
         hub: '/it/citta/', more: (n) => (n > 1 ? `Vedi le altre ${n} città` : "Vedi l'altra città"), all: (n) => `Tutte le città (${n})`,
         nav: ['⭐ In evidenza', '🎭 Per passione', '📅 Questo weekend', '🏙️ Per città', '🏟️ Grandi appuntamenti', '❓ Domande'], navL: 'Sezioni della home',
         hubTitle: 'Città italiane: concerti, spettacoli ed eventi per città', hubH1: 'Tutte le città italiane', hubLead: (n, c) => `${config.name} segue gli eventi di ${n} città in tutta Italia. Scegli una città per vedere concerti, spettacoli, mostre e partite in programma.`, hubDesc: (n, c) => `Le ${n} città italiane seguite da ${config.name}: concerti, spettacoli, mostre, festival e partite, con date e biglietti ufficiali.`,
@@ -4522,7 +4483,7 @@ if (guides.length) {
         r1: ['By city', 'Where to go out <em>this season?</em>'], gN: (n) => `${n} cit${n > 1 ? 'ies' : 'y'}`, r2: ['Highlights', 'Upcoming events <em>not to miss</em>', 'This weekend'], prev: 'Previous', next: 'Next',
         r3: ['When to go', 'This weekend <em>and beyond</em>', 'The whole weekend'], r4: ['By mood', (n) => `${n} worlds, <em>something for everyone</em>`], r5: ['The big dates', 'Stadiums, arenas <em>and festivals</em>', 'All concerts'],
         catUrl: (c) => U.catUrl(c), main: '',
-        tix: ['Tickets on sale', 'Big tours <em>and upcoming concerts</em>', 'All concerts', '🎟️ Tickets on sale', (n, c) => `${n} dates · ${c} cit${c > 1 ? 'ies' : 'y'}`, 'from', 'Tickets', '🎟️ Tickets sold by TicketOne and Fnac Spectacles, official box offices (partner links, no extra cost).', ''],
+        tix: ['Tickets on sale', 'The big tours <em>on sale</em>', 'All concerts', '🎟️ Tickets on sale', (n, c) => `${n} dates · ${c} cit${c > 1 ? 'ies' : 'y'}`, 'from', 'Tickets', '🎟️ Tickets sold by TicketOne and Fnac Spectacles, official box offices (partner links, no extra cost).', ''],
         hub: '/en/city/', more: (n) => (n > 1 ? `See the other ${n} cities` : 'See the other city'), all: (n) => `All cities (${n})`,
         nav: ['⭐ Highlights', '🎭 By mood', '📅 This weekend', '🏙️ By city', '🏟️ Big dates', '❓ FAQ'], navL: 'Homepage sections',
         hubTitle: 'All cities: concerts, shows and events by city', hubH1: 'All cities', hubLead: (n, c) => `${config.name} lists events in ${n} cities across ${c} countries. Pick a city to see upcoming concerts, shows, exhibitions and matches.`, hubDesc: (n, c) => `The ${n} cities covered by ${config.name} in ${c} countries: concerts, shows, exhibitions, festivals and matches, with dates and official tickets.` },
@@ -4563,27 +4524,9 @@ if (guides.length) {
     </div>
     <div class="hx-reel" aria-hidden="true">${[0, 1].map((col) => `<div class="reel-col${col ? ' rev' : ''}"><div class="reel-track">${[0, 1].map(() => homeReel.filter((_, i) => i % 2 === col).map((e) => `<div class="reel-card cat-${e.category}"><img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="300" height="380"><span>${esc(U.cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</span></div>`).join('')).join('')}</div></div>`).join('')}</div>
   </div>
-  <ul class="hx-stats" aria-label="${esc(config.name)} ${H.stats}">
-    <li><strong data-count="${real.length}">${real.length}</strong> ${H.ev}</li>
-    <li><strong data-count="${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}">${uniq(real.map((e) => `${e.venue}|${e.city}`)).length}</strong> ${H.places}</li>
-    <li><strong data-count="${itCities.length}">${itCities.length}</strong> ${H.citiesW}</li>
-  </ul>
 </section>
 
-${top10Html(IT ? top10Big(['IT']) : top10Big(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: capienza del luogo, numero di città del tour, prezzo dei biglietti e numero di serate, nei prossimi nove mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: venue size, number of cities on the tour, ticket price and number of nights, over the next nine months. Updated every night.' })}
-
-${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
-  ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
-  ${toursL.length ? toursHtml(toursL, { url: (t) => artL(lang, t.name) || U.eventUrl(t.list[0].slug), dates: (t) => `${H.tix[4](t.n, t.cities)}${Number.isFinite(t.min) ? ` · ${H.tix[5]} ${esc(eurL(t.min))}` : ''}` }) : ''}
-  ${railL.length ? `<div class="rail" data-rail>
-    <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
-    <div class="rail-track">${railL.map((e) => cardL(e, lang)).join('\n')}</div>
-    <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
-  </div>` : ''}
-  <p class="muted tix-note">${H.tix[7]}</p>
-</section>` : ''}
-
-${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], IT && newsIt.length && ['notizie', '📰 Notizie'], ['faq', H.nav[5]]], H.navL)}
+${rubNav([['top10', '🏆 Top 10'], ['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], IT && newsIt.length && ['notizie', '📰 Notizie'], ['faq', H.nav[5]]], H.navL)}
 
 <section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
@@ -4591,6 +4534,14 @@ ${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[
   <p class="near-foot"><span data-near-chips></span> <button type="button" class="linklike" data-near-precise>${H.nearPrecise}</button></p>
   <script type="application/json" id="near-data" data-src="${nearFile(lang, nearL)}"></script>
 </section>
+
+${top10Html(IT ? top10Big(['IT']) : top10Big(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: capienza del luogo, numero di città del tour, prezzo dei biglietti e numero di serate, nei prossimi nove mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: venue size, number of cities on the tour, ticket price and number of nights, over the next nine months. Updated every night.' })}
+
+${toursL.length ? `<section class="rub tix-home" id="tickets">
+  ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
+  ${toursL.length ? toursHtml(toursL, { url: (t) => artL(lang, t.name) || U.eventUrl(t.list[0].slug), dates: (t) => `${H.tix[4](t.n, t.cities)}${Number.isFinite(t.min) ? ` · ${H.tix[5]} ${esc(eurL(t.min))}` : ''}` }) : ''}
+  <p class="muted tix-note">${H.tix[7]}</p>
+</section>` : ''}
 
 <section class="rub" id="top">
   ${rubric('01', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
@@ -4608,19 +4559,27 @@ ${rubNav([['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[
 
 ${wk.length ? `<section class="rub" id="weekend">
   ${rubric('03', H.r3[0], H.r3[1], { url: U.weekendUrl, label: H.r3[2] })}
-  ${gridL(wk.slice(0, 8), lang)}
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
+    <div class="rail-track">${[...new Map([...wk].reverse().map((e) => [`${e.venue}|${e.city}`, e])).values()].reverse().slice(0, 12).map((e) => cardL(e, lang)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
+  </div>
 </section>` : ''}
 
 <section class="rub" id="cities">
   ${rubric('04', H.r1[0], H.r1[1])}
   <div class="ctiles">${itCities.slice(0, 9).map((c, i) => `<a class="ctile${i === 0 ? ' big' : ''}" data-cc="${countryCodeOf[c.country] || ''}" href="${U.cityUrl(c.slug)}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async" width="600" height="400">` : ''}<span class="ctile-in"><small>${esc(ctry(c.country))}</small><strong>${esc(cname(c))}</strong><span>${U.event(c.n)} <b aria-hidden="true">→</b></span></span></a>`).join('')}</div>
   ${tileCredits(itCities.slice(0, 9).map((c) => ({ ...c, name: cname(c) })), IT ? 'Crediti foto (Wikimedia Commons, immagini ritagliate)' : 'Photo credits (Wikimedia Commons, cropped)')}
-  ${cgroupsHtml(itCities.slice(9), { first: H.main, ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, hub: H.hub, more: H.more, all: H.all(itCities.length) })}
+  ${cgroupsHtml(itCities.slice(9).filter((c) => !H.main || c.country === H.main), { first: H.main, ctry, gN: H.gN, ev: U.event, url: U.cityUrl, name: cname, hub: H.hub, more: H.more, all: H.all(itCities.length) })}
 </section>
 
 ${homeBig.length ? `<section class="rub" id="big">
   ${rubric('05', H.r5[0], H.r5[1], { url: H.catUrl('concerts'), label: H.r5[2] })}
-  ${gridL(homeBig, lang)}
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" type="button" aria-label="${H.prev}">←</button>
+    <div class="rail-track">${homeBig.map((e) => cardL(e, lang)).join('\n')}</div>
+    <button class="rail-btn next" type="button" aria-label="${H.next}">→</button>
+  </div>
 </section>` : ''}
 ${IT && newsIt.length ? `<section class="rub" id="notizie">
   ${rubric('06', 'Notizie', 'Nuove date <em>e selezioni del mese</em>', { url: '/it/notizie/', label: 'Tutte le notizie' })}
