@@ -684,5 +684,187 @@
     "kind": "Photo d'illustration (Madrid)"
    }
   ]
+ },
+ "tiles": {
+  "paris": {
+   "file": "paris.jpg",
+   "artist": "Yann Caradec",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_août_2014_(2).jpg"
+  },
+  "bordeaux": {
+   "file": "bordeaux.jpg",
+   "artist": "Fernando Lozano from Donostia/San Sebastián, Basque Country",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bordeaux,_France_December_17,_2016_(49556985143).jpg"
+  },
+  "toulouse": {
+   "file": "toulouse.jpg",
+   "artist": "Benh LIEU SONG",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Toulouse_Capitole_Night_Wikimedia_Commons.jpg"
+  },
+  "nantes": {
+   "file": "nantes.jpg",
+   "artist": "Jibi44",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nantes_a%C3%A9rien_ch%C3%A2teau3.jpg"
+  },
+  "lyon": {
+   "file": "lyon.jpg",
+   "artist": "Sergey Ashmarin",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Church_of_Notre_Dame_de_Fourviere_-_Lyon,_France_-_panoramio.jpg"
+  },
+  "lille": {
+   "file": "lille.jpg",
+   "artist": "PIERRE ANDRE LECLERCQ",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lille,_la_Vieille_Bourse_(PA00107639).jpg"
+  },
+  "rennes": {
+   "file": "rennes.jpg",
+   "artist": "Eusebius",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rennes_-_Parlement_de_Bretagne.jpg"
+  },
+  "aix-en-provence": {
+   "file": "aix-en-provence.jpg",
+   "artist": "Rainbow0413",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Fontaine_de_la_Rotonde_-_Aix-en-Provence.JPG"
+  },
+  "marseille": {
+   "file": "marseille.jpg",
+   "artist": "Giles Laurent",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:1027_Basilique_Notre-Dame-de-la-Garde_in_Marseille_at_sunset_Photo_by_Giles_Laurent.jpg"
+  },
+  "montpellier": {
+   "file": "montpellier.jpg",
+   "artist": "Wolfgang Staudt from Saarbruecken, Germany",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Place_de_la_Com%C3%A9die_(2377437375).jpg"
+  },
+  "clermont-ferrand": {
+   "file": "clermont-ferrand.jpg",
+   "artist": "Fabien1309, MathKnight",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Clermont-Ferrand-Cathedral-0056.jpg"
+  },
+  "brest": {
+   "file": "brest.jpg",
+   "artist": "S. DÉNIEL",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:17-10-2005-318donjonbrest.jpg"
+  },
+  "dijon": {
+   "file": "dijon.jpg",
+   "artist": "Benjamin Smith",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dijon_-_Palais_des_Ducs_et_des_%C3%89tats_de_Bourgogne_-_01.jpg"
+  },
+  "milan": {
+   "file": "milan.jpg",
+   "artist": "Jiuguang Wang",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Milan_Cathedral_from_Piazza_del_Duomo.jpg"
+  },
+  "rome": {
+   "file": "rome.jpg",
+   "artist": "FeaturedPics",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+  },
+  "bologne": {
+   "file": "bologne.jpg",
+   "artist": "Nick.mon",
+   "license": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Piazza_Maggiore_2025.jpg"
+  },
+  "florence": {
+   "file": "florence.jpg",
+   "artist": "Larry Lamsa",
+   "license": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Firenze_aka_Florence,_Italy_(42195674311).jpg"
+  },
+  "turin": {
+   "file": "turin.jpg",
+   "artist": "Wikibusters",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mole_Antonelliana_in_Turin.jpg"
+  },
+  "genes": {
+   "file": "genes.jpg",
+   "artist": "Nissato",
+   "license": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bocadasse_2026.jpg"
+  },
+  "naples": {
+   "file": "naples.jpg",
+   "artist": "Baku",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:P.Plebiscito_Napoli.jpg"
+  },
+  "palerme": {
+   "file": "palerme.jpg",
+   "artist": "Carlo Pelagalli",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Palermo._-_panoramio.jpg"
+  },
+  "bari": {
+   "file": "bari.jpg",
+   "artist": "Berthold Werner",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bari_BW_2016-10-19_13-35-11_stitch.jpg"
+  },
+  "brescia": {
+   "file": "brescia.jpg",
+   "artist": "Wolfgang Moroder",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Palazzo_della_Loggia_e_piazza_Brescia.jpg"
+  },
+  "verone": {
+   "file": "verone.jpg",
+   "artist": "Claconvr",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Arena-XE3F2406a.jpg"
+  },
+  "venise": {
+   "file": "venise.jpg",
+   "artist": "Livioandronico2013",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rialto_Bridge_at_night2.jpg"
+  },
+  "catane": {
+   "file": "catane.jpg",
+   "artist": "Dariolp83",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Piazza_Duomo,_Catania.jpg"
+  },
+  "grenoble": {
+   "file": "grenoble.jpg",
+   "artist": "Jörg Sancho Pernas",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Seilbahn-Grenoble.JPG"
+  },
+  "strasbourg": {
+   "file": "strasbourg.jpg",
+   "artist": "Alex Tomaras",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Petite_France_during_golden_hour.jpg"
+  },
+  "nice": {
+   "file": "nice.jpg",
+   "artist": "Fecchi",
+   "license": "Domaine public",
+   "page": "https://commons.wikimedia.org/wiki/File:Nice_Bay.JPG"
+  },
+  "padoue": {
+   "file": "padoue.jpg",
+   "artist": "Didier Descouens",
+   "license": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Padua_-_Prato_della_Valle.jpg"
+  }
  }
 }

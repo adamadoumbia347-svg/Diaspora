@@ -962,3 +962,6 @@ a.cat-card small{color:var(--muted,#5d6275)}
   .consent-b{width:100%;gap:8px}
   .consent-b .btn{flex:1;min-width:0;min-height:40px;padding:8px 12px;font-size:.88rem}
 }
+.tile-credit{font-size:.75rem;color:var(--mute);margin:-6px 0 14px}
+.tile-credit summary{cursor:pointer}
+.tile-credit p{margin:6px 0 0;line-height:1.6}
