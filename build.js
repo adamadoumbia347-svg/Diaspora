@@ -254,7 +254,9 @@ const events = [...manualEvents, ...apiEvents].map((e0) => {
   if (e.source && dayKeys.has(dayKey(e)) && !DUP_OF.has(e0) && !NO_PLACE(e)) altOffer(e, e);
   if (e.source && (!catBySlug[e.category] || dayKeys.has(dayKey(e)) || DUP_OF.has(e0) || NO_PLACE(e))) return null;
   // Import : les « saisons » et articles thématiques sur plus de 200 jours ne sont pas des événements datés.
-  if (e.source && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
+  // Exception : la longue tournée d'un artiste (Fnac Spectacles ne donne que la période) reste, en « date à confirmer » sur sa page.
+  const longTour = tbc && e.category === 'concerts' && (e.performers || []).length > 0;
+  if (e.source && !longTour && e.end && Date.parse(e.end.slice(0, 10)) - Date.parse(e.start.slice(0, 10)) > 200 * 864e5) return null;
   dayKeys.add(dayKey(e));
   if (!catBySlug[e.category]) throw new Error(`Catégorie inconnue « ${e.category} » pour « ${e.title} »`);
   const start = new Date(e.start);
@@ -823,6 +825,13 @@ function hubTabs(cur) {
 var HAS_FEST_HUB; // fixé plus haut, après le repérage des festivals
 var festMemoryOut = [];
 var HAS_NEWS;
+// Affiches carrées des billetteries (222 × 222) : montrées en entier, jamais recadrées (le nom de l'artiste est souvent en haut ou en bas).
+function sqImg(e) { return /222x222/.test(e.image || '') ? ' sq' : ''; }
+// Années d'une tournée pour les titres : « 2027-2028 » si elle commence en 2027 et finit en 2028 (une tournée déjà lancée ne compte que sa fin).
+function tourYears(l) {
+  const y = uniq(l.flatMap((e) => (e.tbc ? [...(e.startDate > NOW ? [e.startDate.getUTCFullYear()] : []), +e.tourEnd.slice(0, 4)] : [e.startDate.getUTCFullYear()]))).sort();
+  return y.slice(0, 2).join('-');
+}
 // Pied de page : les 12 villes les plus fournies (du pays demandé), le reste sur la page « Toutes les villes ».
 const footMemo = {};
 function footCities(cc, from = cities) {
@@ -838,7 +847,7 @@ function card(e, extra = false) {
   const c = catBySlug[e.category];
   return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
   <a href="${e.url}" class="card-link">
-    <div class="card-top cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
+    <div class="card-top cat-${e.category}${sqImg(e)}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
@@ -1846,7 +1855,7 @@ const top10Of = (countries) => {
   return out.length >= 5 ? out : [];
 };
 // Nom court à l'affichage : « Stray Kids World Tour [ Run It Paris ] » → « Stray Kids », « Céline Dion Paris 2027 » → « Céline Dion ».
-const starName = (e) => { const n = performersOf(e)[0] || e.title.split(' — ')[0]; return n.replace(/\s+(world tour|paris 20\d\d|20\d\d$).*$/i, '').trim() || n; };
+const starName = (e) => { const n = performersOf(e)[0] || e.title.split(' — ')[0]; return n.replace(/\s+(- (stadi|tour|live|world)\b|world tour|paris 20\d\d|20\d\d$).*$/i, '').trim() || n; };
 const top10Html = (list, o) => (list.length ? `<section class="rub top10" id="top10" aria-labelledby="top10-h">
   <header class="rh"><span class="rh-n" aria-hidden="true">🏆</span><div><p class="eyebrow">${o.eyebrow}</p><h2 id="top10-h">${o.title}</h2></div></header>
   <ol class="t10-row">${list.map((e, i) => `<li class="t10"><a href="${o.url(e)}"><span class="t10-n" aria-hidden="true">${i + 1}</span><span class="t10-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="300" height="300" loading="lazy" decoding="async"></span><span class="t10-t"><strong>${esc(starName(e))}</strong><small>${esc(o.city(e))} · ${esc(o.date(e))}</small><b>${o.btn}</b></span></a></li>`).join('')}</ol>
@@ -1858,12 +1867,15 @@ const REPRISE = /story of|^(forever|i gotta feeling|so floyd|covertramp|goldmen|
 // Top 10 français : la taille réelle de la salle d'abord (stade, Paris La Défense Arena, Accor Arena, LDLC Arena), puis le nombre
 // de villes de la tournée, le prix des billets et les séries de plusieurs soirs. Les tournées dont le catalogue ne donne pas
 // le jour exact comptent aussi : le lien mène alors à la page de l'artiste.
-const hallSize = (v = '') => (/stade|v[eé]lodrome|parc des princes|groupama stadium/i.test(v) && !/th[ée][âa]tre/i.test(v) ? 9 : /plenitude|la d[eé]fense arena|u arena/i.test(v) ? 7.5 : /\baccor\b/i.test(v) ? 5.5
-  : /\bldlc\b|ing arena|forest national/i.test(v) ? 4.5 : /\barena\b|z[eé]nith|dome de paris|d[oô]me de paris|halle tony/i.test(v) ? 2.5 : 0);
-const top10Fr = (() => {
+const hallSize = (v = '') => (/th[ée][âa]tre|teatro|parcheggio/i.test(v) ? 0
+  : /stade|stadio|stadium|v[eé]lodrome|parc des princes|san siro|meazza|ippodromo|circo massimo|campovolo/i.test(v) ? 9 : /plenitude|la d[eé]fense arena|u arena/i.test(v) ? 7.5
+  : /\baccor\b|unipol|palazzo dello sport|inalpi|arena di verona|modigliani|mediolanum/i.test(v) ? 5.5 : /\bldlc\b|ing arena|forest national|mandela forum|choruslife/i.test(v) ? 4.5
+  : /\barena\b|z[eé]nith|dome de paris|d[oô]me de paris|halle tony|\bpala(?!zz|cong|cult|mostre)[a-z]+/i.test(v) ? 2.5 : 0);
+// withTour : accepter les tournées sans jour exact (seulement si la page d'artiste existe dans la langue).
+const top10Big = (cc, withTour) => {
   const key = (e) => slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0]);
-  const pool = events.filter((e) => !e.past && !e.stale && !e.demo && e.image && FR_HOME.includes(e.countryCode) && ['concerts', 'spectacles', 'festivals'].includes(e.category)
-    && (fnacUrl(e) || !e.source) && (!e.tbc || performersOf(e).length) && e.startDate - NOW < 270 * 864e5
+  const pool = events.filter((e) => !e.past && !e.stale && !e.demo && e.image && (!cc || cc.includes(e.countryCode)) && ['concerts', 'spectacles', 'festivals'].includes(e.category)
+    && (fnacUrl(e) || !e.source) && (!e.tbc || (withTour && performersOf(e).length)) && e.startDate - NOW < 270 * 864e5
     && !NOT_TOP.test(`${e.title} ${performersOf(e)[0] || ''}`) && !REPRISE.test(performersOf(e)[0] || e.title) && !/k-?pop forever|pink floyd show/i.test(e.title));
   const towns = new Map();
   for (const e of pool) { const k = key(e); if (!towns.has(k)) towns.set(k, new Set()); towns.get(k).add(e.citySlug); }
@@ -1879,8 +1891,9 @@ const top10Fr = (() => {
     seen.add(key(e)); out.push(exact || e);
     if (out.length === 10) break;
   }
-  return out.length >= 5 ? out : top10Of(FR_HOME);
-})();
+  return out.length >= 5 ? out : top10Of(cc);
+};
+const top10Fr = top10Big(FR_HOME, true);
 // « Les plus attendus » : 12 artistes hors Top 10, classés comme lui (salle, tournée, prix des billets), puis montrés par date.
 const attendusFr = (() => {
   const top = new Set(top10Fr.map((e) => slugify(performersOf(e)[0] || e.title.split(/ [—–-] | : /)[0])));
@@ -3597,7 +3610,7 @@ for (const [name, list] of artists) {
     ...(prices.length ? [[`Combien coûtent les places pour ${name} ?`, prices.map((e) => `${e.city} : ${e.priceText || priceOf(e)}`).join(' ; ') + '. Les prix peuvent évoluer : vérifiez-les sur la billetterie officielle.']] : []),
   ];
   write(artistUrl(name), layout({
-    title: pageTitle(next.length ? `${name}${vb} ${uniq(next.map((e) => (e.tbc ? +e.tourEnd.slice(0, 4) : e.startDate.getUTCFullYear()))).sort().slice(0, 2).join('-')} : dates et billets` : `${name} : ${ARTIST_H1[dom] || 'dates'}`),
+    title: pageTitle(next.length ? `${name}${vb} ${tourYears(next)} : dates et billets` : `${name} : ${ARTIST_H1[dom] || 'dates'}`),
     description: next.length
       ? `${name}${vb} : ${next.length > 3 ? `${plural(next.length, 'date')} dont ` : ''}${next.slice(0, 3).map((e) => (e.tbc ? `${e.city} (date à confirmer)` : `${e.city} le ${fmtDate(e, DAY)}`)).join(', ')}.${priced.length ? ` Billets dès ${euro(Math.min(...priced))}.` : ''} Salles, horaires et billetterie officielle.`
       : `${name} : les dernières dates de concert et les prochaines annonces.`,
@@ -3920,7 +3933,7 @@ for (const e of events) {
     jsonLd: e.demo ? [] : [eventLd(e)].filter(Boolean),
     image: e.image,
     body: `<article class="event">
-  <div class="event-banner cat-${e.category}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}${sqImg(e)}" style="view-transition-name:ev-${e.slug}${sqImg(e) && `;--im:url('${esc(e.image)}')`}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(e.imageCredit)}</a>` : esc(e.imageCredit)}</p>` : ''}
   ${e.stale ? `<p class="notice">Cet événement n'apparaît plus dans l'agenda de sa source&nbsp;: il a pu être annulé, reporté ou complet. Vérifiez auprès de l'organisateur avant de vous déplacer, ou voyez <a href="${cityCatHref(e)}">les prochains événements à ${esc(e.city)}</a>.</p>` : ''}
   ${e.demo ? '<p class="notice">Ceci est un événement d\'exemple, affiché pour montrer le site. Il n\'existe pas réellement.</p>' : ''}
@@ -4375,7 +4388,7 @@ if (guides.length) {
   };
   const cardL = (e, lang) => `<article class="card" data-until="${e.until}" data-cc="${e.countryCode || ''}">
   <a href="${UI[lang].eventUrl ? UI[lang].eventUrl(e.slug) : e.url}" class="card-link">
-    <div class="card-top cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
+    <div class="card-top cat-${e.category}${sqImg(e)}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}</div>
     <div class="card-body">
       <p class="card-meta">${esc(UI[lang].cats[e.category])} · ${esc(cityName({ slug: e.citySlug, name: e.city }, lang))}</p>
       <h3>${esc(e.title)}</h3>
@@ -4557,7 +4570,7 @@ if (guides.length) {
   </ul>
 </section>
 
-${top10Html(IT ? top10Of(['IT']) : top10Of(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: grandi arene, i tour con più date e i big dei prossimi mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: big arenas, the biggest tours and headliners of the coming months. Updated every night.' })}
+${top10Html(IT ? top10Big(['IT']) : top10Big(null), { eyebrow: 'Top 10 Allonsy', title: IT ? 'I grandi appuntamenti <em>da non perdere</em>' : 'The big dates <em>not to miss</em>', url: (e) => U.eventUrl(e.slug), city: (e) => cityName({ slug: e.citySlug, name: e.city }, lang), date: (e) => (startDay(e) < parisDay && e.end ? `${IT ? 'fino al' : 'until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short', year: 'numeric' })}` : fmtL(lang, e, e.startDate, e.start, { day: 'numeric', month: 'short', year: 'numeric' })), btn: IT ? 'Biglietti' : 'Tickets', note: IT ? 'Classifica Allonsy: capienza del luogo, numero di città del tour, prezzo dei biglietti e numero di serate, nei prossimi nove mesi in Italia. Aggiornata ogni notte.' : 'Allonsy ranking: venue size, number of cities on the tour, ticket price and number of nights, over the next nine months. Updated every night.' })}
 
 ${toursL.length || railL.length ? `<section class="rub tix-home" id="tickets">
   ${rubric('🎟️', H.tix[0], H.tix[1], { url: H.catUrl('concerts'), label: H.tix[2] })}
@@ -4755,7 +4768,7 @@ ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a 
         jsonLd: [ld, itCrumbLd([...cityCrumb(e), { name: e.title, url }])].filter(Boolean),
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
-  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}${sqImg(e)}"${sqImg(e) && ` style="--im:url('${esc(e.image)}')"`}>${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(creditIt(e))}</a>` : esc(creditIt(e))}</p>` : ''}
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(ital(e))}</a>` : esc(ital(e))}</p>
   <h1>${esc(e.title)}</h1>
@@ -5852,7 +5865,7 @@ ${groups.map(([h, l]) => `<section><h2>${esc(h)} ${p.y}</h2><ul class="tips">${l
       const dayL = (e) => fmtL(lang, e, e.startDate, e.start, DAYO);
       const eur = (n) => NF(U.tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
       const quote = (t) => (/^\s*[«"“]/.test(t) ? t.trim() : lang === 'it' ? `«${t}»` : `"${t}"`);
-      const yearsOf = (l) => uniq(l.map((e) => (e.tbc ? +e.tourEnd.slice(0, 4) : e.startDate.getUTCFullYear()))).sort().slice(0, 2).join('-');
+      const yearsOf = tourYears;
       const monthsL = (l) => [...l.filter((e) => !e.tbc).reduce((m, e) => {
         const k = e.start.slice(0, 7);
         return m.set(k, { label: fmtL(lang, e, e.startDate, e.start, { month: 'long', year: 'numeric' }), n: ((m.get(k) || {}).n || 0) + 1 });
@@ -6121,7 +6134,7 @@ ${byCity.map(({ c, list }) => `<section><h2>${intlCities.includes(c) ? `<a class
         jsonLd: [ld, enCrumbLd([...cityCrumb(e), { name: e.title, url }])].filter(Boolean),
         body: `${crumbNav([...cityCrumb(e), { name: e.title, url }])}
 <article class="event">
-  <div class="event-banner cat-${e.category}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
+  <div class="event-banner cat-${e.category}${sqImg(e)}"${sqImg(e) && ` style="--im:url('${esc(e.image)}')"`}>${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" width="640" height="360" fetchpriority="high">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}</div>
   ${e.imageCredit ? `<p class="credit">${e.imageSource ? `<a href="${esc(e.imageSource)}" target="_blank" rel="noopener nofollow">${esc(creditEn(e))}</a>` : esc(creditEn(e))}</p>` : ''}
   <p class="card-meta"><a href="${U.catUrl(e.category)}">${esc(U.cats[e.category])}</a> · ${ci ? `<a href="${U.cityUrl(ci.slug)}">${esc(cityEn(e))}</a>` : esc(cityEn(e))}</p>
   <h1>${esc(e.title)}</h1>

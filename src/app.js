@@ -284,7 +284,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   function renderFavs() {
     var grid = document.getElementById('fav-grid');
     grid.innerHTML = favs.map(function (f) {
-      return '<article class="card"><a href="' + f.u + '" class="card-link"><div class="card-top cat-' + esc(f.k) + '">' + (f.i ? '<img src="' + esc(f.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + f.e + '</span>') + '</div><div class="card-body"><p class="card-meta">' + esc(f.c) + '</p><h3>' + esc(f.t) + '</h3><p class="card-date">' + esc(f.d) + '</p></div></a>' +
+      return '<article class="card"><a href="' + f.u + '" class="card-link"><div class="card-top cat-' + esc(f.k) + (/222x222/.test(f.i || '') ? ' sq' : '') + '">' + (f.i ? '<img src="' + esc(f.i) + '" alt="" loading="lazy" width="640" height="360">' : '<span class="emoji" aria-hidden="true">' + f.e + '</span>') + '</div><div class="card-body"><p class="card-meta">' + esc(f.c) + '</p><h3>' + esc(f.t) + '</h3><p class="card-date">' + esc(f.d) + '</p></div></a>' +
         '<button type="button" class="fav" aria-pressed="true" aria-label="Retirer des favoris" data-fav=\'' + esc(JSON.stringify(f)) + '\'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></button></article>';
     }).join('');
     document.getElementById('fav-empty').hidden = favs.length > 0;
