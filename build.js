@@ -572,6 +572,31 @@ const alertForm = ({ city, artist, billet, title, text, compact = false, lang = 
   </form>
   <p class="alert-legal">${ALERT_T[lang].legal}</p>
 </section>`;
+// Rubrique « Alertes billets » (accueils et pages d'alerte) : cocher un ou plusieurs artistes, ou écrire un nom, puis un seul e-mail.
+const TA_T = {
+  fr: { nav: '🔔 Alertes billets', eb: 'Alertes billets', h: 'Ne ratez plus <em>une seule date</em>', p: 'Touchez vos artistes : un e-mail vous prévient dès le lendemain quand une nouvelle date apparaît sur Allonsy.', free: 'Un autre artiste ? Écrivez son nom', freeEx: 'Ex. : Shakira', all: ['/alertes/', 'Toutes les alertes'] },
+  it: { nav: '🔔 Avvisi biglietti', eb: 'Avvisi biglietti', h: 'Non perderti <em>nessuna data</em>', p: 'Tocca i tuoi artisti: ricevi un\'e-mail entro il giorno dopo quando una nuova data appare su Allonsy.', free: 'Un altro artista? Scrivi il nome', freeEx: 'Es.: Shakira', all: ['/it/avvisi/', 'Tutti gli avvisi'] },
+  en: { nav: '🔔 Ticket alerts', eb: 'Ticket alerts', h: 'Never miss <em>a new date</em>', p: 'Tap your artists: you get an e-mail within a day when a new date appears on Allonsy.', free: 'Another artist? Type the name', freeEx: 'E.g. Shakira', all: ['/en/alerts/', 'All alerts'] },
+};
+const ticketAlertHtml = (list, lang = 'fr', page = false) => {
+  const T = TA_T[lang];
+  const seen = new Set();
+  const l = list.filter((x) => x.img && x.name && !seen.has(slugify(x.name)) && seen.add(slugify(x.name))).slice(0, 12);
+  return `<section class="rub ta" id="alertes-billets">
+  ${rubric('🔔', T.eb, T.h, page ? undefined : { url: T.all[0], label: T.all[1] })}
+  <p>${T.p}</p>
+  <form method="POST" action="/api/alerte">
+    ${alertFields(lang)}<input type="hidden" name="alerte-billets" value="1">
+    <div class="ta-row">${l.map((x) => `<label class="ta-c"><input type="checkbox" name="artistes" value="${esc(slugify(x.name))}"><img src="${esc(x.img)}" alt="" loading="lazy" decoding="async" width="300" height="300"><strong>${esc(x.name)}</strong><span class="ta-b" aria-hidden="true"></span></label>`).join('')}</div>
+    <div class="alert-form">
+      <label class="ta-f"><span>${T.free}</span><input type="text" name="artiste-libre" maxlength="60" placeholder="${T.freeEx}" autocomplete="off"></label>
+      <label class="ta-f"><span>${ALERT_T[lang].ph}</span><input type="email" name="email" required autocomplete="email"></label>
+      <button class="btn" type="submit">${ALERT_T[lang].alert}</button>
+    </div>
+  </form>
+  <p class="alert-legal">${ALERT_T[lang].legal}</p>
+</section>`;
+};
 // « Prévenez-moi quand les billets sont en vente » : fiches suivies à la main sans billetterie pour l'instant.
 // Le Worker compare chaque nuit avec assets/onsale.json (fiches qui ont désormais un lien d'achat).
 const TIX_CATS = ['concerts', 'spectacles', 'festivals', 'sport'];
@@ -1939,7 +1964,8 @@ const top10Of = (countries) => {
   return out.length >= 5 ? out : [];
 };
 // Nom court à l'affichage : « Stray Kids World Tour [ Run It Paris ] » → « Stray Kids », « Céline Dion Paris 2027 » → « Céline Dion ».
-const starName = (e) => { const n = performersOf(e)[0] || e.title.split(' — ')[0]; return n.replace(/\s+(- (stadi|tour|live|world)\b|world tour|paris 20\d\d|20\d\d$).*$/i, '').trim() || n; };
+const shortName = (n) => n.replace(/\s+(- (stadi|tour|live|world)\b|world tour|paris 20\d\d|20\d\d$).*$/i, '').trim() || n;
+const starName = (e) => shortName(performersOf(e)[0] || e.title.split(' — ')[0]);
 const top10Html = (list, o) => (list.length ? `<section class="rub top10" id="top10" aria-labelledby="top10-h">
   <header class="rh"><span class="rh-n" aria-hidden="true">🏆</span><div><p class="eyebrow">${o.eyebrow}</p><h2 id="top10-h">${o.title}</h2></div></header>
   <ol class="t10-row">${list.map((e, i) => `<li class="t10"><a href="${o.url(e)}"><span class="t10-n" aria-hidden="true">${i + 1}</span><span class="t10-img"><img src="${esc(e.image)}" alt="${esc(e.title)}" width="300" height="300" loading="lazy" decoding="async"></span><span class="t10-t"><strong>${esc(starName(e))}</strong><small>${esc(o.city(e))} · ${esc(o.date(e))}</small>${fnacUrl(e) ? '' : `<b>${o.btn}</b>`}</span></a>${fnacUrl(e) ? `<a class="btn btn-fnac btn-small t10-buy" href="${esc(fnacUrl(e))}" target="_blank" rel="noopener nofollow sponsored" aria-label="${esc(`${o.btn} : ${starName(e)}`)}">🎟️ ${o.btn}${e.price > 0 ? ` · ${o.from[0]} ${esc(NF(o.from[1], { style: 'currency', currency: e.currency || 'EUR', maximumFractionDigits: Number.isInteger(e.price) ? 0 : 2 }).format(e.price))}` : ''}</a>` : ''}</li>`).join('')}</ol>
@@ -2003,6 +2029,19 @@ const tixRailFr = (() => {
     .sort((a, b) => a.startDate - b.startDate).filter((e) => { const k = slugify(performersOf(e)[0] || e.title.split(' — ')[0]); return !seen.has(k) && seen.add(k); }).slice(0, 14);
   return l.length >= 6 ? l : tixRailOf('', FR_HOME);
 })();
+const TA_LISTS = {};
+// Nom court (« Céline Dion ») d'un artiste du catalogue (« Céline Dion Paris 2027 ») : ses dates comptent aussi pour les alertes du nom court.
+const addShort = (all) => {
+  for (const { name, events: evs } of Object.values(all)) {
+    const n = shortName(name);
+    if (slugify(n) === slugify(name)) continue;
+    const cur = all[slugify(n)] || { name: n, events: [] };
+    all[slugify(n)] = { name: cur.name, events: [...cur.events, ...evs.filter((e) => !cur.events.some((x) => x.u === e.u))] };
+  }
+};
+// Artistes proposés dans « Alertes billets » : ceux du Top 10, des plus attendus et des grandes tournées.
+const taOf = (evs, tours) => [...evs.filter((e) => performersOf(e)[0]).map((e) => ({ name: starName(e), img: e.image })), ...tours.map((t) => ({ name: shortName(t.name), img: t.img }))];
+const taFr = taOf([...top10Fr, ...attendusFr], toursFr);
 const attendusHtml = (list) => (list.length >= 4 ? `<section class="rub" id="attendus">
   ${rubric('🎤', 'Les plus attendus', 'Les concerts <em>à réserver tôt</em>', { url: '/concerts/', label: 'Tous les concerts' })}
   <div class="tours tours-sm">${list.map((e) => `<a class="tour cat-${e.category}" data-cc="${e.countryCode || ''}" href="${e.url}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" decoding="async" width="400" height="500">` : `<span class="emoji" aria-hidden="true">${catBySlug[e.category].emoji}</span>`}<span class="tour-in"><strong>${esc(starName(e))}</strong><small>${esc(e.city)} · ${esc(fmtDate(e, { day: 'numeric', month: 'short', year: 'numeric' }))}</small></span></a>`).join('')}</div>
@@ -2498,7 +2537,7 @@ write('/', layout({
   </div>
 </section>
 
-${rubNav([['top10', '🏆 Top 10'], attendusFr.length >= 4 && ['attendus', '🎤 Les plus attendus'], ['quand', '📅 Quand sortir'], ['envies', '🎭 Par envie'], ['villes', '🏙️ Par ville'], news.length && ['actualites', '📰 Actualités'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
+${rubNav([['top10', '🏆 Top 10'], attendusFr.length >= 4 && ['attendus', '🎤 Les plus attendus'], ['alertes-billets', TA_T.fr.nav], ['quand', '📅 Quand sortir'], ['envies', '🎭 Par envie'], ['villes', '🏙️ Par ville'], news.length && ['actualites', '📰 Actualités'], ['faq', '❓ Questions']], 'Rubriques de l\'accueil')}
 
 <section class="rub near" data-near hidden>
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">Près de chez vous</p><h2>Sortir à <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="/">Tout le programme <span aria-hidden="true">→</span></a></header>
@@ -2516,6 +2555,7 @@ ${toursFr.length ? `<section class="rub tix-home" id="billets">
   ${toursFr.length ? toursHtml(toursFr, { url: (t) => artistUrl(t.name), dates: (t) => `${plural(t.n, 'date')} · ${plural(t.cities, 'ville')}${Number.isFinite(t.min) ? ` · dès ${esc(euro(t.min))}` : ''}` }) : ''}
   <p class="muted tix-note">🎟️ Billets vendus par Fnac Spectacles et TicketOne, billetteries officielles (liens partenaires, sans surcoût).</p>
 </section>` : ''}
+${ticketAlertHtml(taFr)}
 ${promoBox(promosIn(), (l) => `<div class="grid">${l.map((e) => card(e)).join('')}</div>`)}
 <section class="rub" id="quand">
   ${rubric('01', 'Quand sortir', `Ce soir, ce week-end <em>ou plus tard</em>`, { url: '/agenda/', label: 'Tout l\'agenda' })}
@@ -4171,12 +4211,13 @@ write('/publier/merci/', layout({
     <button class="btn" type="submit">Je m'inscris</button>
   </form>
   <p class="alert-legal">Gratuit. Un e-mail de confirmation vous est envoyé. Désabonnement en un clic. <a href="/confidentialite/">Confidentialité</a></p>
-</section>`,
+</section>
+${ticketAlertHtml(taFr, 'fr', true)}`,
   }));
   const simple = (url, h1, lead) => write(url, layout({ title: `${h1} | ${config.name}`, description: lead, pathname: url, noindex: true,
     body: `<h1>${h1}</h1><p class="lead">${lead}</p><p><a class="btn" href="/">Retour à l'accueil</a> <a class="btn btn-ghost" href="/ce-week-end/">Que faire ce week-end&nbsp;?</a></p>` }), { index: false });
   simple('/alertes/merci/', 'Presque fini&nbsp;!', 'Nous venons de vous envoyer un e-mail&nbsp;: touchez le lien qu\'il contient pour confirmer votre inscription. Pensez à regarder dans les courriers indésirables.');
-  simple('/alertes/confirme/', 'C\'est confirmé&nbsp;!', 'Votre inscription est active. Vous recevrez votre premier e-mail jeudi.');
+  simple('/alertes/confirme/', 'C\'est confirmé&nbsp;!', 'Votre inscription est active. Programme du week-end : chaque jeudi. Nouvelles dates de vos artistes : dès qu\'elles apparaissent.');
   simple('/alertes/desabonne/', 'Vous êtes désabonné', 'Votre adresse a été effacée&nbsp;: vous ne recevrez plus d\'e-mails de notre part.');
   const nlScore = (e) => (e.image ? 2 : 0) + (['concerts', 'spectacles', 'sport', 'festivals'].includes(e.category) ? 2 : 0) + ((e.performers || []).length ? 1 : 0) + (e.price === 0 ? 1 : 0);
   const nl = { weekend: wkShort, cities: {}, artists: {} };
@@ -4193,6 +4234,7 @@ write('/publier/merci/', layout({
     if (next.length) nl.artists[slugify(name)] = { name, events: next.map((e) => ({ u: e.url, t: e.title, d: when(e), c: e.city })) };
   }
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
+  addShort(nl.artists);
   fs.writeFileSync(path.join(DIST, 'assets/newsletter.json'), JSON.stringify(nl));
 }
 
@@ -4620,7 +4662,7 @@ if (guides.length) {
   </div>
 </section>
 
-${rubNav([['top10', '🏆 Top 10'], ['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], IT && newsIt.length && ['notizie', '📰 Notizie'], ['faq', H.nav[5]]], H.navL)}
+${rubNav([['top10', '🏆 Top 10'], ['alertes-billets', TA_T[lang].nav], ['top', H.nav[0]], ['cats', H.nav[1]], wk.length && ['weekend', H.nav[2]], ['cities', H.nav[3]], homeBig.length && ['big', H.nav[4]], IT && newsIt.length && ['notizie', '📰 Notizie'], ['faq', H.nav[5]]], H.navL)}
 
 <section class="rub near" data-near hidden data-city-url="${U.cityUrl('{s}')}" data-foot='${esc(H.nearFoot)}' data-none="${esc(H.nearNone)}">
   <header class="rh"><span class="rh-n" aria-hidden="true">📍</span><div><p class="eyebrow">${H.near}</p><h2>${H.nearH} <em data-near-city></em></h2></div><a class="rh-more" data-near-link href="${U.home}">${H.nearAll} <span aria-hidden="true">→</span></a></header>
@@ -4636,6 +4678,7 @@ ${toursL.length ? `<section class="rub tix-home" id="tickets">
   ${toursL.length ? toursHtml(toursL, { url: (t) => artL(lang, t.name) || U.eventUrl(t.list[0].slug), dates: (t) => `${H.tix[4](t.n, t.cities)}${Number.isFinite(t.min) ? ` · ${H.tix[5]} ${esc(eurL(t.min))}` : ''}` }) : ''}
   <p class="muted tix-note">${H.tix[7]}</p>
 </section>` : ''}
+${ticketAlertHtml(TA_LISTS[lang] = taOf(top10Big(IT ? ['IT'] : null), toursL), lang)}
 
 <section class="rub" id="top">
   ${rubric('01', H.r2[0], H.r2[1], { url: U.weekendUrl, label: H.r2[2] })}
@@ -6299,14 +6342,14 @@ ${gridL(itFree.slice(0, 60), lang)}`,
       lead: 'Ogni giovedì le migliori uscite del weekend nella tua città. E un\'e-mail appena un artista che segui annuncia una nuova data (pulsante «Avvisami» in ogni pagina artista).',
       boxH: '📬 Il programma del weekend', cityAria: 'La tua città', more: 'Cosa fare questo weekend?',
       thanks: ['grazie', 'Quasi fatto!', 'Ti abbiamo appena inviato un\'e-mail: tocca il link che contiene per confermare l\'iscrizione. Controlla anche la cartella spam.'],
-      ok: ['confermato', 'Iscrizione confermata!', 'La tua iscrizione è attiva. Riceverai la prima e-mail giovedì.'],
+      ok: ['confermato', 'Iscrizione confermata!', 'La tua iscrizione è attiva. Programma del weekend: ogni giovedì. Nuove date dei tuoi artisti: appena appaiono.'],
       bye: ['disiscritto', 'Disiscrizione completata', 'Il tuo indirizzo è stato cancellato: non riceverai più e-mail da noi.'] },
     en: { name: 'E-mail alerts', title: 'E-mail alerts: the weekend programme in your city', h1: 'E-mail <em>alerts</em>',
       desc: 'Every Thursday, the best things to do this weekend in your city, plus new dates from the artists you follow. Free, one-click unsubscribe.',
       lead: 'Every Thursday, the best things to do this weekend in your city. And an e-mail as soon as an artist you follow announces a new date (“Alert me” button on every artist page).',
       boxH: '📬 The weekend programme', cityAria: 'Your city', more: 'What\'s on this weekend?',
       thanks: ['thanks', 'Almost done!', 'We have just sent you an e-mail: tap the link inside to confirm your subscription. Check your spam folder too.'],
-      ok: ['confirmed', 'Subscription confirmed!', 'Your subscription is active. You will receive your first e-mail on Thursday.'],
+      ok: ['confirmed', 'Subscription confirmed!', 'Your subscription is active. Weekend programme: every Thursday. New dates from your artists: as soon as they appear.'],
       bye: ['unsubscribed', 'You are unsubscribed', 'Your address has been deleted: you will no longer receive e-mails from us.'] },
   };
   for (const lang of LANGS) {
@@ -6332,7 +6375,8 @@ ${gridL(itFree.slice(0, 60), lang)}`,
     <button class="btn" type="submit">${ALERT_T[lang].join}</button>
   </form>
   <p class="alert-legal">${ALERT_T[lang].legal}</p>
-</section>`,
+</section>
+${ticketAlertHtml(TA_LISTS[lang] || [], lang, true)}`,
     }));
     for (const [slug, h1, lead] of [A.thanks, A.ok, A.bye]) {
       const url = `${base}${slug}/`;
@@ -6354,6 +6398,7 @@ ${gridL(itFree.slice(0, 60), lang)}`,
     for (const [name, next] of NL_PICK.artists) {
       nlL.artists[slugify(name)] = { name, events: next.map((e) => ({ u: e.url, h: href(e), t: e.title, d: whenL(e, lang), c: cityName({ slug: e.citySlug, name: e.city }, lang) })) };
     }
+    addShort(nlL.artists);
     fs.writeFileSync(path.join(DIST, `assets/newsletter-${lang}.json`), JSON.stringify(nlL));
   }
 }

@@ -1010,3 +1010,20 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .alt-tix .tix-list{margin:12px 0 6px}
 .alt-tix .tix-row{grid-template-columns:56px 1fr auto}
 @media (max-width:560px){.alt-tix{padding:14px 12px 4px}.alt-tix .tix-row{gap:10px;padding:10px}.alt-tix .tix-row .btn{grid-column:auto;padding-left:14px;padding-right:14px}}
+
+/* Alertes billets : cartes d'artistes à cocher */
+.ta-row{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:0 0 18px}
+.ta-c{position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+.ta-c input{position:absolute;opacity:0;width:1px;height:1px}
+.ta-c img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px;background:var(--night)}
+.ta-c strong{font-size:.98rem;line-height:1.25;overflow-wrap:anywhere}
+.ta-b{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#12131f;display:grid;place-items:center;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ta-b::before{content:"🔔"}
+.ta-c input:checked~img{outline:4px solid #0a7d4f;outline-offset:-4px}
+.ta-c input:checked~.ta-b{background:#0a7d4f;color:#fff;font-weight:800}
+.ta-c input:checked~.ta-b::before{content:"✓"}
+.ta-c input:focus-visible~img{outline:3px solid var(--ink);outline-offset:3px}
+.ta .alert-form{align-items:flex-end}
+.ta-f{display:flex;flex-direction:column;gap:6px;flex:1 1 240px;font-weight:600;font-size:.92rem}
+.ta-f input,.alert-form .ta-f input[type=email]{font:inherit;font-weight:400;font-size:1rem;flex:none;width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+@media (max-width:760px){.ta-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:36%;overflow-x:auto;scroll-snap-type:x proximity;margin-right:-20px;padding:4px 20px 4px 0;scrollbar-width:none}.ta-row::-webkit-scrollbar{display:none}.ta-c{scroll-snap-align:start}}
