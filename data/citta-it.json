@@ -1,0 +1,32 @@
+{
+  "milan": {
+    "guide": "Milano è la città italiana con il calendario di concerti più ricco: i grandi tour internazionali passano dagli stadi e dai palazzetti, mentre i club ospitano ogni settimana artisti emergenti e band indipendenti. Accanto alla musica c'è il teatro, dal repertorio lirico della Scala ai musical e alla comicità dei grandi teatri cittadini. A luglio i concerti si spostano all'aperto, tra San Siro e gli ippodromi.",
+    "halls": ["Stadio San Siro (Giuseppe Meazza): i concerti più grandi dell'estate", "Unipol Forum, ad Assago: il palazzetto storico dei tour invernali", "Unipol Dome, a Santa Giulia: la nuova grande arena a sud-est della città", "Fabrique, Alcatraz e Magazzini Generali: i club per i concerti in piedi", "Teatro degli Arcimboldi, alla Bicocca: musical, danza e concerti a sedere", "Teatro alla Scala: opera, balletto e concerti sinfonici"],
+    "transport": "Per San Siro scendi alla fermata San Siro Stadio della metro M5. L'Unipol Forum è al capolinea sud della M2, fermata Assago Milanofiori Forum. Per l'Unipol Dome prendi la M3 fino a Rogoredo: nei giorni di evento parte una navetta da via Russolo, altrimenti sono circa 2 km a piedi. Controlla sul sito ATM gli orari dell'ultima corsa prima di partire.",
+    "sources": [["https://www.milanofree.it/milano/eventi/unipol-dome-milano-come-arrivare-parcheggi-e-concerti.html", "Milanofree"], ["https://www.atm.it/", "ATM"]]
+  },
+  "rome": {
+    "guide": "Roma vive di musica tutto l'anno. D'estate i concerti riempiono lo Stadio Olimpico, il Circo Massimo e la Cavea dell'Auditorium; d'inverno il calendario passa al Palazzo dello Sport dell'EUR e alle sale dell'Auditorium Parco della Musica. La scena teatrale è tra le più vivaci d'Italia: commedie, prosa e comicità restano in cartellone per settimane nei teatri storici del centro.",
+    "halls": ["Stadio Olimpico, al Foro Italico: i grandi tour negli stadi", "Circo Massimo: i concerti all'aperto più spettacolari della città", "Palazzo dello Sport, all'EUR: i tour invernali", "Auditorium Parco della Musica: quattro spazi per classica, jazz e canzone d'autore", "Teatro Brancaccio, Teatro Olimpico e Teatro Sistina: musical, comicità e grandi spettacoli", "Teatro dell'Opera: lirica e balletto"],
+    "transport": "Lo Stadio Olimpico non ha una fermata della metro vicina: si arriva con il tram 2 oppure con gli autobus ATAC, tra cui la linea 32. Il Circo Massimo ha la sua fermata sulla metro B. Per il Palazzo dello Sport usa la metro B fino a EUR Palasport. Dopo i grandi concerti lascia passare un po' di tempo prima di ripartire: le fermate sono molto affollate.",
+    "sources": [["https://www.atac.roma.it/", "ATAC"]]
+  },
+  "naples": {
+    "guide": "A Napoli il quartiere degli eventi è Fuorigrotta: lo Stadio Maradona, il Palapartenope, la Casa della Musica e l'Arena Flegrea sono tutti nella stessa zona. In centro la tradizione teatrale resta fortissima, con commedie, varietà e canzone napoletana in cartellone da ottobre a maggio. D'estate gli artisti napoletani fanno spesso più serate di fila nello stadio di casa.",
+    "halls": ["Stadio Diego Armando Maradona: i grandi concerti estivi", "Teatro PalaPartenope e Casa della Musica: i tour nei palazzetti e i concerti in piedi", "Arena Flegrea, nella Mostra d'Oltremare: concerti all'aperto", "Teatro Augusteo, Teatro Bellini e Teatro Diana: prosa, musical e comicità", "Teatro di San Carlo: opera e balletto"],
+    "transport": "Per lo Stadio Maradona e l'Arena Flegrea la fermata più vicina è Mostra, sulla metro Linea 6; in alternativa c'è Campi Flegrei sulla Linea 2, a circa dieci minuti a piedi. La Linea 6 può chiudere presto la sera: per il ritorno dopo un concerto verifica prima gli orari di ANM e le eventuali corse straordinarie della Linea 2.",
+    "sources": [["https://www.parkingmycar.it/blog/come-arrivare-allo-stadio-maradona/", "ParkingMyCar"], ["https://www.anm.it/", "ANM"]]
+  },
+  "turin": {
+    "guide": "Torino ospita una parte importante dei tour nazionali grazie all'Inalpi Arena, uno dei palazzetti più grandi d'Italia, e agli stadi cittadini d'estate. La stagione teatrale è molto fitta: il Colosseo, l'Alfieri e il Gioiello alternano comicità, musical e concerti a sedere. Per la musica indipendente il punto di riferimento resta l'Hiroshima Mon Amour.",
+    "halls": ["Inalpi Arena: i grandi concerti al coperto e gli eventi sportivi", "Allianz Stadium: i concerti estivi negli stadi", "Teatro Colosseo e Teatro Alfieri: comicità, musical e canzone d'autore", "Auditorium del Lingotto: musica classica", "Hiroshima Mon Amour e Spazio211: rock, indie ed elettronica", "Teatro Regio: opera e balletto"],
+    "transport": "L'Inalpi Arena si raggiunge dalla stazione di Porta Nuova con il tram 4; l'ingresso del pubblico è in corso Sebastopoli 123 e l'arena non ha un parcheggio proprio. Dopo i concerti le fermate si riempiono in fretta: controlla sul sito GTT gli orari e le eventuali corse speciali.",
+    "sources": [["https://www.inalpiarena.it/en/come-arrivare", "Inalpi Arena"], ["https://www.mentelocale.it/torino/93588-marco-mengoni-in-concerto-all-inalpi-arena-biglietti-scaletta-come-arrivare.htm", "Mentelocale"], ["https://www.gtt.to.it/", "GTT"]]
+  },
+  "bologne": {
+    "guide": "Città universitaria e Città della musica UNESCO, Bologna ha un calendario fitto rispetto alle sue dimensioni. I club della città propongono concerti quasi ogni sera, i teatri alternano prosa, comicità e danza, e i grandi tour si fermano all'Unipol Arena o, d'estate, allo Stadio Dall'Ara. Molti appuntamenti culturali del Comune sono gratuiti.",
+    "halls": ["Unipol Arena, a Casalecchio di Reno: i grandi tour al coperto", "Stadio Renato Dall'Ara: i concerti estivi", "Teatro Europauditorium: musical e grandi spettacoli", "Teatro Duse, Teatro Celebrazioni e Teatro Dehon: prosa e comicità", "Locomotiv ed Estragon: rock, indie ed elettronica dal vivo", "Teatro Comunale: opera e concerti sinfonici"],
+    "transport": "L'Unipol Arena non è in centro: si trova a Casalecchio di Reno e ha una propria fermata ferroviaria, Casalecchio Palasport. Bologna non ha la metropolitana, quindi in città ci si muove a piedi e in autobus. Prima di partire controlla l'orario dell'ultimo treno, perché la sera le corse sono meno frequenti.",
+    "sources": [["https://www.tper.it/", "Tper"]]
+  }
+}

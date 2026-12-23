@@ -684,6 +684,7 @@ function layout({ title, description, pathname, body, jsonLd = [], noindex = fal
     const more = { fr: 'Date, horaires, adresse et billets officiels sur Allonsy.', it: 'Date, orari, indirizzo e biglietti ufficiali su Allonsy.', en: 'Dates, times, venue address and official tickets on Allonsy.' }[lang] || '';
     description = `${description.replace(/\s+$/, '')}${/[.!?…]$/.test(description.trim()) ? '' : '.'} ${more}`;
   }
+  if (lang === 'en' && SECONDARY.has(pathname)) noindex = true;
   const altsAll = ALTS.get(pathname);
   const altsIdx = !noindex && altsAll && Object.fromEntries(Object.entries(altsAll).filter(([, u]) => !SECONDARY.has(u)));
   const alts = altsIdx && Object.keys(altsIdx).length > 1 ? altsIdx : null;
@@ -992,10 +993,18 @@ const grid = (list0, empty, list = list0.filter((e) => !e.tbc)) => (list.length 
 // Longues listes (pages ville) : des cartes pour les premières dates, puis une liste compacte sans image, pour une page légère sur mobile.
 const GRID_CAP = 48;
 const MINI_CAP = 400;
+// Lignes « Et aussi » : quand tout ne tient pas, les fiches que Google garde (grands événements, expositions qui durent) passent
+// d'abord ; l'ensemble reste affiché par date.
+const restOf = (list, cap, max) => {
+  const all = list.slice(cap);
+  if (all.length <= max - cap) return all;
+  const keep = new Set([...all.filter(keepEv), ...all.filter((e) => !keepEv(e))].slice(0, max - cap));
+  return all.filter((e) => keep.has(e));
+};
 const gridMore = (list0, empty, more = '', cap = GRID_CAP, miniCap = MINI_CAP) => {
   const list = list0.filter((e) => !e.tbc);
   if (list.length <= cap + Math.min(12, cap / 2)) return list.length > GRID_CAP + 12 ? gridMore(list, empty, more, GRID_CAP, miniCap) : grid(list, empty);
-  const rest = list.slice(cap, miniCap);
+  const rest = restOf(list, cap, miniCap);
   return `<div class="grid">${list.slice(0, cap).map((e) => card(e)).join('\n')}</div>
 <h3 class="mini-h">Et aussi</h3>
 <ol class="mini">${rest.map((e) => `<li data-cat="${e.category}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}"><span>${esc(e.tbc ? 'À confirmer' : multiDay(e) ? `Jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short' }, e.endDate, e.end)}` : fmtDate(e, { weekday: 'short', day: 'numeric', month: 'short' }))}</span> <a href="${e.url}">${esc(e.title)}</a> <small>${esc(e.venue)}</small></li>`).join('')}</ol>${list.length > miniCap ? `<p class="muted">Et ${plural(list.length - miniCap, 'autre événement')}${more ? `&nbsp;: ${more}` : '.'}</p>` : ''}`;
@@ -1337,6 +1346,17 @@ const SECONDARY = new Set();
 for (const e of itEvents) {
   if (!IDX_FR(e)) SECONDARY.add(e.url);
   if (EN_PAGE.has(e.slug) && !IDX_EN(e)) SECONDARY.add(UI.en.eventUrl(e.slug));
+}
+// Pages anglaises de villes et de ville × catégorie avec peu de dates : presque aucun texte propre, elles diluent le site.
+// Elles restent en ligne pour les visiteurs, en noindex (sauf celles qui ont déjà des impressions dans Google).
+const EN_MIN = 15;
+{
+  const n = new Map();
+  for (const e of itEvents) for (const k of [e.citySlug, `${e.citySlug}/${e.category}`]) n.set(k, (n.get(k) || 0) + 1);
+  const thin = [...intlCities.map((ci) => [UI.en.cityUrl(ci.slug), ci.slug]), ...itCityCats.map(({ ci, c }) => [UI.en.cityCatUrl(ci.slug, c.slug), `${ci.slug}/${c.slug}`])]
+    .filter(([u, k]) => (n.get(k) || 0) < EN_MIN && !GSC_KEEP.has(u));
+  for (const [u] of thin) SECONDARY.add(u);
+  console.log(`Pages anglaises de villes trop minces, en noindex : ${thin.length}.`);
 }
 for (const e of itEvents) if (EN_PAGE.has(e.slug) || IT_ONLY(e)) ALTS.set(e.url, { fr: e.url, ...(EN_PAGE.has(e.slug) && { en: UI.en.eventUrl(e.slug) }), ...(IT_ONLY(e) && { it: UI.it.eventUrl(e.slug) }) });
 for (const c of itCats) ALTS.set(`/${c.slug}/`, { fr: `/${c.slug}/`, en: UI.en.catUrl(c.slug), ...(itCatsIT.includes(c) && { it: UI.it.catUrl(c.slug) }) });
@@ -4497,7 +4517,7 @@ if (guides.length) {
 </article>`;
   const gridL = (list, lang) => {
     if (list.length <= GRID_CAP + 12) return `<div class="grid">${list.map((e) => cardL(e, lang)).join('\n')}</div>`;
-    const rest = list.slice(GRID_CAP, MINI_CAP);
+    const rest = restOf(list, GRID_CAP, MINI_CAP);
     const d = (e) => (e.tbc ? (lang === 'it' ? 'Da confermare' : 'TBC') : multiDay(e) ? `${lang === 'it' ? 'Fino al' : 'Until'} ${fmtL(lang, e, e.endDate, e.end, { day: 'numeric', month: 'short' })}` : fmtL(lang, e, e.startDate, e.start, { weekday: 'short', day: 'numeric', month: 'short' }));
     return `<div class="grid">${list.slice(0, GRID_CAP).map((e) => cardL(e, lang)).join('\n')}</div>
 <h3 class="mini-h">${lang === 'it' ? 'E inoltre' : 'Also on'}</h3>
@@ -4581,6 +4601,56 @@ if (guides.length) {
     return `${f(wkFri, { day: 'numeric', month: 'short' })} – ${f(wkSun, { day: 'numeric', month: 'short' })}`;
   }
   const faqHtmlL = faqHtml;
+  // Pages italiennes de villes et de catégories : texte écrit à partir des données réelles (luoghi, prezzi, mesi, grandi date),
+  // et, pour les cinq grandes villes, une présentation rédigée (data/citta-it.json).
+  const CITTA_IT = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/citta-it.json'), 'utf8'));
+  const eurIt = (n) => NF('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
+  const nIt = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  // « a Milano » mais « ad Ancona » : seulement devant un a.
+  const aIt = (c) => `${/^a/i.test(c) ? 'ad' : 'a'} ${c}`;
+  const capIt = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const factsIt = (list, { city, cat } = {}) => {
+    const ev = list.filter((e) => !e.tbc);
+    if (ev.length < 3) return '';
+    const where = city ? aIt(city) : 'in Italia';
+    const what = cat ? cat.toLowerCase() : 'eventi';
+    const link = (e) => `<a href="${UI.it.eventUrl(e.slug)}">${esc(!e.source && performersOf(e)[0] ? shortName(performersOf(e)[0]) : e.title.split(' — ')[0])}</a>`; // fiches de la rédaction : titres en français, on affiche l'artiste
+    const dIt = (e) => fmtL('it', e, e.startDate, e.start, { day: 'numeric', month: 'long', year: 'numeric' });
+    const group = (f) => [...ev.reduce((m, e) => { const k = f(e); return k ? m.set(k, [...(m.get(k) || []), e]) : m; }, new Map())].sort((a, b) => b[1].length - a[1].length);
+    const out = [];
+    // Dove
+    if (city) {
+      const v = group((e) => (e.venue === 'Multi-lieux' ? '' : e.venue));
+      const vl = venuesOf('it');
+      const vUrl = (l) => { const x = [...vl.values()].find((y) => y.list.includes(l[0])); return x ? VEN_L.it(x.slug) : ''; };
+      if (v.length > 1) out.push(['Dove', `<p>${esc(capIt(where))} gli appuntamenti in programma si tengono in ${v.length} luoghi. I più attivi sono ${joinL(v.slice(0, 5).map(([n, l]) => `${vUrl(l) ? `<a href="${vUrl(l)}">${esc(n)}</a>` : esc(n)} (${nIt(l.length, 'data', 'date')})`), 'it')}.</p>`]);
+      else if (v.length) out.push(['Dove', `<p>Tutti gli appuntamenti in programma ${esc(where)} si tengono presso ${esc(v[0][0])}.</p>`]);
+    } else {
+      const c = group((e) => e.citySlug);
+      out.push(['Dove', `<p>Le città con più date sono ${joinL(c.slice(0, 6).map(([k, l]) => `<a href="${UI.it.cityUrl(k)}">${esc(cityName({ slug: k, name: l[0].city }, 'it'))}</a> (${l.length})`), 'it')}. In totale l'agenda copre ${c.length} città.</p>`]);
+    }
+    // Quanto costa
+    const pr = ev.filter((e) => e.price > 0 && (!e.currency || e.currency === 'EUR')).map((e) => e.price).sort((a, b) => a - b);
+    const free = ev.filter((e) => e.price === 0).length;
+    if (pr.length >= 3) {
+      const med = pr[Math.floor(pr.length / 2)];
+      out.push(['Quanto costano i biglietti', `<p>${pr[0] === pr[pr.length - 1] ? `Il prezzo di partenza rilevato è di ${eurIt(pr[0])}.` : `I prezzi di partenza vanno da ${eurIt(pr[0])} a ${eurIt(pr[pr.length - 1])}; per metà degli eventi con prezzo indicato si parte da ${eurIt(med)} o meno.`}${free ? ` ${free === 1 ? 'Un appuntamento è gratuito' : `${free} appuntamenti sono gratuiti`}.` : ''} Sono i prezzi comunicati dalle biglietterie ufficiali e possono cambiare.</p>`]);
+    } else if (free) out.push(['Quanto costano i biglietti', `<p>${free === 1 ? 'Un appuntamento è gratuito' : `${free} appuntamenti sono gratuiti`}: controlla nella scheda se serve la prenotazione.</p>`]);
+    // Quando
+    const mo = group((e) => (e.startDate >= NOW ? e.start.slice(0, 7) : ''));
+    const wkN = weekendOf(ev).length;
+    if (mo.length > 1 && ev.some((e) => e.category !== 'expositions')) out.push(['Quando', `<p>${mo[0][1].length === mo[1][1].length ? 'I mesi più ricchi sono' : 'Il mese più ricco è'} ${mo[0][1].length === mo[1][1].length ? `${[mo[0], mo[1]].map(([k]) => DTF('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${k}-15T12:00:00Z`))).join(' e ')} (${mo[0][1].length} date ciascuno)` : `${DTF('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${mo[0][0]}-15T12:00:00Z`))} (${nIt(mo[0][1].length, 'data', 'date')})`}. ${wkN ? `Questo weekend ${wkN === 1 ? 'c\'è un appuntamento' : `ci sono ${wkN} appuntamenti`} ${esc(where)}.` : `Per questo weekend non ci sono ancora appuntamenti ${esc(where)}.`}</p>`]);
+    // Le grandi date
+    const seen = new Set();
+    const big = ev.filter((e) => e.startDate >= NOW && e.category !== 'sport' && hallSize(e.venue)).sort((a, b) => hallSize(b.venue) - hallSize(a.venue) || (b.price || 0) - (a.price || 0))
+      .filter((e) => { const k = slugify(performersOf(e)[0] || e.title.split(' — ')[0]); return !seen.has(k) && seen.add(k); }).slice(0, 8).sort((a, b) => a.startDate - b.startDate);
+    if (big.length >= 3) out.push([`Le grandi date ${where}`, `<ul class="tips">${big.map((e) => `<li>${link(e)}: ${esc(dIt(e))}, ${esc(e.venue)}${city ? '' : ` (${esc(cityName({ slug: e.citySlug, name: e.city }, 'it'))})`}${e.price > 0 ? `, da ${eurIt(e.price)}` : ''}</li>`).join('')}</ul>`]);
+    return `<section class="prose"><h2>${esc(capIt(what))} ${esc(where)}: dove, quando e prezzi</h2>${out.map(([h, p]) => `<h3>${esc(h)}</h3>${p}`).join('')}</section>`;
+  };
+  const guideIt = (slug, name) => {
+    const g = CITTA_IT[slug];
+    return g ? `<section class="prose"><h2>Uscire ${esc(aIt(name))}: i luoghi da conoscere</h2><p>${esc(g.guide)}</p>${tipsHtml(g.halls)}<h3>Come muoversi</h3><p>${esc(g.transport)}</p><p class="muted">Fonti: ${g.sources.map(([u, t]) => `<a href="${u}" rel="noopener" target="_blank">${esc(t)}</a>`).join(', ')}.</p></section>` : '';
+  };
   for (const lang of LANGS) {
     // Variables propres à la langue : /it/ ne montre que l'Italie.
     const IT = lang === 'it';
@@ -4779,6 +4849,7 @@ ${INTENT_URL[lang] ? chips(intlIntents.filter((x) => x.ci === ci && x.langs.incl
 ${list.some((e) => e.lat) ? `<p><a href="${IT && MAP_IT.length >= 20 ? `/it/mappa/?citta=${ci.slug}` : `/carte/?ville=${ci.slug}`}">${esc(T.mapLink(name))}</a></p>` : ''}
 <section><h2>${T.upcomingH}</h2>${gridL(list.slice(0, 36), lang)}</section>
 ${bookingModule({ ...ci, name }, lang) || hotelBlock(null, { ...ci, name }, lang)}
+${IT ? guideIt(ci.slug, name) + factsIt(list, { city: name }) : ''}
 <section class="prose"><h2>${T.catsH}</h2><p>${esc(T.catsP(joinL(catSummary(list, lang), lang)))}</p>${frBack(`/ville/${ci.slug}/`)}</section>
 ${((vs) => (vs.length ? `<section><h2>${lang === 'it' ? `Luoghi e locali a ${esc(name)}` : `Venues in ${esc(name)}`}</h2>${chips(vs.map((v) => ({ url: VEN_L[lang](v.slug), label: `${esc(v.name)} <small>${v.list.length}</small>` })))}</section>` : ''))([...venuesOf(lang).values()].filter((v) => v.citySlug === ci.slug).sort((x, y) => y.list.length - x.list.length).slice(0, 16))}
 ${((as) => (as.length ? `<section><h2>${lang === 'it' ? `Artisti in programma a ${esc(name)}` : `Artists playing in ${esc(name)}`}</h2>${chips(as.map(([n]) => ({ url: ART_L[lang](n), label: esc(n) })))}</section>` : ''))([...artistsOf(lang).entries()].filter(([, l]) => l.some((e) => e.citySlug === ci.slug)).sort((x, y) => y[1].length - x[1].length).slice(0, 16))}
@@ -4919,6 +4990,12 @@ ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gr
       gastronomie: 'Mercati, degustazioni ed eventi gastronomici',
       conferences: 'Incontri, conferenze, letture e dibattiti',
     };
+    const CAT_TIPS_IT = {
+      concerts: ['Leggi bene il settore: nei concerti negli stadi il prato è in piedi, le tribune hanno il posto numerato.', 'Porta un documento: per molti grandi concerti il biglietto è nominativo.', 'Compra solo dalle biglietterie ufficiali indicate nella scheda, mai da profili privati sui social.', 'Prenota presto treno e hotel per le date estive negli stadi: sono i giorni in cui i prezzi salgono di più.'],
+      spectacles: ['Controlla la durata e l\'età consigliata se vai con i bambini.', 'Nei teatri storici alcuni posti in galleria hanno visibilità ridotta: verifica la pianta della sala.', 'Per gli spettacoli in cartellone più giorni, le repliche infrasettimanali hanno spesso più posti disponibili.'],
+      festivals: ['Verifica se il biglietto vale per un solo giorno o per tutta la durata del festival.', 'Leggi il regolamento prima di partire: zaini grandi, bottiglie e treppiedi sono spesso vietati.', 'Per i festival all\'aperto organizza in anticipo il ritorno: gli ultimi mezzi sono molto affollati.'],
+      expositions: ['Per le mostre più richieste scegli una fascia oraria e prenota online.', 'Molti musei chiudono un giorno alla settimana, spesso il lunedì: controlla prima di partire.', 'Al mattino presto e a fine giornata c\'è in genere meno gente.'],
+    };
     for (const c of itCats) {
       const list = itEvents.filter((e) => e.category === c.slug);
       const name = U.cats[c.slug];
@@ -4933,6 +5010,8 @@ ${sameCat.length ? `<section><h2>${esc(U.cats[e.category])}: altre date</h2>${gr
 <h1>${c.emoji} ${esc(name)}</h1>
 <p class="lead">${esc(catText[c.slug])}: ${list.length} eventi in programma, aggiornati ogni giorno.</p>
 ${gridL(list.slice(0, 60), lang)}
+${factsIt(list, { cat: name })}
+${CAT_TIPS_IT[c.slug] ? `<section class="prose"><h2>Consigli prima di comprare</h2>${tipsHtml(CAT_TIPS_IT[c.slug])}</section>` : ''}
 ${itCatMonthChips(null, c).length || itYearChips(null, c).length || specialChips(c, true).length ? `<section><h2>${esc(name)} mese per mese</h2>${chips([...itYearChips(null, c), ...specialChips(c, true), ...itCatMonthChips(null, c)])}</section>` : ''}
 ${c.slug === 'festivals' && FEST_IT.size ? `<section><h2>Le schede dei festival</h2>${chips([...FEST_IT.values()].sort((x, y) => x.next[0].startDate - y.next[0].startDate).map((f) => ({ url: `/it/festival/${f.slug}/`, label: `🎪 ${esc(f.name)}` })))}</section>` : ''}
 ${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.map((ci) => ({ url: U.cityCatUrl(ci.slug, c.slug), label: `${esc(name)} a ${esc(cityName(ci, 'it'))}` })))}</section>` : ''}
@@ -4955,6 +5034,7 @@ ${inCities.length ? `<section><h2>${esc(name)} per città</h2>${chips(inCities.m
 <h1>${esc(name)} a ${esc(city)}</h1>
 <p class="lead">${list.length} eventi in programma a ${esc(city)}. Prossimo appuntamento: <a href="${U.eventUrl(list[0].slug)}">${esc(list[0].title)}</a>, ${esc(longIt(list[0]))}.</p>
 ${gridL(list, lang)}
+${factsIt(list, { city, cat: name })}
 ${itCatMonthChips(ci, c).length || itYearChips(ci, c).length ? `<section><h2>${esc(name)} a ${esc(city)} mese per mese</h2>${chips([...itYearChips(ci, c), ...itCatMonthChips(ci, c)])}</section>` : ''}
 <section><h2>Altro a ${esc(city)}</h2>${chips([{ url: U.cityUrl(ci.slug), label: `Tutti gli eventi a ${esc(city)}` }, ...itCityCats.filter((x) => x.ci === ci && x.c !== c).map((x) => ({ url: U.cityCatUrl(ci.slug, x.c.slug), label: `${x.c.emoji} ${esc(U.cats[x.c.slug])}` }))])}</section>`,
       }));
