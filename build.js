@@ -790,6 +790,7 @@ ${config.travelpayoutsScript ? `<div class="consent" id="consent" role="dialog" 
   </div>
 </div>` : ''}
 <script src="/assets/search.js" defer></script>
+<script>['click','auxclick','contextmenu'].forEach(function(t){addEventListener(t,function(e){var a=e.isTrusted&&e.target.closest&&e.target.closest('a[href^="/go/?"]');if(a&&!/&h=1/.test(a.search))a.href+='&h=1'},true)});</script>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>`;
@@ -1138,6 +1139,7 @@ const pages = []; // pour le sitemap
 // Liens affiliés (Awin) : ils passent par /go/, qui redirige les vrais visiteurs vers la billetterie et refuse les robots
 // (interdit dans robots.txt, robots connus refusés par le Worker). Les robots qui suivent tous les liens gonflaient les clics
 // comptés par Awin (des milliers de clics pour deux ventes). Les données structurées gardent le lien direct.
+// « &h=1 » est ajouté par la page au moment d'un vrai clic (script du bas de page) : sans lui, /go/ demande une confirmation.
 const goLink = (u) => `/go/?u=${encodeURIComponent(u)}`;
 const viaGo = (html) => html.replace(/href="(https:\/\/www\.awin1\.com\/[^"]+)"/g, (m, u) => `href="${goLink(u.replace(/&amp;/g, '&'))}"`);
 function write(pathname, html0, { index = true } = {}) {

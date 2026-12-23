@@ -687,6 +687,9 @@ async function goOut(request, env, ctx, url) {
   if (!ua || BOT_UA.test(ua) || !['GET', 'POST'].includes(request.method)) {
     return new Response('Ce lien de billetterie est réservé aux visiteurs.', { status: 403, headers: { ...noIdx, 'content-type': 'text/plain; charset=utf-8' } });
   }
+  // Robots déguisés en navigateur : ils suivent les liens sans toucher l'écran. Le lien n'est ouvert directement qu'après un vrai
+  // clic (« h=1 », ajouté par la page). Sinon, petite page avec un bouton : un visiteur continue en un geste, rien n'est compté.
+  if (request.method === 'GET' && url.searchParams.get('h') !== '1') return goConfirm(request, url, noIdx);
   const m = MERCHANTS[dest.searchParams.get('m') || dest.searchParams.get('awinmid')] || 'autre';
   if (env.KV && ctx) ctx.waitUntil((async () => {
     const k = `clk:${new Date().toISOString().slice(0, 10)}`;
@@ -694,7 +697,15 @@ async function goOut(request, env, ctx, url) {
     v[m] = (v[m] || 0) + 1;
     await env.KV.put(k, JSON.stringify(v), { expirationTtl: 120 * 86400 });
   })().catch(() => {}));
-  return new Response(null, { status: 302, headers: { ...noIdx, location: withClickref(dest, request, url) } });
+  return new Response(null, { status: request.method === 'POST' ? 303 : 302, headers: { ...noIdx, location: withClickref(dest, request, url) } });
+}
+function goConfirm(request, url, noIdx) {
+  let from = '';
+  try { const r = new URL(request.headers.get('referer') || ''); if (r.host === url.host) from = r.pathname; } catch { /* pas de page d'origine */ }
+  const l = from.startsWith('/it/') ? 'it' : from.startsWith('/en/') ? 'en' : 'fr';
+  const T = { fr: ['Vers la billetterie', 'Touchez le bouton pour ouvrir la billetterie partenaire. Le prix ne change pas pour vous.', 'Continuer', 'Retour'], it: ['Verso la biglietteria', 'Tocca il pulsante per aprire la biglietteria partner. Il prezzo per te non cambia.', 'Continua', 'Indietro'], en: ['To the ticket office', 'Tap the button to open our ticket partner. The price is the same for you.', 'Continue', 'Back'] }[l];
+  const action = `/go/?u=${encodeURIComponent(url.searchParams.get('u'))}${from ? `&r=${encodeURIComponent(from)}` : ''}`;
+  return new Response(`<!doctype html><html lang="${l}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${T[0]} | Allonsy</title><link rel="stylesheet" href="/assets/style.css"><main class="wrap"><h1>${T[0]}</h1><p class="lead">${T[1]}</p><form method="post" action="${esc(action)}"><button class="btn" type="submit">${T[2]}</button></form><p><a href="${esc(from || '/')}">${T[3]}</a></p></main></html>`, { headers: { ...noIdx, 'content-type': 'text/html; charset=utf-8' } });
 }
 // Marquage Awin : la page d'où part le clic (clickref = fin de l'adresse de la page) et son type (clickref2 = evenement, artiste,
 // ville, lieu, accueil, it-evento…). Visible dans Awin (rapports de transactions et de clics) pour savoir quelles pages rapportent.
@@ -703,7 +714,8 @@ function withClickref(dest, request, url) {
   const raw = dest.toString();
   if (!['/cread.php', '/pclick.php'].includes(dest.pathname) || dest.searchParams.has('clickref')) return raw;
   let ref = null;
-  try { const r = new URL(request.headers.get('referer') || ''); if (r.host === url.host) ref = r.pathname; } catch { /* pas de page d'origine */ }
+  try { const r = new URL(request.headers.get('referer') || ''); if (r.host === url.host && !r.pathname.startsWith('/go')) ref = r.pathname; } catch { /* pas de page d'origine */ }
+  if (ref === null && request.method === 'POST' && /^\/[a-z0-9/-]*$/i.test(url.searchParams.get('r') || '')) ref = url.searchParams.get('r');
   const seg = (ref || '').split('/').filter(Boolean);
   const type = ref === null ? 'direct' : !seg.length ? 'accueil' : ['it', 'en'].includes(seg[0]) ? (seg[1] ? `${seg[0]}-${seg[1]}` : `${seg[0]}-accueil`) : seg[0];
   const page = seg.length > 1 ? seg.slice(['it', 'en'].includes(seg[0]) ? 2 : 1).join('-') || type : type;
