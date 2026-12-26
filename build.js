@@ -640,9 +640,9 @@ const promoPaths = new Set(readJson(path.join(ROOT, 'data/promos.json')).filter(
 const promoted = upcoming.filter((e) => !e.demo && promoPaths.has(e.url));
 const promosIn = (citySlug) => promoted.filter((e) => !citySlug || e.citySlug === citySlug).slice(0, 3);
 const PROMO_T = { fr: ['À la une', 'Sponsorisé'], it: ['In evidenza', 'Sponsorizzato'], en: ['Featured', 'Sponsored'] };
-// Encart « À la une » : cartes sans nom de transition (déjà utilisé par la même carte plus bas dans la page).
+// Encart « À la une ».
 const promoBox = (list, cards, lang = 'fr') => (list.length ? `<section class="promo-box"><h2>⭐ ${PROMO_T[lang][0]} <small class="sponso">${PROMO_T[lang][1]}</small></h2>
-${cards(list).replace(/ style="view-transition-name:[^"]*"/g, '')}</section>` : '');
+${cards(list)}</section>` : '');
 const promoCta = (e, lang = 'fr') => (!PROMO_ON || e.demo || e.past ? '' : `<p class="muted promo-cta">📣 <a href="${PROMO_URLS[lang]}?e=${encodeURIComponent(e.slug)}">${{ fr: 'Vous organisez cet événement ? Mettez-le à la une', it: 'Organizzi questo evento? Mettilo in evidenza', en: 'Organising this event? Feature it' }[lang]}</a></p>`);
 const cityAlert = (ci) => alertForm({ city: ci.slug, title: `📬 Le programme du week-end à ${esc(ci.name)}`, text: `Chaque jeudi, les meilleures sorties du week-end à ${esc(ci.name)} dans votre boîte mail.` });
 
@@ -677,6 +677,11 @@ const priceOf = (e) => {
 };
 
 // ---------- Gabarit commun ----------
+// Sous-pages françaises des villes italiennes (mois, week-end, catégories) : presque personne ne les cherche en français,
+// et les Italiens ont leurs pages en italien. En ligne pour les visiteurs, mais en noindex et hors sitemap : Google garde
+// son temps de visite pour les villes françaises. La page principale de chaque ville reste proposée à Google.
+const IT_CITY_SLUGS = new Set(cities.filter((c) => c.country === 'Italie').map((c) => c.slug));
+const frItSub = (p) => { const m = /^\/ville\/([^/]+)\/./.exec(p); return !!m && IT_CITY_SLUGS.has(m[1]) && !GSC_KEEP.has(p); };
 function layout({ title, description, pathname, body, jsonLd = [], noindex = false, breadcrumbs = [], image, head = '', lang = 'fr' }) {
   // Description trop courte (moins de 70 caractères) : Google la remplace souvent par un extrait pris au hasard dans la page.
   // On la complète par une phrase utile, dans la langue de la page.
@@ -684,9 +689,9 @@ function layout({ title, description, pathname, body, jsonLd = [], noindex = fal
     const more = { fr: 'Date, horaires, adresse et billets officiels sur Allonsy.', it: 'Date, orari, indirizzo e biglietti ufficiali su Allonsy.', en: 'Dates, times, venue address and official tickets on Allonsy.' }[lang] || '';
     description = `${description.replace(/\s+$/, '')}${/[.!?…]$/.test(description.trim()) ? '' : '.'} ${more}`;
   }
-  if (lang === 'en' && SECONDARY.has(pathname)) noindex = true;
+  if ((lang === 'en' && SECONDARY.has(pathname)) || frItSub(pathname)) noindex = true;
   const altsAll = ALTS.get(pathname);
-  const altsIdx = !noindex && altsAll && Object.fromEntries(Object.entries(altsAll).filter(([, u]) => !SECONDARY.has(u)));
+  const altsIdx = !noindex && altsAll && Object.fromEntries(Object.entries(altsAll).filter(([, u]) => !SECONDARY.has(u) && !frItSub(u)));
   const alts = altsIdx && Object.keys(altsIdx).length > 1 ? altsIdx : null;
   const T = UI[lang];
   const C = T.ch; // textes de l'interface traduits (anglais, italien) ; sinon français
@@ -908,9 +913,9 @@ function footCities(cc, from = cities) {
 }
 function card(e, extra = false) {
   const c = catBySlug[e.category];
-  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-slug="${e.slug}" data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}" data-text="${esc(slugify(`${e.title} ${e.city} ${e.country} ${e.venue} ${c.name}`))}">
+  return `<article class="card"${extra ? ' data-extra hidden' : ''} data-cat="${e.category}" data-city="${e.citySlug}" data-cc="${e.countryCode || ''}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}">
   <a href="${e.url}" class="card-link">
-    <div class="card-top cat-${e.category}${sqImg(e)}" style="view-transition-name:ev-${e.slug}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
+    <div class="card-top cat-${e.category}${sqImg(e)}">${e.image ? `<img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" decoding="async" width="640" height="360">` : `<span class="emoji" aria-hidden="true">${c.emoji}</span>`}${e.demo ? '<span class="badge">Exemple</span>' : ''}</div>
     <div class="card-body">
       <p class="card-meta">${esc(c.name)} · ${esc(e.city)}</p>
       <h3>${esc(e.title)}</h3>
@@ -930,7 +935,7 @@ function cardTix(e, lang) {
   // Hôtels : à côté du bouton Billets, ou seuls pour les grands rendez-vous de l'agenda (matchs, festivals, concerts) ; pas pour les sorties locales des agendas ouverts.
   const hotel = (url || (!e.source && ['festivals', 'sport', 'concerts'].includes(e.category))) && config.hotels ? hotelUrl({ place: `${e.venue}, ${e.city}`, ...stayOf(e), lang }) : null;
   if (!url && !hotel) return '';
-  return `<div class="card-acts${url ? '' : ' card-acts-h'}">${url ? `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>` : ''}${hotel ? `<a class="btn btn-ghost btn-small card-hotel" href="${esc(hotel)}" target="_blank" rel="noopener" title="${esc(`${w[3]} ${e.venue}`)}" aria-label="${esc(`${w[3]} ${e.venue}`)}">🏨${url ? '' : ` ${w[2]}`}</a>` : ''}</div>`;
+  return `<div class="card-acts${url ? '' : ' card-acts-h'}">${url ? `<a class="btn btn-fnac btn-small card-buy" href="${esc(url)}" target="_blank" rel="noopener nofollow sponsored">🎟️ ${w[0]}${price}</a>` : ''}${hotel ? `<a class="btn btn-ghost btn-small card-hotel" href="${esc(hotel)}" target="_blank" rel="noopener" aria-label="${esc(`${w[3]} ${e.venue}`)}">🏨${url ? '' : ` ${w[2]}`}</a>` : ''}</div>`;
 }
 // Billets en vente dans une ville : les grands concerts d'abord (salle, artiste), une seule date par spectacle, puis par date.
 let tixByCity = null;
@@ -1009,6 +1014,8 @@ const gridMore = (list0, empty, more = '', cap = GRID_CAP, miniCap = MINI_CAP) =
 <h3 class="mini-h">Et aussi</h3>
 <ol class="mini">${rest.map((e) => `<li data-cat="${e.category}" data-start="${e.startDate.getTime()}" data-until="${e.until}" data-price="${e.price ?? ''}"><span>${esc(e.tbc ? 'À confirmer' : multiDay(e) ? `Jusqu'au ${fmtDate(e, { day: 'numeric', month: 'short' }, e.endDate, e.end)}` : fmtDate(e, { weekday: 'short', day: 'numeric', month: 'short' }))}</span> <a href="${e.url}">${esc(e.title)}</a> <small>${esc(e.venue)}</small></li>`).join('')}</ol>${list.length > miniCap ? `<p class="muted">Et ${plural(list.length - miniCap, 'autre événement')}${more ? `&nbsp;: ${more}` : '.'}</p>` : ''}`;
 };
+// Liste courte sans cartes (guides nationaux : au-delà des 12 premières villes, pour garder une page légère).
+const miniOnly = (list) => gridMore(list, '', '', 0).replace('<div class="grid"></div>\n<h3 class="mini-h">Et aussi</h3>\n', '');
 const chips = (items) => `<ul class="chips">${items.map((i) => `<li><a href="${i.url}">${i.label}</a></li>`).join('')}</ul>`;
 
 // Blocs de texte : paragraphes, questions fréquentes, listes de conseils.
@@ -2851,7 +2858,7 @@ ${(() => {
   <h2>🎟️ Billets en vente à ${esc(ci.name)}</h2>
   <div class="rail" data-rail>
     <button class="rail-btn prev" type="button" aria-label="Précédent">←</button>
-    <div class="rail-track">${r.map((e) => card(e).replace(/ style="view-transition-name:[^"]*"/, '')).join('\n')}</div>
+    <div class="rail-track">${r.map((e) => card(e)).join('\n')}</div>
     <button class="rail-btn next" type="button" aria-label="Suivant">→</button>
   </div>
   <p class="muted tix-note">Billets vendus par ${esc(joinFr(uniq(r.map((e) => partnerName(e)))))}, billetterie officielle (lien partenaire, sans surcoût).</p>
@@ -3108,7 +3115,7 @@ function datePage({ pathname, title, description, h1, lead, crumbs, starting, on
 ${nav}
 ${before}
 ${starting.length ? `<section><h2>${startLabel}</h2>${grid(shownStarting, '')}${starting.length > shownStarting.length ? `<p class="muted">Et ${plural(starting.length - shownStarting.length, 'autre événement')}&nbsp;: choisissez une ville ci-dessus pour tout voir.</p>` : ''}</section>` : ''}
-${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
+${shownOngoing.length ? `<section><h2>${ongoingLabel}</h2>${shownOngoing.length > 36 ? gridMore(shownOngoing, '', '', 24) : grid(shownOngoing, '')}${ongoing.length > shownOngoing.length ? `<p class="muted">Et ${plural(ongoing.length - shownOngoing.length, 'autre événement')} toujours à l'affiche, à retrouver dans les rubriques.</p>` : ''}</section>` : ''}
 ${all.length ? '' : `<p class="empty">${empty}</p>`}
 ${all.length && summary ? `<section class="prose">
   <h2>En résumé</h2>
@@ -4401,7 +4408,7 @@ const periodFr = (g) => (g.from === g.to ? `le ${dayFmt(g.from, { day: 'numeric'
 for (const g of guides) {
   const byCity = [...new Map(g.list.map((e) => [e.citySlug, e.city])).entries()]
     .map(([slug, name]) => ({ slug, name, list: g.list.filter((e) => e.citySlug === slug) }))
-    .sort((a, b) => (b.slug === 'paris') - (a.slug === 'paris') || b.list.length - a.list.length); // Paris d'abord (public francophone)
+    .sort((a, b) => (b.slug === 'paris') - (a.slug === 'paris') || IT_CITY_SLUGS.has(a.slug) - IT_CITY_SLUGS.has(b.slug) || b.list.length - a.list.length); // Paris, puis la France d'abord (public francophone)
   const free = g.list.filter((e) => e.price === 0);
   const catsIn = config.categories.filter((c) => g.list.some((e) => e.category === c.slug));
   const faq = [
@@ -4420,7 +4427,7 @@ for (const g of guides) {
 <h1>${g.h1}</h1>
 <p class="lead">${g.lead(g.list.length)}</p>
 ${byCity.length > 1 ? chips(byCity.map((c) => ({ url: ((x) => (x ? GUIDE_CITY_URL(g, x.ci) : `#${c.slug}`))(g.byCity.find((x) => x.ci.slug === c.slug)), label: `${esc(c.name)} <small>${c.list.length}</small>` }))) : ''}
-${byCity.map((c) => `<section id="${c.slug}"><h2>${esc(g.name)} à ${esc(c.name)}</h2>${gridMore(c.list.slice(0, 24), '', '', 9)}${g.byCity.some((x) => x.ci.slug === c.slug) ? `<p><a href="${g.url}${c.slug}/">${esc(g.name)} à ${esc(c.name)} : les ${c.list.length} idées →</a></p>` : c.list.length > 24 ? `<p class="muted">Et ${plural(c.list.length - 24, 'autre événement')} dans <a href="/ville/${c.slug}/">l'agenda de ${esc(c.name)}</a>.</p>` : ''}</section>`).join('\n')}
+${byCity.map((c, i) => `<section id="${c.slug}"><h2>${esc(g.name)} à ${esc(c.name)}</h2>${byCity.length > 10 && i >= 12 ? miniOnly(c.list.slice(0, 24)) : gridMore(c.list.slice(0, 24), '', '', byCity.length > 10 ? 6 : 9)}${g.byCity.some((x) => x.ci.slug === c.slug) ? `<p><a href="${g.url}${c.slug}/">${esc(g.name)} à ${esc(c.name)} : les ${c.list.length} idées →</a></p>` : c.list.length > 24 ? `<p class="muted">Et ${plural(c.list.length - 24, 'autre événement')} dans <a href="/ville/${c.slug}/">l'agenda de ${esc(c.name)}</a>.</p>` : ''}</section>`).join('\n')}
 <section class="prose">
   <h2>Nos conseils</h2>
   ${tipsHtml(g.tips)}
@@ -5087,7 +5094,8 @@ ${list.length ? dayBlock(list, day) : `<p>Guarda il <a href="${U.weekendUrl}">we
 <section><h2>Vedi anche</h2>${chips([kind === 'stasera' ? { url: ci ? `/it/citta/${ci.slug}/domani/` : '/it/domani/', label: `Domani${esc(at)}` } : { url: ci ? `/it/citta/${ci.slug}/stasera/` : '/it/stasera/', label: `🌙 Stasera${esc(at)}` }, { url: U.weekendUrl, label: '📅 Questo weekend' }, { url: '/it/calendario/', label: 'Calendario mese per mese' }, ...(!ci ? bigItCities.map((c) => ({ url: `/it/citta/${c.slug}/${kind}/`, label: `${label} a ${esc(cityName(c, 'it'))}` })) : [{ url: U.cityUrl(ci.slug), label: `Tutti gli eventi a ${esc(city)}` }])])}</section>`,
         }));
       };
-      for (const kind of ['stasera', 'domani']) { dayPage(kind, null); for (const ci of bigItCities) dayPage(kind, ci); }
+      // « Stasera » par ville : page plus complète écrite plus bas pour itDayCities (sinon l'adresse sortait deux fois dans le sitemap).
+      for (const kind of ['stasera', 'domani']) { dayPage(kind, null); for (const ci of bigItCities) if (kind === 'domani' || !itDayCities.includes(ci)) dayPage(kind, ci); }
       // Calendario : un mois par page, Italie seulement.
       const mIt = (m) => dIt(m.first, { month: 'long', year: 'numeric' });
       const calMonths = months.map((m) => ({ m, list: monthStarting(evIT, m), slug: slugify(mIt(m)) })).filter((x) => x.list.length >= 3);

@@ -1057,3 +1057,11 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
   var base = { it: '/it/evento/', en: '/en/event/' }[(document.documentElement.lang || 'fr').slice(0, 2)] || '/evenement/';
   input.value = location.origin + base + slug + '/';
 })();
+
+// Transition carte → fiche : le nom n'est posé que sur la carte touchée (avant : sur toutes, ce qui alourdissait les listes).
+document.addEventListener('click', function (ev) {
+  var a = ev.target.closest && ev.target.closest('.card-link'), t = a && a.querySelector('.card-top'), m = a && /\/evenement\/([^\/]+)\//.exec(a.getAttribute('href'));
+  if (!t || !m) return;
+  document.querySelectorAll('.card-top[style*="view-transition-name"]').forEach(function (x) { x.style.viewTransitionName = ''; });
+  t.style.viewTransitionName = 'ev-' + m[1];
+});
