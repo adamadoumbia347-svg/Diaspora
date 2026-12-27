@@ -2993,6 +2993,7 @@ function hotelUrl({ place, citySlug, from, to, lang = 'fr' }) {
     q.set('depart', to);
   }
   q.set('adultes', '2');
+  q.set('vue', 'carte'); // ouvre directement l'onglet Carte d'Escale
   q.set('lang', lang);
   return `${h.site}${h.search}?${q}`;
 }

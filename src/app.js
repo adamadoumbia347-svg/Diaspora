@@ -338,7 +338,7 @@ document.querySelectorAll('.card[data-until]').forEach(function (c) {
       if (f.getAttribute('data-pane') === 'vols') {
         url += v('from') + ddmm(v('dep')) + v('to') + (v('ret') ? ddmm(v('ret')) : '') + '1';
       } else {
-        url += '?' + new URLSearchParams({ ville: v('ville'), arrivee: v('arrivee'), depart: v('depart'), adultes: '2', lang: f.getAttribute('data-lang') || 'fr' });
+        url += '?' + new URLSearchParams({ ville: v('ville'), arrivee: v('arrivee'), depart: v('depart'), adultes: '2', vue: 'carte', lang: f.getAttribute('data-lang') || 'fr' });
       }
       window.open(url, '_blank', 'noopener');
     });
