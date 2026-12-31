@@ -1,0 +1,965 @@
+{
+ "note": "Fiches pratiques des salles (pages /lieu/), par adresse de page. Relevées à la main dans les sources citées ; rien d'inventé : une information absente n'est pas affichée.",
+ "controle": "2026-12-31",
+ "salles": {
+  "zenith-paris-la-villette-paris": {
+   "capacite": "Environ 6 300 places",
+   "acces": "Métro ligne 5, station Porte de Pantin ; tram T3b, à environ 800 m ; métro ligne 7, station Porte de la Villette",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "sources": [
+    [
+     "Sortir à Paris",
+     "https://www.sortiraparis.com/scenes/concert-musique/articles/304337-zenith-de-paris-une-salle-de-spectacle-incontournable-a-la-villette"
+    ],
+    [
+     "Zenpark",
+     "https://zenpark.com/parking-paris/parking-zenith-de-paris/poi250"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "l-olympia-paris": {
+   "capacite": "1 985 places assises, environ 2 800 en configuration debout",
+   "acces": "Métro Madeleine (lignes 8, 12, 14), Opéra (3, 7, 8) ou Havre-Caumartin (3, 9) ; RER A, gare Auber",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "L'orchestre peut être assis ou debout selon le spectacle ; la mezzanine et le balcon sont toujours assis. Regardez la catégorie avant de choisir votre billet.",
+   "sources": [
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/paris-369/venue/lolympia-71330/"
+    ],
+    [
+     "Offi",
+     "https://www.offi.fr/concerts/lolympia-2874.html"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "casino-de-paris": {
+   "capacite": "Environ 1 500 places assises, 2 000 en configuration debout",
+   "acces": "Métro Liège (ligne 13) ou Trinité – d'Estienne d'Orves (ligne 12)",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "La gare Saint-Lazare est proche : pratique pour rentrer en banlieue ouest.",
+   "sources": [
+    [
+     "Lagardère",
+     "https://www.lagardere.com/en/companies-brands/le-casino-de-paris-2/"
+    ],
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/casino-de-paris-710/presentation"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "salle-pleyel-paris": {
+   "capacite": "2 036 places assises, jusqu'à 2 800 en configuration debout",
+   "acces": "Métro Ternes (ligne 2) ou Charles de Gaulle – Étoile (lignes 1, 2, 6) ; RER A, gare Charles de Gaulle – Étoile",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "sources": [
+    [
+     "Sortir à Paris",
+     "https://www.sortiraparis.com/scenes/concert-musique/articles/304816-salle-pleyel-une-salle-de-spectacle-incontournable-a-paris"
+    ],
+    [
+     "Structurae",
+     "https://structurae.net/fr/ouvrages/salle-pleyel"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "le-trianon-paris": {
+   "capacite": "Environ 1 100 places",
+   "acces": "Métro Anvers (ligne 2), à 2 minutes à pied ; Pigalle (lignes 2 et 12) ; Abbesses (ligne 12), à 7 minutes",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "L'Élysée Montmartre est juste à côté : vérifiez bien le nom de la salle sur votre billet.",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/le-trianon-450/presentation"
+    ],
+    [
+     "Offi",
+     "https://www.offi.fr/concerts/theatre-trianon-3299.html"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "elysee-montmartre-paris": {
+   "capacite": "Environ 1 380 places",
+   "acces": "Métro Anvers (ligne 2) ; Pigalle (lignes 2 et 12)",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "Le Trianon est juste à côté : vérifiez bien le nom de la salle sur votre billet.",
+   "sources": [
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Montmartre"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "la-cigale-paris": {
+   "capacite": "954 places assises, 1 389 en configuration debout",
+   "acces": "Métro Pigalle (lignes 2 et 12) ou Anvers (ligne 2)",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "sources": [
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/La_Cigale"
+    ],
+    [
+     "Cityzeum",
+     "https://www.cityzeum.com/cigale"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "le-bataclan-paris": {
+   "capacite": "Environ 1 500 places",
+   "acces": "Métro Oberkampf (lignes 5 et 9), à environ 150 m ; Saint-Ambroise (ligne 9), à 5 minutes à pied",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "sources": [
+    [
+     "Ville de Paris",
+     "https://www.paris.fr/lieux/bataclan-20650"
+    ],
+    [
+     "AEG Europe",
+     "https://aegeurope.com/brands/bataclan/"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "le-grand-rex-paris": {
+   "capacite": "2 700 places assises",
+   "acces": "Métro Bonne-Nouvelle (lignes 8 et 9)",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "Le deuxième balcon compte à lui seul environ 1 200 places et il est haut : préférez l'orchestre ou le premier balcon si vous voulez être près de la scène.",
+   "sources": [
+    [
+     "Le Grand Rex",
+     "https://www.legrandrex.com/en/toute-une-histoire"
+    ],
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/Grand_Rex"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "la-seine-musicale-paris": {
+   "capacite": "Grande Seine : jusqu'à environ 6 000 places ; Auditorium : 1 150 places",
+   "acces": "Métro Pont de Sèvres (ligne 9) ou tram T2, arrêt Brimborion, puis environ 10 minutes à pied",
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "Le lieu a deux salles : vérifiez sur votre billet si le concert est à la Grande Seine ou à l'Auditorium.",
+   "sources": [
+    [
+     "Visit Paris Region",
+     "https://pro.visitparisregion.com/offre-loisirs-et-affaires/offre-de-la-destination/une-activite/musees-monuments-chateaux/musees/la-seine-musicale"
+    ],
+    [
+     "Ville de Meudon",
+     "https://www.meudon.fr/la-seine-musicale/?pdf=1"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "accor-arena-paris": {
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "conseil": "Deux lignes de métro passent à Bercy, la 6 et la 14 : choisissez la vôtre avant la sortie.",
+   "sources": [
+    [
+     "Wikipédia",
+     "https://fr.wikipedia.org/wiki/Bercy_(m%C3%A9tro_de_Paris)"
+    ],
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ]
+   ]
+  },
+  "zenith-arena-de-lille": {
+   "capacite": "Environ 7 000 places",
+   "acces": "Métro ligne 2, station Lille Grand Palais (à 400 m) ou Mairie de Lille ; gares Lille Flandres et Lille Europe à environ 650 m",
+   "voiture": "L'entrée est au 1 boulevard des Cités-Unies. Les parkings proches se remplissent vite les soirs de concert : réservez, ou venez en métro.",
+   "retour": "Le métro roule jusqu'à environ 0 h 30. Le samedi, une partie du réseau roule plus tard.",
+   "conseil": "À pied, l'accès se fait par le boulevard Émile-Dubuisson.",
+   "sources": [
+    [
+     "Zénith de Lille",
+     "https://zenithdelille.com/?p=2416"
+    ],
+    [
+     "Vikidia",
+     "https://fr.vikidia.org/wiki/M%C3%A9tro_de_Lille"
+    ]
+   ]
+  },
+  "theatre-sebastopol-lille": {
+   "capacite": "Environ 1 350 places",
+   "acces": "Métro lignes 1 et 2, station République – Beaux-Arts",
+   "voiture": "Parkings République et Sébastopol, à proximité immédiate",
+   "retour": "Le métro roule jusqu'à environ 0 h 30. Le samedi, une partie du réseau roule plus tard.",
+   "conseil": "Ne le confondez pas avec La Comédie de Lille, dont l'entrée donne aussi sur la place Sébastopol.",
+   "sources": [
+    [
+     "Office de tourisme de Lille",
+     "https://en.lilletourism.com/get-out/the-best-addresses/entertainment/theatre-sebastopol-lille-en-4431469"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/lille/salle-de-concert-spectacle/theatre-sebastopol-15184_L"
+    ],
+    [
+     "Vikidia",
+     "https://fr.vikidia.org/wiki/M%C3%A9tro_de_Lille"
+    ]
+   ]
+  },
+  "stade-pierre-mauroy-lille": {
+   "capacite": "Environ 50 000 places",
+   "acces": "Métro ligne 1, station 4 Cantons ou Cité Scientifique ; métro ligne 2, station Les Prés – Edgard Pisani",
+   "retour": "Le métro roule jusqu'à environ 0 h 30. Le samedi, une partie du réseau roule plus tard.",
+   "conseil": "La navette entre Les Prés et le stade ne roule pas à tous les événements : lisez la page « Préparez votre venue » du stade avant de partir.",
+   "sources": [
+    [
+     "Stade Pierre-Mauroy",
+     "https://stade-pierre-mauroy.com/presentation/actualites/29-concert/350-soprano-preparez-votre-venue-6"
+    ],
+    [
+     "Vikidia",
+     "https://fr.vikidia.org/wiki/M%C3%A9tro_de_Lille"
+    ]
+   ]
+  },
+  "zenith-toulouse-metropole-toulouse": {
+   "capacite": "7 030 places assises, environ 11 000 avec le debout",
+   "acces": "Tram T1, arrêt Zénith, à 5 minutes à pied ; métro ligne A, station Arènes, à environ 15 minutes à pied",
+   "retour": "Les derniers métros partent des terminus vers minuit du dimanche au mercredi. Les jeudis, vendredis et samedis, le service va jusqu'à 3 h.",
+   "conseil": "Si le tram est bondé à la sortie, la station de métro Arènes est à environ 15 minutes à pied.",
+   "sources": [
+    [
+     "Office de tourisme de Toulouse",
+     "https://www.toulouse-tourisme.com/en/activite/zenith-toulouse-metropole/"
+    ],
+    [
+     "Toulouse Métropole",
+     "https://metropole.toulouse.fr/annuaire/zenith-toulouse-metropole"
+    ],
+    [
+     "Le Journal toulousain",
+     "https://lejournaltoulousain.fr/les-breves-du-jt/dernier-metro-3h-jeudi-86039"
+    ]
+   ]
+  },
+  "halle-aux-grains-toulouse": {
+   "capacite": "Environ 2 200 places assises, moins si la scène est de face",
+   "acces": "Métro ligne B, station François Verdier ; bus Linéo 1 et 8, arrêt Place Dupuy",
+   "voiture": "Parking Carnot – Saint-Étienne – Saint-Aubin",
+   "retour": "Les derniers métros partent des terminus vers minuit du dimanche au mercredi. Les jeudis, vendredis et samedis, le service va jusqu'à 3 h.",
+   "conseil": "La salle est hexagonale et le public peut entourer la scène : regardez sur le plan si votre place est de face, de côté ou derrière l'orchestre.",
+   "sources": [
+    [
+     "Orchestre national du Capitole",
+     "https://onct.toulouse.fr/wp-content/uploads/2025/02/FT-HG-oct24.pdf"
+    ],
+    [
+     "Toulouse Métropole",
+     "https://metropole.toulouse.fr/annuaire/halle-aux-grains"
+    ],
+    [
+     "Le Journal toulousain",
+     "https://lejournaltoulousain.fr/les-breves-du-jt/dernier-metro-3h-jeudi-86039"
+    ]
+   ]
+  },
+  "zenith-de-strasbourg-europe-eckbolsheim": {
+   "capacite": "Environ 12 000 places",
+   "acces": "Tram A, arrêt Parc des Sports, puis 10 minutes à pied par le chemin piéton ; tram F, arrêt Parc d'activités d'Eckbolsheim – Zénith",
+   "voiture": "Parking de 3 500 places au maximum, gratuit les soirs de spectacle. Autoroute A351, sortie 4",
+   "retour": "Les trams roulent jusqu'à environ 0 h 30, avec un passage toutes les 15 minutes en soirée.",
+   "conseil": "Les soirs de grande affluence, sortir du parking peut prendre 1 h 30 : pensez au tram. Les portes ouvrent en moyenne 1 h 30 avant le spectacle.",
+   "sources": [
+    [
+     "Ville de Strasbourg",
+     "https://www.strasbourg.eu/lieu/-/entity/id/685854/zenith-de-strasbourg"
+    ],
+    [
+     "Parking du Zénith",
+     "https://www.strasbourg.eu/lieu/-/entity/id/687114/parking-zenith"
+    ],
+    [
+     "CTS",
+     "https://cts-strasbourg.eu/en/know-us/our-network/evening-and-night-lines"
+    ]
+   ]
+  },
+  "la-laiterie-strasbourg": {
+   "capacite": "Grande salle : 1 164 places",
+   "acces": "Tram B ou C, arrêt Laiterie ; tram F, arrêt Porte Blanche, à 550 m",
+   "retour": "Les trams roulent jusqu'à environ 0 h 30, avec un passage toutes les 15 minutes en soirée.",
+   "conseil": "La grande salle a rouvert en avril 2026 après des travaux, avec une nouvelle entrée rue du Ban-de-la-Roche. Le Club, lui, a déménagé tout près, dans l'ancien Hall des Chars.",
+   "sources": [
+    [
+     "Le Bonbon",
+     "https://www.lebonbon.fr/strasbourg/news/laiterie-salle-concert-strasbourg-rouvre-travaux/"
+    ],
+    [
+     "Ville de Strasbourg",
+     "https://www.strasbourg.eu/lieu/-/entity/id/685842/la-laiterie-artefact-prl"
+    ],
+    [
+     "CTS",
+     "https://cts-strasbourg.eu/en/know-us/our-network/evening-and-night-lines"
+    ]
+   ]
+  },
+  "zenith-de-nantes-metropole-nantes": {
+   "capacite": "Environ 8 500 places",
+   "acces": "Tram ligne 1, arrêt Schœlcher, puis la passerelle piétonne ; Chronobus C3, arrêt Zénith",
+   "voiture": "Parking gratuit sur place, à Saint-Herblain",
+   "retour": "Le réseau Naolib s'arrête vers 0 h 30 du dimanche au jeudi, et vers 2 h 30 les vendredis et samedis.",
+   "conseil": "Depuis le centre commercial Atlantis, une passerelle mène à la salle en 10 minutes à pied.",
+   "sources": [
+    [
+     "B&B Hotels",
+     "https://www.hotel-bb.com/fr/guide/zenith-de-nantes-metropole"
+    ],
+    [
+     "Wikipédia",
+     "https://fr.wikipedia.org/wiki/Z%C3%A9nith_Nantes_M%C3%A9tropole"
+    ],
+    [
+     "Nantes Métropole",
+     "https://metropole.nantes.fr/services/deplacements-stationnement/transports-publics/transports-nuit"
+    ]
+   ]
+  },
+  "warehouse-nantes": {
+   "capacite": "Environ 2 500 places",
+   "acces": "Bus C5, arrêt Hangar à Bananes ; tram ligne 1, arrêt Chantiers Navals, puis 15 minutes à pied",
+   "voiture": "Parking gratuit au Hangar à Bananes",
+   "retour": "Le réseau Naolib s'arrête vers 0 h 30 du dimanche au jeudi, et vers 2 h 30 les vendredis et samedis.",
+   "conseil": "Les soirées club sont réservées aux plus de 18 ans : prenez une pièce d'identité.",
+   "sources": [
+    [
+     "DJ Mag",
+     "https://djmag.com/top100clubs/2024/62/warehouse"
+    ],
+    [
+     "Nantes Métropole",
+     "https://metropole.nantes.fr/services/deplacements-stationnement/transports-publics/transports-nuit"
+    ]
+   ]
+  },
+  "ldlc-arena-lyon": {
+   "capacite": "Jusqu'à 16 000 places en concert",
+   "acces": "Tram T7, arrêt Décines – OL Vallée ; ou tram T3, arrêt Décines – Grand Large, puis bus 85 ou 800 m à pied",
+   "voiture": "Parking payant à réserver avant de venir : pas de vente sur place",
+   "retour": "Le métro roule jusqu'à environ 0 h 20 en semaine, et vers 2 h les vendredis et samedis.",
+   "conseil": "Si le T7 est plein à la sortie, marchez jusqu'à Décines – Grand Large pour prendre le T3.",
+   "sources": [
+    [
+     "Office de tourisme de Lyon",
+     "https://www.visiterlyon.com/sortir/culture-et-loisirs/culture-et-musees/lieux-de-spectacle/ldlc-arena"
+    ],
+    [
+     "TCL",
+     "https://www.tcl.fr/en/discover/visit-lyon/go-ldlc-arena"
+    ],
+    [
+     "Billboard France",
+     "https://fr.billboard.com/?p=6355"
+    ],
+    [
+     "TCL",
+     "https://www.tcl.fr/en/journey-planner/night-offer"
+    ]
+   ]
+  },
+  "halle-tony-garnier-lyon": {
+   "capacite": "De 3 000 à 17 000 places selon la configuration",
+   "acces": "Tram T1, arrêt Halle Tony Garnier ; métro ligne B, station Debourg, à environ 10 minutes à pied",
+   "voiture": "Parkings payants avenue Debourg (200 places) et avenue Tony-Garnier (800 places)",
+   "retour": "Le métro roule jusqu'à environ 0 h 20 en semaine, et vers 2 h les vendredis et samedis.",
+   "conseil": "Si le tram est bondé à la sortie, la station de métro Debourg est à environ 10 minutes à pied.",
+   "sources": [
+    [
+     "Ville de Lyon",
+     "https://www.lyon.fr/lieu/salles-de-concerts/halle-tony-garnier"
+    ],
+    [
+     "TCL",
+     "https://www.tcl.fr/en/journey-planner/night-offer"
+    ]
+   ]
+  },
+  "radiant-bellevue-lyon": {
+   "capacite": "De 640 à environ 2 500 places selon la configuration",
+   "acces": "Bus C1, C2, 9 et 70, arrêt Caluire Place Foch ; bus 33, 38 et S5, arrêt Caluire Hôtel de Ville – Radiant",
+   "conseil": "La salle est à Caluire-et-Cuire, pas dans Lyon : comptez le trajet en bus depuis le centre.",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/radiant-bellevue-a-caluire-760/presentation"
+    ],
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/caluire-et-cuire-2022/venue/radiant-bellevue-68272/"
+    ]
+   ]
+  },
+  "arkea-arena-bordeaux": {
+   "capacite": "De 2 500 à 11 300 places selon la configuration",
+   "acces": "Navette Arena les soirs de spectacle, depuis la gare Saint-Jean et Porte de Bourgogne / Stalingrad (correspondance avec les trams A, C et D)",
+   "voiture": "Parking de 962 places, à réserver en ligne ; bouchons fréquents à Floirac les soirs de concert",
+   "retour": "La navette Arena repart toutes les 5 à 10 minutes et s'arrête environ 1 heure après la fin du concert.",
+   "conseil": "Garez-vous dans un parc-relais du tram, puis prenez la navette : elle est comprise dans tous les titres TBM.",
+   "sources": [
+    [
+     "TBM",
+     "https://webviews.infotbm.com/en/news/arkea-arena-concert-hall-bordeaux-metropole.html"
+    ],
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/floirac-2037/venue/arkea-arena-77646/"
+    ]
+   ]
+  },
+  "theatre-femina-bordeaux": {
+   "capacite": "Environ 1 150 places assises",
+   "acces": "Tram, arrêt Grand Théâtre",
+   "voiture": "Le théâtre est en zone piétonne ; parkings Grands Hommes et Allées de Tourny",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/theatre-femina-1324/concerts"
+    ],
+    [
+     "Barnes Bordeaux",
+     "https://www.barnes-bordeaux.com/en/news/tourism-in-bordeaux-5/theatre-femina-bordeaux-496"
+    ]
+   ]
+  },
+  "le-cepac-silo-marseille": {
+   "capacite": "1 700 places assises, 2 200 en assis-debout",
+   "acces": "Tram T2, arrêt Arenc – Le Silo, à 5 minutes à pied ; métro ligne 2, station Joliette, à 10 minutes à pied",
+   "voiture": "Parkings Quai d'Arenc, Terrasses du Port et Euromed Center",
+   "retour": "Attention : à cause des travaux du nouveau métro, il s'arrête vers 21 h 40 certains soirs de semaine. Vérifiez l'horaire du jour sur le site de la RTM avant de partir ; le tramway roule plus tard.",
+   "sources": [
+    [
+     "Ville de Marseille",
+     "https://www.marseille.fr/culture/lieux-culturels/le-silo"
+    ],
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/marseill-2005/venue/le-cepac-silo-70741/"
+    ],
+    [
+     "Médiaterranée",
+     "https://www.mediaterranee.com/2812026-marseille-quelle-heure-passe-le-dernier-metro-ce-lundi.html"
+    ]
+   ]
+  },
+  "le-dome-marseille": {
+   "capacite": "Jusqu'à 8 500 places",
+   "acces": "Métro ligne 1, station Saint-Just – Hôtel du Département, devant la salle",
+   "voiture": "Parking relais Saint-Just et parkings payants autour de la salle",
+   "retour": "Attention : à cause des travaux du nouveau métro, il s'arrête vers 21 h 40 certains soirs de semaine. Vérifiez l'horaire du jour sur le site de la RTM avant de partir ; le tramway roule plus tard.",
+   "sources": [
+    [
+     "Office de tourisme de Marseille",
+     "https://www.marseille-tourisme.com/offres/le-dome-marseille-4eme-fr-3383169/"
+    ],
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/le-dome-de-marseille-827/presentation"
+    ],
+    [
+     "Médiaterranée",
+     "https://www.mediaterranee.com/2812026-marseille-quelle-heure-passe-le-dernier-metro-ce-lundi.html"
+    ]
+   ]
+  },
+  "arena-du-pays-daix-aix-en-provence": {
+   "capacite": "De 6 000 à 8 500 places selon la configuration",
+   "acces": "Bus 14 depuis la gare routière d'Aix-en-Provence, arrêt Arena du Pays d'Aix",
+   "voiture": "Environ 1 000 places de parking, à réserver avec un billet de parking",
+   "conseil": "Le parking relais voisin ferme à 21 h : ne comptez pas dessus pour un concert du soir.",
+   "sources": [
+    [
+     "My Provence",
+     "https://www.myprovence.fr/les-guides/culture/salle-de-concert/aix-en-provence/arena-du-pays-daix"
+    ],
+    [
+     "Zenpark",
+     "https://zenpark.com/parking-aix-en-provence/parking-arena-du-pays-d-aix/poi208457"
+    ]
+   ]
+  },
+  "palais-nikaia-nice": {
+   "capacite": "De 1 000 à 9 000 places selon la configuration",
+   "acces": "Tram lignes 2 et 3 : arrêt CADAM ou Méridia selon la destination affichée",
+   "voiture": "Parkings des Pins et CADAM, à côté de la salle",
+   "conseil": "Regardez la destination affichée à l'avant du tram : toutes les rames ne passent pas près de la salle.",
+   "sources": [
+    [
+     "Office de tourisme de Nice",
+     "https://www.explorenicecotedazur.com/fiche/palais-nikaia/"
+    ],
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/palais-nikaia-8031/presentation"
+    ]
+   ]
+  },
+  "zenith-de-toulon": {
+   "capacite": "Environ 7 500 places, dont 5 350 assises",
+   "acces": "À pied depuis la gare SNCF de Toulon, en 5 à 10 minutes",
+   "voiture": "Parking Zénith – Préfecture, à côté de la salle (667 places)",
+   "conseil": "Si vous venez en train, vérifiez l'heure du dernier TER avant d'acheter : la salle est près de la gare, mais les concerts finissent souvent tard.",
+   "sources": [
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/toulon-2041/venue/zenith-de-toulon-78081/"
+    ],
+    [
+     "Zenpark",
+     "https://zenpark.com/parking-toulon/parking-zenith-toulon/poi208464"
+    ]
+   ]
+  },
+  "zenith-sud-montpellier": {
+   "capacite": "6 300 places au maximum, dont 4 200 assises",
+   "acces": "Tram ligne 1 jusqu'à Odysseum ou Place de France, puis bus 52, arrêt Zénith Sud – Grammont",
+   "voiture": "Parking gratuit d'environ 2 000 places",
+   "conseil": "Il n'y a pas de tram devant la salle : la voiture ou le covoiturage restent le plus simple pour rentrer tard.",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/zenith-sud-de-montpellier-697/concerts.html"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/montpellier/concerts/pop-folk/the-australian-pink-floyd-show-the-happiest-days-of-our-lives-greatest-hits-1035216_A"
+    ]
+   ]
+  },
+  "le-corum-montpellier": {
+   "capacite": "Opéra Berlioz : environ 2 000 places",
+   "acces": "Tram lignes 1, 2 et 4, arrêt Corum, à 100 m",
+   "voiture": "Parking du Corum",
+   "sources": [
+    [
+     "Office de tourisme de Montpellier",
+     "https://www.montpellier-france.com/offers/opera-berlioz-le-corum-montpellier-en-3835346"
+    ]
+   ]
+  },
+  "zenith-de-caen-normandie-caen": {
+   "capacite": "Environ 6 990 places",
+   "acces": "Bus Twisto 6, 11, 21, 23, 32 et 37, arrêt Zénith ou Palais des Sports",
+   "voiture": "Parking gratuit du Zénith",
+   "conseil": "Un chantier de tramway modifie des lignes de bus à Caen : vérifiez votre trajet sur twisto.fr le jour même.",
+   "sources": [
+    [
+     "Caen la mer Tourisme",
+     "https://www.caenlamer-tourisme.com/?p=25204"
+    ],
+    [
+     "Citizenkid",
+     "https://www.citizenkid.com/sortie/zenith-de-caen-normandie-rennes-a1069363"
+    ]
+   ]
+  },
+  "zenith-de-dijon": {
+   "capacite": "Environ 8 900 places",
+   "acces": "Tram T2, arrêt Zénith, à environ 15 minutes de la gare",
+   "voiture": "Parking relais Zénith, ouvert 24 h/24, sans carte ni ticket",
+   "retour": "Le tram T2 passe toutes les 15 minutes en soirée, jusqu'à environ 0 h 30.",
+   "sources": [
+    [
+     "Divia",
+     "https://www.divia.fr/"
+    ],
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/zenith-de-dijon-14675/concerts"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/dijon/concerts/rap/damso-beyah-tour-1242200_A"
+    ]
+   ]
+  },
+  "zenith-amiens-metropole-amiens": {
+   "capacite": "4 664 places assises, 5 999 en assis-debout",
+   "acces": "Bus N4 (Nemo), arrêt Hippodrome ou Pôle Licorne ; gare Saint-Roch à environ 13 minutes à pied",
+   "voiture": "Parking gratuit de 3 200 places ; rocade et A16, sortie 19",
+   "sources": [
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/amiens-2053/venue/zenith-amiens-metropole-78073/"
+    ],
+    [
+     "ABC Salles",
+     "https://www.abcsalles.com/lieu/zenith-amiens-metropole"
+    ]
+   ]
+  },
+  "zenith-de-saint-etienne": {
+   "capacite": "5 400 places assises, environ 7 000 en assis-debout",
+   "acces": "Tram T3, arrêt Zénith / Comédie",
+   "voiture": "Parking du Zénith",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/zenith-de-saint-etienne-22298/presentation"
+    ],
+    [
+     "Ville de Saint-Étienne",
+     "https://www.saint-etienne.fr/sites/default/files/media/downloads/2025-_festival-legendes-fiche_navettes_def.pdf"
+    ]
+   ]
+  },
+  "zenith-orleans": {
+   "capacite": "Environ 6 900 places",
+   "acces": "Tram ligne A, arrêt Zénith ; bus 22 et 59",
+   "voiture": "Parking P5, rue des Montées : 1 500 places gratuites",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/zenith-dorleans-2157/presentation"
+    ],
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/Z%C3%A9nith_d%27Orl%C3%A9ans"
+    ]
+   ]
+  },
+  "zenith-de-limoges-metropole-limoges": {
+   "capacite": "De 4 500 à 6 000 places",
+   "acces": "Bus du réseau STCL, arrêt au Zénith",
+   "voiture": "Parking arboré de 1 500 places",
+   "sources": [
+    [
+     "Limoges Métropole",
+     "https://www.limoges-metropole.fr/territoire-attractif/nos-grands-equipements/le-zenith/pdf"
+    ]
+   ]
+  },
+  "le-zenith-nancy-maxeville": {
+   "acces": "Navettes gratuites depuis la gare de Nancy pour les concerts en plein air de l'été (arrêt Maxéville Cuénot, puis 8 minutes à pied)",
+   "voiture": "Environ 2 500 places de parking : suivez « Accès Zénith »",
+   "conseil": "Le site a deux lieux : la salle couverte et l'amphithéâtre en plein air (25 000 places). Vérifiez lequel figure sur votre billet et habillez-vous en conséquence.",
+   "sources": [
+    [
+     "Réseau Stan",
+     "https://www.reseau-stan.com/fileadmin/user_upload/Espace_presse/2022.06.07_-_CP_Navettes_Zenith_Open_Air.pdf"
+    ],
+    [
+     "Heavy Week-End",
+     "https://www.heavyweekend.live/en/infos-pratiques"
+    ]
+   ]
+  },
+  "le-zenith-pau": {
+   "acces": "Bus Idelis, arrêt Zénith",
+   "voiture": "Grand parking partagé avec le Palais des Sports",
+   "conseil": "La salle est modulable : la jauge change beaucoup d'un spectacle à l'autre.",
+   "sources": [
+    [
+     "Office de tourisme Béarn",
+     "https://www.tourisme64.com/activites/pau/LOIAQU064FS0006V-zenith-pau-pyrenees/"
+    ]
+   ]
+  },
+  "le-galaxie-amneville": {
+   "capacite": "De 500 à environ 12 000 places selon la configuration",
+   "acces": "Gare la plus proche : Hagondange, à moins de 5 minutes de la salle",
+   "voiture": "Places de parking autour de la salle",
+   "conseil": "Nous n'avons pas trouvé de navette entre la gare et la salle : organisez votre retour avant de partir, ou réservez une chambre sur place.",
+   "sources": [
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/le-galaxie-a-amneville-193/presentation"
+    ]
+   ]
+  },
+  "futuroscope-arena-de-poitiers": {
+   "capacite": "Jusqu'à 6 000 places",
+   "acces": "Gare TGV du Futuroscope, à environ 1 km ; bus Vitalis 1 et 21 depuis Poitiers (ligne E le dimanche), environ 20 minutes",
+   "voiture": "Parking public de 1 390 places",
+   "conseil": "La gare de Poitiers est à une dizaine de kilomètres : si vous venez en train, regardez d'abord les trains qui s'arrêtent à Futuroscope.",
+   "sources": [
+    [
+     "Arena Futuroscope",
+     "https://www.arena-futuroscope.com/"
+    ],
+    [
+     "Futuroscope",
+     "https://www.futuroscope.com/en/resort/arena-futuroscope"
+    ]
+   ]
+  },
+  "brest-arena-brest": {
+   "capacite": "Environ 6 500 places",
+   "acces": "Tram A, arrêt Polygone, devant l'entrée ; bus 4, arrêt Polygone ou Val Hir",
+   "voiture": "Parking de 550 places devant la salle : arrivez tôt",
+   "sources": [
+    [
+     "Brest Métropole Tourisme",
+     "https://www.brest-metropole-tourisme.fr/en/activite/brest-arena/"
+    ],
+    [
+     "Brest Arena",
+     "https://billetterie.brestarena.com/sites/hubber_site_brestarena8/files/2025-12/guide-d-accessibilite-brest-arena.pdf"
+    ]
+   ]
+  },
+  "ekinox-bourg-en-bresse": {
+   "capacite": "3 548 places assises, 5 110 en assis-debout",
+   "acces": "Bus 2 depuis la gare SNCF, environ 10 minutes ; bus 6 depuis le centre-ville (Carré Amiot)",
+   "voiture": "Parking gratuit de plus de 2 000 places ; A40, sortie Bourg Sud",
+   "retour": "Pour les soirées, le service Rubis'Plus Time ramène les spectateurs sur réservation : réservez-le avant de partir.",
+   "sources": [
+    [
+     "ABC Salles",
+     "https://www.abcsalles.com/lieu/ainterexpo"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/bourg-en-bresse/concerts/electro/crazy-new-year-1419531_A"
+    ]
+   ]
+  },
+  "palais-des-congres-de-tours": {
+   "capacite": "Grand auditorium : environ 2 000 places",
+   "acces": "En face de la gare de Tours, à 100 m",
+   "conseil": "Le bâtiment a trois auditoriums (environ 2 000, 700 et 350 places) : regardez lequel est indiqué sur votre billet.",
+   "sources": [
+    [
+     "Touraine Val de Loire",
+     "https://www.tourainevaldeloire.com/en/offers/palais-des-congres-de-tours-tours-en-5153564"
+    ],
+    [
+     "Carthalia",
+     "https://andreas-praefcke.de/carthalia/france/f_tours_congres.htm"
+    ]
+   ]
+  },
+  "espace-malraux-joue-les-tours": {
+   "capacite": "Environ 1 010 places",
+   "voiture": "Parking gratuit de 115 places ; A10, sortie Joué-lès-Tours, à moins de 15 minutes du centre de Tours",
+   "conseil": "Le parking est petit par rapport à la salle : arrivez en avance.",
+   "sources": [
+    [
+     "Billetréduc",
+     "https://www.billetreduc.com/2541/salle.htm"
+    ],
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/joue-les-tours-2052/venue/espace-malraux-joue-les-tours-72647/"
+    ]
+   ]
+  },
+  "maison-de-la-culture-clermont-ferrand": {
+   "capacite": "Salle Jean-Cocteau : 1 425 places ; salle Boris-Vian : 325 places",
+   "conseil": "Deux salles dans le même bâtiment : vérifiez laquelle figure sur votre billet. Pour la salle Jean-Cocteau, une entrée donne rue Abbé-de-l'Épée.",
+   "sources": [
+    [
+     "Spectable",
+     "https://www.spectable.com/lieux/clermont-ferrand-63000/maison-culture"
+    ],
+    [
+     "Songkick",
+     "https://www.songkick.com/fr/venues/591461-maison-de-la-culture"
+    ]
+   ]
+  },
+  "la-cooperative-de-mai-clermont-ferrand": {
+   "capacite": "Grande salle : environ 1 500 places ; petite salle : 460 places",
+   "acces": "Tram A, arrêt 1er Mai",
+   "voiture": "A71 ou A75, sortie Clermont-Nord",
+   "sources": [
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/The_Cooperative_de_Mai"
+    ],
+    [
+     "Lonely Planet",
+     "https://www.lonelyplanet.com/pois/1192782"
+    ]
+   ]
+  },
+  "le-liberte-rennes": {
+   "capacite": "Environ 5 200 places",
+   "acces": "Métro, station Charles de Gaulle ; gare SNCF à quelques minutes à pied",
+   "voiture": "Parking souterrain Charles-de-Gaulle, avec accès direct",
+   "retour": "Le métro roule jusqu'à environ 0 h 40 en semaine, et vers 1 h 35 les vendredis et samedis.",
+   "conseil": "L'Étage est une autre salle, au premier étage du même bâtiment (950 places) : vérifiez votre billet.",
+   "sources": [
+    [
+     "Fnac Spectacles",
+     "https://www.fnacspectacles.com/city/rennes-2039/venue/le-liberte-rennes-70544/"
+    ],
+    [
+     "PSS Archi",
+     "https://www.pss-archi.eu/immeubles/FR-35238-32597.html"
+    ],
+    [
+     "Plan du métro de Rennes",
+     "https://mapa-metro.com/fr/France/Rennes/Rennes-Metro-Plan.htm"
+    ]
+   ]
+  },
+  "le-mem-rennes": {
+   "capacite": "Environ 1 500 à 2 000 places selon la configuration",
+   "acces": "Bus 9 et 13, arrêt Cleunay, à 5 minutes à pied",
+   "voiture": "Parking sur place ; rocade, sortie 9 Porte de Cleunay",
+   "sources": [
+    [
+     "JDS",
+     "https://www.jds.fr/rennes/concerts/chanson-francaise/marguerite-tournee-1496980_A"
+    ],
+    [
+     "Voyages d'affaires",
+     "https://www.voyages-d-affaires.com/mice-rennes-nouveau-mem"
+    ]
+   ]
+  },
+  "reims-arena-reims": {
+   "capacite": "Environ 9 000 places",
+   "acces": "Tram A et B, arrêt Schneiter ou Opéra – Cathédrale",
+   "voiture": "Parking République (746 places), en face",
+   "sources": [
+    [
+     "GL Events",
+     "https://store.gl-events.com/en/event-venues/reims-arena/p/VE0020"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/reims/concerts/chanson-francaise/feu-chatterton-tournee-1419482_A"
+    ]
+   ]
+  },
+  "antares-arena-le-mans": {
+   "capacite": "De 3 000 places assises à 7 500 en assis-debout",
+   "acces": "Tram T1, terminus Antarès – Stade Marie-Marvingt, à 150 m",
+   "voiture": "Parking gratuit de 591 places les jours de spectacle",
+   "sources": [
+    [
+     "Antarès",
+     "https://www.antareslemans.com/wp-content/uploads/17/2021/03/FICHE-TECHNIQUE-antares-2021.pdf"
+    ],
+    [
+     "JDS",
+     "https://www.jds.fr/le-mans/concerts/chanson-francaise/christophe-mae-tournee-1219580_A"
+    ]
+   ]
+  },
+  "summum-grenoble": {
+   "capacite": "2 990 places assises, 5 000 en configuration debout",
+   "acces": "Tram A, arrêt Pôle Sud – Alpexpo ; bus C3, arrêt Alpexpo",
+   "voiture": "Rocade sud, sortie 6 ; grands parkings gratuits autour d'Alpexpo",
+   "sources": [
+    [
+     "Grenoble Congrès",
+     "https://grenoble-congres.com/en/catalog/detail/summum-35197"
+    ],
+    [
+     "Wikipédia",
+     "https://en.wikipedia.org/wiki/Summum_(Grenoble)"
+    ]
+   ]
+  },
+  "la-belle-electrique-grenoble": {
+   "capacite": "Jusqu'à 1 000 places debout",
+   "acces": "Tram A, arrêt Berriat – Le Magasin ; bus C5, même arrêt",
+   "sources": [
+    [
+     "La Belle Électrique",
+     "https://www.la-belle-electrique.com/en/useful-information"
+    ],
+    [
+     "Grenoble Congrès",
+     "https://www.grenoble-congres.com/en/event-planner/venues-for-my-event/detail/la-belle-electrique-608416/"
+    ]
+   ]
+  },
+  "le-106-rouen": {
+   "capacite": "Grande salle : 1 100 places",
+   "acces": "Bus T4 (arrêt Orléans) ou 33 (arrêt Hangars)",
+   "voiture": "Parking sur place",
+   "sources": [
+    [
+     "Rouen Tourisme",
+     "https://en.visiterouen.com/offers/le-106-rouen-en-4174761"
+    ],
+    [
+     "Métropole Rouen Normandie",
+     "https://metropole-rouen-normandie.fr/print-node/4096"
+    ]
+   ]
+  },
+  "lautre-canal-nancy": {
+   "capacite": "Grande salle : 1 300 places ; petite salle : 350 places",
+   "acces": "Arrêts 2 Rives – Olympe de Gouges ou Saint-Georges, ligne A",
+   "sources": [
+    [
+     "Nancy Tourisme",
+     "https://www.nancy-tourisme.fr/en/offers/lautre-canal-nancy-en-2037202"
+    ],
+    [
+     "Infoconcert",
+     "https://www.infoconcert.com/salle/lautre-canal-19145/concerts"
+    ]
+   ]
+  },
+  "gare-du-midi-biarritz": {
+   "capacite": "Environ 1 400 places",
+   "acces": "Bus Txik Txak ; front de mer à environ 5 minutes à pied",
+   "conseil": "Malgré son nom, ce n'est plus une gare : les trains s'arrêtent à la gare SNCF de Biarritz, à l'écart du centre.",
+   "sources": [
+    [
+     "Tourisme 64",
+     "https://www.tourisme64.com/en/activities/biarritz/LOIAQU064FS000AU-la-gare-du-midi/"
+    ],
+    [
+     "Billetréduc",
+     "https://www.billetreduc.com/4892/salle.htm"
+    ]
+   ]
+  }
+ }
+}

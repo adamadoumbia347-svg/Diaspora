@@ -54,7 +54,10 @@ const savedSlugs = new Map();
 for (const e of [...readJson(path.join(ROOT, 'data/archive.json')), ...readJson(path.join(ROOT, 'data/archive.live.json'))]) {
   if (e && e.slug && e.source && e.sourceId) savedSlugs.set(srcKey(e), e.slug);
 }
-const apiEvents = [...freshEvents, ...archived.values()].map((e) => (savedSlugs.has(srcKey(e)) ? { ...e, slug: savedSlugs.get(srcKey(e)) } : e));
+// Nom de salle mal écrit par un catalogue : corrigé ici, pour une seule page par salle. L'adresse des fiches déjà publiées ne change pas.
+const VENUE_FIX = { Lolympia: "L'Olympia" };
+const apiEvents = [...freshEvents, ...archived.values()].map((e) => (VENUE_FIX[e.venue] ? { ...e, venue: VENUE_FIX[e.venue] } : e))
+  .map((e) => (savedSlugs.has(srcKey(e)) ? { ...e, slug: savedSlugs.get(srcKey(e)) } : e));
 
 // Sur Netlify, URL contient l'adresse réelle du site (domaine personnalisé compris).
 const SITE_URL = (process.env.URL || config.url).replace(/\/$/, '');
@@ -3781,6 +3784,8 @@ ${chips(sorted.map((n) => ({ url: artistUrl(n), label: `${esc(n)} <small>${artis
 }
 
 // Pages lieu : présentation, accès et programme.
+// Fiches pratiques des grandes salles (data/salles.json, par adresse de page) : places, accès, retour, conseil, sources.
+const SALLES = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/salles.json'), 'utf8')); } catch { return { salles: {} }; } })();
 const venuePages = new Map();
 for (const e of events.filter((x) => !x.stale)) {
   const v = venueOf(e);
@@ -3792,7 +3797,8 @@ for (const v of venuePages.values()) {
   const url = `/lieu/${v.slug}/`;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}`;
   const cg = content.cities[v.citySlug];
-  const info = v.info || {};
+  const fs0 = SALLES.salles[v.slug];
+  const info = { ...(fs0 && fs0.acces && { transit: fs0.acces }), ...(fs0 && fs0.capacite && { capacity: fs0.capacite }), ...(v.info || {}) };
   const real = v.list.filter((e) => !e.demo);
   const geo = v.list.find((e) => e.lat);
   const nextUp = v.list.find((e) => !e.tbc && e.startDate >= NOW) || v.list[0];
@@ -3818,10 +3824,17 @@ for (const v of venuePages.values()) {
     ...(vPrices.length ? [Math.min(...vPrices) === Math.max(...vPrices) ? `Prix relevé : ${euro(Math.min(...vPrices))}.` : `Les prix relevés vont de ${euro(Math.min(...vPrices))} à ${euro(Math.max(...vPrices))}${vFree ? `, et ${vFree} rendez-vous ${vFree > 1 ? 'sont gratuits' : 'est gratuit'}` : ''}.`] : vFree ? [`${vFree} rendez-vous ${vFree > 1 ? 'sont gratuits' : 'est gratuit'}.`] : []),
     ...(vWk.length ? [`Ce week-end : ${joinFr(vWk.slice(0, 3).map((e) => e.title))}${vWk.length > 3 ? ` et ${vWk.length - 3} autres` : ''}.`] : []),
   ] : [];
+  // Heure de début la plus fréquente au programme (au moins 5 dates avec une heure, et une sur deux à cette heure).
+  const vHours = v.list.filter((e) => !e.tbc && /T\d\d:\d\d/.test(e.start || '') && !/T00:00/.test(e.start)).map((e) => e.start.slice(11, 16));
+  const vTop = Object.entries(vHours.reduce((m, h) => ({ ...m, [h]: (m[h] || 0) + 1 }), {})).sort((x, y) => y[1] - x[1])[0];
+  const vStart = fs0 && vHours.length >= 5 && vTop[1] * 2 >= vHours.length ? vTop[0].replace(/^0/, '').replace(':00', ' h').replace(':', ' h ') : '';
   const vfaq = [
     ...(v.list.length ? [[`Que voir prochainement à ${v.name} ?`, `${plural(v.list.length, 'événement')} à venir : ${v.list.slice(0, 5).map((e) => `${e.title} (${lower(when(e, true))})`).join(' ; ')}${v.list.length > 5 ? '…' : '.'}`]] : []),
     [`Où se trouve ${v.name} ?`, `${v.name} se trouve ${v.address ? `à l'adresse suivante : ${v.address}` : `à ${v.city}`} (${v.country}).`],
     ...(info.transit || cg ? [[`Comment venir à ${v.name} ?`, info.transit || cg.transport]] : []),
+    ...(fs0 && fs0.retour ? [[`Comment rentrer après un spectacle ? (${v.name})`, fs0.retour]] : []),
+    ...(fs0 && fs0.voiture ? [[`Où se garer près de ${v.name} ?`, `${fs0.voiture}.`]] : []),
+    ...(fs0 && info.capacity ? [[`Combien de places compte ${v.name} ?`, `${info.capacity}.`]] : []),
     ...(priced.length ? [[`Combien coûtent les billets à ${v.name} ?`, `Les places sont annoncées à partir de ${String(Math.min(...priced.map((e) => e.price))).replace('.', ',')} € selon les événements. Les prix exacts figurent sur chaque fiche et sur la billetterie.`]] : []),
     ...(v.list.some((e) => e.price === 0) ? [[`Y a-t-il des événements gratuits à ${v.name} ?`, `Oui : ${joinFr(v.list.filter((e) => e.price === 0).slice(0, 3).map((e) => e.title))}.`]] : []),
   ];
@@ -3858,6 +3871,14 @@ ${venueYearPages.filter((x) => x.slug === v.slug).map((x) => `<p><a href="${x.ur
   ${v.list.length ? ticketRows(v.list, { showVenue: false, showCity: false }) : `<p class="empty">Aucun événement à venir pour le moment à ${esc(v.name)}.</p>`}
 </section>
 ${v.list.filter((e) => e.image).length >= 3 ? `<section><h2>À l'affiche</h2>${grid(v.list.filter((e) => e.image).slice(0, 6), '')}</section>` : ''}
+${fs0 ? `<section id="pratique"><h2>Avant et après le spectacle</h2>
+<dl class="facts">
+  ${fs0.voiture ? `<div><dt>🚗 En voiture</dt><dd>${esc(fs0.voiture)}</dd></div>` : ''}
+  ${vStart ? `<div><dt>🕗 Heure habituelle</dt><dd>${esc(vStart)}<br><small>${vTop[1]} dates sur ${vHours.length} à l'affiche</small></dd></div>` : ''}
+  ${fs0.retour ? `<div><dt>🌙 Le retour</dt><dd>${esc(fs0.retour)}</dd></div>` : ''}
+  ${fs0.conseil ? `<div><dt>💡 À savoir</dt><dd>${esc(fs0.conseil)}</dd></div>` : ''}
+</dl>
+<p class="muted"><small>Vérifié le ${esc(fmtDate({ start: SALLES.controle, startDate: new Date(`${SALLES.controle}T12:00:00Z`) }, DAY))}. Les horaires peuvent changer&nbsp;: regardez le site du réseau de transport le jour même. Sources&nbsp;: ${fs0.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}.</small></p></section>` : ''}
 ${cg ? `<section class="prose">
   <h2>Venir à ${esc(v.city)}</h2>
   <p>${esc(cg.transport)}</p>
@@ -7860,6 +7881,10 @@ console.log(`Sitemap : ${pages.filter((p) => lastmod[p][1] !== today).length} pa
     if (intlCities.some((ci) => ci.slug === to)) cityLines.push(`/en/city/${from}/* /en/city/${to}/:splat 301`, ...(intlCitiesIT.some((ci) => ci.slug === to) ? [`/it/citta/${from}/* /it/citta/${to}/:splat 301`] : []));
   }
   const lines = [];
+  // Salle au nom corrigé (VENUE_FIX) : l'ancienne page renvoie vers la bonne.
+  for (const [d, from, to] of [['lieu', 'lolympia-paris', 'l-olympia-paris'], ['en/venue', 'lolympia-paris', 'l-olympia-paris'], ['it/luogo', 'lolympia-paris', 'l-olympia-paris']]) {
+    if (!fs.existsSync(path.join(DIST, d, from)) && fs.existsSync(path.join(DIST, d, to))) lines.push(`/${d}/${from}/ /${d}/${to}/ 301`);
+  }
   // Salles des villes renommées : l'adresse finit par la ville (« …-st-brieuc » → « …-saint-brieuc »).
   for (const [from, to] of CITY_RENAMED) {
     for (const f of fs.existsSync(path.join(DIST, 'lieu')) ? fs.readdirSync(path.join(DIST, 'lieu')) : []) {
