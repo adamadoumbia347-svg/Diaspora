@@ -1196,9 +1196,10 @@ function write(pathname, html0, { index = true } = {}) {
     const own = [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<h1[\s\S]*?<\/h1>/].map((r) => (html.match(r) || [''])[0]).join('')
       + (html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []).join('').replace(/"validFrom":"[^"]*"/g, ''); // validFrom = jour de la construction par défaut
     pageHash.set(pathname, crypto.createHash('sha1').update(own).digest('base64').slice(0, 12));
-  }
+  } else if (!index && html.includes('<link rel="canonical"')) unlisted.push(pathname);
 }
 const pageHash = new Map();
+const unlisted = []; // pages en ligne, sans consigne noindex, mais hors sitemap (ex. artiste à une seule date)
 // Une liste composée uniquement d'exemples ne doit pas être indexée par Google.
 const hasReal = (list) => list.some((e) => !e.demo);
 
@@ -7790,6 +7791,31 @@ const SITEMAP_SKIP = new Set();
   }
   for (let i = pages.length - 1; i >= 0; i--) if (drop.has(pages[i])) pages.splice(i, 1);
   console.log(`Petites fiches passées en noindex : ${drop.size}.`);
+}
+// Pages proposées à Google (décision du 31/12/2026 : Google avait lu puis écarté plus de 10 000 pages). Seules les meilleures pages
+// françaises et les trois accueils restent ouverts ; liste et règles dans data/google.json. Les autres pages restent en ligne, liées
+// et visibles dans les autres moteurs (Bing, DuckDuckGo) : la consigne ne s'adresse qu'à Google. Pour revenir en arrière : supprimer data/google.json.
+{
+  const G = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/google.json'), 'utf8')); } catch { return null; } })();
+  if (G && G.paths && G.paths.length) {
+    const open = new Set(G.paths);
+    const cityOpen = new Set(G.villes || []);
+    for (const [n, l] of artists) if (l.filter((e) => !e.past && !e.tbc && e.countryCode === 'FR').length >= (G.artisteMinDates || 8)) open.add(artistUrl(n));
+    const isOpen = (p) => p === '/it/' || p === '/en/' || open.has(p) || (p.startsWith('/ville/') ? cityOpen.has(p.split('/')[2]) : !/^\/(it|en|evenement|lieu|artiste)\//.test(p));
+    let shut = 0;
+    for (const p of new Set([...pages, ...unlisted])) {
+      const f = path.join(DIST, p, p.endsWith('/') ? 'index.html' : '');
+      if (!fs.existsSync(f)) continue;
+      const h = fs.readFileSync(f, 'utf8');
+      // Versions traduites : seulement entre pages ouvertes.
+      const alts = [...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">\n?/g)].filter((m) => m[1] !== 'x-default');
+      const ok = isOpen(p);
+      let h2 = !ok || alts.some((m) => !isOpen(m[2].replace(SITE_URL, ''))) ? h.replace(/<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n?/g, '') : h;
+      if (!ok) { h2 = h2.replace(/<link rel="canonical" href="[^"]*">/, '$&\n<meta name="googlebot" content="noindex, follow">'); SITEMAP_SKIP.add(p); shut++; }
+      if (h2 !== h) fs.writeFileSync(f, h2);
+    }
+    console.log(`Google : ${pages.filter((p) => !SITEMAP_SKIP.has(p)).length} pages proposées, ${shut} masquées pour Google seulement.`);
+  }
 }
 // Sitemap découpé par type (index /sitemap.xml) : Search Console montre l'indexation de chaque famille de pages.
 {
