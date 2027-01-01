@@ -917,7 +917,7 @@ a.cat-card small{color:var(--muted,#5d6275)}
 .city-wiki p{margin:0 0 6px}
 .city-wiki footer{font-size:.78rem;color:var(--muted)}
 .arr-list,.must-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.arr-list li,.must-list li{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line,#e7e8ef);border-radius:14px;background:#fff}
+.arr-list li,.must-list li{display:grid;gap:3px;align-content:start;padding:12px 14px;border:1px solid var(--line,#e7e8ef);border-radius:14px;background:#fff}
 .arr-list small,.must-list small{color:var(--muted);font-size:.8rem}
 .arr-list span{font-size:.88rem;line-height:1.5}
 .must-list span{font-size:.85rem;color:var(--muted)}

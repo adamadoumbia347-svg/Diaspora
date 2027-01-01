@@ -169,7 +169,7 @@
     "bordeaux": {
       "guide": "Inscrite au patrimoine mondial de l'Unesco, Bordeaux allie grands spectacles et culture du vin. L'Opéra National de Bordeaux se produit au Grand-Théâtre et à l'Auditorium, l'Arkéa Arena reçoit les grandes tournées, et le Capc et la Cité du Vin proposent des expositions toute l'année. Le Matmut Atlantique accueille les matchs des Girondins et de l'UBB.",
       "venues": ["Arkéa Arena", "Grand-Théâtre de Bordeaux", "Auditorium de Bordeaux", "Rocher de Palmer", "Matmut Atlantique", "La Cité du Vin"],
-      "transport": "Quatre lignes de tramway (A à D) et le réseau TBM couvrent la ville ; le Matmut Atlantique et le Parc des Expositions sont desservis par le tramway C, l'Arkéa Arena par le tramway A ou B puis le bus."
+      "transport": "Six lignes de tramway (A à F) et le réseau TBM couvrent la ville ; le Matmut Atlantique et le Parc des Expositions sont desservis par le tramway C, l'Arkéa Arena par une navette les soirs de spectacle."
     },
     "lille": {
       "guide": "Capitale des Flandres, Lille vit au rythme des grands rendez-vous de lille3000, de la Braderie de septembre et d'une scène théâtrale très active. Le Théâtre du Nord, le Théâtre Sébastopol et l'Opéra de Lille se partagent l'affiche, le Zénith et le Stade Pierre-Mauroy reçoivent les grandes tournées, et le Palais des Beaux-Arts propose de grandes expositions.",

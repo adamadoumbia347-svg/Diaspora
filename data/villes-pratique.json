@@ -1,0 +1,440 @@
+{
+ "note": "Conseils pratiques des 8 grandes villes (pages /ville/). Relevés à la main dans les sources citées ; rien d'inventé.",
+ "controle": "2027-01-01",
+ "villes": {
+  "paris": {
+   "quartiers": [
+    [
+     "Pigalle et Anvers",
+     "Trois salles mythiques à quelques pas l'une de l'autre, et des rues animées jusque tard.",
+     [
+      "la-cigale-paris",
+      "le-trianon-paris",
+      "elysee-montmartre-paris"
+     ]
+    ],
+    [
+     "Opéra et Grands Boulevards",
+     "Music-halls, grandes salles et théâtres. On sort du spectacle près de plusieurs lignes de métro.",
+     [
+      "l-olympia-paris",
+      "le-grand-rex-paris",
+      "casino-de-paris"
+     ]
+    ],
+    [
+     "Oberkampf et Bastille",
+     "Le secteur le plus vivant de l'est parisien, entre bars, cafés-concerts et salles du 11e.",
+     [
+      "le-bataclan-paris",
+      "comedie-des-3-bornes-paris",
+      "apollo-theatre-paris"
+     ]
+    ],
+    [
+     "Les Halles, rue des Lombards",
+     "La rue du jazz : plusieurs clubs se suivent sur quelques mètres.",
+     [
+      "sunsetsunside-paris",
+      "baiser-sale-paris"
+     ]
+    ],
+    [
+     "La Villette",
+     "Un grand parc et plusieurs salles de concert au nord-est de la ville.",
+     [
+      "zenith-paris-la-villette-paris",
+      "le-trabendo-parc-de-la-villette-paris"
+     ]
+    ]
+   ],
+   "retour": "Le métro roule jusqu'à environ 1 h 15 du dimanche au jeudi, et 2 h 15 les vendredis, samedis et veilles de fête. Ensuite, les bus de nuit Noctilien prennent le relais.",
+   "aeroport": "Orly : métro 14 jusqu'à Châtelet, environ 25 minutes. Roissy – Charles-de-Gaulle : RER B jusqu'à Châtelet, environ 40 minutes.",
+   "astuce": "Le Kiosque Théâtre de la Madeleine vend des places à moitié prix pour le jour même (15 place de la Madeleine, fermé le lundi).",
+   "sources": [
+    [
+     "RATP",
+     "https://www.ratp.fr/aide-contact/questions/preparer-mon-trajet/organiser-trajet/heure-circulent-transports"
+    ],
+    [
+     "Ville de Paris",
+     "https://www.paris.fr/pages/avec-cette-carte-re-decouvrez-les-lieux-qui-font-vivre-paris-la-nuit-30007"
+    ],
+    [
+     "Bonjour RATP",
+     "https://www.bonjour-ratp.fr/titres-tarifs/ticket-paris-region-aeroports/"
+    ],
+    [
+     "Paris je t'aime",
+     "https://parisjetaime.com/article/des-spectacles-pour-trois-fois-rien-a545"
+    ]
+   ]
+  },
+  "lyon": {
+   "quartiers": [
+    [
+     "Terreaux et pentes de la Croix-Rousse",
+     "Bars alternatifs et petites salles de concert, à deux pas de l'Hôtel de Ville.",
+     [
+      "le-complexe-lyon"
+     ]
+    ],
+    [
+     "Vieux-Lyon et Saint-Paul",
+     "Ruelles historiques, pubs musicaux, bars à vins et cafés-théâtres.",
+     [
+      "espace-gerson-lyon",
+      "theatre-la-maison-de-guignol-lyon"
+     ]
+    ],
+    [
+     "Confluence",
+     "L'ancien port, avec Le Sucre, une salle posée sur le toit de la Sucrière.",
+     []
+    ],
+    [
+     "Guillotière et Part-Dieu",
+     "Petits bars, et la Bourse du Travail pour les concerts et l'humour.",
+     [
+      "bourse-du-travail-lyon"
+     ]
+    ],
+    [
+     "Gerland et Décines",
+     "Les très grandes salles, à l'écart du centre : prévoyez le trajet du retour.",
+     [
+      "halle-tony-garnier-lyon",
+      "ldlc-arena-lyon"
+     ]
+    ]
+   ],
+   "retour": "Le métro roule jusqu'à environ 0 h 20 en semaine, et vers 2 h les vendredis et samedis.",
+   "aeroport": "Le Rhônexpress relie l'aéroport Saint-Exupéry à la gare de la Part-Dieu en moins de 30 minutes, d'environ 4 h 25 à minuit.",
+   "sources": [
+    [
+     "Visiter Lyon",
+     "https://www.visiterlyon.com/sortir/nocturne"
+    ],
+    [
+     "TCL",
+     "https://www.tcl.fr/en/journey-planner/night-offer"
+    ],
+    [
+     "TCL, Rhônexpress",
+     "https://www.tcl.fr/en/help/tcl-network/what-rhonexpress"
+    ]
+   ]
+  },
+  "toulouse": {
+   "quartiers": [
+    [
+     "Place Saint-Pierre",
+     "La place la plus festive de la ville, au bord de la Garonne, très fréquentée le week-end.",
+     []
+    ],
+    [
+     "Capitole",
+     "Le cœur de la ville, et le point de départ le plus simple pour une soirée à pied.",
+     [
+      "la-comedie-de-toulouse"
+     ]
+    ],
+    [
+     "Carmes",
+     "Vieille ville, restaurants et bars plus calmes, pour dîner avant un spectacle.",
+     []
+    ],
+    [
+     "Saint-Aubin et place Dupuy",
+     "Un quartier populaire, à côté de la salle de l'Orchestre national du Capitole.",
+     [
+      "halle-aux-grains-toulouse"
+     ]
+    ],
+    [
+     "Hors du centre",
+     "Le Zénith est à l'ouest, accessible en tram ; Le Bikini est à Ramonville, à une vingtaine de minutes du centre.",
+     [
+      "zenith-toulouse-metropole-toulouse",
+      [
+       "le-bikini-ramonville-saint-agne",
+       "Le Bikini"
+      ]
+     ]
+    ]
+   ],
+   "retour": "Les derniers métros partent des terminus vers minuit du dimanche au mercredi. Les jeudis, vendredis et samedis, le service va jusqu'à 3 h.",
+   "aeroport": "La navette Tisséo relie l'aéroport de Toulouse-Blagnac à la gare Matabiau en 25 minutes environ, avec un passage toutes les 15 minutes.",
+   "sources": [
+    [
+     "Office de tourisme de Toulouse",
+     "https://www.toulouse-tourisme.com/a-voir-a-faire/les-quartiers-a-visiter/"
+    ],
+    [
+     "Le Journal toulousain",
+     "https://lejournaltoulousain.fr/les-breves-du-jt/dernier-metro-3h-jeudi-86039"
+    ],
+    [
+     "Aéroport de Toulouse",
+     "https://www.toulouse.aeroport.fr/en/transports/public-transport"
+    ]
+   ]
+  },
+  "bordeaux": {
+   "quartiers": [
+    [
+     "Saint-Pierre",
+     "Le vieux centre : idéal pour commencer la soirée dans un bar à vin.",
+     [
+      "theatre-femina-bordeaux",
+      "grand-theatre-de-bordeaux"
+     ]
+    ],
+    [
+     "La Victoire",
+     "Le quartier des étudiants, animé dès le jeudi soir.",
+     [
+      "theatre-victoire-bordeaux"
+     ]
+    ],
+    [
+     "Chartrons",
+     "Plus calme, avec ses petits théâtres, à 15 à 30 minutes à pied du centre historique.",
+     [
+      "theatre-des-chartrons-bordeaux"
+     ]
+    ],
+    [
+     "Quais de Paludate",
+     "Près de la gare Saint-Jean, bars de nuit et clubs.",
+     []
+    ],
+    [
+     "Rive droite et Floirac",
+     "La grande salle des tournées, reliée au centre par une navette les soirs de spectacle.",
+     [
+      "arkea-arena-bordeaux",
+      "le-rocher-de-palmer-bordeaux"
+     ]
+    ]
+   ],
+   "retour": "Les trams roulent jusqu'à environ 1 h du dimanche au mercredi, et plus tard du jeudi au samedi. Les bus de nuit TBNight prennent le relais les jeudis, vendredis et samedis, à partir d'environ 1 h 30.",
+   "aeroport": "Le tram F relie l'aéroport de Bordeaux-Mérignac au centre (arrêt Hôtel de Ville) en 35 minutes, puis à la gare Saint-Jean.",
+   "sources": [
+    [
+     "TBM",
+     "https://www.infotbm.com/en/news/nightfall-tbm-network-adapts.html"
+    ],
+    [
+     "Quoi faire à Bordeaux",
+     "https://quoifaireabordeaux.com/tbm-bordeaux-horaires-tarifs-plan/"
+    ],
+    [
+     "Aéroport de Bordeaux",
+     "https://www.bordeaux.aeroport.fr/tram"
+    ],
+    [
+     "SNCF Connect",
+     "https://www.sncf-connect.com/article/sortir-entre-amis-bordeaux-67294"
+    ]
+   ]
+  },
+  "lille": {
+   "quartiers": [
+    [
+     "Masséna et Solférino",
+     "Le centre de la vie nocturne, très étudiant, à côté du Théâtre Sébastopol.",
+     [
+      "theatre-sebastopol-lille",
+      "le-spotlight-lille"
+     ]
+    ],
+    [
+     "Vieux-Lille",
+     "Rues pavées, bars à cocktails et restaurants, animé même en semaine.",
+     []
+    ],
+    [
+     "Saint-Sauveur",
+     "L'ancienne gare devenue lieu de sorties, avec son bistrot et ses concerts.",
+     [
+      "le-bistrot-de-st-so-lille"
+     ]
+    ],
+    [
+     "Euralille",
+     "Près des gares : le Zénith et L'Aéronef, faciles pour repartir en train.",
+     [
+      "zenith-arena-de-lille",
+      "l-aeronef-lille"
+     ]
+    ],
+    [
+     "Moulins et Fives",
+     "Des salles plus petites, pour découvrir de nouveaux groupes.",
+     [
+      "la-bulle-cafe-lille",
+      "le-splendid-lille"
+     ]
+    ]
+   ],
+   "retour": "Le métro roule jusqu'à environ 0 h 30. Le samedi, une partie du réseau roule plus tard.",
+   "aeroport": "Une navette relie l'aéroport de Lille-Lesquin aux gares de Lille en une vingtaine de minutes.",
+   "sources": [
+    [
+     "Vikidia",
+     "https://fr.vikidia.org/wiki/M%C3%A9tro_de_Lille"
+    ],
+    [
+     "Gares & Connexions",
+     "https://www.garesetconnexions.sncf/en/stations-services/lille-flandres/intermodal-transport/stations-lille-lesquin-airport-shuttles"
+    ],
+    [
+     "Cityzeum",
+     "https://www.cityzeum.com/ar/les-quartiers-chauds-et-ou-faire-la-fete-a-lille"
+    ]
+   ]
+  },
+  "nantes": {
+   "quartiers": [
+    [
+     "Bouffay",
+     "Le vieux quartier et ses ruelles : le secteur le plus vivant le soir.",
+     []
+    ],
+    [
+     "Graslin",
+     "Théâtre, bars à vins et terrasses, pour une soirée plus posée.",
+     [
+      "theatre-de-poche-graslin-nantes",
+      "la-compagnie-du-cafe-theatre-nantes"
+     ]
+    ],
+    [
+     "Île de Nantes et Hangar à Bananes",
+     "Bars, restaurants et clubs au bord de la Loire.",
+     [
+      "warehouse-nantes",
+      "le-ferrailleur-nantes",
+      "stereolux-nantes"
+     ]
+    ],
+    [
+     "Saint-Herblain, à l'ouest",
+     "La grande salle des tournées, desservie par le tram 1.",
+     [
+      "zenith-de-nantes-metropole-nantes"
+     ]
+    ]
+   ],
+   "retour": "Le réseau Naolib s'arrête vers 0 h 30 du dimanche au jeudi, et vers 2 h 30 les vendredis et samedis.",
+   "aeroport": "La navette Naolib relie l'aéroport Nantes Atlantique au centre en 20 minutes environ.",
+   "sources": [
+    [
+     "Nantes Métropole",
+     "https://metropole.nantes.fr/services/deplacements-stationnement/transports-publics/transports-nuit"
+    ],
+    [
+     "Le Voyage à Nantes",
+     "https://www.levoyageanantes.fr/en/to-see/the-endless-journey/the-districts-of-nantes/bouffay-district"
+    ],
+    [
+     "Naolib",
+     "https://naolib.fr/fr/fiche-horaires-navette-aeroport"
+    ]
+   ]
+  },
+  "grenoble": {
+   "quartiers": [
+    [
+     "Place Saint-André",
+     "Au cœur de la vieille ville, une place animée toute l'année, avec La Table Ronde, café ouvert en 1739.",
+     []
+    ],
+    [
+     "Championnet",
+     "Calme le jour, ce quartier attire le soir ceux qui cherchent une ambiance détendue.",
+     []
+    ],
+    [
+     "Berriat et Saint-Bruno",
+     "Le quartier étudiant : bars, cafés associatifs et salles de concert.",
+     [
+      "la-belle-electrique-grenoble"
+     ]
+    ],
+    [
+     "Alpexpo, au sud",
+     "Le Summum pour les grandes tournées, et l'auditorium voisin. Le tram A y va directement.",
+     [
+      "summum-grenoble",
+      "lauditorium-alpexpo-grenoble"
+     ]
+    ]
+   ],
+   "retour": "Les derniers trams quittent leur terminus vers 1 h du matin, tous les jours de la semaine. Des travaux de nuit peuvent raccourcir le service : vérifiez votre ligne le jour même.",
+   "sources": [
+    [
+     "Horaires officiels M réso, données ouvertes",
+     "https://transport.data.gouv.fr/datasets/horaires-theoriques-du-reseau-tag"
+    ],
+    [
+     "Alpes Isère",
+     "https://www.alpes-isere.com/en/sit/place-saint-andre-858638/"
+    ],
+    [
+     "Ryo",
+     "https://ryo.co/fr/articles/france/grenoble/quartiers-grenoble/"
+    ]
+   ]
+  },
+  "clermont-ferrand": {
+   "quartiers": [
+    [
+     "Place de Jaude",
+     "Le point de rendez-vous du soir, bordé de bars, avant de rejoindre les rues voisines.",
+     []
+    ],
+    [
+     "Place de la Victoire",
+     "À côté de la cathédrale, plusieurs pubs et cafés avec terrasse.",
+     []
+    ],
+    [
+     "Autour de la Maison de la Culture",
+     "Théâtre, danse, humour et concerts assis, près du centre.",
+     [
+      "maison-de-la-culture-clermont-ferrand",
+      "defonce-de-rire-clermont-ferrand"
+     ]
+    ],
+    [
+     "Place du 1er Mai",
+     "La salle de concert de la ville pour le rock, le rap et l'électro, desservie par le tram A.",
+     [
+      "la-cooperative-de-mai-clermont-ferrand"
+     ]
+    ]
+   ],
+   "retour": "Le dernier tram A quitte son terminus vers 0 h 35, et les derniers bus B et C vers 0 h 40, tous les jours de la semaine. Les vendredis et samedis, un service sur réservation ramène aussi vers les communes voisines : réservez-le avant la soirée sur l'application MooviCité.",
+   "sources": [
+    [
+     "Horaires officiels T2C, données ouvertes",
+     "https://transport.data.gouv.fr/datasets/syndicat-mixte-des-transports-en-commun-de-lagglomeration-clermontoise-smtc-ac-reseau-t2c-gtfs-gtfs-rt"
+    ],
+    [
+     "T2C",
+     "https://cms.t2c.fr/sites/default/files/2026-02/SMTC_T2C_TSR_Soiree_v06.pdf"
+    ],
+    [
+     "Ryo",
+     "https://ryo.co/fr/articles/france/clermont-ferrand/quartiers-clermont-ferrand/"
+    ],
+    [
+     "Lonely Planet",
+     "https://www.lonelyplanet.com/france/clermont-ferrand/nightlife"
+    ]
+   ]
+  }
+ }
+}

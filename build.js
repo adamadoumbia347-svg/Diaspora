@@ -13,6 +13,10 @@ const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/content.json'),
 // Présentations détaillées des événements et fiches des lieux.
 const details = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/details.json'), 'utf8'));
 // Guides « Y aller » des grandes salles (data/acces.json) : transports relevés sur Wikipédia, source citée.
+// Fiches pratiques des grandes salles (data/salles.json, par adresse de page) : places, accès, retour, conseil, sources.
+const SALLES = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/salles.json'), 'utf8')); } catch { return { salles: {} }; } })();
+// Conseils des grandes villes (data/villes-pratique.json) : quartiers, retour le soir, aéroport, astuce, sources.
+const VILLES_P = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/villes-pratique.json'), 'utf8')); } catch { return { villes: {} }; } })();
 const ACCESS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/acces.json'), 'utf8')); } catch { return {}; } })();
 // Événements importés automatiquement par fetch-events.js (fichier absent si aucune clé d'API).
 const apiFile = path.join(ROOT, 'data/events.api.json');
@@ -2739,6 +2743,13 @@ const arrOf = (ci, e) => {
 };
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const INDOOR = ['spectacles', 'expositions', 'cinema', 'concerts', 'conferences'];
+// Grandes salles d'une ville comparées : places et accès (data/salles.json).
+const l2 = (big, name) => (big.length < 2 ? '' : `<h3>Les grandes salles de ${name} comparées</h3>
+  <ul class="must-list">${big.map(({ v, n }) => {
+    const s = SALLES.salles[v.slug];
+    const i = v.info || {};
+    return `<li><a class="must-name" href="/lieu/${v.slug}/">${esc(v.name)}</a> <small>${plural(n, 'événement')} à venir</small><span>👥 ${esc(i.capacity || s.capacite)}</span>${i.transit || s.acces ? `<span>🚇 ${esc(i.transit || s.acces)}</span>` : ''}</li>`;
+  }).join('')}</ul>`);
 function cityMore(ci, list) {
   const real = list.filter((e) => !e.demo);
   if (real.length < 5) return { html: '', faq: [] };
@@ -2765,6 +2776,26 @@ function cityMore(ci, list) {
   ${w ? `<blockquote class="city-wiki"><p>${esc(w.x)}</p><footer>Source&nbsp;: <a href="${esc(w.u)}" target="_blank" rel="noopener">Wikipédia, article «&nbsp;${esc(w.t)}&nbsp;»</a>, texte sous licence CC BY-SA 4.0.</footer></blockquote>` : ''}
   <p>${stats}</p>
 </section>`);
+  // 1 bis. Conseils pratiques des grandes villes : quartiers avec leurs salles, grandes salles comparées, retour et aéroport.
+  const vp = VILLES_P.villes[ci.slug];
+  const big = topV.filter((x) => SALLES.salles[x.v.slug] && (SALLES.salles[x.v.slug].capacite || (x.v.info || {}).capacity));
+  if (vp) {
+    out.push(`<section id="quartiers">
+  <h2>Où sortir à ${name}, quartier par quartier</h2>
+  <ul class="arr-list">${vp.quartiers.map(([q, t, vs]) => {
+    const l = vs.map((s) => (Array.isArray(s) ? { v: { slug: s[0], name: s[1] } } : vMap.get(s))).filter(Boolean);
+    return `<li><strong>${esc(q)}</strong><span>${esc(t)}</span>${l.length ? `<span>${l.map(({ v, n }) => `<a href="/lieu/${v.slug}/">${esc(v.name)}</a>${n ? ` <small>(${n})</small>` : ''}`).join(' · ')}</span>` : ''}</li>`;
+  }).join('')}</ul>
+  ${l2(big, name)}
+  <h3>Rentrer le soir${vp.aeroport ? ', arriver en avion' : ''}</h3>
+  <dl class="facts">
+    <div><dt>🌙 Le retour</dt><dd>${esc(vp.retour)}</dd></div>
+    ${vp.aeroport ? `<div><dt>✈️ Depuis l'aéroport</dt><dd>${esc(vp.aeroport)}</dd></div>` : ''}
+    ${vp.astuce ? `<div><dt>💡 À savoir</dt><dd>${esc(vp.astuce)}</dd></div>` : ''}
+  </dl>
+  <p class="muted"><small>Vérifié le ${esc(fmtDate({ start: VILLES_P.controle, startDate: new Date(`${VILLES_P.controle}T12:00:00Z`) }, DAY).replace(/^1 /, '1er '))}. Les horaires peuvent changer&nbsp;: regardez le site du réseau de transport le jour même. Sources&nbsp;: ${vp.sources.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(n)}</a>`).join(', ')}.</small></p>
+</section>`);
+  }
   // 2. Arrondissements
   if (ARR[ci.slug]) {
     const by = new Map();
@@ -2815,6 +2846,11 @@ function cityMore(ci, list) {
   if (free.length) faq.push([`Y a-t-il des sorties gratuites à ${ci.name} ?`, `Oui&nbsp;: ${free.length > 1 ? `${free.length} sorties gratuites` : 'une sortie gratuite'} en ce moment${free.length >= 3 ? `, à retrouver sur la page ${link(`/ville/${ci.slug}/gratuit/`, `sorties gratuites à ${name}`)}` : `, dont ${link(free[0].url, esc(free[0].title))}`}.`]);
   if (topV.length >= 3) faq.push([`Quelles salles programment le plus à ${ci.name} ?`, `En ce moment&nbsp;: ${joinFr(topV.slice(0, 5).map(({ v, n }) => `${link(`/lieu/${v.slug}/`, esc(v.name))} (${n})`))}.`]);
   if (median) faq.push([`Combien coûte une sortie à ${ci.name} ?`, `La moitié des billets annoncés coûtent moins de ${esc(euro(median))}${prices.length >= 10 ? `&nbsp;; les moins chers démarrent à ${esc(euro(prices[0]))}` : ''}.${cheapOK(ci) ? ` Voir les ${link(`/ville/${ci.slug}/petits-prix/`, `sorties à petits prix à ${name}`)}.` : ''}`]);
+  if (vp) {
+    faq.push([`Dans quel quartier sortir à ${ci.name} ?`, `${vp.quartiers.slice(0, 3).map(([q, t]) => `<strong>${esc(q)}</strong>&nbsp;: ${esc(lower(t))}`).join(' ')}`]);
+    faq.push([`Comment rentrer le soir après un concert à ${ci.name} ?`, esc(vp.retour)]);
+    if (vp.aeroport) faq.push([`Comment aller de l'aéroport au centre de ${ci.name} ?`, esc(vp.aeroport)]);
+  }
   if (faq.length >= 2) out.push(`<section class="city-faq">
   <h2>Questions fréquentes sur ${name}</h2>
   <div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</div>
@@ -3784,8 +3820,6 @@ ${chips(sorted.map((n) => ({ url: artistUrl(n), label: `${esc(n)} <small>${artis
 }
 
 // Pages lieu : présentation, accès et programme.
-// Fiches pratiques des grandes salles (data/salles.json, par adresse de page) : places, accès, retour, conseil, sources.
-const SALLES = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/salles.json'), 'utf8')); } catch { return { salles: {} }; } })();
 const venuePages = new Map();
 for (const e of events.filter((x) => !x.stale)) {
   const v = venueOf(e);
