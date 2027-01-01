@@ -2783,8 +2783,8 @@ function cityMore(ci, list) {
     out.push(`<section id="quartiers">
   <h2>Où sortir à ${name}, quartier par quartier</h2>
   <ul class="arr-list">${vp.quartiers.map(([q, t, vs]) => {
-    const l = vs.map((s) => (Array.isArray(s) ? { v: { slug: s[0], name: s[1] } } : vMap.get(s))).filter(Boolean);
-    return `<li><strong>${esc(q)}</strong><span>${esc(t)}</span>${l.length ? `<span>${l.map(({ v, n }) => `<a href="/lieu/${v.slug}/">${esc(v.name)}</a>${n ? ` <small>(${n})</small>` : ''}`).join(' · ')}</span>` : ''}</li>`;
+    const l = vs.map((s) => vMap.get(s)).filter(Boolean);
+    return `<li><strong>${esc(q)}</strong><span>${esc(t)}</span>${l.length ? `<span>${l.map(({ v, n }) => `<a href="/lieu/${v.slug}/">${esc(v.name)}</a> <small>(${n})</small>`).join(' · ')}</span>` : ''}</li>`;
   }).join('')}</ul>
   ${l2(big, name)}
   <h3>Rentrer le soir${vp.aeroport ? ', arriver en avion' : ''}</h3>
